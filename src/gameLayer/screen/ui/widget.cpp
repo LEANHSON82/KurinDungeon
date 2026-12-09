@@ -20,15 +20,15 @@ bool IsClicked(Rectangle rect)
     return IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && IsHovered(rect);
 }
 
-void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool gold)
+void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool main)
 {
-    const BoxImage *image = gold ? &assets.goldButtonNormal : &assets.buttonNormal;
+    const BoxImage *image = main ? &assets.mainButtonNormal : &assets.buttonNormal;
     if (IsHovered(rect))
     {
         bool held = IsMouseButtonDown(MOUSE_BUTTON_LEFT);
-        if (gold)
+        if (main)
         {
-            image = held ? &assets.goldButtonPressed : &assets.goldButtonHover;
+            image = held ? &assets.mainButtonPressed : &assets.mainButtonHover;
         }
         else
         {
@@ -37,14 +37,34 @@ void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool go
     }
 
     DrawBox(*image, rect, WHITE);
-    Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f - bigTextNudge};
-    DrawTextOutlined(assets.font, label, center, bigText, gold ? textColor : peachColor);
+    Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
+    DrawTextOutlined(assets.font, label, center, bigText, main ? goldColor : peachColor);
+}
+
+static void DrawShadowedBox(const BoxImage &box, Rectangle rect, Color tint)
+{
+    DrawBox(box, {rect.x, rect.y + uiScale, rect.width, rect.height}, Fade(shadeColor, 0.6f));
+    DrawBox(box, rect, tint);
 }
 
 void DrawPanel(const Assets &assets, Rectangle rect)
 {
-    DrawBox(assets.darkBox, {rect.x, rect.y + uiScale, rect.width, rect.height}, Fade(shadeColor, 0.6f));
-    DrawBox(assets.darkBox, rect, panelTint);
+    DrawShadowedBox(assets.windowBox, rect, panelTint);
+}
+
+void DrawTooltipPanel(const Assets &assets, Rectangle rect)
+{
+    DrawShadowedBox(assets.tooltipBox, rect, tooltipTint);
+}
+
+void DrawRowPanel(const Assets &assets, Rectangle rect)
+{
+    DrawShadowedBox(assets.rowBox, rect, rowTint);
+}
+
+void DrawBoardPanel(const Assets &assets, Rectangle rect)
+{
+    DrawShadowedBox(assets.boardBox, rect, boardTint);
 }
 
 void DrawHealthBar(const Assets &assets, Vector2 center, float width, int hp, int maxHp)
@@ -63,25 +83,73 @@ void DrawHealthBar(const Assets &assets, Vector2 center, float width, int hp, in
     DrawPart(assets.healthFill, lightRow, {channel.x, channel.y, filled, uiScale}, WHITE);
     DrawPart(assets.healthFill, plainRow, {channel.x, channel.y + uiScale, filled, channel.height - uiScale}, WHITE);
 
-    Vector2 textCenter{center.x, channel.y + channel.height / 2.0f - smallTextNudge};
+    Vector2 textCenter{center.x, channel.y + channel.height / 2.0f};
     DrawTextOutlined(assets.font, TextFormat("%d/%d", hp, maxHp), textCenter, smallText, textColor);
 }
 
-void DrawNumber(const Assets &assets, int value, Vector2 center, float scale, Color tint)
+Rectangle GetPageButton(float y, int index)
 {
-    std::string text = std::to_string(std::max(0, value));
-    int count = static_cast<int>(text.size());
-    const float digitPitch = 11.0f;
-    float step = digitPitch * scale;
-    float x = center.x - step * (count - 1) / 2.0f;
-    for (int i = 0; i < count; i++)
+    const float width = 300.0f;
+    const float gap = 330.0f;
+    float center = screenWidth / 2.0f + (index - 1) * gap;
+    return {center - width / 2.0f, y, width, buttonHeight};
+}
+
+bool UpdatePageButtons(float y, int &page, int pageCount)
+{
+    if (page > 0 && (IsKeyPressed(KEY_LEFT) || IsClicked(GetPageButton(y, 0))))
     {
-        int digit = text[i] - '0';
-        DrawIcon(assets.digits[digit], {x + i * step, center.y}, scale, tint);
+        page--;
+    }
+    else if (page < pageCount - 1 && (IsKeyPressed(KEY_RIGHT) || IsClicked(GetPageButton(y, 2))))
+    {
+        page++;
+    }
+    return IsClicked(GetPageButton(y, 1));
+}
+
+void DrawPageButtons(const Assets &assets, float y, int page, int pageCount, const char *backLabel)
+{
+    if (page > 0)
+    {
+        DrawButton(assets, GetPageButton(y, 0), "Previous", false);
+    }
+    DrawButton(assets, GetPageButton(y, 1), backLabel, true);
+    if (page < pageCount - 1)
+    {
+        DrawButton(assets, GetPageButton(y, 2), "Next", false);
     }
 }
 
-void DrawOrb(const Assets &assets, Vector2 center, Texture2D fill, Texture2D frame, bool frameOnRight, int value, int maxValue)
+void DrawBoard(const Assets &assets, Rectangle board, const char *title)
+{
+    float centerX = board.x + board.width / 2.0f;
+    DrawBoardPanel(assets, board);
+    DrawHeading(assets.titleFont, title, {centerX, board.y + boardTitleY}, headingText, goldColor);
+    DrawDivider(assets, {centerX, board.y + boardTitleY + titleDividerGap});
+}
+
+void DrawDivider(const Assets &assets, Vector2 center)
+{
+    DrawIcon(assets.divider, center, dividerScale, WHITE);
+}
+
+void DrawLogo(const Assets &assets, Vector2 center, float maxWidth, float maxHeight, float alpha)
+{
+    if (!IsTextureReady(assets.logo))
+    {
+        DrawTextCenter(assets.titleFont, "KURIN", center, logoText, Fade(goldColor, alpha));
+        return;
+    }
+    float scale = std::min(maxWidth / assets.logo.width, maxHeight / assets.logo.height);
+    float width = assets.logo.width * scale;
+    float height = assets.logo.height * scale;
+    Rectangle source{0.0f, 0.0f, static_cast<float>(assets.logo.width), static_cast<float>(assets.logo.height)};
+    Rectangle destination{center.x - width / 2.0f, center.y - height / 2.0f, width, height};
+    DrawTexturePro(assets.logo, source, destination, {0.0f, 0.0f}, 0.0f, Fade(WHITE, alpha));
+}
+
+void DrawOrb(const Assets &assets, Vector2 center, Texture2D fill, bool frameOnRight, float full, const char *label)
 {
     const float artSize = 48.0f;
     const float liquidTop = 5.0f;
@@ -89,17 +157,15 @@ void DrawOrb(const Assets &assets, Vector2 center, Texture2D fill, Texture2D fra
     const float frameShift = 16.0f;
     const float size = artSize * detailScale;
 
-    float full = maxValue > 0 ? std::clamp(static_cast<float>(value) / maxValue, 0.0f, 1.0f) : 0.0f;
-    float top = liquidTop + liquidHeight * (1.0f - full);
-
+    float top = liquidTop + liquidHeight * (1.0f - std::clamp(full, 0.0f, 1.0f));
     DrawIcon(assets.orbEmpty, center, detailScale, WHITE);
     Rectangle fromImage{0.0f, top, artSize, artSize - top};
     Rectangle toScreen{center.x - size / 2.0f, center.y - size / 2.0f + top * detailScale, size, (artSize - top) * detailScale};
     DrawPart(fill, fromImage, toScreen, WHITE);
 
     float frameOffset = (frameOnRight ? frameShift : -frameShift) * detailScale;
-    DrawIcon(frame, {center.x + frameOffset, center.y}, detailScale, WHITE);
-    DrawTextOutlined(assets.font, TextFormat("%d/%d", value, maxValue), {center.x, center.y - bigTextNudge}, bigText, textColor);
+    DrawIcon(frameOnRight ? assets.rightOrbFrame : assets.leftOrbFrame, {center.x + frameOffset, center.y}, detailScale, WHITE);
+    DrawTextOutlined(assets.font, label, center, bigText, textColor);
 }
 
 void DrawScreenShade(unsigned char alpha)
@@ -107,27 +173,13 @@ void DrawScreenShade(unsigned char alpha)
     DrawRectangle(0, 0, screenWidth, screenHeight, Color{shadeColor.r, shadeColor.g, shadeColor.b, alpha});
 }
 
-void DrawBottomShade(float top)
+void DrawSceneBackdrop(const Assets &assets, const Scene &scene, unsigned char shade, const char *title, float titleY)
 {
-    Color clear{shadeColor.r, shadeColor.g, shadeColor.b, 0};
-    Color dark{shadeColor.r, shadeColor.g, shadeColor.b, 210};
-    DrawRectangleGradientV(0, static_cast<int>(top), screenWidth, static_cast<int>(screenHeight - top), clear, dark);
-}
-
-void DrawSceneBackdrop(const Assets &assets, Texture2D background, unsigned char shade, const char *title, float titleY)
-{
-    DrawBackground(background, WHITE);
+    DrawScene(scene);
     DrawScreenShade(shade);
     if (title != nullptr)
     {
         DrawHeading(assets.titleFont, title, {screenWidth / 2.0f, titleY}, headingText, goldColor);
+        DrawDivider(assets, {screenWidth / 2.0f, titleY + titleDividerGap});
     }
-}
-
-void DrawPlainBackdrop(const Assets &assets, const char *title)
-{
-    const Color top{46, 34, 60, 255};
-    const Color bottom{14, 10, 20, 255};
-    DrawRectangleGradientV(0, 0, screenWidth, screenHeight, top, bottom);
-    DrawHeading(assets.titleFont, title, {screenWidth / 2.0f, headerY}, headingText, goldColor);
 }

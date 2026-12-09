@@ -4,6 +4,10 @@
 
 const float animationFrameTime = 0.1f;
 const float feetFromTop = 57.0f;
+const float shadowWidth = 17.0f;
+const float shadowHeight = 3.0f;
+const float shadowTipWidth = 11.0f;
+const Color shadowColor{20, 12, 24, 110};
 
 void DrawPart(Texture2D texture, Rectangle fromImage, Rectangle toScreen, Color tint)
 {
@@ -19,9 +23,23 @@ void DrawIcon(Texture2D texture, Vector2 center, float scale, Color tint)
     DrawPart(texture, whole, onScreen, tint);
 }
 
-void DrawBackground(Texture2D texture, Color tint)
+void DrawLayer(Texture2D texture, float bottom)
 {
-    DrawIcon(texture, {screenWidth / 2.0f, screenHeight / 2.0f}, worldScale, tint);
+    if (texture.id == 0)
+    {
+        return;
+    }
+    float width = texture.width * worldScale;
+    float height = texture.height * worldScale;
+    Rectangle whole{0.0f, 0.0f, static_cast<float>(texture.width), static_cast<float>(texture.height)};
+    Rectangle onScreen{(screenWidth - width) / 2.0f, bottom - height, width, height};
+    DrawPart(texture, whole, onScreen, WHITE);
+}
+
+void DrawScene(const Scene &scene)
+{
+    DrawLayer(scene.backdrop, screenHeight);
+    DrawLayer(scene.ground, screenHeight);
 }
 
 static void DrawFrame(Texture2D texture, int frame, Vector2 feet, float scale, bool flip, Color tint)
@@ -33,23 +51,26 @@ static void DrawFrame(Texture2D texture, int frame, Vector2 feet, float scale, b
     DrawPart(texture, fromImage, toScreen, tint);
 }
 
+static void DrawShadow(Vector2 feet, float scale)
+{
+    float width = shadowWidth * scale;
+    float height = shadowHeight * scale;
+    float tipWidth = shadowTipWidth * scale;
+    DrawRectangleRec({feet.x - tipWidth / 2.0f, feet.y - height / 2.0f - scale, tipWidth, scale}, shadowColor);
+    DrawRectangleRec({feet.x - width / 2.0f, feet.y - height / 2.0f, width, height}, shadowColor);
+    DrawRectangleRec({feet.x - tipWidth / 2.0f, feet.y + height / 2.0f, tipWidth, scale}, shadowColor);
+}
+
 void DrawSprite(const SpriteSheet &sheet, int frame, Vector2 feet, bool flip, Color tint)
 {
+    DrawShadow(feet, worldScale);
     DrawFrame(sheet.texture, frame, feet, worldScale, flip, tint);
 }
 
-void DrawPortrait(const SpriteSheet &sheet, int frame, Vector2 feet)
+void DrawPortrait(const SpriteSheet &sheet, int frame, Vector2 feet, bool flip)
 {
-    DrawFrame(sheet.texture, frame, feet, portraitScale, false, WHITE);
-}
-
-void DrawSpriteOutline(const SpriteSheet &sheet, int frame, Vector2 feet, bool flip, Color color)
-{
-    float step = worldScale;
-    DrawFrame(sheet.silhouette, frame, {feet.x - step, feet.y}, worldScale, flip, color);
-    DrawFrame(sheet.silhouette, frame, {feet.x + step, feet.y}, worldScale, flip, color);
-    DrawFrame(sheet.silhouette, frame, {feet.x, feet.y - step}, worldScale, flip, color);
-    DrawFrame(sheet.silhouette, frame, {feet.x, feet.y + step}, worldScale, flip, color);
+    DrawShadow(feet, portraitScale);
+    DrawFrame(sheet.texture, frame, feet, portraitScale, flip, WHITE);
 }
 
 void DrawBox(const BoxImage &image, Rectangle box, Color tint)

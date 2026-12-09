@@ -1,43 +1,44 @@
 #include "text.h"
+#include "language/language.h"
 #include "style.h"
 
-const float headingTightening = 2.0f;
+const float outlineRatio = 0.06f;
 
-static void DrawSpaced(const Font &font, const char *text, Vector2 center, float size, float spacing, Color color)
+static void DrawCentered(const Font &font, const char *text, Vector2 center, float size, Color color)
 {
-    Vector2 textSize = MeasureTextEx(font, text, size, spacing);
+    Vector2 textSize = MeasureTextEx(font, text, size, 0.0f);
     Vector2 topLeft{center.x - textSize.x / 2.0f, center.y - textSize.y / 2.0f};
-    DrawTextEx(font, text, topLeft, size, spacing, color);
-}
-
-static void DrawSpacedOutlined(const Font &font, const char *text, Vector2 center, float size, float spacing, Color color)
-{
-    float pixel = size / font.baseSize;
-
-    DrawSpaced(font, text, {center.x - pixel, center.y}, size, spacing, inkColor);
-    DrawSpaced(font, text, {center.x + pixel, center.y}, size, spacing, inkColor);
-    DrawSpaced(font, text, {center.x, center.y - pixel}, size, spacing, inkColor);
-    DrawSpaced(font, text, {center.x, center.y + pixel}, size, spacing, inkColor);
-    DrawSpaced(font, text, center, size, spacing, color);
+    DrawTextEx(font, text, topLeft, size, 0.0f, color);
 }
 
 void DrawTextLeft(const Font &font, const char *text, Vector2 topLeft, float size, Color color)
 {
-    DrawTextEx(font, text, topLeft, size, 0.0f, color);
+    DrawTextEx(font, Tr(text), topLeft, size, 0.0f, color);
 }
 
 void DrawTextCenter(const Font &font, const char *text, Vector2 center, float size, Color color)
 {
-    DrawSpaced(font, text, center, size, 0.0f, color);
+    DrawCentered(font, Tr(text), center, size, color);
 }
 
-void DrawTextOutlined(const Font &font, const char *text, Vector2 center, float size, Color color)
+void DrawTextOutlined(const Font &font, const char *english, Vector2 center, float size, Color color)
 {
-    DrawSpacedOutlined(font, text, center, size, 0.0f, color);
+    const char *text = Tr(english);
+    float thickness = size * outlineRatio;
+    for (int x = -1; x <= 1; x++)
+    {
+        for (int y = -1; y <= 1; y++)
+        {
+            if (x != 0 || y != 0)
+            {
+                DrawCentered(font, text, {center.x + x * thickness, center.y + y * thickness}, size, inkColor);
+            }
+        }
+    }
+    DrawCentered(font, text, center, size, color);
 }
 
 void DrawHeading(const Font &titleFont, const char *text, Vector2 center, float size, Color color)
 {
-    float pixel = size / titleFont.baseSize;
-    DrawSpacedOutlined(titleFont, text, center, size, -headingTightening * pixel, color);
+    DrawTextOutlined(titleFont, text, center, size, color);
 }

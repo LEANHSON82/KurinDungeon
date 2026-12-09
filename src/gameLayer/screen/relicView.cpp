@@ -10,7 +10,7 @@
 
 const float relicIconScale = 4.0f;
 const float relicSlot = 80.0f;
-const int relicsPerRow = 4;
+const int relicsPerRow = 6;
 const float barPadding = 20.0f;
 const float tooltipMinWidth = 380.0f;
 const float tooltipPadding = 60.0f;
@@ -37,11 +37,17 @@ static void DrawRelicTooltip(const Assets &assets, RelicId id, Vector2 topLeft)
     float width = std::max(tooltipMinWidth, textWidth + tooltipPadding);
     float x = std::min(topLeft.x, screenWidth - width - tooltipGap);
     Rectangle box{x, topLeft.y, width, tooltipHeight};
-    DrawPanel(assets, box);
+    DrawTooltipPanel(assets, box);
 
     float centerX = box.x + box.width / 2.0f;
     DrawTextOutlined(assets.font, relic.name, {centerX, box.y + 44.0f}, bigText, goldColor);
     DrawTextCenter(assets.font, description.c_str(), {centerX, box.y + 100.0f}, smallText, textColor);
+}
+
+float GetRelicBarWidth(const std::vector<RelicId> &relics)
+{
+    int columns = std::min(static_cast<int>(relics.size()), relicsPerRow);
+    return barPadding * 2 + relicSlot * columns;
 }
 
 void DrawRelicBar(const Assets &assets, const std::vector<RelicId> &relics, Vector2 topLeft)
@@ -75,22 +81,17 @@ void DrawRelicBar(const Assets &assets, const std::vector<RelicId> &relics, Vect
     }
 }
 
-void DrawRelicRow(const Assets &assets, RelicId id, Rectangle rect, bool highlighted)
+void DrawRelicRow(const Assets &assets, RelicId id, Rectangle rect)
 {
     const Relic &relic = GetRelic(id);
-    if (highlighted)
-    {
-        Rectangle outline{rect.x - uiScale, rect.y - uiScale, rect.width + uiScale * 2, rect.height + uiScale * 2};
-        DrawRectangleRec(outline, goldColor);
-    }
-    DrawPanel(assets, rect);
+    DrawRowPanel(assets, rect);
 
     float iconSize = 16.0f * rowIconScale;
     Vector2 iconCenter{rect.x + rowPadding + iconSize / 2.0f, rect.y + rect.height / 2.0f};
     DrawIcon(assets.relicArt[static_cast<int>(id)], iconCenter, rowIconScale, WHITE);
 
     float textX = rect.x + rowPadding + iconSize + rowTextGap;
-    DrawTextLeft(assets.font, TextFormat("Relic - %s", relic.name), {textX, rect.y + rowNameY}, bigText, highlighted ? goldColor : textColor);
+    DrawTextLeft(assets.font, relic.name, {textX, rect.y + rowNameY}, bigText, goldColor);
     DrawTextLeft(assets.font, DescribeRelic(relic).c_str(), {textX, rect.y + rowDetailsY}, smallText, peachColor);
 }
 
@@ -101,5 +102,5 @@ void DrawGoldAmount(const Assets &assets, const char *text, Vector2 center)
     float textWidth = MeasureTextEx(assets.font, text, bigText, 0.0f).x;
     float left = center.x - (iconWidth + spacing + textWidth) / 2.0f;
     DrawIcon(assets.goldIcon, {left + iconWidth / 2.0f, center.y}, goldIconScale, WHITE);
-    DrawTextOutlined(assets.font, text, {left + iconWidth + spacing + textWidth / 2.0f, center.y - bigTextNudge}, bigText, goldColor);
+    DrawTextOutlined(assets.font, text, {left + iconWidth + spacing + textWidth / 2.0f, center.y}, bigText, goldColor);
 }
