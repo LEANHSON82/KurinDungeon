@@ -1,4 +1,5 @@
 #include "relic.h"
+#include "language/language.h"
 
 static const char *GetTriggerText(RelicTrigger trigger)
 {
@@ -18,5 +19,5 @@ static const char *GetTriggerText(RelicTrigger trigger)
 
 std::string DescribeRelic(const Relic &relic)
 {
-    return GetTriggerText(relic.trigger) + DescribeEffect(relic.effect, relic.target, Statuses{}, Statuses{});
+    return std::string(Tr(GetTriggerText(relic.trigger))) + DescribeEffect(relic.effect, relic.target, Statuses{}, Statuses{});
 }

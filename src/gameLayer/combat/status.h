@@ -5,6 +5,10 @@ enum class StatusType
     Strength,
     Weak,
     Vulnerable,
+    Poison,
+    Burn,
+    Thorns,
+    Fortress,
     Count,
 };
 
@@ -15,11 +19,16 @@ struct Statuses
     int strength = 0;
     int weak = 0;
     int vulnerable = 0;
+    int poison = 0;
+    int burn = 0;
+    int thorns = 0;
+    int fortress = 0;
 };
 
 struct StatusDefinition
 {
     const char *name = "";
+    const char *description = "";
     bool countsDown = false;
     bool harmful = false;
 };

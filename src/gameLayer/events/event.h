@@ -6,6 +6,9 @@ enum class EventId
     OldShrine,
     AbandonedCamp,
     LostScroll,
+    HiddenSpring,
+    CursedChest,
+    OldVeteran,
     Count,
 };
 
@@ -18,6 +21,7 @@ enum class OutcomeType
     GainGold,
     GainRelic,
     GainCard,
+    GainMaxHp,
 };
 
 struct Outcome

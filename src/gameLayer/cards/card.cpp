@@ -1,35 +1,52 @@
 #include "card.h"
+#include <cstdio>
+#include "cardDatabase.h"
 #include "combat/damage.h"
+#include "language/language.h"
+
+static std::string Format(const char *format, int value)
+{
+    char text[64];
+    std::snprintf(text, sizeof(text), format, value);
+    return text;
+}
 
 std::string DescribeEffect(const Effect &effect, Target target, const Statuses &source, const Statuses &victim)
 {
-    std::string value = std::to_string(effect.value);
-    const char *toAll = target == Target::AllEnemies ? " to all" : "";
+    const char *toAll = target == Target::AllEnemies ? Tr(" to all") : "";
     switch (effect.type)
     {
     case EffectType::Damage:
-        return "Damage " + std::to_string(ModifyDamage(effect.value, source, victim)) + toAll;
+        return Format(Tr("Damage %d"), ModifyDamage(effect.value, source, victim)) + toAll;
     case EffectType::Block:
-        return "Block " + value;
+        return Format(Tr("Block %d"), effect.value);
     case EffectType::DrawCards:
-        return "Draw " + value;
+        return Format(Tr("Draw %d"), effect.value);
     case EffectType::GainEnergy:
-        return "+" + value + " Energy";
+        return Format(Tr("+%d Energy"), effect.value);
     case EffectType::LoseHp:
-        return "Lose " + value + " HP";
+        return Format(Tr("Lose %d HP"), effect.value);
     case EffectType::ApplyStatus:
     {
-        std::string name = GetStatusDefinition(effect.status).name;
+        std::string name = Tr(GetStatusDefinition(effect.status).name);
         if (target == Target::Self)
         {
-            return "Gain " + value + " " + name;
+            return Format(Tr("Gain %d "), effect.value) + name;
         }
-        return name + " " + value + toAll;
+        return name + " " + std::to_string(effect.value) + toAll;
     }
     case EffectType::Heal:
-        return "Heal " + value + " HP";
+        return Format(Tr("Heal %d HP"), effect.value);
     case EffectType::GainGold:
-        return "+" + value + " Gold";
+        return Format(Tr("+%d Gold"), effect.value);
+    case EffectType::DamageFromBlock:
+        return std::string(Tr("Damage = your Block")) + toAll;
+    case EffectType::AddCard:
+        return Format(Tr("Add %d "), effect.value) + Tr(GetCard(effect.card).name) + Tr(" to your hand");
+    case EffectType::DamageFromBurn:
+        return Tr("Damage = its Burn");
+    case EffectType::DoublePoison:
+        return Tr("Double the Poison");
     }
     return "";
 }
@@ -45,9 +62,17 @@ std::string DescribeEffects(const Card &card, const Statuses &source, const Stat
         }
         text += DescribeEffect(effect, card.target, source, victim);
     }
+    if (card.cost == costX)
+    {
+        text += Tr(", X times");
+    }
     if (card.exhaust)
     {
-        text += text.empty() ? "Exhaust" : ", Exhaust";
+        if (!text.empty())
+        {
+            text += ", ";
+        }
+        text += Tr("Exhaust");
     }
     return text;
 }
@@ -55,6 +80,30 @@ std::string DescribeEffects(const Card &card, const Statuses &source, const Stat
 std::string DescribeEffects(const Card &card)
 {
     return DescribeEffects(card, Statuses{}, Statuses{});
+}
+
+bool operator==(const DeckCard &a, const DeckCard &b)
+{
+    return a.id == b.id && a.upgraded == b.upgraded;
+}
+
+std::string GetCardName(const Card &card)
+{
+    std::string name = Tr(card.name);
+    if (card.upgraded)
+    {
+        name += "+";
+    }
+    return name;
+}
+
+std::string GetCostText(const Card &card)
+{
+    if (card.cost == costX)
+    {
+        return "X";
+    }
+    return std::to_string(card.cost);
 }
 
 const char *GetKindName(CardKind kind)
@@ -67,22 +116,6 @@ const char *GetKindName(CardKind kind)
         return "Skill";
     case CardKind::Power:
         return "Power";
-    }
-    return "";
-}
-
-const char *GetRarityName(CardRarity rarity)
-{
-    switch (rarity)
-    {
-    case CardRarity::Starter:
-        return "Starter";
-    case CardRarity::Common:
-        return "Common";
-    case CardRarity::Uncommon:
-        return "Uncommon";
-    case CardRarity::Rare:
-        return "Rare";
     }
     return "";
 }

@@ -1,7 +1,7 @@
 #include "deck.h"
 #include <algorithm>
 
-void Deck::Init(const std::vector<CardId> &cards, std::uint32_t seed)
+void Deck::Init(const std::vector<DeckCard> &cards, std::uint32_t seed)
 {
     rng.seed(seed);
     drawPile = cards;
@@ -34,6 +34,16 @@ void Deck::DrawCards(int count)
         hand.push_back(drawPile.back());
         drawPile.pop_back();
     }
+}
+
+void Deck::AddToHand(DeckCard card)
+{
+    if (static_cast<int>(hand.size()) >= maxHandSize)
+    {
+        discardPile.push_back(card);
+        return;
+    }
+    hand.push_back(card);
 }
 
 void Deck::RemovePlayedCard(int handIndex, bool exhaust)

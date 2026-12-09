@@ -5,7 +5,7 @@
 enum class RelicId
 {
     FieldBandage,
-    Whetstone,
+    MagicStaff,
     OakShield,
     IronBuckler,
     EmberStone,
@@ -13,6 +13,16 @@ enum class RelicId
     HexAmulet,
     WarDrum,
     LuckyCoin,
+    WolfFang,
+    RedMushroom,
+    FireRing,
+    ScoutBoots,
+    SpikedShield,
+    HeavyPlate,
+    PoisonVial,
+    SnakeFang,
+    Tinder,
+    EmberOrb,
     Count,
 };
 
@@ -34,6 +44,7 @@ struct Relic
     Target target = Target::Self;
     Effect effect;
     bool starter = false;
+    CardOwner owner = CardOwner::Neutral;
 };
 
 std::string DescribeRelic(const Relic &relic);

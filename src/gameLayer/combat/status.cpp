@@ -3,9 +3,13 @@
 const StatusDefinition &GetStatusDefinition(StatusType type)
 {
     static const StatusDefinition statuses[statusCount]{
-        {"Strength", false, false},
-        {"Weak", true, true},
-        {"Vulnerable", true, true},
+        {"Strength", "attacks deal that much more damage", false, false},
+        {"Weak", "deals 25% less damage", true, true},
+        {"Vulnerable", "takes 50% more damage", true, true},
+        {"Poison", "loses that much HP at the start of its turn, then 1 less", false, true},
+        {"Burn", "loses that much HP at the start of its turn, then the Burn is halved", false, true},
+        {"Thorns", "attackers take that much damage for each hit", false, false},
+        {"Fortress", "Block is kept at the start of the turn", false, false},
     };
     return statuses[static_cast<int>(type)];
 }
@@ -20,6 +24,14 @@ int GetStatus(const Statuses &statuses, StatusType type)
         return statuses.weak;
     case StatusType::Vulnerable:
         return statuses.vulnerable;
+    case StatusType::Poison:
+        return statuses.poison;
+    case StatusType::Burn:
+        return statuses.burn;
+    case StatusType::Thorns:
+        return statuses.thorns;
+    case StatusType::Fortress:
+        return statuses.fortress;
     case StatusType::Count:
         break;
     }
@@ -38,6 +50,18 @@ void AddStatus(Statuses &statuses, StatusType type, int amount)
         break;
     case StatusType::Vulnerable:
         statuses.vulnerable += amount;
+        break;
+    case StatusType::Poison:
+        statuses.poison += amount;
+        break;
+    case StatusType::Burn:
+        statuses.burn += amount;
+        break;
+    case StatusType::Thorns:
+        statuses.thorns += amount;
+        break;
+    case StatusType::Fortress:
+        statuses.fortress += amount;
         break;
     case StatusType::Count:
         break;

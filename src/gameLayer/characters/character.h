@@ -6,7 +6,8 @@
 enum class CharacterId
 {
     Knight,
-    Swordsman,
+    Archer,
+    Wizard,
     Count,
 };
 
@@ -15,6 +16,7 @@ const int characterCount = static_cast<int>(CharacterId::Count);
 struct CharacterDefinition
 {
     const char *name = "";
+    CardOwner cardOwner = CardOwner::Knight;
     int maxHp = 0;
     std::vector<CardId> startingDeck;
     RelicId starterRelic = RelicId::FieldBandage;

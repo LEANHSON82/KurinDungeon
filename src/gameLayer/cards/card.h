@@ -7,27 +7,84 @@ enum class CardId
 {
     Strike,
     Defend,
+    ShieldBash,
     HeavyStrike,
     Cleave,
-    QuickSlash,
-    DoubleCut,
+    GuardedStrike,
+    Brace,
+    Taunt,
+    IronWall,
+    CrushingBlow,
     RecklessBlow,
     Sweep,
-    GuardedStrike,
-    Flurry,
+    SpikedArmor,
+    ShieldCharge,
+    Menace,
     Execute,
-    IronWall,
-    Brace,
+    BattleCry,
+    Bulwark,
+    Fortress,
+    BarbedShield,
+    GroundSlam,
+    Shoot,
+    Dodge,
+    PoisonArrow,
+    QuickShot,
+    DoubleShot,
+    LegShot,
+    HitAndRun,
+    Snipe,
+    WarningShot,
+    PiercingArrow,
+    ToxicCloud,
+    Venom,
+    TripleShot,
+    SmokeBomb,
+    Focus,
+    ArrowRain,
+    DeadlyPoison,
+    Volley,
+    RefillQuiver,
+    Spark,
+    IceShield,
+    Ignite,
+    Fireball,
+    ArcaneBolt,
+    FrostArmor,
+    Hex,
+    FlameWave,
+    ManaBurst,
+    Blizzard,
+    FireWall,
+    Curse,
+    ArcanePower,
+    Inferno,
+    Meteor,
+    Detonate,
+    Channel,
+    Firestorm,
+    Kindle,
+    Bandage,
+    Steady,
     BattlePlan,
     Surge,
+    SecondWind,
+    LeechStrike,
     DarkPact,
-    CrushingBlow,
-    Menace,
-    BattleCry,
+    Adrenaline,
     Count,
 };
 
 const int cardCount = static_cast<int>(CardId::Count);
+const int costX = -1;
+
+enum class CardOwner
+{
+    Neutral,
+    Knight,
+    Archer,
+    Wizard,
+};
 
 enum class CardKind
 {
@@ -61,6 +118,10 @@ enum class EffectType
     ApplyStatus,
     Heal,
     GainGold,
+    DamageFromBlock,
+    DamageFromBurn,
+    AddCard,
+    DoublePoison,
 };
 
 struct Effect
@@ -68,10 +129,12 @@ struct Effect
     EffectType type = EffectType::Damage;
     int value = 0;
     StatusType status = StatusType::Strength;
+    CardId card = CardId::Strike;
 };
 
 struct Card
 {
+    CardOwner owner = CardOwner::Neutral;
     const char *name = "";
     const char *art = "";
     CardKind kind = CardKind::Attack;
@@ -80,10 +143,20 @@ struct Card
     Target target = Target::Self;
     std::vector<Effect> effects;
     bool exhaust = false;
+    bool upgraded = false;
 };
+
+struct DeckCard
+{
+    CardId id = CardId::Strike;
+    bool upgraded = false;
+};
+
+bool operator==(const DeckCard &a, const DeckCard &b);
 
 std::string DescribeEffect(const Effect &effect, Target target, const Statuses &source, const Statuses &victim);
 std::string DescribeEffects(const Card &card, const Statuses &source, const Statuses &victim);
 std::string DescribeEffects(const Card &card);
 const char *GetKindName(CardKind kind);
-const char *GetRarityName(CardRarity rarity);
+std::string GetCardName(const Card &card);
+std::string GetCostText(const Card &card);
