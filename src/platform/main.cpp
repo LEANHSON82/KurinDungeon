@@ -1,4 +1,7 @@
 #include <algorithm>
+#include <cstdint>
+#include <cstdlib>
+#include <string>
 #include <raylib.h>
 #include "gameConfig.h"
 #include "game.h"
@@ -12,8 +15,24 @@ static Rectangle GetViewport()
     return {(GetScreenWidth() - width) / 2.0f, (GetScreenHeight() - height) / 2.0f, width, height};
 }
 
-int main()
+static bool ReadSeed(int argc, char **argv, std::uint32_t &seed)
 {
+    for (int i = 1; i + 1 < argc; i++)
+    {
+        if (std::string(argv[i]) == "--seed")
+        {
+            seed = static_cast<std::uint32_t>(std::strtoul(argv[i + 1], nullptr, 10));
+            return true;
+        }
+    }
+    return false;
+}
+
+int main(int argc, char **argv)
+{
+    std::uint32_t seed = 0;
+    bool hasSeed = ReadSeed(argc, argv, seed);
+
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(screenWidth, screenHeight, "Kurin");
     MaximizeWindow();
@@ -24,7 +43,7 @@ int main()
     RenderTexture2D canvas = LoadRenderTexture(screenWidth, screenHeight);
     int canvasFilter = -1;
     {
-        Game game;
+        Game game(hasSeed, seed);
         while (!WindowShouldClose() && !game.ShouldQuit())
         {
             Rectangle viewport = GetViewport();

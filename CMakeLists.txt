@@ -22,7 +22,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(kurin PRIVATE -Werror)
     endif()
 elseif(MSVC)
-    target_compile_options(kurin PRIVATE /W4)
+    target_compile_options(kurin PRIVATE /W4 /utf-8)
     if(KURIN_WERROR)
         target_compile_options(kurin PRIVATE /WX)
     endif()
@@ -45,3 +45,9 @@ add_custom_target(copy_resources ALL
         "$<TARGET_FILE_DIR:kurin>/resources"
 )
 add_dependencies(copy_resources kurin)
+
+option(KURIN_TESTS "Build the rule tests and the balance report" OFF)
+if(KURIN_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
