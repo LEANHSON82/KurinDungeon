@@ -1,4 +1,7 @@
 #pragma once
 #include "enemy.h"
 
-Intent ChooseIntent(const Enemy &enemy, int turn);
+bool IsBelowHalfHp(const Enemy &enemy);
+bool CanSummon(EnemyId id);
+bool AddsEnemies(EnemyId id);
+void ChooseNextIntent(Enemy &enemy);

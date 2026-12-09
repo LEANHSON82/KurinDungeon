@@ -6,13 +6,23 @@
 #include "combat/enemies/enemyDatabase.h"
 #include "relics/relicDatabase.h"
 
-Battle::Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, const std::vector<RelicId> &relicIds, std::uint32_t seed)
-    : player(playerState), relics(relicIds)
+Battle::Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, const std::vector<RelicId> &relicIds, std::uint32_t seed,
+               BattleRule battleRule)
+    : player(playerState), relics(relicIds), rule(battleRule)
 {
     for (EnemyId id : enemyIds)
     {
         enemies.push_back(CreateEnemy(id));
+        if (rule == BattleRule::StrongEnemies)
+        {
+            enemies.back().status.strength = strongEnemyStrength;
+        }
+        if (AddsEnemies(id))
+        {
+            enemySlots = maxEnemies;
+        }
     }
+    enemySlots = std::max(enemySlots, static_cast<int>(enemies.size()));
 
     deck.Init(player.masterDeck, seed);
     ChooseEnemyIntents();
@@ -24,7 +34,10 @@ Battle::Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, c
 void Battle::StartPlayerTurn()
 {
     energy = startingEnergy;
-    playerBlock = 0;
+    if (playerStatus.fortress == 0)
+    {
+        playerBlock = 0;
+    }
     deck.DrawCards(handSize);
     TriggerRelics(RelicTrigger::TurnStart);
 }
@@ -92,12 +105,16 @@ bool Battle::CanPlayCard(int handIndex, int targetIndex) const
     }
 
     const Card &card = GetCard(deck.GetHand()[handIndex]);
+    if (rule == BattleRule::NoSkills && card.kind == CardKind::Skill)
+    {
+        return false;
+    }
     if (card.target == Target::SingleEnemy && !IsEnemyAlive(targetIndex))
     {
         return false;
     }
 
-    return energy >= card.cost;
+    return card.cost == costX || energy >= card.cost;
 }
 
 std::vector<int> Battle::GetTargets(const Card &card, int targetIndex) const
@@ -148,7 +165,18 @@ void Battle::ApplyEffectToPlayer(const Effect &effect, Target target)
         }
         break;
     case EffectType::Heal:
+        HealPlayer(effect.value);
+        break;
+    case EffectType::AddCard:
+        for (int i = 0; i < effect.value; i++)
+        {
+            deck.AddToHand({effect.card, false});
+        }
+        break;
     case EffectType::GainGold:
+    case EffectType::DamageFromBlock:
+    case EffectType::DamageFromBurn:
+    case EffectType::DoublePoison:
         break;
     }
 }
@@ -164,6 +192,18 @@ void Battle::ApplyEffectToEnemy(const Effect &effect, int enemyIndex)
     {
         DealDamage(playerActor, enemyIndex, effect.value);
     }
+    else if (effect.type == EffectType::DamageFromBlock)
+    {
+        DealDamage(playerActor, enemyIndex, playerBlock);
+    }
+    else if (effect.type == EffectType::DamageFromBurn)
+    {
+        DealDamage(playerActor, enemyIndex, enemies[enemyIndex].status.burn);
+    }
+    else if (effect.type == EffectType::DoublePoison)
+    {
+        ApplyStatus(playerActor, enemyIndex, StatusType::Poison, enemies[enemyIndex].status.poison);
+    }
     else if (effect.type == EffectType::ApplyStatus)
     {
         ApplyStatus(playerActor, enemyIndex, effect.status, effect.value);
@@ -178,21 +218,33 @@ bool Battle::PlayCard(int handIndex, int targetIndex)
     }
 
     const Card &card = GetCard(deck.GetHand()[handIndex]);
-    energy -= card.cost;
+    int repeats = 1;
+    if (card.cost == costX)
+    {
+        repeats = energy;
+        energy = 0;
+    }
+    else
+    {
+        energy -= card.cost;
+    }
 
     std::vector<int> targets = GetTargets(card, targetIndex);
-    for (const Effect &effect : card.effects)
+    for (int repeat = 0; repeat < repeats && result == BattleResult::InProgress; repeat++)
     {
-        ApplyEffectToPlayer(effect, card.target);
-        for (int enemyIndex : targets)
+        for (const Effect &effect : card.effects)
         {
-            ApplyEffectToEnemy(effect, enemyIndex);
-        }
+            ApplyEffectToPlayer(effect, card.target);
+            for (int enemyIndex : targets)
+            {
+                ApplyEffectToEnemy(effect, enemyIndex);
+            }
 
-        CheckResult();
-        if (result != BattleResult::InProgress)
-        {
-            break;
+            CheckResult();
+            if (result != BattleResult::InProgress)
+            {
+                break;
+            }
         }
     }
 
@@ -227,6 +279,13 @@ void Battle::EndPlayerTurn()
     }
     turn++;
     ChooseEnemyIntents();
+
+    TakeDamageOverTime(playerActor);
+    CheckResult();
+    if (result != BattleResult::InProgress)
+    {
+        return;
+    }
     StartPlayerTurn();
 }
 
@@ -236,44 +295,163 @@ void Battle::ChooseEnemyIntents()
     {
         if (enemy.hp > 0)
         {
-            enemy.intent = ChooseIntent(enemy, turn);
+            ChooseNextIntent(enemy);
         }
     }
 }
 
 void Battle::PerformIntent(int enemyIndex)
 {
-    Enemy &enemy = enemies[enemyIndex];
-    const EnemyDefinition &definition = GetEnemyDefinition(enemy.id);
-    enemy.block = 0;
+    Intent intent = enemies[enemyIndex].intent;
 
-    if (enemy.intent.bossAction && definition.bossAbility)
-    {
-        enemy.usedBossAction = true;
-    }
-
-    switch (enemy.intent.type)
+    switch (intent.type)
     {
     case IntentType::Attack:
-        DealDamage(enemyIndex, playerActor, enemy.intent.value);
+    case IntentType::Pierce:
+        for (int hit = 0; hit < intent.hits && IsEnemyAlive(enemyIndex); hit++)
+        {
+            DealDamage(enemyIndex, playerActor, intent.value, intent.type == IntentType::Pierce);
+        }
+        break;
+    case IntentType::Drain:
+        HealEnemy(enemyIndex, DealDamage(enemyIndex, playerActor, intent.value));
         break;
     case IntentType::Defend:
-        GainBlock(enemyIndex, enemyIndex, enemy.intent.value);
+        GainBlock(enemyIndex, enemyIndex, intent.value);
+        break;
+    case IntentType::DefendAll:
+        for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+        {
+            if (IsEnemyAlive(i))
+            {
+                GainBlock(enemyIndex, i, intent.value);
+            }
+        }
+        break;
+    case IntentType::HealAll:
+        for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+        {
+            HealEnemy(i, intent.value);
+        }
         break;
     case IntentType::Buff:
-        ApplyStatus(enemyIndex, enemyIndex, StatusType::Strength, enemy.intent.value);
+        ApplyStatus(enemyIndex, enemyIndex, StatusType::Strength, intent.value);
         break;
     case IntentType::Debuff:
-        ApplyStatus(enemyIndex, playerActor, definition.debuff, enemy.intent.value);
+        ApplyStatus(enemyIndex, playerActor, intent.status, intent.value);
         break;
+    case IntentType::Charge:
+        break;
+    case IntentType::Summon:
+        for (int i = 0; i < intent.value; i++)
+        {
+            SummonEnemy(enemyIndex);
+        }
+        break;
+    }
+}
+
+void Battle::SummonEnemy(int summoner)
+{
+    Enemy summoned = CreateEnemy(GetEnemyDefinition(enemies[summoner].id).summon);
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    {
+        if (enemies[i].hp == 0)
+        {
+            enemies[i] = summoned;
+            AddEvent(BattleEventType::Summon, summoner, i, 0);
+            return;
+        }
+    }
+
+    if (static_cast<int>(enemies.size()) < maxEnemies)
+    {
+        enemies.push_back(summoned);
+        AddEvent(BattleEventType::Summon, summoner, static_cast<int>(enemies.size()) - 1, 0);
+    }
+}
+
+void Battle::KillSummonedEnemies(int summoner)
+{
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    {
+        if (enemies[i].hp > 0)
+        {
+            enemies[i].hp = 0;
+            AddEvent(BattleEventType::Death, summoner, i, 0);
+        }
+    }
+}
+
+int Battle::PlaceEnemy(int preferredSlot, EnemyId id)
+{
+    Enemy placed = CreateEnemy(id);
+    ChooseNextIntent(placed);
+    if (enemies[preferredSlot].hp == 0)
+    {
+        enemies[preferredSlot] = placed;
+        return preferredSlot;
+    }
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    {
+        if (enemies[i].hp == 0 && !AddsEnemies(enemies[i].id))
+        {
+            enemies[i] = placed;
+            return i;
+        }
+    }
+    if (static_cast<int>(enemies.size()) < maxEnemies)
+    {
+        enemies.push_back(placed);
+        return static_cast<int>(enemies.size()) - 1;
+    }
+    return -1;
+}
+
+void Battle::SplitEnemy(int enemyIndex)
+{
+    const EnemyDefinition &definition = GetEnemyDefinition(enemies[enemyIndex].id);
+    int count = definition.splitCount;
+    EnemyId child = definition.splitInto;
+    for (int i = 0; i < count; i++)
+    {
+        int slot = PlaceEnemy(enemyIndex, child);
+        if (slot != -1)
+        {
+            AddEvent(BattleEventType::Split, enemyIndex, slot, 0);
+        }
     }
 }
 
 void Battle::ExecuteEnemyTurn()
 {
+    std::vector<int> actors;
+    std::vector<EnemyId> actorIds;
     for (int i = 0; i < static_cast<int>(enemies.size()); i++)
     {
-        if (!IsEnemyAlive(i))
+        enemies[i].block = 0;
+        if (IsEnemyAlive(i))
+        {
+            actors.push_back(i);
+            actorIds.push_back(enemies[i].id);
+        }
+    }
+
+    for (int index = 0; index < static_cast<int>(actors.size()); index++)
+    {
+        int i = actors[index];
+        EnemyId actor = actorIds[index];
+        if (enemies[i].id != actor)
+        {
+            continue;
+        }
+        TakeDamageOverTime(i);
+        CheckResult();
+        if (result != BattleResult::InProgress)
+        {
+            return;
+        }
+        if (!IsEnemyAlive(i) || enemies[i].id != actor)
         {
             continue;
         }
@@ -285,6 +463,21 @@ void Battle::ExecuteEnemyTurn()
         {
             return;
         }
+    }
+}
+
+void Battle::TakeDamageOverTime(int actor)
+{
+    Statuses &statuses = EditStatuses(actor);
+    if (statuses.poison > 0)
+    {
+        LoseHp(actor, statuses.poison);
+        statuses.poison--;
+    }
+    if (statuses.burn > 0)
+    {
+        LoseHp(actor, statuses.burn);
+        statuses.burn /= 2;
     }
 }
 
@@ -300,20 +493,40 @@ void Battle::TickStatuses(Statuses &statuses, const Statuses &hadAtStart)
     }
 }
 
-void Battle::DealDamage(int source, int target, int amount)
+int Battle::DealDamage(int source, int target, int amount, bool pierce)
 {
     int &hp = EditHp(target);
     int hpBefore = hp;
     if (hpBefore == 0)
     {
-        return;
+        return 0;
     }
 
-    ApplyDamage(ModifyDamage(source, target, amount), hp, EditBlock(target));
+    int noBlock = 0;
+    ApplyDamage(ModifyDamage(source, target, amount), hp, pierce ? noBlock : EditBlock(target));
     AddEvent(BattleEventType::Damage, source, target, hpBefore - hp);
     if (hp == 0)
     {
         AddEvent(BattleEventType::Death, source, target, 0);
+    }
+    HurtAttacker(source, target);
+    if (target != playerActor && hp > 0 && hp < hpBefore)
+    {
+        int anger = GetEnemyDefinition(enemies[target].id).anger;
+        if (anger > 0)
+        {
+            ApplyStatus(target, target, StatusType::Strength, anger);
+        }
+    }
+    return hpBefore - hp;
+}
+
+void Battle::HurtAttacker(int attacker, int target)
+{
+    int thorns = GetStatuses(target).thorns;
+    if (thorns > 0 && attacker != target && EditHp(target) > 0)
+    {
+        LoseHp(attacker, thorns);
     }
 }
 
@@ -340,6 +553,31 @@ void Battle::LoseHp(int target, int amount)
     }
 }
 
+void Battle::HealPlayer(int amount)
+{
+    int hpBefore = player.hp;
+    if (hpBefore == 0)
+    {
+        return;
+    }
+
+    player.hp = std::min(player.hp + std::max(0, amount), player.maxHp);
+    AddEvent(BattleEventType::Heal, playerActor, playerActor, player.hp - hpBefore);
+}
+
+void Battle::HealEnemy(int enemyIndex, int amount)
+{
+    Enemy &enemy = enemies[enemyIndex];
+    int hpBefore = enemy.hp;
+    if (hpBefore == 0 || amount <= 0)
+    {
+        return;
+    }
+
+    enemy.hp = std::min(enemy.hp + amount, GetEnemyDefinition(enemy.id).maxHp);
+    AddEvent(BattleEventType::Heal, enemyIndex, enemyIndex, enemy.hp - hpBefore);
+}
+
 void Battle::ApplyStatus(int source, int target, StatusType type, int amount)
 {
     AddStatus(EditStatuses(target), type, amount);
@@ -352,6 +590,18 @@ void Battle::CheckResult()
     {
         result = BattleResult::Lost;
         return;
+    }
+
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    {
+        if (enemies[i].hp == 0 && CanSummon(enemies[i].id))
+        {
+            KillSummonedEnemies(i);
+        }
+        if (enemies[i].hp == 0 && GetEnemyDefinition(enemies[i].id).splitCount > 0)
+        {
+            SplitEnemy(i);
+        }
     }
 
     for (const Enemy &enemy : enemies)

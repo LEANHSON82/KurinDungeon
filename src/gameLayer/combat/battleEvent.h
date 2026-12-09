@@ -9,7 +9,10 @@ enum class BattleEventType
     Block,
     Status,
     HpLoss,
+    Heal,
     Death,
+    Summon,
+    Split,
 };
 
 struct BattleEvent

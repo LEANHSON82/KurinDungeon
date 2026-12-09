@@ -3,10 +3,17 @@
 
 Enemy CreateEnemy(EnemyId id)
 {
+    const EnemyDefinition &definition = GetEnemyDefinition(id);
     Enemy enemy;
     enemy.id = id;
-    enemy.hp = GetEnemyDefinition(id).maxHp;
+    enemy.hp = definition.maxHp;
+    enemy.status.thorns = definition.thorns;
     return enemy;
+}
+
+bool IsAttack(IntentType type)
+{
+    return type == IntentType::Attack || type == IntentType::Pierce || type == IntentType::Drain;
 }
 
 const char *GetIntentName(IntentType type)
@@ -15,12 +22,24 @@ const char *GetIntentName(IntentType type)
     {
     case IntentType::Attack:
         return "Attack";
+    case IntentType::Pierce:
+        return "Pierce";
+    case IntentType::Drain:
+        return "Drain";
     case IntentType::Defend:
         return "Defend";
+    case IntentType::DefendAll:
+        return "DefendAll";
+    case IntentType::HealAll:
+        return "HealAll";
     case IntentType::Buff:
         return "Buff";
     case IntentType::Debuff:
         return "Debuff";
+    case IntentType::Charge:
+        return "Charge";
+    case IntentType::Summon:
+        return "Summon";
     }
     return "Unknown";
 }

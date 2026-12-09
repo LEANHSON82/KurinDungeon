@@ -3,6 +3,7 @@
 #include <vector>
 #include "cards/deck.h"
 #include "combat/battleEvent.h"
+#include "combat/battleRule.h"
 #include "combat/enemies/enemy.h"
 #include "relics/relic.h"
 #include "run/player.h"
@@ -19,8 +20,12 @@ class Battle
 public:
     static constexpr int startingEnergy = 3;
     static constexpr int handSize = 5;
+    static constexpr int maxEnemies = 3;
 
-    Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, const std::vector<RelicId> &relicIds, std::uint32_t seed);
+    static constexpr int strongEnemyStrength = 3;
+
+    Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, const std::vector<RelicId> &relicIds, std::uint32_t seed,
+           BattleRule battleRule = BattleRule::None);
 
     bool CanPlayCard(int handIndex, int targetIndex) const;
     bool PlayCard(int handIndex, int targetIndex);
@@ -37,6 +42,8 @@ public:
     int GetEnergy() const { return energy; }
     int GetPlayerBlock() const { return playerBlock; }
     int GetTurn() const { return turn; }
+    int GetEnemySlots() const { return enemySlots; }
+    BattleRule GetRule() const { return rule; }
     BattleResult GetResult() const { return result; }
 
     std::vector<BattleEvent> TakeEvents();
@@ -47,13 +54,21 @@ private:
     void TriggerRelics(RelicTrigger trigger);
     void ExecuteEnemyTurn();
     void PerformIntent(int enemyIndex);
+    void TakeDamageOverTime(int actor);
     void TickStatuses(Statuses &statuses, const Statuses &hadAtStart);
     std::vector<int> GetTargets(const Card &card, int targetIndex) const;
     void ApplyEffectToPlayer(const Effect &effect, Target target);
     void ApplyEffectToEnemy(const Effect &effect, int enemyIndex);
-    void DealDamage(int source, int target, int amount);
+    int DealDamage(int source, int target, int amount, bool pierce = false);
+    void SummonEnemy(int summoner);
+    void KillSummonedEnemies(int summoner);
+    void SplitEnemy(int enemyIndex);
+    int PlaceEnemy(int preferredSlot, EnemyId id);
+    void HealEnemy(int enemyIndex, int amount);
+    void HurtAttacker(int attacker, int target);
     void GainBlock(int source, int target, int amount);
     void LoseHp(int target, int amount);
+    void HealPlayer(int amount);
     void ApplyStatus(int source, int target, StatusType type, int amount);
     int &EditHp(int actor);
     int &EditBlock(int actor);
@@ -70,6 +85,8 @@ private:
     int energy = 0;
     int playerBlock = 0;
     int turn = 1;
+    int enemySlots = 0;
+    BattleRule rule = BattleRule::None;
     BattleResult result = BattleResult::InProgress;
     std::vector<BattleEvent> events;
 };
