@@ -1,0 +1,707 @@
+#include "testing.h"
+#include "testHelpers.h"
+#include "cards/cardDatabase.h"
+#include "combat/enemies/enemyAi.h"
+#include "combat/enemies/enemyDatabase.h"
+
+static int GetEnemyMaxHp(EnemyId id)
+{
+    return GetEnemyDefinition(id).maxHp;
+}
+
+TEST(BattleStartsWithFiveCardsAndThreeEnergy)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    CHECK_EQUAL(battle.GetDeck().GetHand().size(), 5u);
+    CHECK_EQUAL(battle.GetEnergy(), 3);
+    CHECK_EQUAL(battle.GetTurn(), 1);
+    CHECK(battle.GetResult() == BattleResult::InProgress);
+}
+
+TEST(StrikeCostsEnergyAndDealsDamage)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    CHECK(battle.PlayCard(0, 0));
+    CHECK_EQUAL(battle.GetEnergy(), 2);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Slime) - 6);
+    CHECK_EQUAL(battle.GetDeck().GetHand().size(), 4u);
+    CHECK_EQUAL(battle.GetDeck().GetDiscardPile().size(), 1u);
+}
+
+TEST(CardCannotBePlayedWithoutEnergy)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::HeavyStrike, 10));
+    Battle battle(player, {EnemyId::Brute}, {}, 1);
+    CHECK(battle.PlayCard(0, 0));
+    CHECK(!battle.CanPlayCard(0, 0));
+    CHECK(!battle.PlayCard(0, 0));
+    CHECK_EQUAL(battle.GetEnergy(), 1);
+}
+
+TEST(AttackNeedsALivingTarget)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    CHECK(!battle.CanPlayCard(0, 5));
+    CHECK(!battle.CanPlayCard(0, -1));
+}
+
+TEST(DefendGivesBlockThatIsGoneNextTurn)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    battle.PlayCard(0, -1);
+    battle.PlayCard(0, -1);
+    CHECK_EQUAL(battle.GetPlayerBlock(), 10);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetPlayerBlock(), 0);
+    CHECK_EQUAL(player.hp, 80);
+}
+
+TEST(EnemyDealsTheDamageShownInItsIntent)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    const Intent &intent = battle.GetEnemies()[0].intent;
+    CHECK(intent.type == IntentType::Attack);
+    int shown = battle.ModifyDamage(0, playerActor, intent.value);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(player.hp, 80 - shown);
+    CHECK_EQUAL(battle.GetTurn(), 2);
+}
+
+TEST(BatHitsTwice)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Bat}, {}, 1);
+    Intent intent = battle.GetEnemies()[0].intent;
+    CHECK_EQUAL(intent.hits, 2);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(player.hp, 80 - intent.value * 2);
+}
+
+TEST(BattleIsWonWhenEveryEnemyIsDead)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Execute, 10));
+    Battle battle(player, {EnemyId::Bat}, {}, 1);
+    battle.PlayCard(0, 0);
+    CHECK(battle.GetResult() == BattleResult::Won);
+    CHECK(!battle.CanPlayCard(0, 0));
+}
+
+TEST(BattleIsLostWhenPlayerHpReachesZero)
+{
+    PlayerState player = MakePlayer(3, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(player.hp, 0);
+    CHECK(battle.GetResult() == BattleResult::Lost);
+}
+
+TEST(CleaveHitsEveryEnemy)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Cleave, 10));
+    Battle battle(player, {EnemyId::Slime, EnemyId::Slime}, {}, 1);
+    battle.PlayCard(0, -1);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Slime) - 8);
+    CHECK_EQUAL(battle.GetEnemies()[1].hp, GetEnemyMaxHp(EnemyId::Slime) - 8);
+}
+
+TEST(VulnerableEnemyTakesMoreDamage)
+{
+    PlayerState player = MakePlayer(80, {CardId::PiercingArrow, CardId::PiercingArrow, CardId::PiercingArrow, CardId::PiercingArrow, CardId::PiercingArrow});
+    Battle battle(player, {EnemyId::Brute}, {}, 1);
+    battle.PlayCard(0, 0);
+    CHECK_EQUAL(battle.GetEnemies()[0].status.vulnerable, 1);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Brute) - 4);
+    battle.PlayCard(0, 0);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Brute) - 4 - 6);
+}
+
+TEST(WeakEnemyDealsLessDamage)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::WarningShot, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    int normal = battle.GetEnemies()[0].intent.value;
+    battle.PlayCard(0, 0);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(player.hp, 80 - normal * 3 / 4);
+    CHECK_EQUAL(battle.GetEnemies()[0].status.weak, 1);
+}
+
+TEST(StrengthAddsToEveryHitOfTripleThrust)
+{
+    PlayerState player = MakePlayer(80, {CardId::BattleCry, CardId::TripleShot, CardId::TripleShot, CardId::TripleShot, CardId::TripleShot});
+    Battle battle(player, {EnemyId::Brute}, {}, 1);
+    const std::vector<DeckCard> &hand = battle.GetDeck().GetHand();
+    for (int i = 0; i < static_cast<int>(hand.size()); i++)
+    {
+        if (hand[i].id == CardId::BattleCry)
+        {
+            battle.PlayCard(i, -1);
+            break;
+        }
+    }
+    CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 2);
+    battle.PlayCard(0, 0);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Brute) - 21);
+}
+
+TEST(PowerCardIsExhaustedAfterPlay)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Focus, 5));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    battle.PlayCard(0, -1);
+    CHECK_EQUAL(battle.GetDeck().GetExhaustPile().size(), 1u);
+    CHECK_EQUAL(battle.GetDeck().GetDiscardPile().size(), 0u);
+}
+
+TEST(HealNeverGoesAboveMaxHp)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::SecondWind, 5));
+    player.hp = 70;
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    battle.PlayCard(0, -1);
+    CHECK_EQUAL(player.hp, 77);
+    battle.PlayCard(0, -1);
+    CHECK_EQUAL(player.hp, 80);
+}
+
+TEST(DrawAndEnergyCardsWork)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Adrenaline, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    battle.PlayCard(0, -1);
+    CHECK_EQUAL(battle.GetEnergy(), 4);
+    CHECK_EQUAL(battle.GetDeck().GetHand().size(), 6u);
+}
+
+TEST(OakShieldGivesBlockAtBattleStart)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Slime}, {RelicId::OakShield}, 1);
+    CHECK_EQUAL(battle.GetPlayerBlock(), 8);
+}
+
+TEST(WolfFangWeakensEveryEnemyAtBattleStart)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Bat, EnemyId::Bat}, {RelicId::WolfFang}, 1);
+    CHECK_EQUAL(battle.GetEnemies()[0].status.weak, 1);
+    CHECK_EQUAL(battle.GetEnemies()[1].status.weak, 1);
+}
+
+TEST(IronBucklerGivesBlockEveryTurn)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Brute}, {RelicId::IronBuckler}, 1);
+    CHECK_EQUAL(battle.GetPlayerBlock(), 2);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetPlayerBlock(), 2);
+}
+
+TEST(WarDrumGivesBlockForEachAttack)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Brute}, {RelicId::WarDrum}, 1);
+    battle.PlayCard(0, 0);
+    battle.PlayCard(0, 0);
+    CHECK_EQUAL(battle.GetPlayerBlock(), 2);
+}
+
+TEST(EnemyFollowsItsOwnMoveListAndRepeatsIt)
+{
+    const std::vector<Intent> &moves = GetEnemyDefinition(EnemyId::Slime).moves;
+    Enemy enemy = CreateEnemy(EnemyId::Slime);
+    for (int i = 0; i < static_cast<int>(moves.size()) * 2; i++)
+    {
+        ChooseNextIntent(enemy);
+        CHECK(enemy.intent.type == moves[i % moves.size()].type);
+        CHECK_EQUAL(enemy.intent.value, moves[i % moves.size()].value);
+    }
+}
+
+TEST(BossSwitchesToRageMovesBelowHalfHp)
+{
+    const EnemyDefinition &definition = GetEnemyDefinition(EnemyId::Werebear);
+    Enemy boss = CreateEnemy(EnemyId::Werebear);
+    ChooseNextIntent(boss);
+    CHECK(!boss.raging);
+    boss.hp = definition.maxHp / 2;
+    ChooseNextIntent(boss);
+    CHECK(boss.raging);
+    CHECK(boss.intent.type == definition.rageMoves[0].type);
+    CHECK_EQUAL(boss.intent.hits, definition.rageMoves[0].hits);
+    ChooseNextIntent(boss);
+    CHECK(boss.intent.type == definition.rageMoves[1].type);
+}
+
+TEST(ChargingEnemyWaitsThenHitsHard)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
+    Battle battle(player, {EnemyId::Axeman}, {}, 1);
+    CHECK(battle.GetEnemies()[0].intent.type == IntentType::Charge);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(player.hp, 80);
+    Intent big = battle.GetEnemies()[0].intent;
+    CHECK(big.type == IntentType::Attack);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(player.hp, 80 - big.value);
+}
+
+TEST(DrainHealsTheEnemyByTheHpYouLose)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Bat}, {}, 1);
+    battle.PlayCard(0, 0);
+    battle.EndPlayerTurn();
+    Intent drain = battle.GetEnemies()[0].intent;
+    CHECK(drain.type == IntentType::Drain);
+    int hpBefore = battle.GetEnemies()[0].hp;
+    int playerBefore = player.hp;
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(player.hp, playerBefore - drain.value);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hpBefore + drain.value);
+}
+
+TEST(DrainHealsNothingWhenFullyBlocked)
+{
+    PlayerState player = MakePlayer(80, {CardId::Strike, CardId::Strike, CardId::Strike, CardId::Strike, CardId::Strike, CardId::Bulwark, CardId::Bulwark, CardId::Bulwark, CardId::Bulwark, CardId::Bulwark});
+    Battle battle(player, {EnemyId::Bat}, {}, 1);
+    while (battle.GetEnemies()[0].intent.type != IntentType::Drain)
+    {
+        battle.EndPlayerTurn();
+    }
+    for (int i = 0; i < Battle::handSize; i++)
+    {
+        if (battle.GetDeck().GetHand()[i].id == CardId::Bulwark)
+        {
+            battle.PlayCard(i, -1);
+            break;
+        }
+    }
+    CHECK(battle.GetPlayerBlock() > 0);
+    int hpBefore = battle.GetEnemies()[0].hp;
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hpBefore);
+}
+
+TEST(GuardianGivesBlockToEveryEnemy)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Guardian, EnemyId::Slime}, {}, 1);
+    Intent intent = battle.GetEnemies()[0].intent;
+    CHECK(intent.type == IntentType::DefendAll);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetEnemies()[0].block, intent.value);
+    CHECK_EQUAL(battle.GetEnemies()[1].block, intent.value);
+}
+
+TEST(PierceIgnoresYourBlock)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Bulwark, 10));
+    Battle battle(player, {EnemyId::BlackLancer}, {}, 1);
+    Intent intent = battle.GetEnemies()[0].intent;
+    CHECK(intent.type == IntentType::Pierce);
+    battle.PlayCard(0, -1);
+    int block = battle.GetPlayerBlock();
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(player.hp, 80 - intent.value);
+    CHECK(block > 0);
+}
+
+TEST(AngryEnemyGainsStrengthForEachHitThatHurtsIt)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::DoubleShot, 10));
+    Battle battle(player, {EnemyId::Brute}, {}, 1);
+    int anger = GetEnemyDefinition(EnemyId::Brute).anger;
+    CHECK(anger > 0);
+    battle.PlayCard(0, 0);
+    CHECK_EQUAL(battle.GetEnemies()[0].status.strength, anger * 2);
+}
+
+TEST(PoisonDoesNotMakeAnEnemyAngry)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Venom, 10));
+    Battle battle(player, {EnemyId::Brute}, {}, 1);
+    battle.PlayCard(0, 0);
+    battle.EndPlayerTurn();
+    CHECK(battle.GetEnemies()[0].hp < GetEnemyMaxHp(EnemyId::Brute));
+    CHECK_EQUAL(battle.GetEnemies()[0].status.strength, 0);
+}
+
+TEST(EnemyWithThornsHurtsYouWhenYouAttackIt)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::DoubleShot, 10));
+    Battle battle(player, {EnemyId::Mercenary}, {}, 1);
+    int thorns = GetEnemyDefinition(EnemyId::Mercenary).thorns;
+    CHECK(thorns > 0);
+    battle.PlayCard(0, 0);
+    CHECK_EQUAL(player.hp, 80 - thorns * 2);
+}
+
+TEST(EnemyBurnHurtsYouAtTheStartOfYourTurn)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Bulwark, 10));
+    Battle battle(player, {EnemyId::SkeletonArcher}, {}, 1);
+    while (battle.GetEnemies()[0].intent.type != IntentType::Debuff)
+    {
+        battle.PlayCard(0, -1);
+        battle.EndPlayerTurn();
+    }
+    Intent intent = battle.GetEnemies()[0].intent;
+    CHECK(intent.status == StatusType::Burn);
+    int hpBefore = player.hp;
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(player.hp, hpBefore - intent.value);
+    CHECK_EQUAL(battle.GetStatuses(playerActor).burn, intent.value / 2);
+}
+
+TEST(NecromancerSummonsSkeletonsThatWaitOneTurn)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
+    Battle battle(player, {EnemyId::Warden}, {}, 1);
+    CHECK_EQUAL(battle.GetEnemySlots(), Battle::maxEnemies);
+    CHECK(battle.GetEnemies()[0].intent.type == IntentType::Summon);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(static_cast<int>(battle.GetEnemies().size()), 2);
+    CHECK(battle.GetEnemies()[1].id == EnemyId::Skeleton);
+    CHECK(battle.IsEnemyAlive(1));
+    CHECK_EQUAL(player.hp, 80);
+}
+
+TEST(SummonNeverGoesPastThreeEnemiesAndReusesDeadSlots)
+{
+    PlayerState player = MakePlayer(500, Copies(CardId::Execute, 10));
+    Battle battle(player, {EnemyId::Warden}, {}, 1);
+    battle.EndPlayerTurn();
+    for (int i = 0; i < 10 && battle.IsEnemyAlive(1); i++)
+    {
+        battle.PlayCard(0, 1);
+        battle.EndPlayerTurn();
+        CHECK(static_cast<int>(battle.GetEnemies().size()) <= Battle::maxEnemies);
+    }
+    CHECK(!battle.IsEnemyAlive(1));
+    for (int i = 0; i < 40 && battle.GetResult() == BattleResult::InProgress; i++)
+    {
+        battle.EndPlayerTurn();
+        CHECK(static_cast<int>(battle.GetEnemies().size()) <= Battle::maxEnemies);
+    }
+}
+
+TEST(SkeletonsFallWhenTheNecromancerDies)
+{
+    PlayerState player = MakePlayer(500, Copies(CardId::Execute, 10));
+    Battle battle(player, {EnemyId::Warden}, {}, 1);
+    battle.EndPlayerTurn();
+    for (int i = 0; i < 60 && battle.IsEnemyAlive(0); i++)
+    {
+        while (battle.IsEnemyAlive(0) && battle.PlayCard(0, 0))
+        {
+        }
+        if (battle.IsEnemyAlive(0))
+        {
+            battle.EndPlayerTurn();
+        }
+    }
+    CHECK(!battle.IsEnemyAlive(0));
+    CHECK(battle.GetEnemies().size() > 1);
+    CHECK(battle.GetResult() == BattleResult::Won);
+}
+
+TEST(FortressKeepsBlockBetweenTurns)
+{
+    PlayerState player = MakePlayer(80, {CardId::Fortress, CardId::Bulwark, CardId::Fortress, CardId::Bulwark, CardId::Fortress, CardId::Bulwark, CardId::Fortress, CardId::Bulwark, CardId::Fortress, CardId::Bulwark});
+    Battle battle(player, {EnemyId::Axeman}, {}, 1);
+    int played = 0;
+    for (int i = Battle::handSize - 1; i >= 0 && played == 0; i--)
+    {
+        if (battle.GetDeck().GetHand()[i].id == CardId::Fortress)
+        {
+            battle.PlayCard(i, -1);
+            played++;
+        }
+    }
+    CHECK_EQUAL(battle.GetStatuses(playerActor).fortress, 1);
+    battle.EndPlayerTurn();
+    for (int i = 0; i < static_cast<int>(battle.GetDeck().GetHand().size()); i++)
+    {
+        if (battle.GetDeck().GetHand()[i].id == CardId::Bulwark)
+        {
+            battle.PlayCard(i, -1);
+            break;
+        }
+    }
+    int block = battle.GetPlayerBlock();
+    CHECK(block > 0);
+    int incoming = battle.ModifyDamage(0, playerActor, battle.GetEnemies()[0].intent.value);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetPlayerBlock(), std::max(0, block - incoming));
+}
+
+TEST(DetonateHitsForTheBurnOnTheTarget)
+{
+    PlayerState player = MakePlayer(80, {CardId::Ignite, CardId::Detonate, CardId::Ignite, CardId::Detonate, CardId::Ignite, CardId::Detonate, CardId::Ignite, CardId::Detonate, CardId::Ignite, CardId::Detonate});
+    Battle battle(player, {EnemyId::Brute}, {}, 1);
+    for (int i = 0; i < Battle::handSize; i++)
+    {
+        if (battle.GetDeck().GetHand()[i].id == CardId::Ignite)
+        {
+            battle.PlayCard(i, 0);
+            break;
+        }
+    }
+    int burn = battle.GetEnemies()[0].status.burn;
+    CHECK(burn > 0);
+    for (int i = 0; i < static_cast<int>(battle.GetDeck().GetHand().size()); i++)
+    {
+        if (battle.GetDeck().GetHand()[i].id == CardId::Detonate)
+        {
+            battle.PlayCard(i, 0);
+            break;
+        }
+    }
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Brute) - burn);
+    CHECK_EQUAL(battle.GetEnemies()[0].status.burn, burn);
+}
+
+TEST(BattleEventsDescribeWhatHappened)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    battle.TakeEvents();
+    battle.PlayCard(0, 0);
+    std::vector<BattleEvent> events = battle.TakeEvents();
+    CHECK_EQUAL(events.size(), 1u);
+    CHECK(events[0].type == BattleEventType::Damage);
+    CHECK_EQUAL(events[0].value, 6);
+    CHECK_EQUAL(battle.TakeEvents().size(), 0u);
+}
+
+static int FindInHand(const Battle &battle, CardId card)
+{
+    const std::vector<DeckCard> &hand = battle.GetDeck().GetHand();
+    for (int i = 0; i < static_cast<int>(hand.size()); i++)
+    {
+        if (hand[i].id == card)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+TEST(PoisonHurtsOnTheEnemyTurnAndFadesByOne)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::PoisonArrow, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    CHECK(battle.PlayCard(0, 0));
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Slime) - 4);
+    CHECK_EQUAL(battle.GetEnemies()[0].status.poison, 3);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Slime) - 7);
+    CHECK_EQUAL(battle.GetEnemies()[0].status.poison, 2);
+}
+
+TEST(BurnHurtsAndIsThenHalved)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Ignite, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    CHECK(battle.PlayCard(0, 0));
+    CHECK(battle.PlayCard(0, 0));
+    CHECK_EQUAL(battle.GetEnemies()[0].status.burn, 14);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Slime) - 14);
+    CHECK_EQUAL(battle.GetEnemies()[0].status.burn, 7);
+}
+
+TEST(EnemyKilledByPoisonDoesNotAttack)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Venom, 10));
+    Battle battle(player, {EnemyId::Bat}, {}, 1);
+    CHECK(battle.PlayCard(0, 0));
+    CHECK(battle.PlayCard(0, 0));
+    CHECK(battle.PlayCard(0, 0));
+    battle.EndPlayerTurn();
+    CHECK(battle.GetResult() == BattleResult::InProgress);
+    int hpBefore = player.hp;
+    battle.EndPlayerTurn();
+    CHECK(battle.GetResult() == BattleResult::Won);
+    CHECK_EQUAL(player.hp, hpBefore);
+}
+
+TEST(ThornsHurtTheAttacker)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::SpikedArmor, 10));
+    Battle battle(player, {EnemyId::Bat}, {}, 1);
+    CHECK(battle.PlayCard(0, -1));
+    CHECK_EQUAL(battle.GetStatuses(playerActor).thorns, 3);
+    int hits = battle.GetEnemies()[0].intent.hits;
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Bat) - 3 * hits);
+}
+
+TEST(ShieldCardsHitForTheBlockYouHave)
+{
+    PlayerState bashPlayer = MakePlayer(80, Copies(CardId::ShieldBash, 10));
+    Battle bash(bashPlayer, {EnemyId::Slime}, {}, 1);
+    CHECK(bash.PlayCard(0, 0));
+    CHECK_EQUAL(bash.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Slime));
+
+    PlayerState chargePlayer = MakePlayer(80, Copies(CardId::ShieldCharge, 10));
+    Battle charge(chargePlayer, {EnemyId::Slime}, {}, 1);
+    CHECK(charge.PlayCard(0, 0));
+    CHECK_EQUAL(charge.GetPlayerBlock(), 8);
+    CHECK_EQUAL(charge.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Slime) - 8);
+}
+
+TEST(DeadlyPoisonDoublesPoison)
+{
+    std::vector<CardId> deck = Copies(CardId::PoisonArrow, 5);
+    std::vector<CardId> more = Copies(CardId::DeadlyPoison, 5);
+    deck.insert(deck.end(), more.begin(), more.end());
+    PlayerState player = MakePlayer(80, deck);
+    Battle battle(player, {EnemyId::Guardian}, {}, 3);
+    int arrow = FindInHand(battle, CardId::PoisonArrow);
+    CHECK(arrow != -1);
+    CHECK(battle.PlayCard(arrow, 0));
+    int doubler = FindInHand(battle, CardId::DeadlyPoison);
+    CHECK(doubler != -1);
+    CHECK(battle.PlayCard(doubler, 0));
+    CHECK_EQUAL(battle.GetEnemies()[0].status.poison, 6);
+}
+
+TEST(SlimeSplitsIntoTwoSmallSlimesWhenItDies)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::RecklessBlow, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    CHECK_EQUAL(battle.GetEnemySlots(), Battle::maxEnemies);
+    battle.PlayCard(0, 0);
+    battle.PlayCard(0, 0);
+    battle.PlayCard(0, 0);
+    CHECK(battle.GetResult() == BattleResult::InProgress);
+    CHECK_EQUAL(static_cast<int>(battle.GetEnemies().size()), 2);
+    if (battle.GetEnemies().size() < 2)
+    {
+        return;
+    }
+    CHECK(battle.GetEnemies()[0].id == EnemyId::SmallSlime);
+    CHECK(battle.GetEnemies()[1].id == EnemyId::SmallSlime);
+    CHECK(battle.IsEnemyAlive(0) && battle.IsEnemyAlive(1));
+}
+
+TEST(SmallSlimesDoNotSplitAgain)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Sweep, 10));
+    Battle battle(player, {EnemyId::SmallSlime, EnemyId::SmallSlime}, {}, 1);
+    battle.PlayCard(0, -1);
+    CHECK(battle.GetResult() == BattleResult::Won);
+}
+
+TEST(SplitChildrenDoNotActOnTheTurnTheyAppear)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Venom, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    battle.PlayCard(0, 0);
+    battle.PlayCard(0, 0);
+    battle.PlayCard(0, 0);
+    while (battle.GetEnemies()[0].id == EnemyId::Slime && battle.GetResult() == BattleResult::InProgress)
+    {
+        int hpBefore = player.hp;
+        battle.EndPlayerTurn();
+        if (battle.GetEnemies()[0].id == EnemyId::SmallSlime)
+        {
+            CHECK_EQUAL(player.hp, hpBefore - battle.GetStatuses(playerActor).poison);
+        }
+    }
+    CHECK(battle.GetEnemies()[0].id == EnemyId::SmallSlime);
+}
+
+TEST(GuardianHealsEveryEnemy)
+{
+    PlayerState player = MakePlayer(200, Copies(CardId::Cleave, 10));
+    Battle battle(player, {EnemyId::Guardian, EnemyId::Skeleton}, {}, 1);
+    while (battle.GetEnemies()[0].intent.type != IntentType::HealAll)
+    {
+        battle.EndPlayerTurn();
+    }
+    battle.PlayCard(0, -1);
+    int guardian = battle.GetEnemies()[0].hp;
+    int skeleton = battle.GetEnemies()[1].hp;
+    int heal = battle.GetEnemies()[0].intent.value;
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, std::min(guardian + heal, GetEnemyMaxHp(EnemyId::Guardian)));
+    CHECK(battle.GetEnemies()[1].hp > skeleton);
+}
+
+TEST(XCostCardRepeatsOnceForEachEnergy)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::GroundSlam, 10));
+    Battle battle(player, {EnemyId::Brute}, {}, 1);
+    CHECK(battle.PlayCard(0, -1));
+    CHECK_EQUAL(battle.GetEnergy(), 0);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Brute) - 5 * Battle::startingEnergy);
+    CHECK(battle.CanPlayCard(0, -1));
+}
+
+TEST(RefillQuiverAddsQuickShotsToTheHand)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::RefillQuiver, 10));
+    Battle battle(player, {EnemyId::Brute}, {}, 1);
+    battle.PlayCard(0, -1);
+    const std::vector<DeckCard> &hand = battle.GetDeck().GetHand();
+    CHECK_EQUAL(static_cast<int>(hand.size()), Battle::handSize - 1 + 2);
+    CHECK(hand.back().id == CardId::QuickShot);
+}
+
+TEST(UpgradedCardIsStronger)
+{
+    const Card &strike = GetCard(DeckCard{CardId::Strike, true});
+    CHECK(strike.upgraded);
+    CHECK_EQUAL(strike.effects[0].value, GetCard(CardId::Strike).effects[0].value + 3);
+    CHECK(GetCardName(strike) == "Strike+");
+    CHECK_EQUAL(GetCard(DeckCard{CardId::ShieldBash, true}).cost, 0);
+    CHECK_EQUAL(GetCard(DeckCard{CardId::Fortress, true}).cost, GetCard(CardId::Fortress).cost - 1);
+    CHECK_EQUAL(GetCard(DeckCard{CardId::BattlePlan, true}).effects[0].value, 3);
+}
+
+TEST(UpgradedCardsPlayWithTheirNewValues)
+{
+    PlayerState player = MakePlayer(80, {});
+    for (int i = 0; i < 10; i++)
+    {
+        player.masterDeck.push_back({CardId::Strike, true});
+    }
+    Battle battle(player, {EnemyId::Brute}, {}, 1);
+    battle.PlayCard(0, 0);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Brute) - 9);
+}
+
+TEST(ArenaNoSkillsRuleBlocksSkillCards)
+{
+    PlayerState defender = MakePlayer(80, Copies(CardId::Defend, 10));
+    Battle skills(defender, {EnemyId::Brute}, {}, 1, BattleRule::NoSkills);
+    CHECK(!skills.CanPlayCard(0, 0));
+    CHECK(!skills.PlayCard(0, 0));
+    CHECK_EQUAL(skills.GetEnergy(), 3);
+
+    PlayerState attacker = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle attacks(attacker, {EnemyId::Brute}, {}, 1, BattleRule::NoSkills);
+    CHECK(attacks.PlayCard(0, 0));
+
+    Battle normal(defender, {EnemyId::Brute}, {}, 1);
+    CHECK(normal.PlayCard(0, 0));
+}
+
+TEST(ArenaStrongEnemiesRuleGivesEveryEnemyStrength)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Bat, EnemyId::Bat}, {}, 1, BattleRule::StrongEnemies);
+    CHECK_EQUAL(battle.GetEnemies()[0].status.strength, Battle::strongEnemyStrength);
+    CHECK_EQUAL(battle.GetEnemies()[1].status.strength, Battle::strongEnemyStrength);
+
+    Battle normal(player, {EnemyId::Bat}, {}, 1);
+    CHECK_EQUAL(normal.GetEnemies()[0].status.strength, 0);
+}

@@ -1,0 +1,85 @@
+#include <cstring>
+#include <string>
+#include "testing.h"
+#include "cards/cardDatabase.h"
+#include "characters/characterDatabase.h"
+#include "combat/enemies/enemyDatabase.h"
+#include "combat/status.h"
+#include "events/eventDatabase.h"
+#include "language/language.h"
+#include "relics/relicDatabase.h"
+
+static bool HasVietnamese(const char *english)
+{
+    SetLanguage(Language::Vietnamese);
+    bool translated = std::strcmp(Tr(english), english) != 0;
+    SetLanguage(Language::English);
+    return translated;
+}
+
+TEST(EnglishTextStaysTheSame)
+{
+    CHECK(std::string(Tr("Strike")) == "Strike");
+    CHECK(std::string(Tr("no such text")) == "no such text");
+}
+
+TEST(VietnameseChangesKnownTextAndKeepsUnknownText)
+{
+    SetLanguage(Language::Vietnamese);
+    std::string settings = Tr("Settings");
+    std::string unknown = Tr("no such text");
+    SetLanguage(Language::English);
+    CHECK(settings != "Settings");
+    CHECK(unknown == "no such text");
+}
+
+TEST(EveryCardRelicAndEnemyNameHasVietnamese)
+{
+    for (int i = 0; i < cardCount; i++)
+    {
+        CHECK(HasVietnamese(GetCard(static_cast<CardId>(i)).name));
+    }
+    for (int i = 0; i < relicCount; i++)
+    {
+        CHECK(HasVietnamese(GetRelic(static_cast<RelicId>(i)).name));
+    }
+    for (int i = 0; i < enemyTypeCount; i++)
+    {
+        CHECK(HasVietnamese(GetEnemyDefinition(static_cast<EnemyId>(i)).name));
+    }
+    for (int i = 0; i < characterCount; i++)
+    {
+        CHECK(HasVietnamese(GetCharacter(static_cast<CharacterId>(i)).name));
+    }
+}
+
+TEST(EveryEventAndStatusHasVietnamese)
+{
+    for (int i = 0; i < eventCount; i++)
+    {
+        const Event &event = GetEvent(static_cast<EventId>(i));
+        CHECK(HasVietnamese(event.name));
+        CHECK(HasVietnamese(event.text));
+        for (const EventChoice &choice : event.choices)
+        {
+            CHECK(HasVietnamese(choice.label));
+        }
+    }
+    for (int i = 0; i < statusCount; i++)
+    {
+        const StatusDefinition &status = GetStatusDefinition(static_cast<StatusType>(i));
+        CHECK(HasVietnamese(status.name));
+        CHECK(HasVietnamese(status.description));
+    }
+}
+
+TEST(CardDescriptionFollowsTheLanguage)
+{
+    const Card &strike = GetCard(CardId::Strike);
+    std::string english = DescribeEffects(strike);
+    SetLanguage(Language::Vietnamese);
+    std::string vietnamese = DescribeEffects(strike);
+    SetLanguage(Language::English);
+    CHECK(english != vietnamese);
+    CHECK(vietnamese.find("6") != std::string::npos);
+}
