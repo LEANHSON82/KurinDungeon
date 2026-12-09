@@ -5,13 +5,14 @@
 
 const int mapAttempts = 16;
 const int eliteFirstFloor = 3;
+const int roomKindCount = 9;
 
-DungeonMap DungeonMap::Generate(std::uint32_t seed)
+DungeonMap DungeonMap::Generate(std::uint32_t seed, int tower)
 {
     for (int attempt = 0; attempt < mapAttempts; attempt++)
     {
         std::uint32_t mapSeed = seed + static_cast<std::uint32_t>(attempt);
-        DungeonMap map = GenerateOnce(mapSeed);
+        DungeonMap map = GenerateOnce(mapSeed, tower);
         if (map.Validate())
         {
             return map;
@@ -20,10 +21,10 @@ DungeonMap DungeonMap::Generate(std::uint32_t seed)
     }
 
     TraceLog(LOG_ERROR, "Could not generate a valid map, using seed %u anyway", static_cast<unsigned>(seed));
-    return GenerateOnce(seed);
+    return GenerateOnce(seed, tower);
 }
 
-DungeonMap DungeonMap::GenerateOnce(std::uint32_t seed)
+DungeonMap DungeonMap::GenerateOnce(std::uint32_t seed, int tower)
 {
     DungeonMap map;
     std::mt19937 rng(seed);
@@ -48,8 +49,8 @@ DungeonMap DungeonMap::GenerateOnce(std::uint32_t seed)
         map.AddPath(grid, rng, column);
     }
 
-    map.AddBoss(grid);
-    map.AssignRooms(rng);
+    map.AddBoss(grid, tower);
+    map.AssignRooms(rng, tower);
     return map;
 }
 
@@ -146,7 +147,7 @@ void DungeonMap::AddPath(std::vector<std::vector<int>> &grid, std::mt19937 &rng,
     }
 }
 
-void DungeonMap::AddBoss(const std::vector<std::vector<int>> &grid)
+void DungeonMap::AddBoss(const std::vector<std::vector<int>> &grid, int tower)
 {
     int boss = AddRoom(RoomType::Boss, mapFloors, 0);
     for (int column = 0; column < mapColumns; column++)
@@ -156,7 +157,7 @@ void DungeonMap::AddBoss(const std::vector<std::vector<int>> &grid)
             AddEdge(grid[mapFloors - 1][column], boss);
         }
     }
-    rooms[boss].enemies = {bossEnemy};
+    rooms[boss].enemies = {GetTowerBoss(tower)};
 }
 
 bool DungeonMap::HasRestParent(int roomId) const
@@ -171,28 +172,67 @@ bool DungeonMap::HasRestParent(int roomId) const
     return false;
 }
 
-static std::vector<EnemyId> PickEnemyGroup(std::mt19937 &rng, int floor)
+EnemyId GetTowerBoss(int tower)
 {
-    if (floor < mapFloors / 2)
+    if (tower == 0)
     {
-        return {EnemyId::Slime};
+        return EnemyId::Warden;
     }
-    std::uniform_int_distribution<int> pickGroup(0, 1);
-    if (pickGroup(rng) == 0)
-    {
-        return {EnemyId::Slime, EnemyId::Slime};
-    }
-    return {EnemyId::Guardian};
+    return EnemyId::Werebear;
 }
 
-static std::vector<EnemyId> PickEliteGroup(std::mt19937 &rng)
+static std::vector<EnemyId> PickGroup(std::mt19937 &rng, const std::vector<std::vector<EnemyId>> &groups)
 {
-    std::uniform_int_distribution<int> pickGroup(0, 1);
-    if (pickGroup(rng) == 0)
+    std::uniform_int_distribution<int> pickGroup(0, static_cast<int>(groups.size()) - 1);
+    return groups[pickGroup(rng)];
+}
+
+static std::vector<EnemyId> PickEnemyGroup(std::mt19937 &rng, int floor, int tower)
+{
+    bool early = floor < mapFloors / 2;
+    if (tower == 0 && early)
     {
-        return {EnemyId::Brute};
+        return PickGroup(rng, {
+            {EnemyId::Slime},
+            {EnemyId::Bat, EnemyId::Bat},
+            {EnemyId::Skeleton},
+        });
     }
-    return {EnemyId::Axeman};
+    if (tower == 0)
+    {
+        return PickGroup(rng, {
+            {EnemyId::Slime, EnemyId::Slime},
+            {EnemyId::Guardian},
+            {EnemyId::Skeleton, EnemyId::Bat},
+            {EnemyId::Werewolf},
+            {EnemyId::Bat, EnemyId::Bat, EnemyId::Bat},
+        });
+    }
+    if (early)
+    {
+        return PickGroup(rng, {
+            {EnemyId::Orc},
+            {EnemyId::SkeletonArcher, EnemyId::SkeletonArcher},
+            {EnemyId::Deserter},
+            {EnemyId::ArmoredSkeleton},
+        });
+    }
+    return PickGroup(rng, {
+        {EnemyId::Orc, EnemyId::SkeletonArcher},
+        {EnemyId::Mercenary},
+        {EnemyId::ArmoredSkeleton, EnemyId::SkeletonArcher},
+        {EnemyId::Deserter, EnemyId::Orc},
+        {EnemyId::SkeletonArcher, EnemyId::SkeletonArcher, EnemyId::SkeletonArcher},
+    });
+}
+
+static std::vector<EnemyId> PickEliteGroup(std::mt19937 &rng, int tower)
+{
+    if (tower == 0)
+    {
+        return PickGroup(rng, {{EnemyId::Brute}, {EnemyId::Axeman}});
+    }
+    return PickGroup(rng, {{EnemyId::OrcRider}, {EnemyId::GreatswordSkeleton}, {EnemyId::BlackLancer}});
 }
 
 bool CanHaveRoom(RoomType type, int floor)
@@ -210,6 +250,12 @@ bool CanHaveRoom(RoomType type, int floor)
         return floor >= eliteFirstFloor && floor < mapFloors - 1;
     case RoomType::Rest:
         return floor == mapFloors - 1 || (floor >= 2 && floor < mapFloors - 2);
+    case RoomType::Forge:
+        return floor >= 2 && floor < mapFloors - 1;
+    case RoomType::Shrine:
+        return floor >= 1 && floor < mapFloors - 1;
+    case RoomType::Arena:
+        return floor >= eliteFirstFloor && floor < mapFloors - 1;
     case RoomType::Start:
         return floor == -1;
     case RoomType::Boss:
@@ -218,7 +264,12 @@ bool CanHaveRoom(RoomType type, int floor)
     return false;
 }
 
-RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId) const
+bool IsFightRoom(RoomType type)
+{
+    return type == RoomType::Combat || type == RoomType::Elite || type == RoomType::Arena || type == RoomType::Boss;
+}
+
+RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, int tower) const
 {
     const Room &room = rooms[roomId];
     if (room.floor == mapFloors - 1)
@@ -230,12 +281,17 @@ RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId) const
         return RoomType::Combat;
     }
 
-    const RoomType types[] = {RoomType::Combat, RoomType::Event, RoomType::Shop, RoomType::Elite, RoomType::Treasure, RoomType::Rest};
-    const int weights[] = {45, 20, 10, 13, 6, 12};
+    const RoomType types[roomKindCount] = {RoomType::Combat, RoomType::Event, RoomType::Shop, RoomType::Elite, RoomType::Treasure,
+                                           RoomType::Rest, RoomType::Forge, RoomType::Shrine, RoomType::Arena};
+    const int towerWeights[towerCount][roomKindCount] = {
+        {44, 18, 9, 12, 5, 11, 5, 4, 3},
+        {40, 16, 9, 12, 5, 11, 6, 5, 7},
+    };
+    const int *weights = towerWeights[tower];
     std::vector<RoomType> allowed;
     std::vector<int> allowedWeights;
     int total = 0;
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < roomKindCount; i++)
     {
         bool restAfterRest = types[i] == RoomType::Rest && HasRestParent(roomId);
         if (CanHaveRoom(types[i], room.floor) && !restAfterRest)
@@ -259,7 +315,7 @@ RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId) const
     return RoomType::Combat;
 }
 
-void DungeonMap::AssignRooms(std::mt19937 &rng)
+void DungeonMap::AssignRooms(std::mt19937 &rng, int tower)
 {
     for (int floor = 0; floor < mapFloors; floor++)
     {
@@ -271,14 +327,20 @@ void DungeonMap::AssignRooms(std::mt19937 &rng)
                 continue;
             }
 
-            room.type = RollRoomType(rng, id);
+            room.type = RollRoomType(rng, id, tower);
             if (room.type == RoomType::Combat)
             {
-                room.enemies = PickEnemyGroup(rng, floor);
+                room.enemies = PickEnemyGroup(rng, floor, tower);
             }
             else if (room.type == RoomType::Elite)
             {
-                room.enemies = PickEliteGroup(rng);
+                room.enemies = PickEliteGroup(rng, tower);
+            }
+            else if (room.type == RoomType::Arena)
+            {
+                room.enemies = PickEliteGroup(rng, tower);
+                std::uniform_int_distribution<int> pickRule(0, 1);
+                room.rule = pickRule(rng) == 0 ? BattleRule::NoSkills : BattleRule::StrongEnemies;
             }
         }
     }
@@ -390,7 +452,7 @@ bool DungeonMap::RoomRulesHold() const
         {
             return false;
         }
-        bool isFight = room.type == RoomType::Combat || room.type == RoomType::Elite || room.type == RoomType::Boss;
+        bool isFight = IsFightRoom(room.type);
         if (isFight == room.enemies.empty())
         {
             return false;

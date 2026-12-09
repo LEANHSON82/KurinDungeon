@@ -16,6 +16,10 @@ const int maxEliteGold = 35;
 const int relicPrice = 150;
 const int shopCardCount = 4;
 const int noRelicGold = 50;
+const int arenaBonusGold = 40;
+const int shrineHpCost = 10;
+const int minDeckSize = 5;
+const std::uint32_t towerSeedStep = 7919;
 
 struct ShopStock
 {
@@ -33,6 +37,7 @@ struct RunState
     std::vector<RelicId> relics;
 
     DungeonMap map;
+    int tower = 0;
     int currentRoom = 0;
 
     std::vector<CardId> rewardChoices;

@@ -2,11 +2,13 @@
 #include <cstdint>
 #include <random>
 #include <vector>
+#include "combat/battleRule.h"
 #include "combat/enemies/enemyDefinition.h"
 
 const int mapFloors = 7;
 const int mapColumns = 4;
 const int mapPaths = 3;
+const int towerCount = 2;
 
 enum class RoomType
 {
@@ -17,6 +19,9 @@ enum class RoomType
     Shop,
     Event,
     Treasure,
+    Forge,
+    Shrine,
+    Arena,
     Boss,
 };
 
@@ -27,17 +32,20 @@ struct Room
     int column = 0;
     std::vector<int> next;
     std::vector<EnemyId> enemies;
+    BattleRule rule = BattleRule::None;
     bool cleared = false;
 
     bool IsOnGrid() const { return floor >= 0 && floor < mapFloors; }
 };
 
 bool CanHaveRoom(RoomType type, int floor);
+bool IsFightRoom(RoomType type);
+EnemyId GetTowerBoss(int tower);
 
 class DungeonMap
 {
 public:
-    static DungeonMap Generate(std::uint32_t seed);
+    static DungeonMap Generate(std::uint32_t seed, int tower = 0);
 
     bool CanVisit(int fromRoom, int toRoom) const;
     void MarkCleared(int roomId);
@@ -50,16 +58,16 @@ public:
     const Room &GetRoom(int roomId) const { return rooms[roomId]; }
 
 private:
-    static DungeonMap GenerateOnce(std::uint32_t seed);
+    static DungeonMap GenerateOnce(std::uint32_t seed, int tower);
 
     int AddRoom(RoomType type, int floor, int column);
     void AddEdge(int fromRoom, int toRoom);
     int PickNextColumn(const std::vector<std::vector<int>> &grid, std::mt19937 &rng, int fromFloor, int column) const;
     void AddPath(std::vector<std::vector<int>> &grid, std::mt19937 &rng, int firstColumn);
-    void AddBoss(const std::vector<std::vector<int>> &grid);
+    void AddBoss(const std::vector<std::vector<int>> &grid, int tower);
     bool HasRestParent(int roomId) const;
-    RoomType RollRoomType(std::mt19937 &rng, int roomId) const;
-    void AssignRooms(std::mt19937 &rng);
+    RoomType RollRoomType(std::mt19937 &rng, int roomId, int tower) const;
+    void AssignRooms(std::mt19937 &rng, int tower);
 
     int FindBoss() const;
     bool EveryRoomIsLinked(int bossRoom) const;

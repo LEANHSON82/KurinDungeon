@@ -11,5 +11,5 @@ struct PlayerState
     CharacterId character = CharacterId::Knight;
     int maxHp = 0;
     int hp = 0;
-    std::vector<CardId> masterDeck;
+    std::vector<DeckCard> masterDeck;
 };

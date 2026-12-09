@@ -3,8 +3,9 @@
 #include <fstream>
 #include <string>
 #include <raylib.h>
+#include "run/runRules.h"
 
-const int saveVersion = 1;
+const int saveVersion = 6;
 
 static std::string GetSaveFolder()
 {
@@ -21,15 +22,12 @@ bool HasSave()
     return std::filesystem::exists(GetSavePath());
 }
 
-void SaveRun(const RunState &run)
+bool WriteRun(const RunState &run, const std::string &path)
 {
-    std::error_code error;
-    std::filesystem::create_directories(GetSaveFolder(), error);
-    std::ofstream file(GetSavePath());
+    std::ofstream file(path);
     if (!file)
     {
-        TraceLog(LOG_WARNING, "Cannot write save file %s", GetSavePath().c_str());
-        return;
+        return false;
     }
 
     file << "version " << saveVersion << "\n";
@@ -39,11 +37,19 @@ void SaveRun(const RunState &run)
     file << "maxHp " << run.player.maxHp << "\n";
     file << "gold " << run.gold << "\n";
     file << "room " << run.currentRoom << "\n";
+    file << "tower " << run.tower << "\n";
 
     file << "deck " << run.player.masterDeck.size();
-    for (CardId card : run.player.masterDeck)
+    for (DeckCard card : run.player.masterDeck)
     {
-        file << " " << static_cast<int>(card);
+        file << " " << static_cast<int>(card.id);
+    }
+    file << "\n";
+
+    file << "upgraded " << run.player.masterDeck.size();
+    for (DeckCard card : run.player.masterDeck)
+    {
+        file << " " << (card.upgraded ? 1 : 0);
     }
     file << "\n";
 
@@ -70,6 +76,17 @@ void SaveRun(const RunState &run)
     file << "\n";
 
     file << "rng " << run.rng << "\n";
+    return static_cast<bool>(file);
+}
+
+void SaveRun(const RunState &run)
+{
+    std::error_code error;
+    std::filesystem::create_directories(GetSaveFolder(), error);
+    if (!WriteRun(run, GetSavePath()))
+    {
+        TraceLog(LOG_WARNING, "Cannot write save file %s", GetSavePath().c_str());
+    }
 }
 
 static bool ReadValue(std::ifstream &file, const char *key, int &value)
@@ -100,7 +117,7 @@ static bool ReadList(std::ifstream &file, const char *key, int limit, std::vecto
     return true;
 }
 
-static bool ReadRun(std::ifstream &file, RunState &run)
+static bool ReadRunFields(std::ifstream &file, RunState &run)
 {
     int version = 0;
     int character = 0;
@@ -123,20 +140,24 @@ static bool ReadRun(std::ifstream &file, RunState &run)
     run.player.character = static_cast<CharacterId>(character);
     run.seed = static_cast<std::uint32_t>(seedValue);
     if (!ReadValue(file, "hp", run.player.hp) || !ReadValue(file, "maxHp", run.player.maxHp) ||
-        !ReadValue(file, "gold", run.gold) || !ReadValue(file, "room", run.currentRoom))
+        !ReadValue(file, "gold", run.gold) || !ReadValue(file, "room", run.currentRoom) ||
+        !ReadValue(file, "tower", run.tower))
     {
         return false;
     }
-    if (run.player.maxHp <= 0 || run.player.hp <= 0 || run.player.hp > run.player.maxHp || run.gold < 0)
+    if (run.player.maxHp <= 0 || run.player.hp <= 0 || run.player.hp > run.player.maxHp || run.gold < 0 ||
+        run.tower < 0 || run.tower >= towerCount)
     {
         return false;
     }
 
     std::vector<int> deck;
+    std::vector<int> upgraded;
     std::vector<int> relics;
     std::vector<int> cleared;
-    run.map = DungeonMap::Generate(run.seed);
-    if (!ReadList(file, "deck", cardCount, deck) || !ReadList(file, "relics", relicCount, relics) ||
+    run.map = GenerateTowerMap(run.seed, run.tower);
+    if (!ReadList(file, "deck", cardCount, deck) || !ReadList(file, "upgraded", 2, upgraded) ||
+        upgraded.size() != deck.size() || !ReadList(file, "relics", relicCount, relics) ||
         !ReadList(file, "cleared", run.map.GetRoomCount(), cleared))
     {
         return false;
@@ -148,9 +169,9 @@ static bool ReadRun(std::ifstream &file, RunState &run)
         return false;
     }
 
-    for (int card : deck)
+    for (int i = 0; i < static_cast<int>(deck.size()); i++)
     {
-        run.player.masterDeck.push_back(static_cast<CardId>(card));
+        run.player.masterDeck.push_back({static_cast<CardId>(deck[i]), upgraded[i] == 1});
     }
     for (int relic : relics)
     {
@@ -163,21 +184,30 @@ static bool ReadRun(std::ifstream &file, RunState &run)
     return run.map.IsValidRoom(run.currentRoom) && run.map.GetRoom(run.currentRoom).cleared;
 }
 
-bool LoadRun(RunState &run)
+bool ReadRun(RunState &run, const std::string &path)
 {
-    std::ifstream file(GetSavePath());
+    std::ifstream file(path);
     if (!file)
     {
         return false;
     }
 
     RunState loaded;
-    if (!ReadRun(file, loaded))
+    if (!ReadRunFields(file, loaded))
     {
-        TraceLog(LOG_WARNING, "Save file %s is damaged", GetSavePath().c_str());
         return false;
     }
     run = loaded;
+    return true;
+}
+
+bool LoadRun(RunState &run)
+{
+    if (!ReadRun(run, GetSavePath()))
+    {
+        TraceLog(LOG_WARNING, "Save file %s is missing or damaged", GetSavePath().c_str());
+        return false;
+    }
     TraceLog(LOG_INFO, "Run loaded, seed %u", static_cast<unsigned>(run.seed));
     return true;
 }
