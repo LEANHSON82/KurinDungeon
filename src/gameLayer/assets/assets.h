@@ -8,9 +8,18 @@
 #include "map/dungeonMap.h"
 #include "relics/relic.h"
 
-const int mainFontSize = 20;
-const int titleFontSize = 13;
+const int mainFontSize = 52;
+const int titleFontSize = 130;
 const int spriteFrameSize = 100;
+
+enum class MusicTrack
+{
+    None,
+    Menu,
+    Map,
+    Battle,
+    Boss,
+};
 
 enum class AnimationType
 {
@@ -24,8 +33,13 @@ enum class AnimationType
 struct SpriteSheet
 {
     Texture2D texture{};
-    Texture2D silhouette{};
     int frameCount = 0;
+};
+
+struct Scene
+{
+    Texture2D backdrop{};
+    Texture2D ground{};
 };
 
 struct BoxImage
@@ -51,16 +65,38 @@ struct Assets
     Font titleFont{};
     Texture2D logo{};
 
-    Texture2D dungeon{};
-    Texture2D graveyard{};
+    Scene forest;
+    Scene autumnForest;
+    Scene duskField;
+    Scene desert;
+    Scene cave;
+    Scene lagoon;
+    Scene ruinsGate;
+    Scene dungeon;
+    Scene graveyard;
 
     CharacterSprites knight;
-    CharacterSprites swordsman;
+    CharacterSprites archer;
+    CharacterSprites wizard;
+    SpriteSheet shopkeeper;
+    SpriteSheet eventNpc;
     CharacterSprites slime;
     CharacterSprites armoredOrc;
     CharacterSprites eliteOrc;
     CharacterSprites armoredAxeman;
     CharacterSprites necromancer;
+    CharacterSprites bat;
+    CharacterSprites skeleton;
+    CharacterSprites werewolf;
+    CharacterSprites orc;
+    CharacterSprites skeletonArcher;
+    CharacterSprites armoredSkeleton;
+    CharacterSprites deserter;
+    CharacterSprites mercenary;
+    CharacterSprites orcRider;
+    CharacterSprites greatswordSkeleton;
+    CharacterSprites blackLancer;
+    CharacterSprites werebear;
 
     Texture2D heartIcon{};
     Texture2D shieldIcon{};
@@ -68,7 +104,16 @@ struct Assets
     Texture2D swordIcon{};
     Texture2D weakIcon{};
     Texture2D vulnerableIcon{};
-    Texture2D digits[10]{};
+    Texture2D poisonIcon{};
+    Texture2D burnIcon{};
+    Texture2D thornsIcon{};
+    Texture2D fortressIcon{};
+    Texture2D pierceIcon{};
+    Texture2D drainIcon{};
+    Texture2D defendAllIcon{};
+    Texture2D chargeIcon{};
+    Texture2D summonIcon{};
+    Texture2D healAllIcon{};
     Texture2D cardArt[cardCount]{};
     Texture2D relicArt[relicCount]{};
     Texture2D goldIcon{};
@@ -81,32 +126,46 @@ struct Assets
     Texture2D treasureRoom{};
     Texture2D restRoom{};
     Texture2D bossRoom{};
+    Texture2D forgeRoom{};
+    Texture2D shrineRoom{};
+    Texture2D arenaRoom{};
     Texture2D mapHero{};
+    Texture2D targetArrow{};
+    Texture2D cursor{};
+    Texture2D divider{};
+    Texture2D orbEmpty{};
+    Texture2D orbHealth{};
+    Texture2D orbGold{};
+    Texture2D leftOrbFrame{};
+    Texture2D rightOrbFrame{};
 
-    BoxImage darkBox;
+    BoxImage windowBox;
+    BoxImage tooltipBox;
+    BoxImage rowBox;
+    BoxImage boardBox;
     BoxImage buttonNormal;
     BoxImage buttonHover;
     BoxImage buttonPressed;
-    BoxImage goldButtonNormal;
-    BoxImage goldButtonHover;
-    BoxImage goldButtonPressed;
+    BoxImage mainButtonNormal;
+    BoxImage mainButtonHover;
+    BoxImage mainButtonPressed;
     BoxImage healthFrame;
-    BoxImage intentBanner;
-    BoxImage victoryRibbon;
-    BoxImage defeatRibbon;
-    BoxImage mapPaper;
     Texture2D healthFill{};
-    Texture2D healthOrbFrame{};
-    Texture2D energyOrbFrame{};
-    Texture2D orbEmpty{};
-    Texture2D orbHealth{};
-    Texture2D orbEnergy{};
 
     Sound playCard{};
     Sound hit{};
     Sound block{};
     Sound victory{};
     Sound defeat{};
+    Sound click{};
+    Sound coin{};
+    Sound heal{};
+    Sound relic{};
+
+    Music menuMusic{};
+    Music mapMusic{};
+    Music battleMusic{};
+    Music bossMusic{};
 
     std::vector<Texture2D> textures;
 };
@@ -119,5 +178,11 @@ const CharacterSprites &GetEnemySprites(const Assets &assets, EnemyId id);
 const SpriteSheet &GetAnimation(const CharacterSprites &sprites, AnimationType type);
 Texture2D GetStatusIcon(const Assets &assets, StatusType type);
 Texture2D GetRoomIcon(const Assets &assets, RoomType type);
+const Scene &GetRoomScene(const Assets &assets, const Room &room, int tower);
 
 void PlayGameSound(const Sound &sound);
+void SetSoundLevel(const Assets &assets, int percent);
+void SetMusicLevel(const Assets &assets, int percent);
+void StartMusic(const Assets &assets, MusicTrack track);
+void StopMusic(const Assets &assets, MusicTrack track);
+void UpdateMusic(const Assets &assets, MusicTrack track);
