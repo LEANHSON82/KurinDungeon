@@ -12,6 +12,8 @@ enum class GameScreen
     Shop,
     Event,
     Treasure,
+    Shrine,
+    CardPick,
     Victory,
     GameOver,
 };

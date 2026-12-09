@@ -7,4 +7,4 @@
 
 ScreenAction UpdateRewardScreen(const std::vector<CardId> &choices, int &chosenIndex);
 
-void DrawRewardScreen(const std::vector<CardId> &choices, int gold, bool hasRelic, RelicId relic, const Assets &assets);
+void DrawRewardScreen(const std::vector<CardId> &choices, int gold, bool hasRelic, RelicId relic, const Scene &scene, const Assets &assets);

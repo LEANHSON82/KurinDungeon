@@ -4,17 +4,19 @@
 #include "cards/cardDatabase.h"
 #include "screen/cardView.h"
 #include "screen/relicView.h"
+#include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float rowWidth = 760.0f;
+const float rowWidth = 640.0f;
 const float rowGap = 40.0f;
 const float firstRowY = 280.0f;
-const float leftColumnX = 160.0f;
-const float rightColumnX = 1000.0f;
+const float leftColumnX = 70.0f;
+const float rightColumnX = 740.0f;
+const Vector2 shopkeeperFeet{1660.0f, 700.0f};
 const int rowsPerColumn = 3;
-const float goldY = 210.0f;
+const float goldY = 228.0f;
 const float priceInset = 90.0f;
 
 static Rectangle GetItemRect(int index)
@@ -82,7 +84,7 @@ static void DrawPrice(const ShopStock &shop, int index, int gold, Rectangle rect
     Vector2 center{rect.x + rect.width - priceInset, rect.y + rect.height / 2.0f};
     if (IsSold(shop, index))
     {
-        DrawTextOutlined(assets.font, "Sold", {center.x, center.y - bigTextNudge}, bigText, peachColor);
+        DrawTextOutlined(assets.font, "Sold", {center.x, center.y}, bigText, peachColor);
         return;
     }
     int price = GetPrice(shop, index);
@@ -95,20 +97,20 @@ static void DrawPrice(const ShopStock &shop, int index, int gold, Rectangle rect
 
 void DrawShopScreen(const ShopStock &shop, int gold, const Assets &assets)
 {
-    DrawPlainBackdrop(assets, "Shop");
+    DrawSceneBackdrop(assets, assets.desert, 90, "Shop");
+    DrawPortrait(assets.shopkeeper, GetLoopFrame(assets.shopkeeper, static_cast<float>(GetTime())), shopkeeperFeet, true);
     DrawGoldAmount(assets, TextFormat("%d", gold), {screenWidth / 2.0f, goldY});
 
     for (int i = 0; i < GetItemCount(shop); i++)
     {
         Rectangle rect = GetItemRect(i);
-        bool highlighted = IsHovered(rect) && !IsSold(shop, i) && gold >= GetPrice(shop, i);
         if (IsRelicItem(shop, i))
         {
-            DrawRelicRow(assets, shop.relic, rect, highlighted);
+            DrawRelicRow(assets, shop.relic, rect);
         }
         else
         {
-            DrawCardRow(assets, shop.cards[i], rect, highlighted);
+            DrawCardRow(assets, {shop.cards[i], false}, rect);
         }
         if (IsSold(shop, i))
         {

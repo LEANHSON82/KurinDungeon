@@ -1,4 +1,5 @@
 #include <raylib.h>
+#include "language/language.h"
 #include "restScreen.h"
 #include "gameConfig.h"
 #include "screen/ui/image.h"
@@ -12,31 +13,40 @@ const float fireScale = 12.0f;
 const float healthY = 740.0f;
 const float heartScale = 5.0f;
 
-static Rectangle GetRestButton()
+const float choiceY = 840.0f;
+const float choiceWidth = 400.0f;
+const float choiceGap = 440.0f;
+
+static Rectangle GetChoiceButton(int index)
 {
-    return CenteredRect(840.0f, 400.0f, buttonHeight);
+    float center = screenWidth / 2.0f + (index - 0.5f) * choiceGap;
+    return {center - choiceWidth / 2.0f, choiceY, choiceWidth, buttonHeight};
 }
 
 ScreenAction UpdateRestScreen()
 {
-    if (IsKeyPressed(KEY_ENTER) || IsClicked(GetRestButton()))
+    if (IsKeyPressed(KEY_ONE) || IsClicked(GetChoiceButton(0)))
     {
         return ScreenAction::RestTaken;
+    }
+    if (IsKeyPressed(KEY_TWO) || IsClicked(GetChoiceButton(1)))
+    {
+        return ScreenAction::UpgradeChosen;
     }
     return ScreenAction::None;
 }
 
 void DrawRestScreen(const PlayerState &player, const Assets &assets)
 {
-    DrawSceneBackdrop(assets, assets.graveyard, 120, "Rest");
+    DrawSceneBackdrop(assets, assets.lagoon, 90, "Rest");
 
-    DrawBottomShade(heroFeet.y);
     const SpriteSheet &idle = GetHeroSprites(assets, player.character).idle;
-    DrawPortrait(idle, GetLoopFrame(idle, static_cast<float>(GetTime())), heroFeet);
+    DrawPortrait(idle, GetLoopFrame(idle, static_cast<float>(GetTime())), heroFeet, false);
     DrawIcon(assets.restRoom, fireCenter, fireScale, WHITE);
 
     DrawIcon(assets.heartIcon, {screenWidth / 2.0f - 110.0f, healthY}, heartScale, WHITE);
-    DrawTextOutlined(assets.font, TextFormat("%d / %d", player.hp, player.maxHp), {screenWidth / 2.0f + 40.0f, healthY - bigTextNudge}, bigText, textColor);
+    DrawTextOutlined(assets.font, TextFormat("%d / %d", player.hp, player.maxHp), {screenWidth / 2.0f + 40.0f, healthY}, bigText, textColor);
 
-    DrawButton(assets, GetRestButton(), TextFormat("Heal %d HP", restHeal), true);
+    DrawButton(assets, GetChoiceButton(0), TextFormat(Tr("Heal %d HP"), restHeal), true);
+    DrawButton(assets, GetChoiceButton(1), "Upgrade a card", false);
 }

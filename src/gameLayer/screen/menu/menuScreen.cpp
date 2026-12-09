@@ -5,8 +5,11 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float firstButtonY = 640.0f;
-const float buttonGap = 110.0f;
+const float firstButtonY = 575.0f;
+const float menuLogoY = 250.0f;
+const float menuLogoWidth = 800.0f;
+const float menuLogoHeight = 400.0f;
+const float buttonGap = 92.0f;
 const float menuButtonWidth = 360.0f;
 
 static Rectangle GetMenuButton(int row)
@@ -14,32 +17,26 @@ static Rectangle GetMenuButton(int row)
     return CenteredRect(firstButtonY + row * buttonGap, menuButtonWidth, buttonHeight);
 }
 
-static Rectangle GetContinueButton()
-{
-    return GetMenuButton(0);
-}
-
-static Rectangle GetPlayButton(bool hasSave)
-{
-    return GetMenuButton(hasSave ? 1 : 0);
-}
-
-static Rectangle GetExitButton(bool hasSave)
-{
-    return GetMenuButton(hasSave ? 2 : 1);
-}
-
 ScreenAction UpdateMenuScreen(bool hasSave)
 {
-    if (hasSave && (IsKeyPressed(KEY_ENTER) || IsClicked(GetContinueButton())))
+    int first = hasSave ? 1 : 0;
+    if (hasSave && (IsKeyPressed(KEY_ENTER) || IsClicked(GetMenuButton(0))))
     {
         return ScreenAction::ContinuePressed;
     }
-    if ((!hasSave && IsKeyPressed(KEY_ENTER)) || IsClicked(GetPlayButton(hasSave)))
+    if ((!hasSave && IsKeyPressed(KEY_ENTER)) || IsClicked(GetMenuButton(first)))
     {
         return ScreenAction::StartPressed;
     }
-    if (IsClicked(GetExitButton(hasSave)))
+    if (IsClicked(GetMenuButton(first + 1)))
+    {
+        return ScreenAction::HelpPressed;
+    }
+    if (IsClicked(GetMenuButton(first + 2)))
+    {
+        return ScreenAction::SettingsPressed;
+    }
+    if (IsClicked(GetMenuButton(first + 3)))
     {
         return ScreenAction::QuitPressed;
     }
@@ -48,13 +45,16 @@ ScreenAction UpdateMenuScreen(bool hasSave)
 
 void DrawMenuScreen(bool hasSave, const Assets &assets)
 {
-    DrawSceneBackdrop(assets, assets.dungeon, 120);
-    DrawHeading(assets.titleFont, "KURIN", {screenWidth / 2.0f, 320.0f}, logoText, goldColor);
-    DrawTextOutlined(assets.font, "A dungeon deckbuilder", {screenWidth / 2.0f, 500.0f}, bigText, peachColor);
+    DrawSceneBackdrop(assets, assets.forest, 110);
+    DrawLogo(assets, {screenWidth / 2.0f, menuLogoY}, menuLogoWidth, menuLogoHeight, 1.0f);
+    DrawTextOutlined(assets.font, "A dungeon deckbuilder", {screenWidth / 2.0f, 470.0f}, bigText, peachColor);
+    int first = hasSave ? 1 : 0;
     if (hasSave)
     {
-        DrawButton(assets, GetContinueButton(), "Continue", true);
+        DrawButton(assets, GetMenuButton(0), "Continue", true);
     }
-    DrawButton(assets, GetPlayButton(hasSave), hasSave ? "New game" : "Play", !hasSave);
-    DrawButton(assets, GetExitButton(hasSave), "Exit", false);
+    DrawButton(assets, GetMenuButton(first), hasSave ? "New game" : "Play", !hasSave);
+    DrawButton(assets, GetMenuButton(first + 1), "How to play", false);
+    DrawButton(assets, GetMenuButton(first + 2), "Settings", false);
+    DrawButton(assets, GetMenuButton(first + 3), "Exit", false);
 }

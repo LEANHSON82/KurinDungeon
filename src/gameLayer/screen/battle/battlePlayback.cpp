@@ -1,6 +1,7 @@
 #include <algorithm>
 #include "battlePlayback.h"
 #include "battleLayout.h"
+#include "language/language.h"
 #include "screen/ui/style.h"
 
 const float frameTime = 0.1f;
@@ -44,8 +45,17 @@ static void AdvanceActor(ActorView &actor, const CharacterSprites &sprites, floa
 
 static void AddText(BattleScreenState &state, const Battle &battle, int actor, const char *text, Color color)
 {
-    Vector2 feet = GetActorFeet(actor, static_cast<int>(battle.GetEnemies().size()));
+    Vector2 feet = GetActorFeet(actor, battle.GetEnemySlots());
     state.texts.push_back({text, {feet.x, feet.y - textHeight}, color, 0.0f});
+}
+
+static void ShowNewEnemy(BattleScreenState &state, int enemyIndex)
+{
+    if (enemyIndex >= static_cast<int>(state.enemies.size()))
+    {
+        state.enemies.resize(enemyIndex + 1);
+    }
+    state.enemies[enemyIndex] = ActorView{};
 }
 
 static void PlayEvent(BattleScreenState &state, const Battle &battle, const Assets &assets, const BattleEvent &event)
@@ -68,7 +78,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         break;
     case BattleEventType::Block:
         StartAnimation(GetActor(state, event.source), AnimationType::Block);
-        AddText(state, battle, event.target, TextFormat("+%d Block", event.value), tealColor);
+        AddText(state, battle, event.target, TextFormat(Tr("+%d Block"), event.value), tealColor);
         PlayGameSound(assets.block);
         break;
     case BattleEventType::HpLoss:
@@ -76,13 +86,26 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         AddText(state, battle, event.target, TextFormat("-%d", event.value), redColor);
         PlayGameSound(assets.hit);
         break;
+    case BattleEventType::Heal:
+        AddText(state, battle, event.target, TextFormat("+%d HP", event.value), tealColor);
+        PlayGameSound(assets.heal);
+        break;
     case BattleEventType::Status:
     {
         const StatusDefinition &status = GetStatusDefinition(event.status);
         StartAnimation(GetActor(state, event.source), AnimationType::Attack);
-        AddText(state, battle, event.target, TextFormat("+%d %s", event.value, status.name), status.harmful ? debuffColor : goldColor);
+        AddText(state, battle, event.target, TextFormat("+%d %s", event.value, Tr(status.name)), status.harmful ? debuffColor : goldColor);
         break;
     }
+    case BattleEventType::Summon:
+        ShowNewEnemy(state, event.target);
+        StartAnimation(GetActor(state, event.source), AnimationType::Attack);
+        AddText(state, battle, event.target, Tr("Summoned"), goldColor);
+        break;
+    case BattleEventType::Split:
+        ShowNewEnemy(state, event.target);
+        AddText(state, battle, event.target, Tr("Split"), goldColor);
+        break;
     case BattleEventType::Death:
         StartAnimation(GetActor(state, event.target), AnimationType::Death);
         GetActor(state, event.target).dead = true;

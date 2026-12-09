@@ -22,6 +22,7 @@ struct FloatingText
 
 struct BattleScreenState
 {
+    Scene scene;
     int selectedCard = -1;
     int target = 0;
 

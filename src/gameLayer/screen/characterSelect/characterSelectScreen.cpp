@@ -6,16 +6,17 @@
 #include "gameConfig.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
+#include "language/language.h"
 #include "relics/relicDatabase.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float panelWidth = 760.0f;
-const float panelHeight = 560.0f;
-const float panelGap = 60.0f;
-const float panelY = 230.0f;
+const float panelWidth = 590.0f;
+const float panelHeight = 610.0f;
+const float panelGap = 36.0f;
+const float panelY = 210.0f;
 
 static Rectangle GetPanel(int index)
 {
@@ -25,7 +26,7 @@ static Rectangle GetPanel(int index)
 
 static Rectangle GetConfirmButton()
 {
-    return CenteredRect(870.0f, 360.0f, buttonHeight);
+    return CenteredRect(880.0f, 360.0f, buttonHeight);
 }
 
 static std::string DescribeDeck(const CharacterDefinition &character)
@@ -42,7 +43,7 @@ static std::string DescribeDeck(const CharacterDefinition &character)
         {
             text += ", ";
         }
-        text += GetCard(id).name;
+        text += Tr(GetCard(id).name);
         shown.push_back(id);
     }
     return text;
@@ -85,22 +86,23 @@ static void DrawCharacterPanel(const Assets &assets, int index, bool selected)
         Rectangle outline{panel.x - uiScale, panel.y - uiScale, panel.width + uiScale * 2, panel.height + uiScale * 2};
         DrawRectangleRec(outline, goldColor);
     }
-    DrawPanel(assets, panel);
+    DrawBoardPanel(assets, panel);
 
     const SpriteSheet &idle = GetHeroSprites(assets, id).idle;
     float time = selected ? static_cast<float>(GetTime()) : 0.0f;
-    DrawPortrait(idle, GetLoopFrame(idle, time), {centerX, panel.y + 300.0f});
+    DrawPortrait(idle, GetLoopFrame(idle, time), {centerX, panel.y + 300.0f}, false);
 
     DrawHeading(assets.titleFont, character.name, {centerX, panel.y + 370.0f}, headingText, selected ? goldColor : textColor);
-    DrawTextCenter(assets.font, TextFormat("%d HP", character.maxHp), {centerX, panel.y + 430.0f}, smallText, textColor);
+    DrawTextCenter(assets.font, TextFormat(Tr("%d HP"), character.maxHp), {centerX, panel.y + 430.0f}, smallText, textColor);
     DrawTextCenter(assets.font, DescribeDeck(character).c_str(), {centerX, panel.y + 475.0f}, smallText, peachColor);
     const Relic &relic = GetRelic(character.starterRelic);
-    DrawTextCenter(assets.font, TextFormat("%s: %s", relic.name, DescribeRelic(relic).c_str()), {centerX, panel.y + 520.0f}, smallText, tealColor);
+    DrawTextCenter(assets.font, relic.name, {centerX, panel.y + 525.0f}, smallText, tealColor);
+    DrawTextCenter(assets.font, DescribeRelic(relic).c_str(), {centerX, panel.y + 565.0f}, smallText, tealColor);
 }
 
 void DrawCharacterSelectScreen(const CharacterSelectState &state, const Assets &assets)
 {
-    DrawSceneBackdrop(assets, assets.dungeon, 120, "Choose your hero");
+    DrawSceneBackdrop(assets, assets.lagoon, 130, "Choose your hero");
     for (int i = 0; i < characterCount; i++)
     {
         DrawCharacterPanel(assets, i, i == state.selected);

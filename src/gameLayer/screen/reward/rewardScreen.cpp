@@ -12,7 +12,6 @@
 const float rowWidth = 860.0f;
 const float rowGap = 40.0f;
 const float firstRowY = 320.0f;
-const float numberGap = 50.0f;
 const float goldY = 240.0f;
 const float lootGap = 220.0f;
 const float relicIconScale = 4.0f;
@@ -60,17 +59,14 @@ static void DrawLoot(int gold, bool hasRelic, RelicId relic, const Assets &asset
     DrawTextLeft(assets.font, GetRelic(relic).name, {relicX + 50.0f, goldY - 30.0f}, bigText, goldColor);
 }
 
-void DrawRewardScreen(const std::vector<CardId> &choices, int gold, bool hasRelic, RelicId relic, const Assets &assets)
+void DrawRewardScreen(const std::vector<CardId> &choices, int gold, bool hasRelic, RelicId relic, const Scene &scene, const Assets &assets)
 {
-    DrawSceneBackdrop(assets, assets.dungeon, 150, "Choose a card", 150.0f);
+    DrawSceneBackdrop(assets, scene, 150, "Choose a card");
     DrawLoot(gold, hasRelic, relic, assets);
 
     for (int i = 0; i < static_cast<int>(choices.size()); i++)
     {
-        Rectangle rect = GetChoiceRect(i);
-        DrawCardRow(assets, choices[i], rect, IsHovered(rect));
-        Vector2 number{rect.x - numberGap, rect.y + rect.height / 2.0f - bigTextNudge};
-        DrawTextOutlined(assets.font, TextFormat("%d", i + 1), number, bigText, peachColor);
+        DrawCardRow(assets, {choices[i], false}, GetChoiceRect(i));
     }
 
     DrawButton(assets, GetSkipButton(), "Skip", false);

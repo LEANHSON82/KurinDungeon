@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <memory>
 #include <vector>
 #include "assets/assets.h"
@@ -6,13 +7,23 @@
 #include "run/runState.h"
 #include "screen/battle/battleScreen.h"
 #include "screen/characterSelect/characterSelectScreen.h"
+#include "screen/deck/deckScreen.h"
 #include "screen/logo/logoScreen.h"
 #include "screen/screen.h"
+#include "settings/settings.h"
+
+enum class Overlay
+{
+    None,
+    Settings,
+    Help,
+    Deck,
+};
 
 class Game
 {
 public:
-    Game();
+    explicit Game(bool useFixedSeed = false, std::uint32_t seed = 0);
     ~Game();
     Game(const Game &) = delete;
     Game &operator=(const Game &) = delete;
@@ -25,25 +36,52 @@ private:
     void ChangeScreen(GameScreen nextScreen);
     void StartRun(CharacterId character);
     void ContinueRun();
-    void StartBattle(const std::vector<EnemyId> &enemyIds);
+    void StartBattle(const Room &room);
     void UpdateBattle(float deltaTime);
     void EnterRoom(int roomId);
     void OnBattleOver(BattleResult result);
-    void ApplyBattleWonRelics();
-    void GainRandomRelic();
     void TakeReward(int choiceIndex);
     void TakeRest();
-    void EnterShop();
-    void BuyShopItem(int item);
     void ChooseEventOption(int choiceIndex);
     void TakeTreasure();
+    void OpenCardPick(CardPickMode mode, GameScreen returnScreen);
+    void PickCard(int deckIndex);
+    void LeaveCardPick();
+    const char *GetCardPickTitle() const;
     void FinishRoom();
+    void DrawCursor() const;
+    bool IsInRun() const;
+    bool UpdatePause();
+    void UpdateOverlay();
+    void UpdateScreen(float deltaTime);
+    void UpdateMenu();
+    void UpdateReward();
+    void UpdateRest();
+    void UpdateCardPick();
+    void UpdateShrine();
+    void UpdateShop();
+    void DrawScreen() const;
+    void DrawCardPick() const;
+    void ApplySettings();
+    MusicTrack GetWantedMusic() const;
+    void ChangeMusic();
 
     Assets assets;
 
     GameScreen screen = GameScreen::Logo;
     bool quit = false;
+    bool paused = false;
+    Overlay overlay = Overlay::None;
+    int helpPage = 0;
+    int deckPage = 0;
+    int pickPage = 0;
+    CardPickMode pickMode = CardPickMode::Upgrade;
+    GameScreen pickReturn = GameScreen::Map;
+    Settings settings;
+    MusicTrack music = MusicTrack::None;
     bool hasSave = false;
+    bool hasFixedSeed = false;
+    std::uint32_t fixedSeed = 0;
     LogoScreenState logo;
     CharacterSelectState characterSelect;
     RunState run;

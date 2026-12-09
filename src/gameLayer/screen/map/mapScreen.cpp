@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <raylib.h>
+#include "language/language.h"
 #include "mapScreen.h"
 #include "gameConfig.h"
 #include "combat/enemies/enemyDatabase.h"
@@ -12,27 +13,30 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float roomRadius = 48.0f;
-const float floorGap = 114.0f;
-const float columnGap = 220.0f;
-const float bottomY = 1004.0f;
-const float mapCenterX = 960.0f;
+const float tileSize = 96.0f;
+const float tileLine = 6.0f;
+const float floorGap = 170.0f;
+const float columnGap = 150.0f;
+const float mapLeft = 280.0f;
+const float mapCenterY = 620.0f;
+const float pathWidth = 12.0f;
+const float pathBorder = 6.0f;
 
-const Rectangle paperRect{440.0f, 16.0f, 1040.0f, 1048.0f};
-const Rectangle legendRect{1530.0f, 120.0f, 330.0f, 840.0f};
-const Rectangle healthPanel{60.0f, 40.0f, 320.0f, 200.0f};
-const Vector2 relicBarPosition{60.0f, 270.0f};
+const Rectangle boardRect{190.0f, 290.0f, 1540.0f, 670.0f};
+const Vector2 healthOrbCenter{340.0f, 150.0f};
+const Vector2 goldOrbCenter{1580.0f, 150.0f};
+const float relicBarY = 96.0f;
+const float towerLabelY = 250.0f;
 const float roomIconScale = 4.0f;
-const float bossIconScale = 6.0f;
-const float legendRowHeight = 76.0f;
 
-const Color paperTint{242, 200, 164, 255};
-const Color backdropTop{46, 34, 60, 255};
-const Color backdropBottom{14, 10, 20, 255};
-const Color walkedColor{173, 47, 69, 255};
-const Color goldRing{226, 122, 36, 255};
-const Color clearedTint{170, 150, 150, 200};
-const Color lockedTint{120, 100, 110, 200};
+const Color mapBoardTint{124, 98, 108, 255};
+const Color walkedColor{255, 238, 131, 255};
+const Color choiceColor{245, 238, 220, 255};
+const Color lockedPathColor{92, 76, 96, 255};
+const Color reachableTint{132, 108, 116, 255};
+const Color clearedTint{150, 130, 136, 255};
+const Color lockedTint{110, 96, 110, 255};
+const Color lockedTileTint{56, 46, 52, 255};
 
 static float GetMiddleColumn(const DungeonMap &map)
 {
@@ -50,21 +54,6 @@ static float GetMiddleColumn(const DungeonMap &map)
     return (lowest + highest) / 2.0f;
 }
 
-static float GetFloorCenterX(const DungeonMap &map, const std::vector<Vector2> &positions, int floor, float fallback)
-{
-    float total = 0.0f;
-    int count = 0;
-    for (int id = 0; id < map.GetRoomCount(); id++)
-    {
-        if (map.GetRoom(id).floor == floor)
-        {
-            total += positions[id].x;
-            count++;
-        }
-    }
-    return count > 0 ? total / count : fallback;
-}
-
 static std::vector<Vector2> GetRoomPositions(const DungeonMap &map)
 {
     int count = map.GetRoomCount();
@@ -73,31 +62,27 @@ static std::vector<Vector2> GetRoomPositions(const DungeonMap &map)
     for (int id = 0; id < count; id++)
     {
         const Room &room = map.GetRoom(id);
-        float x = mapCenterX + (room.column - middleColumn) * columnGap;
-        float y = bottomY - (room.floor + 1) * floorGap;
+        float x = mapLeft + (room.floor + 1) * floorGap;
+        float y = mapCenterY;
+        if (room.IsOnGrid())
+        {
+            y += (room.column - middleColumn) * columnGap;
+        }
         positions[id] = {x, y};
     }
-
-    for (int id = 0; id < count; id++)
-    {
-        RoomType type = map.GetRoom(id).type;
-        if (type == RoomType::Start)
-        {
-            positions[id].x = GetFloorCenterX(map, positions, 0, positions[id].x);
-        }
-        if (type == RoomType::Boss)
-        {
-            positions[id].x = GetFloorCenterX(map, positions, mapFloors - 1, positions[id].x);
-        }
-    }
     return positions;
+}
+
+static Rectangle GetTile(Vector2 center, float size)
+{
+    return {center.x - size / 2.0f, center.y - size / 2.0f, size, size};
 }
 
 static int GetRoomAtMouse(const DungeonMap &map, const std::vector<Vector2> &positions)
 {
     for (int id = 0; id < map.GetRoomCount(); id++)
     {
-        if (CheckCollisionPointCircle(GetMousePosition(), positions[id], roomRadius))
+        if (IsHovered(GetTile(positions[id], tileSize)))
         {
             return id;
         }
@@ -122,11 +107,6 @@ ScreenAction UpdateMapScreen(const DungeonMap &map, int currentRoom, int &chosen
     return ScreenAction::RoomChosen;
 }
 
-static float GetRoomIconScale(RoomType type)
-{
-    return type == RoomType::Boss ? bossIconScale : roomIconScale;
-}
-
 static const char *GetRoomName(RoomType type)
 {
     switch (type)
@@ -145,6 +125,12 @@ static const char *GetRoomName(RoomType type)
         return "Unknown";
     case RoomType::Treasure:
         return "Treasure";
+    case RoomType::Forge:
+        return "Forge";
+    case RoomType::Shrine:
+        return "Shrine";
+    case RoomType::Arena:
+        return "Arena";
     case RoomType::Boss:
         return "Boss";
     }
@@ -168,7 +154,7 @@ static std::string DescribeEnemies(const std::vector<EnemyId> &enemies)
         {
             text += ", ";
         }
-        text += GetEnemyDefinition(id).name;
+        text += Tr(GetEnemyDefinition(id).name);
         if (count > 1)
         {
             text += " x" + std::to_string(count);
@@ -182,19 +168,24 @@ static std::string DescribeRoom(const Room &room)
     switch (room.type)
     {
     case RoomType::Start:
-        return "Your journey begins";
+        return Tr("Your journey begins");
     case RoomType::Combat:
     case RoomType::Elite:
+    case RoomType::Arena:
     case RoomType::Boss:
         return DescribeEnemies(room.enemies);
     case RoomType::Rest:
-        return "Heal " + std::to_string(restHeal) + " HP";
+        return TextFormat(Tr("Heal %d HP or upgrade a card"), restHeal);
+    case RoomType::Forge:
+        return Tr("Upgrade a card");
+    case RoomType::Shrine:
+        return Tr("Trade HP or a card for a relic");
     case RoomType::Shop:
-        return "Buy cards and relics";
+        return Tr("Buy cards and relics");
     case RoomType::Event:
-        return "Something strange";
+        return Tr("Something strange");
     case RoomType::Treasure:
-        return "A chest with a relic";
+        return Tr("A chest with a relic");
     }
     return "";
 }
@@ -216,88 +207,83 @@ static const char *DescribeState(const DungeonMap &map, int currentRoom, int roo
     return "Not reachable yet";
 }
 
-static void DrawPath(Vector2 from, Vector2 to, int dotSize, Color color)
+static void DrawLine(Vector2 from, Vector2 to, float width, Color color)
 {
-    const float step = 22.0f;
-    float length = std::sqrt((to.x - from.x) * (to.x - from.x) + (to.y - from.y) * (to.y - from.y));
-    int dots = static_cast<int>(length / step);
-    for (int i = 2; i < dots - 1; i++)
-    {
-        float t = static_cast<float>(i) / dots;
-        int x = static_cast<int>(from.x + (to.x - from.x) * t);
-        int y = static_cast<int>(from.y + (to.y - from.y) * t);
-        DrawRectangle(x - dotSize / 2, y - dotSize / 2, dotSize, dotSize, color);
-    }
+    float left = std::min(from.x, to.x) - width / 2.0f;
+    float top = std::min(from.y, to.y) - width / 2.0f;
+    DrawRectangleRec({left, top, std::abs(to.x - from.x) + width, std::abs(to.y - from.y) + width}, color);
 }
 
-static void DrawPaths(const DungeonMap &map, int currentRoom, const std::vector<Vector2> &positions)
+static void DrawPath(Vector2 from, Vector2 to, float width, Color color)
+{
+    float middleX = (from.x + to.x) / 2.0f;
+    DrawLine(from, {middleX, from.y}, width, color);
+    DrawLine({middleX, from.y}, {middleX, to.y}, width, color);
+    DrawLine({middleX, to.y}, to, width, color);
+}
+
+static Color GetPathColor(const DungeonMap &map, int currentRoom, int from, int to)
+{
+    if (map.GetRoom(from).cleared && map.GetRoom(to).cleared)
+    {
+        return walkedColor;
+    }
+    if (from == currentRoom && map.CanVisit(currentRoom, to))
+    {
+        return choiceColor;
+    }
+    return lockedPathColor;
+}
+
+static void DrawPaths(const DungeonMap &map, int currentRoom, const std::vector<Vector2> &positions, bool border)
 {
     for (int id = 0; id < map.GetRoomCount(); id++)
     {
-        const Room &room = map.GetRoom(id);
-        for (int next : room.next)
+        for (int next : map.GetRoom(id).next)
         {
-            bool walked = room.cleared && map.GetRoom(next).cleared;
-            bool choice = id == currentRoom && map.CanVisit(currentRoom, next);
-            if (walked)
+            if (border)
             {
-                DrawPath(positions[id], positions[next], 12, walkedColor);
-            }
-            else if (choice)
-            {
-                DrawPath(positions[id], positions[next], 10, inkColor);
+                DrawPath(positions[id], positions[next], pathWidth + pathBorder * 2, inkColor);
             }
             else
             {
-                DrawPath(positions[id], positions[next], 6, Fade(inkColor, 0.55f));
+                DrawPath(positions[id], positions[next], pathWidth, GetPathColor(map, currentRoom, id, next));
             }
         }
     }
 }
 
-static void DrawRoomIcon(const Assets &assets, RoomType type, Vector2 position, float grow, Color tint)
-{
-    DrawIcon(GetRoomIcon(assets, type), position, GetRoomIconScale(type) * grow, tint);
-}
-
-static void DrawRoomRing(Vector2 center, float innerRadius, float outerRadius, Color color)
-{
-    DrawRing(center, innerRadius, outerRadius, 0.0f, 360.0f, 32, color);
-}
-
-static void DrawRoom(const DungeonMap &map, int currentRoom, int id, Vector2 position, bool hovered, float wave, const Assets &assets)
+static void DrawRoom(const DungeonMap &map, int currentRoom, int id, Vector2 position, float wave, const Assets &assets)
 {
     const Room &room = map.GetRoom(id);
+    Texture2D icon = GetRoomIcon(assets, room.type);
     if (id == currentRoom)
     {
-        DrawRoomRing(position, roomRadius - 6.0f, roomRadius, inkColor);
+        DrawBox(assets.windowBox, GetTile(position, tileSize), panelTint);
         DrawIcon(assets.mapHero, position, roomIconScale, WHITE);
+        DrawRectangleLinesEx(GetTile(position, tileSize + tileLine * 2), tileLine, goldColor);
         return;
     }
     if (map.CanVisit(currentRoom, id))
     {
-        float glow = hovered ? 0.55f : 0.3f + 0.12f * wave;
-        float grow = hovered ? 1.3f : 1.0f + 0.08f * wave;
-        DrawCircleV(position, roomRadius + 10.0f, Fade(goldRing, glow));
-        DrawRoomRing(position, roomRadius + 4.0f, roomRadius + 10.0f, goldRing);
-        DrawRoomIcon(assets, room.type, position, grow, WHITE);
+        float grow = 1.0f + 0.06f * wave;
+        DrawBox(assets.windowBox, GetTile(position, tileSize * grow), reachableTint);
+        DrawRectangleLinesEx(GetTile(position, tileSize * grow + tileLine * 2), tileLine, peachColor);
+        DrawIcon(icon, position, roomIconScale * grow, WHITE);
         return;
     }
-    if (room.cleared)
-    {
-        DrawRoomRing(position, roomRadius - 6.0f, roomRadius, walkedColor);
-        DrawRoomIcon(assets, room.type, position, 1.0f, clearedTint);
-        return;
-    }
-    DrawRoomIcon(assets, room.type, position, 0.9f, lockedTint);
+    DrawBox(assets.windowBox, GetTile(position, tileSize), room.cleared ? panelTint : lockedTileTint);
+    DrawIcon(icon, position, roomIconScale, room.cleared ? clearedTint : lockedTint);
 }
 
 static void DrawRoomInfo(const DungeonMap &map, int currentRoom, int room, Vector2 position, const Assets &assets)
 {
-    const float width = 400.0f;
-    const float height = 180.0f;
+    const float ruleLine = 44.0f;
     const float gap = 80.0f;
     const float screenMargin = 20.0f;
+    bool hasRule = map.GetRoom(room).rule != BattleRule::None;
+    float width = hasRule ? 640.0f : 400.0f;
+    float height = hasRule ? 180.0f + ruleLine : 180.0f;
 
     float x = position.x + gap;
     if (x + width > screenWidth - screenMargin)
@@ -306,42 +292,27 @@ static void DrawRoomInfo(const DungeonMap &map, int currentRoom, int room, Vecto
     }
     float y = std::clamp(position.y - height / 2.0f, screenMargin, screenHeight - height - screenMargin);
     Rectangle box{x, y, width, height};
-    DrawPanel(assets, box);
+    DrawTooltipPanel(assets, box);
 
     float centerX = box.x + box.width / 2.0f;
     DrawTextOutlined(assets.font, GetRoomName(map.GetRoom(room).type), {centerX, box.y + 44.0f}, bigText, goldColor);
     DrawTextCenter(assets.font, DescribeRoom(map.GetRoom(room)).c_str(), {centerX, box.y + 96.0f}, smallText, textColor);
-    DrawTextCenter(assets.font, DescribeState(map, currentRoom, room), {centerX, box.y + 140.0f}, smallText, peachColor);
-}
-
-static void DrawLegendRow(const Assets &assets, Texture2D icon, const char *name, float y)
-{
-    DrawIcon(icon, {legendRect.x + 70.0f, y}, roomIconScale, WHITE);
-    DrawTextLeft(assets.font, name, {legendRect.x + 126.0f, y - 22.0f}, smallText, inkColor);
-}
-
-static void DrawLegend(const Assets &assets)
-{
-    DrawBox(assets.mapPaper, legendRect, paperTint);
-    DrawTextCenter(assets.font, "Legend", {legendRect.x + legendRect.width / 2.0f, legendRect.y + 56.0f}, bigText, inkColor);
-
-    float y = legendRect.y + 136.0f;
-    DrawLegendRow(assets, assets.mapHero, "You", y);
-    for (RoomType type : {RoomType::Combat, RoomType::Elite, RoomType::Event, RoomType::Shop, RoomType::Treasure, RoomType::Rest, RoomType::Boss, RoomType::Start})
+    float stateY = box.y + 140.0f;
+    if (hasRule)
     {
-        y += legendRowHeight;
-        DrawLegendRow(assets, GetRoomIcon(assets, type), GetRoomName(type), y);
+        DrawTextCenter(assets.font, GetBattleRuleText(map.GetRoom(room).rule), {centerX, stateY}, smallText, goldColor);
+        stateY += ruleLine;
     }
+    DrawTextCenter(assets.font, DescribeState(map, currentRoom, room), {centerX, stateY}, smallText, peachColor);
 }
 
 static void DrawRunPanel(const RunState &run, const Assets &assets)
 {
-    DrawPanel(assets, healthPanel);
-    DrawIcon(assets.heartIcon, {healthPanel.x + 66.0f, healthPanel.y + 60.0f}, iconScale, WHITE);
-    DrawTextLeft(assets.font, TextFormat("%d / %d", run.player.hp, run.player.maxHp), {healthPanel.x + 110.0f, healthPanel.y + 30.0f}, bigText, textColor);
-    DrawIcon(assets.goldIcon, {healthPanel.x + 66.0f, healthPanel.y + 140.0f}, goldIconScale, WHITE);
-    DrawTextLeft(assets.font, TextFormat("%d", run.gold), {healthPanel.x + 110.0f, healthPanel.y + 110.0f}, bigText, goldColor);
-    DrawRelicBar(assets, run.relics, relicBarPosition);
+    const PlayerState &player = run.player;
+    float healthFull = player.maxHp > 0 ? static_cast<float>(player.hp) / player.maxHp : 0.0f;
+    DrawOrb(assets, healthOrbCenter, assets.orbHealth, false, healthFull, TextFormat("%d/%d", player.hp, player.maxHp));
+    DrawOrb(assets, goldOrbCenter, assets.orbGold, true, 1.0f, TextFormat("%d", run.gold));
+    DrawRelicBar(assets, run.relics, {(screenWidth - GetRelicBarWidth(run.relics)) / 2.0f, relicBarY});
 }
 
 void DrawMapScreen(const RunState &run, const Assets &assets)
@@ -350,18 +321,18 @@ void DrawMapScreen(const RunState &run, const Assets &assets)
     int currentRoom = run.currentRoom;
     std::vector<Vector2> positions = GetRoomPositions(map);
     int pointed = GetRoomAtMouse(map, positions);
-    int hovered = map.CanVisit(currentRoom, pointed) ? pointed : -1;
     float wave = std::sin(static_cast<float>(GetTime()) * 5.0f);
 
-    DrawRectangleGradientV(0, 0, screenWidth, screenHeight, backdropTop, backdropBottom);
-    DrawBox(assets.mapPaper, paperRect, paperTint);
-    DrawPaths(map, currentRoom, positions);
+    DrawSceneBackdrop(assets, run.tower == 0 ? assets.cave : assets.dungeon, 0);
+    DrawBox(assets.boardBox, boardRect, mapBoardTint);
+    DrawPaths(map, currentRoom, positions, true);
+    DrawPaths(map, currentRoom, positions, false);
     for (int id = 0; id < map.GetRoomCount(); id++)
     {
-        DrawRoom(map, currentRoom, id, positions[id], id == hovered, wave, assets);
+        DrawRoom(map, currentRoom, id, positions[id], wave, assets);
     }
-    DrawLegend(assets);
     DrawRunPanel(run, assets);
+    DrawTextOutlined(assets.font, TextFormat(Tr("Tower %d / %d"), run.tower + 1, towerCount), {screenWidth / 2.0f, towerLabelY}, bigText, goldColor);
 
     if (pointed != -1)
     {

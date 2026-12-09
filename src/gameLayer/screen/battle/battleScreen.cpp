@@ -43,16 +43,22 @@ static void PlaySelectedCard(BattleScreenState &state, Battle &battle, const Ass
     state.selectedCard = -1;
 }
 
-static void ClickCard(BattleScreenState &state, int card)
+static void ClickCard(BattleScreenState &state, Battle &battle, const Assets &assets, int card)
 {
-    state.selectedCard = card == state.selectedCard ? -1 : card;
+    if (GetCard(battle.GetDeck().GetHand()[card]).target != Target::Self)
+    {
+        state.selectedCard = card == state.selectedCard ? -1 : card;
+        return;
+    }
+    state.selectedCard = card;
+    PlaySelectedCard(state, battle, assets, -1);
+    state.selectedCard = -1;
 }
 
 static void ClickBattlefield(BattleScreenState &state, Battle &battle, const Assets &assets)
 {
     const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
     int enemy = GetEnemyUnderMouse(battle);
-    int enemyCount = static_cast<int>(battle.GetEnemies().size());
 
     switch (card.target)
     {
@@ -69,10 +75,6 @@ static void ClickBattlefield(BattleScreenState &state, Battle &battle, const Ass
         }
         break;
     case Target::Self:
-        if (IsHovered(GetActorRect(playerActor, enemyCount)))
-        {
-            PlaySelectedCard(state, battle, assets, -1);
-        }
         break;
     }
 }
@@ -110,7 +112,7 @@ static bool UpdateKeyboard(BattleScreenState &state, Battle &battle, const Asset
     {
         if (IsKeyPressed(KEY_ONE + i))
         {
-            ClickCard(state, i);
+            ClickCard(state, battle, assets, i);
             return true;
         }
     }
@@ -131,10 +133,10 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
         return;
     }
 
-    int card = GetCardUnderMouse(battle, state.selectedCard);
+    int card = GetCardUnderMouse(battle);
     if (card != -1)
     {
-        ClickCard(state, card);
+        ClickCard(state, battle, assets, card);
     }
     else if (state.selectedCard != -1)
     {

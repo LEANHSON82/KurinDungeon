@@ -30,12 +30,12 @@ ScreenAction UpdateTreasureScreen()
 
 void DrawTreasureScreen(bool hasRelic, RelicId relic, const Assets &assets)
 {
-    DrawPlainBackdrop(assets, "Treasure");
+    DrawSceneBackdrop(assets, assets.cave, 110, "Treasure");
     DrawIcon(assets.treasureRoom, {screenWidth / 2.0f, chestY}, chestScale, WHITE);
 
     if (hasRelic)
     {
-        DrawRelicRow(assets, relic, CenteredRect(rowY, rowWidth, rowHeight), false);
+        DrawRelicRow(assets, relic, CenteredRect(rowY, rowWidth, rowHeight));
         DrawButton(assets, GetTakeButton(), "Take relic", true);
         return;
     }
