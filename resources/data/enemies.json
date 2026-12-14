@@ -1,0 +1,229 @@
+[
+  {
+    "id": "Slime",
+    "name": "Slime",
+    "maxHp": 32,
+    "splitCount": 2,
+    "splitInto": "SmallSlime",
+    "moves": [
+      { "type": "Attack", "value": 7 },
+      { "type": "Attack", "value": 7 },
+      { "type": "Debuff", "status": "Weak", "value": 1 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "Guardian",
+    "name": "Guardian",
+    "maxHp": 66,
+    "moves": [
+      { "type": "DefendAll", "value": 8 },
+      { "type": "Attack", "value": 12 },
+      { "type": "HealAll", "value": 8 },
+      { "type": "Debuff", "status": "Vulnerable", "value": 2 },
+      { "type": "Attack", "value": 12 },
+      { "type": "Buff", "value": 3 }
+    ]
+  },
+  {
+    "id": "Brute",
+    "name": "Brute",
+    "maxHp": 98,
+    "anger": 1,
+    "moves": [
+      { "type": "Attack", "value": 13 },
+      { "type": "Debuff", "status": "Weak", "value": 2 },
+      { "type": "Attack", "value": 13 },
+      { "type": "Defend", "value": 10 }
+    ]
+  },
+  {
+    "id": "Axeman",
+    "name": "Axeman",
+    "maxHp": 86,
+    "moves": [
+      { "type": "Charge" },
+      { "type": "Attack", "value": 24 },
+      { "type": "Debuff", "status": "Vulnerable", "value": 2 },
+      { "type": "Attack", "value": 13 },
+      { "type": "Buff", "value": 3 }
+    ]
+  },
+  {
+    "id": "Warden",
+    "name": "Warden",
+    "maxHp": 130,
+    "summon": "Skeleton",
+    "moves": [
+      { "type": "Summon", "value": 1 },
+      { "type": "Debuff", "status": "Weak", "value": 2 },
+      { "type": "Attack", "value": 10 },
+      { "type": "Defend", "value": 10 },
+      { "type": "Attack", "value": 12 },
+      { "type": "Buff", "value": 2 }
+    ],
+    "rageMoves": [
+      { "type": "Drain", "value": 8 },
+      { "type": "Attack", "value": 12 },
+      { "type": "Summon", "value": 1 },
+      { "type": "Drain", "value": 8 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "Bat",
+    "name": "Bat",
+    "maxHp": 22,
+    "moves": [
+      { "type": "Attack", "value": 3, "hits": 2 },
+      { "type": "Drain", "value": 5 },
+      { "type": "Buff", "value": 1 }
+    ]
+  },
+  {
+    "id": "Skeleton",
+    "name": "Skeleton",
+    "maxHp": 36,
+    "moves": [
+      { "type": "Defend", "value": 6 },
+      { "type": "Attack", "value": 10 },
+      { "type": "Attack", "value": 7 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "Werewolf",
+    "name": "Werewolf",
+    "maxHp": 74,
+    "moves": [
+      { "type": "Attack", "value": 7, "hits": 2 },
+      { "type": "Buff", "value": 2 },
+      { "type": "Attack", "value": 7, "hits": 2 },
+      { "type": "Defend", "value": 6 }
+    ],
+    "rageMoves": [
+      { "type": "Attack", "value": 6, "hits": 3 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "Orc",
+    "name": "Orc",
+    "maxHp": 52,
+    "moves": [
+      { "type": "Attack", "value": 11 },
+      { "type": "Attack", "value": 11 },
+      { "type": "Buff", "value": 3 }
+    ]
+  },
+  {
+    "id": "SkeletonArcher",
+    "name": "Skeleton Archer",
+    "maxHp": 38,
+    "moves": [
+      { "type": "Attack", "value": 5, "hits": 2 },
+      { "type": "Debuff", "status": "Burn", "value": 4 },
+      { "type": "Attack", "value": 5, "hits": 2 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "ArmoredSkeleton",
+    "name": "Armored Skeleton",
+    "maxHp": 56,
+    "moves": [
+      { "type": "Defend", "value": 14 },
+      { "type": "Attack", "value": 11 },
+      { "type": "Debuff", "status": "Weak", "value": 1 },
+      { "type": "Defend", "value": 14 },
+      { "type": "Attack", "value": 11 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "Deserter",
+    "name": "Deserter",
+    "maxHp": 58,
+    "moves": [
+      { "type": "Attack", "value": 6, "hits": 2 },
+      { "type": "Debuff", "status": "Poison", "value": 3 },
+      { "type": "Attack", "value": 6, "hits": 2 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "Mercenary",
+    "name": "Mercenary",
+    "maxHp": 68,
+    "thorns": 2,
+    "moves": [
+      { "type": "Attack", "value": 12 },
+      { "type": "Defend", "value": 9 },
+      { "type": "Attack", "value": 12 },
+      { "type": "Debuff", "status": "Vulnerable", "value": 1 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "OrcRider",
+    "name": "Orc Rider",
+    "maxHp": 110,
+    "moves": [
+      { "type": "Charge" },
+      { "type": "Attack", "value": 24 },
+      { "type": "Attack", "value": 12 },
+      { "type": "Debuff", "status": "Weak", "value": 2 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "GreatswordSkeleton",
+    "name": "Greatsword Skeleton",
+    "maxHp": 100,
+    "moves": [
+      { "type": "Attack", "value": 9 },
+      { "type": "Buff", "value": 2 },
+      { "type": "Attack", "value": 19 }
+    ]
+  },
+  {
+    "id": "BlackLancer",
+    "name": "Black Lancer",
+    "maxHp": 100,
+    "moves": [
+      { "type": "Pierce", "value": 7 },
+      { "type": "Attack", "value": 8, "hits": 2 },
+      { "type": "Debuff", "status": "Weak", "value": 2 },
+      { "type": "Pierce", "value": 7 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "Werebear",
+    "name": "Werebear",
+    "maxHp": 215,
+    "moves": [
+      { "type": "Attack", "value": 15 },
+      { "type": "Debuff", "status": "Vulnerable", "value": 2 },
+      { "type": "Attack", "value": 15 },
+      { "type": "Defend", "value": 12 },
+      { "type": "Buff", "value": 2 }
+    ],
+    "rageMoves": [
+      { "type": "Attack", "value": 6, "hits": 2 },
+      { "type": "Buff", "value": 1 },
+      { "type": "Attack", "value": 6, "hits": 3 },
+      { "type": "Defend", "value": 10 }
+    ]
+  },
+  {
+    "id": "SmallSlime",
+    "name": "Small Slime",
+    "maxHp": 10,
+    "moves": [
+      { "type": "Attack", "value": 3 },
+      { "type": "Debuff", "status": "Weak", "value": 1 },
+      { "type": "Attack", "value": 4 }
+    ]
+  }
+]

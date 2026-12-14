@@ -14,8 +14,8 @@ const float healthY = 740.0f;
 const float heartScale = 5.0f;
 
 const float choiceY = 840.0f;
-const float choiceWidth = 400.0f;
-const float choiceGap = 440.0f;
+const float choiceWidth = 440.0f;
+const float choiceGap = 480.0f;
 
 static Rectangle GetChoiceButton(int index)
 {

@@ -42,7 +42,7 @@ std::string DescribeEffect(const Effect &effect, Target target, const Statuses &
     case EffectType::DamageFromBlock:
         return std::string(Tr("Damage = your Block")) + toAll;
     case EffectType::AddCard:
-        return Format(Tr("Add %d "), effect.value) + Tr(GetCard(effect.card).name) + Tr(" to your hand");
+        return Format(Tr("Add %d "), effect.value) + Tr(GetCard(effect.card).name.c_str()) + Tr(" to your hand");
     case EffectType::DamageFromBurn:
         return Tr("Damage = its Burn");
     case EffectType::DoublePoison:
@@ -89,7 +89,7 @@ bool operator==(const DeckCard &a, const DeckCard &b)
 
 std::string GetCardName(const Card &card)
 {
-    std::string name = Tr(card.name);
+    std::string name = Tr(card.name.c_str());
     if (card.upgraded)
     {
         name += "+";

@@ -4,4 +4,5 @@
 void DrawTextLeft(const Font &font, const char *text, Vector2 topLeft, float size, Color color);
 void DrawTextCenter(const Font &font, const char *text, Vector2 center, float size, Color color);
 void DrawTextOutlined(const Font &font, const char *text, Vector2 center, float size, Color color);
+void DrawTextFit(const Font &font, const char *text, Vector2 center, float size, float maxWidth, Color color);
 void DrawHeading(const Font &titleFont, const char *text, Vector2 center, float size, Color color);

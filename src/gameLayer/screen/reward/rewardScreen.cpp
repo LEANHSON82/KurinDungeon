@@ -56,7 +56,7 @@ static void DrawLoot(int gold, bool hasRelic, RelicId relic, const Assets &asset
     DrawGoldAmount(assets, TextFormat("+%d", gold), {screenWidth / 2.0f - lootGap, goldY});
     float relicX = screenWidth / 2.0f + 40.0f;
     DrawIcon(assets.relicArt[static_cast<int>(relic)], {relicX, goldY}, relicIconScale, WHITE);
-    DrawTextLeft(assets.font, GetRelic(relic).name, {relicX + 50.0f, goldY - 30.0f}, bigText, goldColor);
+    DrawTextLeft(assets.font, GetRelic(relic).name.c_str(), {relicX + 50.0f, goldY - 30.0f}, bigText, goldColor);
 }
 
 void DrawRewardScreen(const std::vector<CardId> &choices, int gold, bool hasRelic, RelicId relic, const Scene &scene, const Assets &assets)

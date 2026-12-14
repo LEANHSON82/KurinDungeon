@@ -40,7 +40,7 @@ static void DrawRelicTooltip(const Assets &assets, RelicId id, Vector2 topLeft)
     DrawTooltipPanel(assets, box);
 
     float centerX = box.x + box.width / 2.0f;
-    DrawTextOutlined(assets.font, relic.name, {centerX, box.y + 44.0f}, bigText, goldColor);
+    DrawTextOutlined(assets.font, relic.name.c_str(), {centerX, box.y + 44.0f}, bigText, goldColor);
     DrawTextCenter(assets.font, description.c_str(), {centerX, box.y + 100.0f}, smallText, textColor);
 }
 
@@ -91,7 +91,7 @@ void DrawRelicRow(const Assets &assets, RelicId id, Rectangle rect)
     DrawIcon(assets.relicArt[static_cast<int>(id)], iconCenter, rowIconScale, WHITE);
 
     float textX = rect.x + rowPadding + iconSize + rowTextGap;
-    DrawTextLeft(assets.font, relic.name, {textX, rect.y + rowNameY}, bigText, goldColor);
+    DrawTextLeft(assets.font, relic.name.c_str(), {textX, rect.y + rowNameY}, bigText, goldColor);
     DrawTextLeft(assets.font, DescribeRelic(relic).c_str(), {textX, rect.y + rowDetailsY}, smallText, peachColor);
 }
 

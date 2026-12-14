@@ -1,13 +1,14 @@
 #include "text.h"
+#include <cmath>
 #include "language/language.h"
 #include "style.h"
 
-const float outlineRatio = 0.06f;
+const float outlineRatio = 0.05f;
 
 static void DrawCentered(const Font &font, const char *text, Vector2 center, float size, Color color)
 {
     Vector2 textSize = MeasureTextEx(font, text, size, 0.0f);
-    Vector2 topLeft{center.x - textSize.x / 2.0f, center.y - textSize.y / 2.0f};
+    Vector2 topLeft{std::floor(center.x - textSize.x / 2.0f), std::floor(center.y - textSize.y / 2.0f)};
     DrawTextEx(font, text, topLeft, size, 0.0f, color);
 }
 
@@ -36,6 +37,16 @@ void DrawTextOutlined(const Font &font, const char *english, Vector2 center, flo
         }
     }
     DrawCentered(font, text, center, size, color);
+}
+
+void DrawTextFit(const Font &font, const char *text, Vector2 center, float size, float maxWidth, Color color)
+{
+    float width = MeasureTextEx(font, Tr(text), size, 0.0f).x;
+    if (width > maxWidth)
+    {
+        size = size * maxWidth / width;
+    }
+    DrawTextOutlined(font, text, center, size, color);
 }
 
 void DrawHeading(const Font &titleFont, const char *text, Vector2 center, float size, Color color)

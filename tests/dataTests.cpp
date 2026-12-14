@@ -1,5 +1,4 @@
 #include <algorithm>
-#include <cstring>
 #include "testing.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
@@ -13,8 +12,9 @@ TEST(EveryCardHasData)
     for (int i = 0; i < cardCount; i++)
     {
         const Card &card = GetCard(static_cast<CardId>(i));
-        CHECK(std::strlen(card.name) > 0);
-        CHECK(std::strlen(card.art) > 0);
+        CHECK(card.id == static_cast<CardId>(i));
+        CHECK(!card.name.empty());
+        CHECK(!card.art.empty());
         CHECK(!card.effects.empty());
         CHECK(card.cost == costX || (card.cost >= 0 && card.cost <= 3));
         CHECK(!DescribeEffects(card).empty());
@@ -26,7 +26,7 @@ TEST(EveryEnemyHasData)
     for (int i = 0; i < enemyTypeCount; i++)
     {
         const EnemyDefinition &enemy = GetEnemyDefinition(static_cast<EnemyId>(i));
-        CHECK(std::strlen(enemy.name) > 0);
+        CHECK(!enemy.name.empty());
         CHECK(enemy.maxHp > 0);
         CHECK(!enemy.moves.empty());
         bool attacks = false;
@@ -45,14 +45,14 @@ TEST(EveryRelicAndEventHasData)
     for (int i = 0; i < relicCount; i++)
     {
         const Relic &relic = GetRelic(static_cast<RelicId>(i));
-        CHECK(std::strlen(relic.name) > 0);
+        CHECK(!relic.name.empty());
         CHECK(relic.effect.value > 0);
         CHECK(!DescribeRelic(relic).empty());
     }
     for (int i = 0; i < eventCount; i++)
     {
         const Event &event = GetEvent(static_cast<EventId>(i));
-        CHECK(std::strlen(event.name) > 0);
+        CHECK(!event.name.empty());
         CHECK(event.choices.size() >= 2);
     }
 }

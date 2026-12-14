@@ -1,0 +1,44 @@
+[
+  {
+    "tower": 1,
+    "boss": "Warden",
+    "earlyGroups": [
+      ["Slime"],
+      ["Bat", "Bat"],
+      ["Skeleton"]
+    ],
+    "lateGroups": [
+      ["Slime", "Slime"],
+      ["Guardian"],
+      ["Skeleton", "Bat"],
+      ["Werewolf"],
+      ["Bat", "Bat", "Bat"]
+    ],
+    "eliteGroups": [
+      ["Brute"],
+      ["Axeman"]
+    ]
+  },
+  {
+    "tower": 2,
+    "boss": "Werebear",
+    "earlyGroups": [
+      ["Orc"],
+      ["SkeletonArcher", "SkeletonArcher"],
+      ["Deserter"],
+      ["ArmoredSkeleton"]
+    ],
+    "lateGroups": [
+      ["Orc", "SkeletonArcher"],
+      ["Mercenary"],
+      ["ArmoredSkeleton", "SkeletonArcher"],
+      ["Deserter", "Orc"],
+      ["SkeletonArcher", "SkeletonArcher", "SkeletonArcher"]
+    ],
+    "eliteGroups": [
+      ["OrcRider"],
+      ["GreatswordSkeleton"],
+      ["BlackLancer"]
+    ]
+  }
+]

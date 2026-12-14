@@ -8,8 +8,8 @@
 #include "map/dungeonMap.h"
 #include "relics/relic.h"
 
-const int mainFontSize = 52;
-const int titleFontSize = 130;
+const int mainFontSize = 20;
+const int titleFontSize = 20;
 const int spriteFrameSize = 100;
 
 enum class MusicTrack
@@ -33,6 +33,7 @@ enum class AnimationType
 struct SpriteSheet
 {
     Texture2D texture{};
+    Texture2D shadow{};
     int frameCount = 0;
 };
 
@@ -143,6 +144,9 @@ struct Assets
     BoxImage tooltipBox;
     BoxImage rowBox;
     BoxImage boardBox;
+    BoxImage tileBox;
+    BoxImage openTileBox;
+    BoxImage ribbonBox;
     BoxImage buttonNormal;
     BoxImage buttonHover;
     BoxImage buttonPressed;
@@ -151,6 +155,17 @@ struct Assets
     BoxImage mainButtonPressed;
     BoxImage healthFrame;
     Texture2D healthFill{};
+    BoxImage selectFrame;
+    Texture2D costSlot{};
+    Texture2D costSlotLocked{};
+    Texture2D energyFull{};
+    Texture2D energyEmpty{};
+    Texture2D attackFrame{};
+    Texture2D skillFrame{};
+    Texture2D powerFrame{};
+    Texture2D redBar{};
+    Texture2D tealBar{};
+    Texture2D orangeBar{};
 
     Sound playCard{};
     Sound hit{};

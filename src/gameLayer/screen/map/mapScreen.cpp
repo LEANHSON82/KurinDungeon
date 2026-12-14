@@ -14,7 +14,6 @@
 #include "screen/ui/widget.h"
 
 const float tileSize = 96.0f;
-const float tileLine = 6.0f;
 const float floorGap = 170.0f;
 const float columnGap = 150.0f;
 const float mapLeft = 280.0f;
@@ -29,14 +28,11 @@ const float relicBarY = 96.0f;
 const float towerLabelY = 250.0f;
 const float roomIconScale = 4.0f;
 
-const Color mapBoardTint{124, 98, 108, 255};
-const Color walkedColor{255, 238, 131, 255};
-const Color choiceColor{245, 238, 220, 255};
-const Color lockedPathColor{92, 76, 96, 255};
-const Color reachableTint{132, 108, 116, 255};
+const Color pathBorderTint{60, 44, 58, 255};
+const Color lockedPathTint{130, 120, 140, 255};
 const Color clearedTint{150, 130, 136, 255};
 const Color lockedTint{110, 96, 110, 255};
-const Color lockedTileTint{56, 46, 52, 255};
+const Color lockedTileTint{150, 140, 160, 255};
 
 static float GetMiddleColumn(const DungeonMap &map)
 {
@@ -154,7 +150,7 @@ static std::string DescribeEnemies(const std::vector<EnemyId> &enemies)
         {
             text += ", ";
         }
-        text += Tr(GetEnemyDefinition(id).name);
+        text += Tr(GetEnemyDefinition(id).name.c_str());
         if (count > 1)
         {
             text += " x" + std::to_string(count);
@@ -207,35 +203,37 @@ static const char *DescribeState(const DungeonMap &map, int currentRoom, int roo
     return "Not reachable yet";
 }
 
-static void DrawLine(Vector2 from, Vector2 to, float width, Color color)
+static void DrawLine(Texture2D bar, Vector2 from, Vector2 to, float width, Color tint)
 {
     float left = std::min(from.x, to.x) - width / 2.0f;
     float top = std::min(from.y, to.y) - width / 2.0f;
-    DrawRectangleRec({left, top, std::abs(to.x - from.x) + width, std::abs(to.y - from.y) + width}, color);
+    if (from.y == to.y)
+    {
+        DrawBar(bar, {left, top, std::abs(to.x - from.x) + width, width}, tint);
+        return;
+    }
+    DrawBarDown(bar, {from.x, top}, std::abs(to.y - from.y) + width, width, tint);
 }
 
-static void DrawPath(Vector2 from, Vector2 to, float width, Color color)
+static void DrawPath(Texture2D bar, Vector2 from, Vector2 to, float width, Color tint)
 {
     float middleX = (from.x + to.x) / 2.0f;
-    DrawLine(from, {middleX, from.y}, width, color);
-    DrawLine({middleX, from.y}, {middleX, to.y}, width, color);
-    DrawLine({middleX, to.y}, to, width, color);
+    DrawLine(bar, from, {middleX, from.y}, width, tint);
+    DrawLine(bar, {middleX, from.y}, {middleX, to.y}, width, tint);
+    DrawLine(bar, {middleX, to.y}, to, width, tint);
 }
 
-static Color GetPathColor(const DungeonMap &map, int currentRoom, int from, int to)
+static bool IsWalked(const DungeonMap &map, int from, int to)
 {
-    if (map.GetRoom(from).cleared && map.GetRoom(to).cleared)
-    {
-        return walkedColor;
-    }
-    if (from == currentRoom && map.CanVisit(currentRoom, to))
-    {
-        return choiceColor;
-    }
-    return lockedPathColor;
+    return map.GetRoom(from).cleared && map.GetRoom(to).cleared;
 }
 
-static void DrawPaths(const DungeonMap &map, int currentRoom, const std::vector<Vector2> &positions, bool border)
+static bool IsChoice(const DungeonMap &map, int currentRoom, int from, int to)
+{
+    return from == currentRoom && map.CanVisit(currentRoom, to);
+}
+
+static void DrawPaths(const DungeonMap &map, int currentRoom, const std::vector<Vector2> &positions, bool border, const Assets &assets)
 {
     for (int id = 0; id < map.GetRoomCount(); id++)
     {
@@ -243,11 +241,19 @@ static void DrawPaths(const DungeonMap &map, int currentRoom, const std::vector<
         {
             if (border)
             {
-                DrawPath(positions[id], positions[next], pathWidth + pathBorder * 2, inkColor);
+                DrawPath(assets.orangeBar, positions[id], positions[next], pathWidth + pathBorder * 2, pathBorderTint);
+            }
+            else if (IsWalked(map, id, next))
+            {
+                DrawPath(assets.orangeBar, positions[id], positions[next], pathWidth, WHITE);
+            }
+            else if (IsChoice(map, currentRoom, id, next))
+            {
+                DrawPath(assets.tealBar, positions[id], positions[next], pathWidth, WHITE);
             }
             else
             {
-                DrawPath(positions[id], positions[next], pathWidth, GetPathColor(map, currentRoom, id, next));
+                DrawPath(assets.orangeBar, positions[id], positions[next], pathWidth, lockedPathTint);
             }
         }
     }
@@ -259,20 +265,20 @@ static void DrawRoom(const DungeonMap &map, int currentRoom, int id, Vector2 pos
     Texture2D icon = GetRoomIcon(assets, room.type);
     if (id == currentRoom)
     {
-        DrawBox(assets.windowBox, GetTile(position, tileSize), panelTint);
+        DrawSelection(assets, GetTile(position, tileSize));
+        DrawBox(assets.tileBox, GetTile(position, tileSize), WHITE);
         DrawIcon(assets.mapHero, position, roomIconScale, WHITE);
-        DrawRectangleLinesEx(GetTile(position, tileSize + tileLine * 2), tileLine, goldColor);
         return;
     }
     if (map.CanVisit(currentRoom, id))
     {
         float grow = 1.0f + 0.06f * wave;
-        DrawBox(assets.windowBox, GetTile(position, tileSize * grow), reachableTint);
-        DrawRectangleLinesEx(GetTile(position, tileSize * grow + tileLine * 2), tileLine, peachColor);
+        DrawSelection(assets, GetTile(position, tileSize * grow));
+        DrawBox(assets.openTileBox, GetTile(position, tileSize * grow), WHITE);
         DrawIcon(icon, position, roomIconScale * grow, WHITE);
         return;
     }
-    DrawBox(assets.windowBox, GetTile(position, tileSize), room.cleared ? panelTint : lockedTileTint);
+    DrawBox(assets.tileBox, GetTile(position, tileSize), room.cleared ? WHITE : lockedTileTint);
     DrawIcon(icon, position, roomIconScale, room.cleared ? clearedTint : lockedTint);
 }
 
@@ -324,9 +330,9 @@ void DrawMapScreen(const RunState &run, const Assets &assets)
     float wave = std::sin(static_cast<float>(GetTime()) * 5.0f);
 
     DrawSceneBackdrop(assets, run.tower == 0 ? assets.cave : assets.dungeon, 0);
-    DrawBox(assets.boardBox, boardRect, mapBoardTint);
-    DrawPaths(map, currentRoom, positions, true);
-    DrawPaths(map, currentRoom, positions, false);
+    DrawBox(assets.boardBox, boardRect, WHITE);
+    DrawPaths(map, currentRoom, positions, true, assets);
+    DrawPaths(map, currentRoom, positions, false, assets);
     for (int id = 0; id < map.GetRoomCount(); id++)
     {
         DrawRoom(map, currentRoom, id, positions[id], wave, assets);

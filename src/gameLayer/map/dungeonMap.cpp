@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <queue>
 #include <raylib.h>
+#include "towerEnemies.h"
 
 const int mapAttempts = 16;
 const int eliteFirstFloor = 3;
@@ -174,65 +175,25 @@ bool DungeonMap::HasRestParent(int roomId) const
 
 EnemyId GetTowerBoss(int tower)
 {
-    if (tower == 0)
-    {
-        return EnemyId::Warden;
-    }
-    return EnemyId::Werebear;
+    return GetTowerEnemies(tower).boss;
 }
 
-static std::vector<EnemyId> PickGroup(std::mt19937 &rng, const std::vector<std::vector<EnemyId>> &groups)
+static EnemyGroup PickGroup(std::mt19937 &rng, const std::vector<EnemyGroup> &groups)
 {
     std::uniform_int_distribution<int> pickGroup(0, static_cast<int>(groups.size()) - 1);
     return groups[pickGroup(rng)];
 }
 
-static std::vector<EnemyId> PickEnemyGroup(std::mt19937 &rng, int floor, int tower)
+static EnemyGroup PickEnemyGroup(std::mt19937 &rng, int floor, int tower)
 {
+    const TowerEnemies &enemies = GetTowerEnemies(tower);
     bool early = floor < mapFloors / 2;
-    if (tower == 0 && early)
-    {
-        return PickGroup(rng, {
-            {EnemyId::Slime},
-            {EnemyId::Bat, EnemyId::Bat},
-            {EnemyId::Skeleton},
-        });
-    }
-    if (tower == 0)
-    {
-        return PickGroup(rng, {
-            {EnemyId::Slime, EnemyId::Slime},
-            {EnemyId::Guardian},
-            {EnemyId::Skeleton, EnemyId::Bat},
-            {EnemyId::Werewolf},
-            {EnemyId::Bat, EnemyId::Bat, EnemyId::Bat},
-        });
-    }
-    if (early)
-    {
-        return PickGroup(rng, {
-            {EnemyId::Orc},
-            {EnemyId::SkeletonArcher, EnemyId::SkeletonArcher},
-            {EnemyId::Deserter},
-            {EnemyId::ArmoredSkeleton},
-        });
-    }
-    return PickGroup(rng, {
-        {EnemyId::Orc, EnemyId::SkeletonArcher},
-        {EnemyId::Mercenary},
-        {EnemyId::ArmoredSkeleton, EnemyId::SkeletonArcher},
-        {EnemyId::Deserter, EnemyId::Orc},
-        {EnemyId::SkeletonArcher, EnemyId::SkeletonArcher, EnemyId::SkeletonArcher},
-    });
+    return PickGroup(rng, early ? enemies.earlyGroups : enemies.lateGroups);
 }
 
-static std::vector<EnemyId> PickEliteGroup(std::mt19937 &rng, int tower)
+static EnemyGroup PickEliteGroup(std::mt19937 &rng, int tower)
 {
-    if (tower == 0)
-    {
-        return PickGroup(rng, {{EnemyId::Brute}, {EnemyId::Axeman}});
-    }
-    return PickGroup(rng, {{EnemyId::OrcRider}, {EnemyId::GreatswordSkeleton}, {EnemyId::BlackLancer}});
+    return PickGroup(rng, GetTowerEnemies(tower).eliteGroups);
 }
 
 bool CanHaveRoom(RoomType type, int floor)

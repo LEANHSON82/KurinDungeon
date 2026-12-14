@@ -32,6 +32,7 @@ target_include_directories(kurin PRIVATE
     src/platform
     src/gameLayer
 )
+target_include_directories(kurin SYSTEM PRIVATE thirdparty)
 target_link_libraries(kurin PRIVATE raylib)
 
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.26)

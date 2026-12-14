@@ -48,12 +48,12 @@ void DrawEventScreen(EventId id, const Assets &assets)
     float centerX = screenWidth / 2.0f;
 
     DrawSceneBackdrop(assets, assets.lagoon, 130);
-    DrawBoard(assets, board, event.name);
+    DrawBoard(assets, board, event.name.c_str());
     DrawPortrait(assets.eventNpc, GetLoopFrame(assets.eventNpc, static_cast<float>(GetTime())), {centerX, board.y + npcFeetY}, false);
-    DrawTextCenter(assets.font, event.text, {centerX, board.y + textY}, smallText, textColor);
+    DrawTextCenter(assets.font, event.text.c_str(), {centerX, board.y + textY}, smallText, textColor);
 
     for (int i = 0; i < static_cast<int>(event.choices.size()); i++)
     {
-        DrawButton(assets, GetChoiceButton(i), TextFormat("%d. %s", i + 1, Tr(event.choices[i].label)), i == 0);
+        DrawButton(assets, GetChoiceButton(i), TextFormat("%d. %s", i + 1, Tr(event.choices[i].label.c_str())), i == 0);
     }
 }

@@ -38,8 +38,9 @@ enum class RelicTrigger
 
 struct Relic
 {
-    const char *name = "";
-    const char *art = "";
+    RelicId id = RelicId::OakShield;
+    std::string name;
+    std::string art;
     RelicTrigger trigger = RelicTrigger::BattleStart;
     Target target = Target::Self;
     Effect effect;

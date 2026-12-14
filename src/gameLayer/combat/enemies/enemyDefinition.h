@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 #include <vector>
 #include "combat/status.h"
 
@@ -51,10 +52,11 @@ struct Intent
 
 struct EnemyDefinition
 {
-    const char *name = "";
+    EnemyId id = EnemyId::Slime;
+    std::string name;
     int maxHp = 0;
-    std::vector<Intent> moves{};
-    std::vector<Intent> rageMoves{};
+    std::vector<Intent> moves;
+    std::vector<Intent> rageMoves;
     int thorns = 0;
     int anger = 0;
     EnemyId summon = EnemyId::Skeleton;

@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 #include <vector>
 
 enum class EventId
@@ -32,13 +33,14 @@ struct Outcome
 
 struct EventChoice
 {
-    const char *label = "";
+    std::string label;
     std::vector<Outcome> outcomes;
 };
 
 struct Event
 {
-    const char *name = "";
-    const char *text = "";
+    EventId id = EventId::OldShrine;
+    std::string name;
+    std::string text;
     std::vector<EventChoice> choices;
 };

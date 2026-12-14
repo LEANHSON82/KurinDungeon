@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <vector>
 #include <raylib.h>
+#include "data/gameData.h"
 #include "language/language.h"
 #include "testing.h"
 
@@ -31,6 +32,10 @@ void Fail(const char *file, int line, const std::string &message)
 
 int main()
 {
+    if (!LoadGameData())
+    {
+        return 1;
+    }
     SetTraceLogLevel(LOG_NONE);
     SetLanguage(Language::English);
     int failedTests = 0;

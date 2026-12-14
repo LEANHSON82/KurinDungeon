@@ -1,4 +1,3 @@
-#include <cstring>
 #include <string>
 #include "testing.h"
 #include "cards/cardDatabase.h"
@@ -9,10 +8,10 @@
 #include "language/language.h"
 #include "relics/relicDatabase.h"
 
-static bool HasVietnamese(const char *english)
+static bool HasVietnamese(const std::string &english)
 {
     SetLanguage(Language::Vietnamese);
-    bool translated = std::strcmp(Tr(english), english) != 0;
+    bool translated = Tr(english.c_str()) != english;
     SetLanguage(Language::English);
     return translated;
 }

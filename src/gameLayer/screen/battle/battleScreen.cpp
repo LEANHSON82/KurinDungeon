@@ -38,7 +38,7 @@ static void PlaySelectedCard(BattleScreenState &state, Battle &battle, const Ass
     {
         return;
     }
-    LogBattle(battle, TextFormat("PlayCard %s", card.name));
+    LogBattle(battle, TextFormat("PlayCard %s", card.name.c_str()));
     PlayGameSound(assets.playCard);
     state.selectedCard = -1;
 }

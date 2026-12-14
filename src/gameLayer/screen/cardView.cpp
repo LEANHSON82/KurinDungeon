@@ -13,48 +13,40 @@ const float tooltipPadding = 60.0f;
 const float tooltipNameY = 44.0f;
 const float tooltipKindY = 100.0f;
 const float tooltipEffectsY = 144.0f;
-const float costBadgeBorder = 4.0f;
+const float costBadgeScale = 6.0f;
 const float slotBadgeOverlap = 16.0f;
 const float kindBarGap = 8.0f;
-const float kindBarHeight = 6.0f;
+const float kindBarHeight = 8.0f;
 const float rowPadding = 30.0f;
 const float rowTextGap = 36.0f;
 const float rowNameY = 24.0f;
 const float rowDetailsY = 88.0f;
 
-static void DrawGoldOutline(Rectangle rect)
-{
-    Rectangle outline{rect.x - uiScale, rect.y - uiScale, rect.width + uiScale * 2, rect.height + uiScale * 2};
-    DrawRectangleRec(outline, goldColor);
-}
-
 void DrawCostBadge(const Assets &assets, Vector2 topLeft, const Card &card, bool playable)
 {
-    Rectangle badge{topLeft.x, topLeft.y, costBadgeSize, costBadgeSize};
-    Rectangle inner{badge.x + costBadgeBorder, badge.y + costBadgeBorder, costBadgeSize - costBadgeBorder * 2, costBadgeSize - costBadgeBorder * 2};
-    DrawRectangleRec(badge, inkColor);
-    DrawRectangleRec(inner, playable ? goldColor : unplayableTint);
-    DrawTextCenter(assets.font, GetCostText(card).c_str(), {badge.x + costBadgeSize / 2.0f, badge.y + costBadgeSize / 2.0f}, smallText, inkColor);
+    Vector2 center{topLeft.x + costBadgeSize / 2.0f, topLeft.y + costBadgeSize / 2.0f};
+    DrawIcon(playable ? assets.costSlot : assets.costSlotLocked, center, costBadgeScale, WHITE);
+    DrawTextCenter(assets.font, GetCostText(card).c_str(), center, smallText, inkColor);
 }
 
-static Color GetKindColor(CardKind kind)
+static Texture2D GetKindBar(const Assets &assets, CardKind kind)
 {
     switch (kind)
     {
     case CardKind::Attack:
-        return redColor;
+        return assets.redBar;
     case CardKind::Skill:
-        return tealColor;
+        return assets.tealBar;
     case CardKind::Power:
-        return goldColor;
+        return assets.orangeBar;
     }
-    return textColor;
+    return assets.redBar;
 }
 
-void DrawKindBar(Vector2 iconCenter, CardKind kind, bool playable)
+void DrawKindBar(const Assets &assets, Vector2 iconCenter, CardKind kind, bool playable)
 {
     Rectangle bar{iconCenter.x - slotSize / 2.0f, iconCenter.y + slotSize / 2.0f + kindBarGap, slotSize, kindBarHeight};
-    DrawRectangleRec(bar, playable ? GetKindColor(kind) : unplayableTint);
+    DrawBar(GetKindBar(assets, kind), bar, playable ? WHITE : unplayableTint);
 }
 
 void DrawCardSlot(const Assets &assets, DeckCard id, Rectangle rect, bool playable, bool selected)
@@ -65,10 +57,10 @@ void DrawCardSlot(const Assets &assets, DeckCard id, Rectangle rect, bool playab
 
     if (selected)
     {
-        DrawGoldOutline(rect);
+        DrawSelection(assets, rect);
     }
     DrawIcon(assets.cardArt[static_cast<int>(id.id)], center, slotScale, tint);
-    DrawKindBar(center, card.kind, playable);
+    DrawKindBar(assets, center, card.kind, playable);
     DrawCostBadge(assets, {rect.x - slotBadgeOverlap, rect.y - slotBadgeOverlap}, card, playable);
 }
 

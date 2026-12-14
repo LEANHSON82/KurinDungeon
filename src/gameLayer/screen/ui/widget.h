@@ -8,10 +8,12 @@ bool IsHovered(Rectangle rect);
 bool IsClicked(Rectangle rect);
 
 void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool main);
+void DrawSelection(const Assets &assets, Rectangle rect);
 void DrawPanel(const Assets &assets, Rectangle rect);
 void DrawTooltipPanel(const Assets &assets, Rectangle rect);
 void DrawRowPanel(const Assets &assets, Rectangle rect);
 void DrawBoardPanel(const Assets &assets, Rectangle rect);
+void DrawRibbon(const Assets &assets, const char *title, Vector2 center);
 void DrawBoard(const Assets &assets, Rectangle board, const char *title);
 void DrawDivider(const Assets &assets, Vector2 center);
 void DrawLogo(const Assets &assets, Vector2 center, float maxWidth, float maxHeight, float alpha);

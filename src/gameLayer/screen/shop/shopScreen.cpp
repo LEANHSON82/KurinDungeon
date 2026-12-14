@@ -18,6 +18,7 @@ const Vector2 shopkeeperFeet{1660.0f, 700.0f};
 const int rowsPerColumn = 3;
 const float goldY = 228.0f;
 const float priceInset = 90.0f;
+const float priceY = 54.0f;
 
 static Rectangle GetItemRect(int index)
 {
@@ -81,7 +82,7 @@ ScreenAction UpdateShopScreen(const ShopStock &shop, int gold, int &chosenItem)
 
 static void DrawPrice(const ShopStock &shop, int index, int gold, Rectangle rect, const Assets &assets)
 {
-    Vector2 center{rect.x + rect.width - priceInset, rect.y + rect.height / 2.0f};
+    Vector2 center{rect.x + rect.width - priceInset, rect.y + priceY};
     if (IsSold(shop, index))
     {
         DrawTextOutlined(assets.font, "Sold", {center.x, center.y}, bigText, peachColor);

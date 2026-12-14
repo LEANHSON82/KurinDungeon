@@ -1,0 +1,115 @@
+[
+  {
+    "id": "OldShrine",
+    "name": "Old Shrine",
+    "text": "A cracked shrine hums in the dark. It wants something from you.",
+    "choices": [
+      {
+        "label": "Offer blood: lose 8 HP, gain a relic",
+        "outcomes": [
+          { "type": "LoseHp", "value": 8 },
+          { "type": "GainRelic" }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "outcomes": []
+      }
+    ]
+  },
+  {
+    "id": "AbandonedCamp",
+    "name": "Abandoned Camp",
+    "text": "A cold campfire and a pile of packs. Nobody is coming back.",
+    "choices": [
+      {
+        "label": "Rest by the fire: heal 12 HP",
+        "outcomes": [
+          { "type": "Heal", "value": 12 }
+        ]
+      },
+      {
+        "label": "Search the packs: gain 40 gold",
+        "outcomes": [
+          { "type": "GainGold", "value": 40 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "LostScroll",
+    "name": "Lost Scroll",
+    "text": "A scroll lies on a broken table, its ink still fresh.",
+    "choices": [
+      {
+        "label": "Study it: gain a random card",
+        "outcomes": [
+          { "type": "GainCard" }
+        ]
+      },
+      {
+        "label": "Sell it later: gain 25 gold",
+        "outcomes": [
+          { "type": "GainGold", "value": 25 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "HiddenSpring",
+    "name": "Hidden Spring",
+    "text": "Clear water runs between the roots of a dead tree.",
+    "choices": [
+      {
+        "label": "Drink deeply: heal 15 HP",
+        "outcomes": [
+          { "type": "Heal", "value": 15 }
+        ]
+      },
+      {
+        "label": "Bathe in it: gain 5 max HP",
+        "outcomes": [
+          { "type": "GainMaxHp", "value": 5 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CursedChest",
+    "name": "Cursed Chest",
+    "text": "A chest wrapped in black chains. Something inside whispers.",
+    "choices": [
+      {
+        "label": "Break the chains: lose 10 HP, gain 60 gold",
+        "outcomes": [
+          { "type": "LoseHp", "value": 10 },
+          { "type": "GainGold", "value": 60 }
+        ]
+      },
+      {
+        "label": "Leave it alone",
+        "outcomes": []
+      }
+    ]
+  },
+  {
+    "id": "OldVeteran",
+    "name": "Old Veteran",
+    "text": "A scarred soldier sharpens a blade by the road and nods at you.",
+    "choices": [
+      {
+        "label": "Train with him: lose 6 HP, gain a random card",
+        "outcomes": [
+          { "type": "LoseHp", "value": 6 },
+          { "type": "GainCard" }
+        ]
+      },
+      {
+        "label": "Share a meal: heal 8 HP",
+        "outcomes": [
+          { "type": "Heal", "value": 8 }
+        ]
+      }
+    ]
+  }
+]

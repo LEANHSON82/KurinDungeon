@@ -1,0 +1,241 @@
+[
+  {
+    "id": "Spark",
+    "name": "Spark",
+    "art": "005_fire_whip.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 7 }
+    ]
+  },
+  {
+    "id": "IceShield",
+    "name": "Ice Shield",
+    "art": "025_ice_wall.png",
+    "kind": "Skill",
+    "rarity": "Starter",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "Block", "value": 5 }
+    ]
+  },
+  {
+    "id": "Ignite",
+    "name": "Ignite",
+    "art": "004_enchant_fire.png",
+    "kind": "Skill",
+    "rarity": "Starter",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Burn", "value": 7 }
+    ]
+  },
+  {
+    "id": "Fireball",
+    "name": "Fireball",
+    "art": "001_fireball.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "cost": 2,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 10 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 3 }
+    ]
+  },
+  {
+    "id": "ArcaneBolt",
+    "name": "Arcane Bolt",
+    "art": "089_magic_missile.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 9 }
+    ]
+  },
+  {
+    "id": "FrostArmor",
+    "name": "Frost Armor",
+    "art": "027_frost_armor.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "Block", "value": 6 },
+      { "type": "DrawCards", "value": 1 }
+    ]
+  },
+  {
+    "id": "Hex",
+    "name": "Hex",
+    "art": "093_charm_person.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Vulnerable", "value": 2 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 2 }
+    ]
+  },
+  {
+    "id": "FlameWave",
+    "name": "Flame Wave",
+    "art": "002_flamethrower.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "cost": 2,
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 3 }
+    ]
+  },
+  {
+    "id": "ManaBurst",
+    "name": "Mana Burst",
+    "art": "092_mana_explosion.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "cost": 2,
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Damage", "value": 8 },
+      { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 }
+    ]
+  },
+  {
+    "id": "Blizzard",
+    "name": "Blizzard",
+    "art": "026_blizzard.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "cost": 2,
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Damage", "value": 6 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 1 }
+    ]
+  },
+  {
+    "id": "FireWall",
+    "name": "Fire Wall",
+    "art": "003_fire_wall.png",
+    "kind": "Skill",
+    "rarity": "Uncommon",
+    "cost": 2,
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Block", "value": 12 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 2 }
+    ]
+  },
+  {
+    "id": "Curse",
+    "name": "Curse",
+    "art": "097_major_illusion.png",
+    "kind": "Skill",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 }
+    ]
+  },
+  {
+    "id": "ArcanePower",
+    "name": "Arcane Power",
+    "art": "095_hypnotic_pattern.png",
+    "kind": "Power",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Strength", "value": 1 }
+    ]
+  },
+  {
+    "id": "Inferno",
+    "name": "Inferno",
+    "art": "007_infernal_chains.png",
+    "kind": "Skill",
+    "rarity": "Rare",
+    "cost": 2,
+    "target": "AllEnemies",
+    "exhaust": true,
+    "effects": [
+      { "type": "ApplyStatus", "status": "Burn", "value": 8 }
+    ]
+  },
+  {
+    "id": "Meteor",
+    "name": "Meteor",
+    "art": "010_armageddon.png",
+    "kind": "Attack",
+    "rarity": "Rare",
+    "cost": 3,
+    "target": "SingleEnemy",
+    "exhaust": true,
+    "effects": [
+      { "type": "Damage", "value": 28 }
+    ]
+  },
+  {
+    "id": "Detonate",
+    "name": "Detonate",
+    "art": "098_disintegrate.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "DamageFromBurn" }
+    ]
+  },
+  {
+    "id": "Channel",
+    "name": "Channel",
+    "art": "096_mage_hand.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 0,
+    "target": "Self",
+    "effects": [
+      { "type": "LoseHp", "value": 2 },
+      { "type": "GainEnergy", "value": 2 }
+    ]
+  },
+  {
+    "id": "Firestorm",
+    "name": "Firestorm",
+    "art": "008_blaze_step.png",
+    "kind": "Skill",
+    "rarity": "Rare",
+    "cost": "X",
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Burn", "value": 4 }
+    ]
+  },
+  {
+    "id": "Kindle",
+    "name": "Kindle",
+    "art": "009_phoenix_rebirth.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Burn", "value": 3 },
+      { "type": "AddCard", "card": "Ignite", "value": 1 }
+    ]
+  }
+]

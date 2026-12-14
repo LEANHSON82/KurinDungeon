@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 #include <vector>
 #include "cards/card.h"
 #include "relics/relic.h"
@@ -15,7 +16,8 @@ const int characterCount = static_cast<int>(CharacterId::Count);
 
 struct CharacterDefinition
 {
-    const char *name = "";
+    CharacterId id = CharacterId::Knight;
+    std::string name;
     CardOwner cardOwner = CardOwner::Knight;
     int maxHp = 0;
     std::vector<CardId> startingDeck;

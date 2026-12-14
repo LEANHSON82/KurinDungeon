@@ -3,7 +3,13 @@
 #include <string>
 #include "gameConfig.h"
 #include "image.h"
+#include "language/language.h"
 #include "text.h"
+
+const float ribbonPadding = 100.0f;
+const float ribbonTop = 42.0f;
+const float ribbonHeight = 96.0f;
+const Rectangle healthFillPart{0.0f, 0.0f, 1.0f, 4.0f};
 
 Rectangle CenteredRect(float y, float width, float height)
 {
@@ -41,30 +47,36 @@ void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool ma
     DrawTextOutlined(assets.font, label, center, bigText, main ? goldColor : peachColor);
 }
 
-static void DrawShadowedBox(const BoxImage &box, Rectangle rect, Color tint)
+void DrawSelection(const Assets &assets, Rectangle rect)
+{
+    Rectangle frame{rect.x - uiScale, rect.y - uiScale, rect.width + uiScale * 2, rect.height + uiScale * 2};
+    DrawBox(assets.selectFrame, frame, WHITE);
+}
+
+static void DrawShadowedBox(const BoxImage &box, Rectangle rect)
 {
     DrawBox(box, {rect.x, rect.y + uiScale, rect.width, rect.height}, Fade(shadeColor, 0.6f));
-    DrawBox(box, rect, tint);
+    DrawBox(box, rect, WHITE);
 }
 
 void DrawPanel(const Assets &assets, Rectangle rect)
 {
-    DrawShadowedBox(assets.windowBox, rect, panelTint);
+    DrawShadowedBox(assets.windowBox, rect);
 }
 
 void DrawTooltipPanel(const Assets &assets, Rectangle rect)
 {
-    DrawShadowedBox(assets.tooltipBox, rect, tooltipTint);
+    DrawShadowedBox(assets.tooltipBox, rect);
 }
 
 void DrawRowPanel(const Assets &assets, Rectangle rect)
 {
-    DrawShadowedBox(assets.rowBox, rect, rowTint);
+    DrawShadowedBox(assets.rowBox, rect);
 }
 
 void DrawBoardPanel(const Assets &assets, Rectangle rect)
 {
-    DrawShadowedBox(assets.boardBox, rect, boardTint);
+    DrawShadowedBox(assets.boardBox, rect);
 }
 
 void DrawHealthBar(const Assets &assets, Vector2 center, float width, int hp, int maxHp)
@@ -73,15 +85,10 @@ void DrawHealthBar(const Assets &assets, Vector2 center, float width, int hp, in
     Rectangle frame{center.x - width / 2.0f, center.y - height / 2.0f, width, height};
     DrawBox(assets.healthFrame, frame, WHITE);
 
-    const float border = 3 * uiScale;
-    const float bottomBorder = 4 * uiScale;
-    Rectangle channel{frame.x + border, frame.y + border, frame.width - border * 2, frame.height - border - bottomBorder};
+    const float border = 2 * uiScale;
+    Rectangle channel{frame.x + border, frame.y + border, frame.width - border * 2, frame.height - border * 2};
     float filled = maxHp > 0 ? channel.width * std::clamp(hp, 0, maxHp) / maxHp : 0.0f;
-
-    const Rectangle lightRow{5, 7, 38, 1};
-    const Rectangle plainRow{5, 8, 38, 1};
-    DrawPart(assets.healthFill, lightRow, {channel.x, channel.y, filled, uiScale}, WHITE);
-    DrawPart(assets.healthFill, plainRow, {channel.x, channel.y + uiScale, filled, channel.height - uiScale}, WHITE);
+    DrawPart(assets.healthFill, healthFillPart, {channel.x, channel.y, filled, channel.height}, WHITE);
 
     Vector2 textCenter{center.x, channel.y + channel.height / 2.0f};
     DrawTextOutlined(assets.font, TextFormat("%d/%d", hp, maxHp), textCenter, smallText, textColor);
@@ -121,12 +128,19 @@ void DrawPageButtons(const Assets &assets, float y, int page, int pageCount, con
     }
 }
 
+void DrawRibbon(const Assets &assets, const char *title, Vector2 center)
+{
+    float width = MeasureTextEx(assets.titleFont, Tr(title), headingText, 0.0f).x + ribbonPadding * 2;
+    DrawBox(assets.ribbonBox, {center.x - width / 2.0f, center.y - ribbonTop, width, ribbonHeight}, WHITE);
+    DrawHeading(assets.titleFont, title, center, headingText, goldColor);
+}
+
 void DrawBoard(const Assets &assets, Rectangle board, const char *title)
 {
     float centerX = board.x + board.width / 2.0f;
     DrawBoardPanel(assets, board);
-    DrawHeading(assets.titleFont, title, {centerX, board.y + boardTitleY}, headingText, goldColor);
-    DrawDivider(assets, {centerX, board.y + boardTitleY + titleDividerGap});
+    DrawRibbon(assets, title, {centerX, board.y + boardTitleY});
+    DrawDivider(assets, {centerX, board.y + boardDividerY});
 }
 
 void DrawDivider(const Assets &assets, Vector2 center)
@@ -179,7 +193,6 @@ void DrawSceneBackdrop(const Assets &assets, const Scene &scene, unsigned char s
     DrawScreenShade(shade);
     if (title != nullptr)
     {
-        DrawHeading(assets.titleFont, title, {screenWidth / 2.0f, titleY}, headingText, goldColor);
-        DrawDivider(assets, {screenWidth / 2.0f, titleY + titleDividerGap});
+        DrawRibbon(assets, title, {screenWidth / 2.0f, titleY});
     }
 }

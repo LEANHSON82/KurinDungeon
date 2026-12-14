@@ -39,21 +39,21 @@ const float heroNameY = 18.0f;
 const float heroHealthY = 106.0f;
 const float heroEnergyY = 148.0f;
 const float heroBlockY = 196.0f;
-const float heroLabelWidth = 150.0f;
+const float heroLabelWidth = 176.0f;
 
 const float pipSize = 32.0f;
 const float pipGap = 10.0f;
-const float pipBorder = 4.0f;
+const float pipScale = 6.0f;
 const float heroBadgeWidth = 110.0f;
 const float heroBadgeIconScale = 4.0f;
 const float heroBadgeValueOffset = 56.0f;
 
 const float cardIconScale = 6.0f;
-const float cardIconY = 84.0f;
-const float cardNameY = 180.0f;
-const float cardNameSize = 28.0f;
-const float cardLine = 4.0f;
-const float costInset = 8.0f;
+const float cardIconY = 78.0f;
+const float cardNameY = 161.0f;
+const float cardNameSize = 30.0f;
+const float cardNameWidth = 138.0f;
+const float costOverlap = 4.0f;
 
 const float pileInset = 40.0f;
 const float pileTop = 122.0f;
@@ -80,14 +80,10 @@ const float infoPadding = 36.0f;
 const float infoMinWidth = 420.0f;
 
 const float resultY = 400.0f;
-const int hudRuleHeight = 4;
 const Vector2 relicBarPosition{30.0f, 30.0f};
 
-const Color hudBarColor{22, 16, 24, 255};
-const Color hudRuleColor{240, 181, 65, 255};
-const Color emptyPipColor{70, 56, 70, 255};
-const Color cardTint{112, 90, 98, 255};
-const Color cardLockedTint{66, 54, 60, 255};
+const Rectangle hudBar{-40.0f, hudTop, screenWidth + 80.0f, screenHeight - hudTop + 40.0f};
+const Color hudTint{150, 140, 160, 255};
 
 static const Card *GetSelectedCard(const BattleScreenState &state, const Battle &battle)
 {
@@ -295,15 +291,13 @@ static void DrawHint(const BattleScreenState &state, const Battle &battle, const
     DrawTextOutlined(assets.font, hint, {screenWidth / 2.0f, headerY}, bigText, goldColor);
 }
 
-static void DrawEnergyPips(Vector2 left, int energy)
+static void DrawEnergyPips(const Assets &assets, Vector2 left, int energy)
 {
     int shown = energy > Battle::startingEnergy ? energy : Battle::startingEnergy;
     for (int i = 0; i < shown; i++)
     {
-        Rectangle pip{left.x + i * (pipSize + pipGap), left.y, pipSize, pipSize};
-        Rectangle inner{pip.x + pipBorder, pip.y + pipBorder, pipSize - pipBorder * 2, pipSize - pipBorder * 2};
-        DrawRectangleRec(pip, inkColor);
-        DrawRectangleRec(inner, i < energy ? goldColor : emptyPipColor);
+        Vector2 center{left.x + i * (pipSize + pipGap) + pipSize / 2.0f, left.y + pipSize / 2.0f};
+        DrawIcon(i < energy ? assets.energyFull : assets.energyEmpty, center, pipScale, WHITE);
     }
 }
 
@@ -323,10 +317,10 @@ static void DrawHeroWindow(const Battle &battle, const Assets &assets)
     float width = window.width - heroPadding * 2;
     DrawPanel(assets, window);
 
-    DrawTextLeft(assets.font, GetCharacter(player.character).name, {left, window.y + heroNameY}, bigText, goldColor);
+    DrawTextLeft(assets.font, GetCharacter(player.character).name.c_str(), {left, window.y + heroNameY}, bigText, goldColor);
     DrawHealthBar(assets, {left + width / 2.0f, window.y + heroHealthY}, width, player.hp, player.maxHp);
     DrawTextLeft(assets.font, "Energy", {left, window.y + heroEnergyY}, smallText, peachColor);
-    DrawEnergyPips({left + heroLabelWidth, window.y + heroEnergyY + (smallText - pipSize) / 2.0f}, battle.GetEnergy());
+    DrawEnergyPips(assets, {left + heroLabelWidth, window.y + heroEnergyY + (smallText - pipSize) / 2.0f}, battle.GetEnergy());
 
     float x = left;
     DrawHeroBadge(assets, assets.shieldIcon, battle.GetPlayerBlock(), {x, window.y + heroBlockY});
@@ -341,6 +335,20 @@ static void DrawHeroWindow(const Battle &battle, const Assets &assets)
     }
 }
 
+static Texture2D GetCardFrame(const Assets &assets, CardKind kind)
+{
+    switch (kind)
+    {
+    case CardKind::Attack:
+        return assets.attackFrame;
+    case CardKind::Skill:
+        return assets.skillFrame;
+    case CardKind::Power:
+        return assets.powerFrame;
+    }
+    return assets.attackFrame;
+}
+
 static void DrawSkillCard(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index, int count)
 {
     DeckCard id = battle.GetDeck().GetHand()[index];
@@ -349,16 +357,16 @@ static void DrawSkillCard(const BattleScreenState &state, const Battle &battle, 
     bool playable = battle.CanPlayCard(index, state.target);
     bool selected = index == state.selectedCard;
     float centerX = rect.x + rect.width / 2.0f;
+    Color tint = playable ? WHITE : unplayableTint;
 
-    DrawBox(assets.tooltipBox, rect, playable ? cardTint : cardLockedTint);
     if (selected)
     {
-        DrawRectangleLinesEx(rect, cardLine, goldColor);
+        DrawSelection(assets, rect);
     }
-    DrawIcon(assets.cardArt[static_cast<int>(id.id)], {centerX, rect.y + cardIconY}, cardIconScale, playable ? WHITE : unplayableTint);
-    DrawKindBar({centerX, rect.y + cardIconY}, card.kind, playable);
-    DrawTextCenter(assets.font, GetCardName(card).c_str(), {centerX, rect.y + cardNameY}, cardNameSize, playable ? textColor : unplayableTint);
-    DrawCostBadge(assets, {rect.x + costInset, rect.y + costInset}, card, playable);
+    DrawIcon(GetCardFrame(assets, card.kind), {centerX, rect.y + rect.height / 2.0f}, uiScale, tint);
+    DrawIcon(assets.cardArt[static_cast<int>(id.id)], {centerX, rect.y + cardIconY}, cardIconScale, tint);
+    DrawTextFit(assets.font, GetCardName(card).c_str(), {centerX, rect.y + cardNameY}, cardNameSize, cardNameWidth, playable ? textColor : unplayableTint);
+    DrawCostBadge(assets, {rect.x - costOverlap, rect.y - costOverlap}, card, playable);
 }
 
 static void DrawSkillWindow(const BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -407,9 +415,7 @@ static void DrawHandTooltip(const BattleScreenState &state, const Battle &battle
 
 static void DrawHud(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    int top = static_cast<int>(hudTop);
-    DrawRectangle(0, top, screenWidth, screenHeight - top, hudBarColor);
-    DrawRectangle(0, top, screenWidth, hudRuleHeight, hudRuleColor);
+    DrawBox(assets.tooltipBox, hudBar, hudTint);
     DrawHeroWindow(battle, assets);
     DrawSkillWindow(state, battle, assets);
     DrawTurnWindow(battle, assets);
@@ -448,7 +454,7 @@ static std::string DescribeIntent(const Battle &battle, int index)
     case IntentType::Charge:
         return Tr("Next: gets ready, a very big attack comes after");
     case IntentType::Summon:
-        return TextFormat(Tr("Next: summons %d %s"), intent.value, Tr(GetEnemyDefinition(GetEnemyDefinition(enemy.id).summon).name));
+        return TextFormat(Tr("Next: summons %d %s"), intent.value, Tr(GetEnemyDefinition(GetEnemyDefinition(enemy.id).summon).name.c_str()));
     }
     return "";
 }
@@ -462,7 +468,7 @@ static void AddTraitLines(std::vector<std::string> &lines, const Enemy &enemy)
     }
     if (definition.splitCount > 0)
     {
-        lines.push_back(TextFormat(Tr("Splits into %d %s when it dies"), definition.splitCount, Tr(GetEnemyDefinition(definition.splitInto).name)));
+        lines.push_back(TextFormat(Tr("Splits into %d %s when it dies"), definition.splitCount, Tr(GetEnemyDefinition(definition.splitInto).name.c_str())));
     }
     if (enemy.raging)
     {
@@ -525,7 +531,7 @@ static void DrawActorTooltip(const BattleScreenState &state, const Battle &battl
         if (battle.IsEnemyAlive(i) && IsHovered(GetActorInfoRect(i, enemyCount)))
         {
             const Enemy &enemy = battle.GetEnemies()[i];
-            lines = {Tr(GetEnemyDefinition(enemy.id).name), DescribeIntent(battle, i)};
+            lines = {Tr(GetEnemyDefinition(enemy.id).name.c_str()), DescribeIntent(battle, i)};
             AddTraitLines(lines, enemy);
             AddStatusLines(lines, enemy.status, enemy.block);
         }
@@ -533,7 +539,7 @@ static void DrawActorTooltip(const BattleScreenState &state, const Battle &battl
 
     if (lines.empty() && (IsHovered(GetActorInfoRect(playerActor, enemyCount)) || IsHovered(GetHeroWindow())))
     {
-        lines = {Tr(GetCharacter(battle.GetPlayer().character).name)};
+        lines = {Tr(GetCharacter(battle.GetPlayer().character).name.c_str())};
         AddStatusLines(lines, battle.GetStatuses(playerActor), battle.GetPlayerBlock());
         if (lines.size() == 1)
         {

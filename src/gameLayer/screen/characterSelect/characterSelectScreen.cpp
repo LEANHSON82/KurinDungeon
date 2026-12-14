@@ -43,7 +43,7 @@ static std::string DescribeDeck(const CharacterDefinition &character)
         {
             text += ", ";
         }
-        text += Tr(GetCard(id).name);
+        text += Tr(GetCard(id).name.c_str());
         shown.push_back(id);
     }
     return text;
@@ -83,21 +83,20 @@ static void DrawCharacterPanel(const Assets &assets, int index, bool selected)
 
     if (selected)
     {
-        Rectangle outline{panel.x - uiScale, panel.y - uiScale, panel.width + uiScale * 2, panel.height + uiScale * 2};
-        DrawRectangleRec(outline, goldColor);
+        DrawSelection(assets, panel);
     }
     DrawBoardPanel(assets, panel);
 
     const SpriteSheet &idle = GetHeroSprites(assets, id).idle;
     float time = selected ? static_cast<float>(GetTime()) : 0.0f;
-    DrawPortrait(idle, GetLoopFrame(idle, time), {centerX, panel.y + 300.0f}, false);
+    DrawPortrait(idle, GetLoopFrame(idle, time), {centerX, panel.y + 284.0f}, false);
 
-    DrawHeading(assets.titleFont, character.name, {centerX, panel.y + 370.0f}, headingText, selected ? goldColor : textColor);
-    DrawTextCenter(assets.font, TextFormat(Tr("%d HP"), character.maxHp), {centerX, panel.y + 430.0f}, smallText, textColor);
-    DrawTextCenter(assets.font, DescribeDeck(character).c_str(), {centerX, panel.y + 475.0f}, smallText, peachColor);
+    DrawHeading(assets.titleFont, character.name.c_str(), {centerX, panel.y + 350.0f}, headingText, selected ? goldColor : textColor);
+    DrawTextCenter(assets.font, TextFormat(Tr("%d HP"), character.maxHp), {centerX, panel.y + 406.0f}, smallText, textColor);
+    DrawTextCenter(assets.font, DescribeDeck(character).c_str(), {centerX, panel.y + 450.0f}, smallText, peachColor);
     const Relic &relic = GetRelic(character.starterRelic);
-    DrawTextCenter(assets.font, relic.name, {centerX, panel.y + 525.0f}, smallText, tealColor);
-    DrawTextCenter(assets.font, DescribeRelic(relic).c_str(), {centerX, panel.y + 565.0f}, smallText, tealColor);
+    DrawTextCenter(assets.font, relic.name.c_str(), {centerX, panel.y + 498.0f}, smallText, tealColor);
+    DrawTextCenter(assets.font, DescribeRelic(relic).c_str(), {centerX, panel.y + 538.0f}, smallText, tealColor);
 }
 
 void DrawCharacterSelectScreen(const CharacterSelectState &state, const Assets &assets)

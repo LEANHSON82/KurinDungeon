@@ -32,7 +32,7 @@ void LogBattle(const Battle &battle, const char *label)
     {
         const Enemy &enemy = enemies[i];
         TraceLog(LOG_DEBUG, "    Enemy %d %s | HP %d Block %d Strength %d | Intent %s %d",
-                 i, GetEnemyDefinition(enemy.id).name, enemy.hp, enemy.block, enemy.status.strength,
+                 i, GetEnemyDefinition(enemy.id).name.c_str(), enemy.hp, enemy.block, enemy.status.strength,
                  GetIntentName(enemy.intent.type), enemy.intent.value);
     }
 }

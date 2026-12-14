@@ -1,0 +1,23 @@
+#pragma once
+#include <map>
+#include <string>
+#include "cards/card.h"
+#include "characters/character.h"
+#include "combat/enemies/enemyDefinition.h"
+#include "events/event.h"
+#include "relics/relic.h"
+
+extern const std::map<std::string, CardId> cardIdNames;
+extern const std::map<std::string, CardOwner> cardOwnerNames;
+extern const std::map<std::string, CardKind> cardKindNames;
+extern const std::map<std::string, CardRarity> cardRarityNames;
+extern const std::map<std::string, Target> targetNames;
+extern const std::map<std::string, EffectType> effectTypeNames;
+extern const std::map<std::string, StatusType> statusNames;
+extern const std::map<std::string, EnemyId> enemyIdNames;
+extern const std::map<std::string, IntentType> intentTypeNames;
+extern const std::map<std::string, RelicId> relicIdNames;
+extern const std::map<std::string, RelicTrigger> relicTriggerNames;
+extern const std::map<std::string, EventId> eventIdNames;
+extern const std::map<std::string, OutcomeType> outcomeTypeNames;
+extern const std::map<std::string, CharacterId> characterIdNames;

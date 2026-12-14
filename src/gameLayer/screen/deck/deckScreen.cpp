@@ -30,14 +30,14 @@ const float tileGapX = 20.0f;
 const float tileGapY = 16.0f;
 const float tileIconY = 80.0f;
 const float tileNameY = 166.0f;
-const float tileNameSize = 28.0f;
+const float tileNameSize = 30.0f;
+const float tileNameWidth = 156.0f;
 const float tileIconScale = 6.0f;
 const float badgeInset = 8.0f;
 const float countInset = 34.0f;
 const float buttonsY = 850.0f;
 const float tooltipGap = 8.0f;
 const unsigned char deckShade = 200;
-const Color tileTint{112, 90, 98, 255};
 const float lockedShade = 0.6f;
 
 static Rectangle GetBoard()
@@ -101,10 +101,10 @@ static void DrawTile(const Assets &assets, const DeckEntry &entry, Rectangle til
 {
     const Card &card = GetCard(entry.card);
     float centerX = tile.x + tile.width / 2.0f;
-    DrawBox(assets.tooltipBox, tile, tileTint);
+    DrawBox(assets.tooltipBox, tile, WHITE);
     DrawIcon(assets.cardArt[static_cast<int>(entry.card.id)], {centerX, tile.y + tileIconY}, tileIconScale, WHITE);
-    DrawKindBar({centerX, tile.y + tileIconY}, card.kind, true);
-    DrawTextCenter(assets.font, GetCardName(card).c_str(), {centerX, tile.y + tileNameY}, tileNameSize, textColor);
+    DrawKindBar(assets, {centerX, tile.y + tileIconY}, card.kind, true);
+    DrawTextFit(assets.font, GetCardName(card).c_str(), {centerX, tile.y + tileNameY}, tileNameSize, tileNameWidth, textColor);
     DrawCostBadge(assets, {tile.x + badgeInset, tile.y + badgeInset}, card, true);
     if (entry.count > 1)
     {

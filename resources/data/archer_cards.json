@@ -1,0 +1,241 @@
+[
+  {
+    "id": "Shoot",
+    "name": "Shoot",
+    "art": "045_lightning_bolt.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 6 }
+    ]
+  },
+  {
+    "id": "Dodge",
+    "name": "Dodge",
+    "art": "048_fly.png",
+    "kind": "Skill",
+    "rarity": "Starter",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "Block", "value": 5 }
+    ]
+  },
+  {
+    "id": "PoisonArrow",
+    "name": "Poison Arrow",
+    "art": "076_poison_arrow.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 3 }
+    ]
+  },
+  {
+    "id": "QuickShot",
+    "name": "Quick Shot",
+    "art": "049_wind_slash.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "cost": 0,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 3 }
+    ]
+  },
+  {
+    "id": "DoubleShot",
+    "name": "Double Shot",
+    "art": "046_thunderstorm.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 4 }
+    ]
+  },
+  {
+    "id": "LegShot",
+    "name": "Leg Shot",
+    "art": "070_thorn_whip.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 1 }
+    ]
+  },
+  {
+    "id": "HitAndRun",
+    "name": "Hit and Run",
+    "art": "047_tornado.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "DrawCards", "value": 1 }
+    ]
+  },
+  {
+    "id": "Snipe",
+    "name": "Snipe",
+    "art": "054_sonic_wave.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "cost": 2,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 14 }
+    ]
+  },
+  {
+    "id": "WarningShot",
+    "name": "Warning Shot",
+    "art": "052_electric_cage.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Weak", "value": 2 }
+    ]
+  },
+  {
+    "id": "PiercingArrow",
+    "name": "Piercing Arrow",
+    "art": "051_chain_lightning.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 }
+    ]
+  },
+  {
+    "id": "ToxicCloud",
+    "name": "Toxic Cloud",
+    "art": "073_poison_spray.png",
+    "kind": "Skill",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Poison", "value": 3 }
+    ]
+  },
+  {
+    "id": "Venom",
+    "name": "Venom",
+    "art": "075_cure_wounds.png",
+    "kind": "Skill",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Poison", "value": 7 }
+    ]
+  },
+  {
+    "id": "TripleShot",
+    "name": "Triple Shot",
+    "art": "050_thunderclap.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "cost": 2,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 5 }
+    ]
+  },
+  {
+    "id": "SmokeBomb",
+    "name": "Smoke Bomb",
+    "art": "071_quicksand.png",
+    "kind": "Skill",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Block", "value": 8 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 1 }
+    ]
+  },
+  {
+    "id": "Focus",
+    "name": "Focus",
+    "art": "069_stone_armor.png",
+    "kind": "Power",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Strength", "value": 1 }
+    ]
+  },
+  {
+    "id": "ArrowRain",
+    "name": "Arrow Rain",
+    "art": "053_thunder_smash.png",
+    "kind": "Attack",
+    "rarity": "Rare",
+    "cost": 2,
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Damage", "value": 7 },
+      { "type": "Damage", "value": 7 }
+    ]
+  },
+  {
+    "id": "DeadlyPoison",
+    "name": "Deadly Poison",
+    "art": "072_spiked_barricade.png",
+    "kind": "Skill",
+    "rarity": "Rare",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "exhaust": true,
+    "effects": [
+      { "type": "DoublePoison" }
+    ]
+  },
+  {
+    "id": "Volley",
+    "name": "Volley",
+    "art": "067_rock_throw.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "cost": "X",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 3 },
+      { "type": "Damage", "value": 3 }
+    ]
+  },
+  {
+    "id": "RefillQuiver",
+    "name": "Refill Quiver",
+    "art": "074_root_grasp.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "AddCard", "card": "QuickShot", "value": 2 }
+    ]
+  }
+]

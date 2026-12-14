@@ -5,6 +5,7 @@
 #include <raylib.h>
 #include "gameConfig.h"
 #include "game.h"
+#include "data/gameData.h"
 
 static Rectangle GetViewport()
 {
@@ -32,6 +33,11 @@ int main(int argc, char **argv)
 {
     std::uint32_t seed = 0;
     bool hasSeed = ReadSeed(argc, argv, seed);
+
+    if (!LoadGameData())
+    {
+        return 1;
+    }
 
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(screenWidth, screenHeight, "Kurin");

@@ -1,0 +1,106 @@
+[
+  {
+    "id": "Bandage",
+    "name": "Bandage",
+    "art": "141_spirit_bond.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "Self",
+    "exhaust": true,
+    "effects": [
+      { "type": "Heal", "value": 4 }
+    ]
+  },
+  {
+    "id": "Steady",
+    "name": "Steady",
+    "art": "134_totemic_protection.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 0,
+    "target": "Self",
+    "effects": [
+      { "type": "Block", "value": 3 }
+    ]
+  },
+  {
+    "id": "BattlePlan",
+    "name": "Battle Plan",
+    "art": "159_reverse_fate.png",
+    "kind": "Skill",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "DrawCards", "value": 2 }
+    ]
+  },
+  {
+    "id": "Surge",
+    "name": "Surge",
+    "art": "160_haste.png",
+    "kind": "Skill",
+    "rarity": "Uncommon",
+    "cost": 0,
+    "target": "Self",
+    "exhaust": true,
+    "effects": [
+      { "type": "GainEnergy", "value": 2 }
+    ]
+  },
+  {
+    "id": "SecondWind",
+    "name": "Second Wind",
+    "art": "135_ancestral_guidance.png",
+    "kind": "Skill",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "Self",
+    "exhaust": true,
+    "effects": [
+      { "type": "Heal", "value": 7 }
+    ]
+  },
+  {
+    "id": "LeechStrike",
+    "name": "Leech Strike",
+    "art": "181_life_drain.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 7 },
+      { "type": "Heal", "value": 2 }
+    ]
+  },
+  {
+    "id": "DarkPact",
+    "name": "Dark Pact",
+    "art": "178_blood_pact.png",
+    "kind": "Skill",
+    "rarity": "Rare",
+    "cost": 0,
+    "target": "Self",
+    "exhaust": true,
+    "effects": [
+      { "type": "LoseHp", "value": 4 },
+      { "type": "DrawCards", "value": 3 }
+    ]
+  },
+  {
+    "id": "Adrenaline",
+    "name": "Adrenaline",
+    "art": "163_blink.png",
+    "kind": "Skill",
+    "rarity": "Rare",
+    "cost": 0,
+    "target": "Self",
+    "exhaust": true,
+    "effects": [
+      { "type": "GainEnergy", "value": 1 },
+      { "type": "DrawCards", "value": 2 }
+    ]
+  }
+]

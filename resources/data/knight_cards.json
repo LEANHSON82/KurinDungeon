@@ -1,0 +1,262 @@
+[
+  {
+    "id": "Strike",
+    "name": "Strike",
+    "art": "199_power_strike.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 6 }
+    ]
+  },
+  {
+    "id": "Defend",
+    "name": "Defend",
+    "art": "112_holy_shield.png",
+    "kind": "Skill",
+    "rarity": "Starter",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "Block", "value": 5 }
+    ]
+  },
+  {
+    "id": "ShieldBash",
+    "name": "Shield Bash",
+    "art": "119_guardian_s_aura.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "DamageFromBlock" }
+    ]
+  },
+  {
+    "id": "HeavyStrike",
+    "name": "Heavy Strike",
+    "art": "208_finishing_blow.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "cost": 2,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 12 }
+    ]
+  },
+  {
+    "id": "Cleave",
+    "name": "Cleave",
+    "art": "200_whirlwind.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Damage", "value": 8 }
+    ]
+  },
+  {
+    "id": "GuardedStrike",
+    "name": "Guarded Strike",
+    "art": "206_parry.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "Block", "value": 5 }
+    ]
+  },
+  {
+    "id": "Brace",
+    "name": "Brace",
+    "art": "118_light_s_blessing.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "Block", "value": 7 },
+      { "type": "DrawCards", "value": 1 }
+    ]
+  },
+  {
+    "id": "Taunt",
+    "name": "Taunt",
+    "art": "202_counterattack.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Block", "value": 6 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 1 }
+    ]
+  },
+  {
+    "id": "IronWall",
+    "name": "Iron Wall",
+    "art": "114_circle_of_protection.png",
+    "kind": "Skill",
+    "rarity": "Uncommon",
+    "cost": 2,
+    "target": "Self",
+    "effects": [
+      { "type": "Block", "value": 13 }
+    ]
+  },
+  {
+    "id": "CrushingBlow",
+    "name": "Crushing Blow",
+    "art": "201_hardened_fist.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "cost": 2,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 8 },
+      { "type": "ApplyStatus", "status": "Vulnerable", "value": 2 }
+    ]
+  },
+  {
+    "id": "RecklessBlow",
+    "name": "Reckless Blow",
+    "art": "207_berserker_s_rage.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "LoseHp", "value": 3 },
+      { "type": "Damage", "value": 15 }
+    ]
+  },
+  {
+    "id": "Sweep",
+    "name": "Sweep",
+    "art": "203_shocking_wave.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "cost": 2,
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Damage", "value": 12 }
+    ]
+  },
+  {
+    "id": "SpikedArmor",
+    "name": "Spiked Armor",
+    "art": "116_purge_evil.png",
+    "kind": "Power",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Thorns", "value": 3 }
+    ]
+  },
+  {
+    "id": "ShieldCharge",
+    "name": "Shield Charge",
+    "art": "113_divine_smite.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "cost": 2,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Block", "value": 8 },
+      { "type": "DamageFromBlock" }
+    ]
+  },
+  {
+    "id": "Menace",
+    "name": "Menace",
+    "art": "205_magic_weapon.png",
+    "kind": "Skill",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Weak", "value": 1 }
+    ]
+  },
+  {
+    "id": "Execute",
+    "name": "Execute",
+    "art": "115_sacred_flames.png",
+    "kind": "Attack",
+    "rarity": "Rare",
+    "cost": 2,
+    "target": "SingleEnemy",
+    "exhaust": true,
+    "effects": [
+      { "type": "Damage", "value": 22 }
+    ]
+  },
+  {
+    "id": "BattleCry",
+    "name": "Battle Cry",
+    "art": "204_battlecry.png",
+    "kind": "Power",
+    "rarity": "Rare",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Strength", "value": 2 }
+    ]
+  },
+  {
+    "id": "Bulwark",
+    "name": "Bulwark",
+    "art": "120_resurrection.png",
+    "kind": "Skill",
+    "rarity": "Rare",
+    "cost": 2,
+    "target": "Self",
+    "effects": [
+      { "type": "Block", "value": 18 }
+    ]
+  },
+  {
+    "id": "Fortress",
+    "name": "Fortress",
+    "art": "117_angelic_wings.png",
+    "kind": "Power",
+    "rarity": "Rare",
+    "cost": 2,
+    "target": "Self",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Fortress", "value": 1 }
+    ]
+  },
+  {
+    "id": "BarbedShield",
+    "name": "Barbed Shield",
+    "art": "111_healing_light.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "Block", "value": 6 },
+      { "type": "ApplyStatus", "status": "Thorns", "value": 1 }
+    ]
+  },
+  {
+    "id": "GroundSlam",
+    "name": "Ground Slam",
+    "art": "068_earthquake.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "cost": "X",
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Damage", "value": 5 }
+    ]
+  }
+]

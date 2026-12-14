@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <raylib.h>
 #include "bot.h"
+#include "data/gameData.h"
 #include "characters/characterDatabase.h"
 #include "map/dungeonMap.h"
 
@@ -34,7 +35,7 @@ static void ReportCharacter(CharacterId character, int runs)
     }
 
     const CharacterDefinition &definition = GetCharacter(character);
-    std::printf("\n%s (%d HP): %d wins in %d runs (%d%%)\n", definition.name, definition.maxHp, wins, runs, wins * 100 / runs);
+    std::printf("\n%s (%d HP): %d wins in %d runs (%d%%)\n", definition.name.c_str(), definition.maxHp, wins, runs, wins * 100 / runs);
     std::printf("floor   average HP   deaths\n");
     for (int floor = 0; floor < floorCount; floor++)
     {
@@ -45,6 +46,10 @@ static void ReportCharacter(CharacterId character, int runs)
 
 int main(int argc, char **argv)
 {
+    if (!LoadGameData())
+    {
+        return 1;
+    }
     SetTraceLogLevel(LOG_NONE);
     int runs = argc > 1 ? std::atoi(argv[1]) : defaultRuns;
     if (runs <= 0)
