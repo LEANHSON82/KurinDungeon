@@ -324,7 +324,7 @@ static const Translation translations[]{
     {"Menu (or Esc) opens the pause menu with settings and this guide.", "Menu (hoặc Esc) mở menu tạm dừng, có cài đặt và hướng dẫn này."},
 };
 
-static Language currentLanguage = Language::Vietnamese;
+static Language currentLanguage = Language::English;
 
 void SetLanguage(Language language)
 {

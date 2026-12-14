@@ -61,7 +61,7 @@ TEST(SettingsLoadBackTheSame)
     settings.musicVolume = 30;
     settings.soundVolume = 100;
     settings.fullscreen = true;
-    settings.language = Language::English;
+    settings.language = Language::Vietnamese;
     CHECK(WriteSettings(settings, testSettingsPath));
 
     Settings loaded;
@@ -69,11 +69,11 @@ TEST(SettingsLoadBackTheSame)
     CHECK_EQUAL(loaded.musicVolume, 30);
     CHECK_EQUAL(loaded.soundVolume, 100);
     CHECK(loaded.fullscreen);
-    CHECK(loaded.language == Language::English);
+    CHECK(loaded.language == Language::Vietnamese);
     std::remove(testSettingsPath);
 }
 
-TEST(OldSettingsFileStartsInVietnamese)
+TEST(OldSettingsFileStartsInEnglish)
 {
     std::ofstream file(testSettingsPath);
     file << "music 40\nsound 80\nfullscreen 0\n";
@@ -81,7 +81,7 @@ TEST(OldSettingsFileStartsInVietnamese)
     Settings settings;
     CHECK(ReadSettings(settings, testSettingsPath));
     CHECK_EQUAL(settings.musicVolume, 40);
-    CHECK(settings.language == Language::Vietnamese);
+    CHECK(settings.language == Language::English);
     std::remove(testSettingsPath);
 }
 

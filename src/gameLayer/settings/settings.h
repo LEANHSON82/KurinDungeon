@@ -10,7 +10,7 @@ struct Settings
     int musicVolume = 50;
     int soundVolume = 80;
     bool fullscreen = false;
-    Language language = Language::Vietnamese;
+    Language language = Language::English;
 };
 
 bool ReadSettings(Settings &settings, const std::string &path);
