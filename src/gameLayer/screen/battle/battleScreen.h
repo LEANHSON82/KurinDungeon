@@ -4,6 +4,7 @@
 #include "assets/assets.h"
 #include "combat/battle.h"
 #include "screen/screenAction.h"
+#include "screen/ui/healthBar.h"
 
 const int noActor = -2;
 
@@ -14,7 +15,7 @@ struct ActorView
     bool dead = false;
     int hp = 0;
     int block = 0;
-    float barHp = 0.0f;
+    HealthBar bar;
     Statuses status;
     Intent intent;
 };

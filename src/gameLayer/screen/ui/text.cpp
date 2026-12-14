@@ -47,7 +47,7 @@ static float FitSize(const Font &font, const char *text, float size, float maxWi
 
 void DrawTextFit(const Font &font, const char *text, Vector2 center, float size, float maxWidth, Color color)
 {
-    DrawTextOutlined(font, text, center, FitSize(font, text, size, maxWidth), color);
+    DrawTextCenter(font, text, center, FitSize(font, text, size, maxWidth), color);
 }
 
 void DrawTextLeftFit(const Font &font, const char *text, Vector2 topLeft, float size, float maxWidth, Color color)

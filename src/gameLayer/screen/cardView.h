@@ -4,14 +4,14 @@
 #include "assets/assets.h"
 #include "cards/card.h"
 
-const float slotScale = 6.0f;
-const float slotSize = 16.0f * slotScale;
-const float rowHeight = 150.0f;
-const float cardTooltipHeight = 192.0f;
-const float costBadgeSize = 48.0f;
+const float cardWidth = 168.0f;
+const float cardHeight = 252.0f;
+const float cardTooltipHeight = 174.0f;
+const float bigCardWidth = 280.0f;
+const float bigCardHeight = 420.0f;
 
-void DrawCostBadge(const Assets &assets, Vector2 topLeft, const Card &card, bool playable);
-void DrawKindBar(const Assets &assets, Vector2 iconCenter, CardKind kind, bool playable);
-void DrawCardSlot(const Assets &assets, DeckCard id, Rectangle rect, bool playable, bool selected);
+void DrawCostBadge(const Assets &assets, Vector2 center, const Card &card);
+void DrawCardFace(const Assets &assets, DeckCard id, Rectangle rect, Color tint, Color nameColor);
+void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center);
 void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const std::string &effects);
-void DrawCardRow(const Assets &assets, DeckCard id, Rectangle rect);
+void DrawCardGift(const Assets &assets, DeckCard id);

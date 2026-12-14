@@ -6,17 +6,17 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float boardWidth = 900.0f;
-const float boardHeight = 810.0f;
-const float boardY = 135.0f;
-const float firstRowY = 230.0f;
+const float boardWidth = 924.0f;
+const float boardHeight = 744.0f;
+const float boardY = 185.0f;
+const float firstRowY = 140.0f;
 const float rowGap = 110.0f;
-const float labelX = 90.0f;
-const float minusX = 470.0f;
-const float plusX = 730.0f;
-const float stepButtonWidth = 80.0f;
-const float toggleWidth = 340.0f;
-const float backY = 690.0f;
+const float labelX = 84.0f;
+const float minusX = 420.0f;
+const float plusX = 690.0f;
+const float stepButtonWidth = 144.0f;
+const float toggleWidth = 414.0f;
+const float backY = 586.0f;
 const float backWidth = 360.0f;
 const unsigned char settingsShade = 200;
 const int musicRow = 0;
@@ -99,9 +99,9 @@ static void DrawVolumeRow(const Assets &assets, const char *label, int volume, i
     float valueX = (minus.x + minus.width + plus.x) / 2.0f;
 
     DrawTextLeft(assets.font, label, {GetBoard().x + labelX, centerY - bigText / 2.0f}, bigText, textColor);
-    DrawButton(assets, minus, "-", false);
+    DrawStoneButton(assets, minus, "-");
     DrawTextCenter(assets.font, TextFormat("%d%%", volume), {valueX, centerY}, bigText, goldColor);
-    DrawButton(assets, plus, "+", false);
+    DrawStoneButton(assets, plus, "+");
 }
 
 void DrawSettingsScreen(const Settings &settings, const Assets &assets)

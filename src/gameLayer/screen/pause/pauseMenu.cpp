@@ -5,14 +5,14 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const Rectangle pauseButton{1740.0f, 20.0f, 160.0f, buttonHeight};
-const float boardWidth = 640.0f;
-const float boardHeight = 800.0f;
-const float boardY = 140.0f;
-const float firstButtonY = 210.0f;
+const Rectangle pauseButton{1708.0f, 8.0f, 100.0f, 100.0f};
+const float boardWidth = 624.0f;
+const float boardHeight = 744.0f;
+const float boardY = 180.0f;
+const float firstButtonY = 126.0f;
 const float buttonGap = 98.0f;
 const float menuButtonWidth = 440.0f;
-const float noteY = 726.0f;
+const float noteY = 640.0f;
 const unsigned char pauseShade = 170;
 
 static Rectangle GetBoard()
@@ -57,7 +57,7 @@ ScreenAction UpdatePauseMenu()
 
 void DrawPauseButton(const Assets &assets)
 {
-    DrawButton(assets, pauseButton, "Menu", false);
+    DrawCornerIcon(assets, pauseButton, assets.menuIcon, "");
 }
 
 void DrawPauseMenu(const Assets &assets)

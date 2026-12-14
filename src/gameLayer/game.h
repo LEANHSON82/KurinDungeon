@@ -86,6 +86,7 @@ private:
     Settings settings;
     float fadeTime = 0.0f;
     float reactionTime = 0.0f;
+    HealthBar restBar;
     MusicTrack music = MusicTrack::None;
     bool hasSave = false;
     bool hasFixedSeed = false;

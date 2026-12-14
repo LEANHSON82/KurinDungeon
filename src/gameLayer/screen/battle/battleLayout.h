@@ -8,8 +8,8 @@ Rectangle GetActorRect(int actor, int enemyCount);
 Rectangle GetActorInfoRect(int actor, int enemyCount);
 
 Rectangle GetHeroWindow();
-Rectangle GetSkillWindow();
-Rectangle GetTurnWindow();
+Rectangle GetHandArea();
+Rectangle GetPileArea();
 Rectangle GetCardRect(int index, int handCount);
 
 Rectangle GetEndTurnButton();

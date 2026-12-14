@@ -1,6 +1,7 @@
 #include <raylib.h>
 #include "shrineScreen.h"
 #include "gameConfig.h"
+#include "characters/heroLines.h"
 #include "language/language.h"
 #include "run/runRules.h"
 #include "screen/relicView.h"
@@ -8,9 +9,7 @@
 #include "screen/ui/style.h"
 #include "screen/ui/widget.h"
 
-const float giftY = 280.0f;
-const float giftWidth = 860.0f;
-const float giftHeight = 150.0f;
+const Vector2 giftCenter{960.0f, 490.0f};
 const int choiceCount = 3;
 
 static bool IsChoiceOpen(const RunState &run, int index)
@@ -57,25 +56,26 @@ static Talk GetShrineTalk(const RunState &run, bool reacting)
     {
         return {"Maybe not today.", Mood::Normal, "They will be sad...", Mood::Sad};
     }
-    return {"Someone is watching me...", Mood::Normal, "What will you offer?", Mood::Normal};
+    return {GetHeroLine(run.player.character, HeroMoment::EnterShrine), Mood::Normal, "What will you offer?", Mood::Normal};
 }
 
 void DrawShrineScreen(const RunState &run, bool reacting, const Assets &assets)
 {
     DrawStageScene(assets.duskField);
-    DrawStageBar(assets);
+    DrawGiftStone(assets);
+    DrawStageBar(assets.screenPlants);
+    DrawFireflies(assets);
     DrawRibbon(assets, "Shrine", {screenWidth / 2.0f, headerY});
     DrawStageText(assets, "The old gods take an offering and give a gift.");
     DrawTalk(assets, run.player, NpcId::Maiden, GetShrineTalk(run, reacting));
 
-    Rectangle gift = CenteredRect(giftY, giftWidth, giftHeight);
     if (run.hasRewardRelic)
     {
-        DrawRelicRow(assets, run.rewardRelic, gift);
+        DrawRelicGift(assets, run.rewardRelic, giftCenter);
     }
     else
     {
-        DrawGoldAmount(assets, TextFormat("+%d", noRelicGold), {screenWidth / 2.0f, gift.y + gift.height / 2.0f});
+        DrawGoldAmount(assets, TextFormat("+%d", noRelicGold), giftCenter);
     }
 
     if (reacting)
@@ -84,8 +84,8 @@ void DrawShrineScreen(const RunState &run, bool reacting, const Assets &assets)
     }
 
     const char *labels[] = {
-        TextFormat(Tr("1. Offer blood: lose %d HP"), shrineHpCost),
-        Tr("2. Offer a card: remove it from your deck"),
+        TextFormat(Tr("1. Offer blood: lose %d HP, get the gift"), shrineHpCost),
+        Tr("2. Offer a card: lose it, get the gift"),
         Tr("3. Walk away"),
     };
     for (int i = 0; i < choiceCount; i++)

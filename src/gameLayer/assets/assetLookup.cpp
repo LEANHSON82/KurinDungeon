@@ -147,14 +147,13 @@ static const Scene &GetSecondTowerScene(const Assets &assets, const Room &room)
     case RoomType::Combat:
         if (room.floor < autumnFloor)
         {
-            return assets.ruinsGate;
+            return assets.desert;
         }
-        return assets.dungeon;
+        return assets.cave;
     case RoomType::Elite:
     case RoomType::Arena:
-        return assets.dungeon;
     case RoomType::Boss:
-        return assets.graveyard;
+        return assets.duskField;
     case RoomType::Start:
     case RoomType::Rest:
     case RoomType::Shop:
@@ -164,7 +163,7 @@ static const Scene &GetSecondTowerScene(const Assets &assets, const Room &room)
     case RoomType::Shrine:
         break;
     }
-    return assets.ruinsGate;
+    return assets.desert;
 }
 
 const Scene &GetRoomScene(const Assets &assets, const Room &room, int tower)
@@ -207,15 +206,15 @@ const Scene &GetEventScene(const Assets &assets, EventId id)
     switch (id)
     {
     case EventId::OldShrine:
-        return assets.ruinsGate;
+        return assets.duskField;
     case EventId::AbandonedCamp:
         return assets.forest;
     case EventId::LostScroll:
-        return assets.dungeon;
+        return assets.cave;
     case EventId::HiddenSpring:
         return assets.lagoon;
     case EventId::CursedChest:
-        return assets.graveyard;
+        return assets.cave;
     case EventId::OldVeteran:
         return assets.autumnForest;
     case EventId::Count:

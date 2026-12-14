@@ -99,6 +99,7 @@ void Game::ChangeScreen(GameScreen nextScreen)
     screen = nextScreen;
     fadeTime = fadeDuration;
     reactionTime = 0.0f;
+    ResetHealthBar(restBar, run.player.hp);
 }
 
 void Game::StartRun(CharacterId character)
@@ -566,6 +567,7 @@ void Game::UpdateShop(float deltaTime)
 
 void Game::UpdateScreen(float deltaTime)
 {
+    UpdateHealthBar(restBar, run.player.hp, deltaTime);
     if (reactionTime > 0.0f)
     {
         UpdateReaction(deltaTime);
@@ -641,7 +643,7 @@ void Game::DrawCardPick() const
 {
     if (pickReturn == GameScreen::Rest)
     {
-        DrawRestScreen(run.player, reactionTime > 0.0f, assets);
+        DrawRestScreen(run.player, restBar, reactionTime > 0.0f, assets);
     }
     else if (pickReturn == GameScreen::Shrine)
     {
@@ -662,7 +664,14 @@ void Game::DrawScreen() const
         DrawLogoScreen(logo, assets);
         break;
     case GameScreen::Menu:
-        DrawMenuScreen(hasSave, assets);
+        if (overlay == Overlay::None)
+        {
+            DrawMenuScreen(hasSave, assets);
+        }
+        else
+        {
+            DrawSceneBackdrop(assets, assets.menuForest, 0);
+        }
         break;
     case GameScreen::CharacterSelect:
         DrawCharacterSelectScreen(characterSelect, assets);
@@ -680,7 +689,7 @@ void Game::DrawScreen() const
         DrawRewardScreen(run.rewardChoices, run.rewardGold, run.hasRewardRelic, run.rewardRelic, GetRoomScene(assets, run.map.GetRoom(run.currentRoom), run.tower), assets);
         break;
     case GameScreen::Rest:
-        DrawRestScreen(run.player, reactionTime > 0.0f, assets);
+        DrawRestScreen(run.player, restBar, reactionTime > 0.0f, assets);
         break;
     case GameScreen::Shop:
         DrawShopScreen(shopView, run, assets);
@@ -729,7 +738,7 @@ void Game::Draw() const
     if (IsInRun())
     {
         DrawPauseButton(assets);
-        DrawDeckButton(assets);
+        DrawDeckButton(assets, static_cast<int>(run.player.masterDeck.size()));
     }
 
     SetHoverEnabled(overlay == Overlay::None);

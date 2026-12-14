@@ -10,6 +10,18 @@ static std::vector<std::string> GetKnightLines(HeroMoment moment)
         return {"Argh! So strong!", "My armor!"};
     case HeroMoment::LowHp:
         return {"I can still stand...", "Not yet... not yet!"};
+    case HeroMoment::EnterShop:
+        return {"A real knight never haggles. Maybe once."};
+    case HeroMoment::SitByFire:
+        return {"Armor off. Finally!"};
+    case HeroMoment::Healed:
+        return {"Good as new! Who is next?"};
+    case HeroMoment::FindTreasure:
+        return {"A chest! Stand back, I go first!"};
+    case HeroMoment::TakeTreasure:
+        return {"For honor! And a little for me."};
+    case HeroMoment::EnterShrine:
+        return {"I bow to no one. Well... just this once."};
     case HeroMoment::Count:
         break;
     }
@@ -26,6 +38,18 @@ static std::vector<std::string> GetArcherLines(HeroMoment moment)
         return {"Ouch! Too close!", "I did not see that!"};
     case HeroMoment::LowHp:
         return {"This is getting bad...", "I need some distance!"};
+    case HeroMoment::EnterShop:
+        return {"What if I just... look?"};
+    case HeroMoment::SitByFire:
+        return {"Dibs on the warm side!"};
+    case HeroMoment::Healed:
+        return {"Ten more minutes... please?"};
+    case HeroMoment::FindTreasure:
+        return {"Shiny! Nobody saw this, right?"};
+    case HeroMoment::TakeTreasure:
+        return {"Finders keepers!"};
+    case HeroMoment::EnterShrine:
+        return {"Do gods take arrows?"};
     case HeroMoment::Count:
         break;
     }
@@ -42,6 +66,18 @@ static std::vector<std::string> GetWizardLines(HeroMoment moment)
         return {"Eek! That was not in the book!", "My head is spinning!"};
     case HeroMoment::LowHp:
         return {"I should have studied more...", "Someone help..."};
+    case HeroMoment::EnterShop:
+        return {"Do you sell books? No? Pity."};
+    case HeroMoment::SitByFire:
+        return {"Fire without a spell. How quaint."};
+    case HeroMoment::Healed:
+        return {"Page 42: naps fix everything."};
+    case HeroMoment::FindTreasure:
+        return {"Statistically, this one bites."};
+    case HeroMoment::TakeTreasure:
+        return {"I will study this all night!"};
+    case HeroMoment::EnterShrine:
+        return {"Fascinating. And a bit creepy."};
     case HeroMoment::Count:
         break;
     }
@@ -61,4 +97,9 @@ std::vector<std::string> GetHeroLines(CharacterId hero, HeroMoment moment)
     default:
         return {};
     }
+}
+
+std::string GetHeroLine(CharacterId hero, HeroMoment moment)
+{
+    return GetHeroLines(hero, moment).front();
 }

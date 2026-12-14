@@ -11,20 +11,19 @@ float UpdateHover(const Assets &assets, Rectangle rect);
 float MoveToward(float value, float goal, float step);
 
 void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool main);
+void DrawStoneButton(const Assets &assets, Rectangle rect, const char *label);
 void DrawLockedButton(const Assets &assets, Rectangle rect, const char *label);
+void DrawCornerIcon(const Assets &assets, Rectangle rect, Texture2D icon, const char *label);
 void DrawSelection(const Assets &assets, Rectangle rect);
 void DrawPanel(const Assets &assets, Rectangle rect);
 void DrawTooltipPanel(const Assets &assets, Rectangle rect);
-void DrawRowPanel(const Assets &assets, Rectangle rect);
-void DrawBoardPanel(const Assets &assets, Rectangle rect);
 void DrawRibbon(const Assets &assets, const char *title, Vector2 center);
 void DrawBoard(const Assets &assets, Rectangle board, const char *title);
-void DrawDivider(const Assets &assets, Vector2 center);
+void DrawPlants(Texture2D plants);
+void DrawFireflies(const Assets &assets);
+void DrawIntentIcon(const Assets &assets, Texture2D icon, const char *text, Vector2 center);
 void DrawLogo(const Assets &assets, Vector2 center, float maxWidth, float maxHeight, float alpha);
-void DrawOrb(const Assets &assets, Vector2 center, Texture2D fill, bool frameOnRight, float full, const char *label);
 void DrawSpeech(const Assets &assets, const char *english, Vector2 tip, bool onRight);
-void DrawHealthBar(const Assets &assets, Vector2 center, float width, int hp, int maxHp);
-void DrawMovingHealthBar(const Assets &assets, Vector2 center, float width, int hp, int maxHp, float filledHp);
 
 Rectangle GetPageButton(float y, int index);
 bool UpdatePageButtons(float y, int &page, int pageCount);

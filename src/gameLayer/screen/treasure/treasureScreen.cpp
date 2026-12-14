@@ -1,51 +1,51 @@
 #include <raylib.h>
 #include "treasureScreen.h"
 #include "gameConfig.h"
+#include "characters/heroLines.h"
 #include "screen/relicView.h"
 #include "screen/stage.h"
 #include "screen/ui/style.h"
 #include "screen/ui/widget.h"
 
-const float rowWidth = 860.0f;
-const float rowY = 200.0f;
-const float rowHeight = 150.0f;
+const Vector2 giftCenter{960.0f, 360.0f};
 
 ScreenAction UpdateTreasureScreen()
 {
-    if (IsKeyPressed(KEY_ENTER) || IsClicked(GetAnswerButton(0, 1)))
+    if (IsKeyPressed(KEY_ENTER) || IsClicked(GetShortAnswerButton(0, 1)))
     {
         return ScreenAction::TreasureTaken;
     }
     return ScreenAction::None;
 }
 
-static Talk GetTreasureTalk(bool reacting)
+static Talk GetTreasureTalk(CharacterId hero, bool reacting)
 {
     if (reacting)
     {
-        return {"This is mine now!", Mood::Happy, "Use it well!", Mood::Happy};
+        return {GetHeroLine(hero, HeroMoment::TakeTreasure), Mood::Happy, "Bring it back some day!", Mood::Happy};
     }
-    return {"Wow, a treasure!", Mood::Normal, "Take it, it is yours!", Mood::Normal};
+    return {GetHeroLine(hero, HeroMoment::FindTreasure), Mood::Normal, "Fine, take it... I only guarded it 300 years.", Mood::Sad};
 }
 
 void DrawTreasureScreen(const RunState &run, bool reacting, const Assets &assets)
 {
     DrawStageScene(assets.cave);
     DrawProp(assets.chestProp);
-    DrawStageBar(assets);
+    DrawStageBar(assets.screenPlants);
+    DrawFireflies(assets);
     DrawRibbon(assets, "Treasure", {screenWidth / 2.0f, headerY});
-    DrawTalk(assets, run.player, NpcId::Chest, GetTreasureTalk(reacting));
+    DrawTalk(assets, run.player, NpcId::Chest, GetTreasureTalk(run.player.character, reacting));
 
     if (run.hasRewardRelic)
     {
-        DrawRelicRow(assets, run.rewardRelic, CenteredRect(rowY, rowWidth, rowHeight));
+        DrawRelicGift(assets, run.rewardRelic, giftCenter);
     }
     else
     {
-        DrawGoldAmount(assets, TextFormat("+%d", noRelicGold), {screenWidth / 2.0f, rowY + rowHeight / 2.0f});
+        DrawGoldAmount(assets, TextFormat("+%d", noRelicGold), giftCenter);
     }
     if (!reacting)
     {
-        DrawButton(assets, GetAnswerButton(0, 1), run.hasRewardRelic ? "Take relic" : "Take gold", true);
+        DrawButton(assets, GetShortAnswerButton(0, 1), run.hasRewardRelic ? "Take relic" : "Take gold", true);
     }
 }

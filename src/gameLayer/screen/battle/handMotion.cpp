@@ -5,14 +5,14 @@
 
 const float cardSpeed = 14.0f;
 const float drawDelay = 0.07f;
-const float hoverLift = 12.0f;
-const float selectLift = 24.0f;
+const float hoverLift = 24.0f;
+const float selectLift = 36.0f;
 const float throwDuration = 0.28f;
 
 static Vector2 GetPilePoint()
 {
-    Rectangle window = GetTurnWindow();
-    return {window.x + window.width / 4.0f, window.y + 10.0f};
+    Rectangle piles = GetPileArea();
+    return {piles.x, piles.y};
 }
 
 static Vector2 GetCardGoal(const BattleScreenState &state, int index, int hovered)

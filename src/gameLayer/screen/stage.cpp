@@ -1,4 +1,5 @@
 #include "stage.h"
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include "characters/characterDatabase.h"
@@ -9,36 +10,34 @@
 #include "ui/text.h"
 #include "ui/widget.h"
 
+const float sceneBottom = 876.0f;
 const float backdropDrop = 90.0f;
 const unsigned char backdropShade = 60;
-const Rectangle stageBar{-40.0f, hudTop, screenWidth + 80.0f, screenHeight - hudTop + 40.0f};
-const Color stageBarTint{150, 140, 160, 255};
 
 const Vector2 propCenter{960.0f, 510.0f};
 const float propWidth = 40.0f;
 const float propFrameTime = 0.12f;
 
 const float stageTextY = 176.0f;
-const float stageTextHeight = 80.0f;
-const float stageTextPadding = 40.0f;
+const float stageTextHeight = 84.0f;
+const float stageTextPadding = 60.0f;
 
-const float faceWindowMargin = 20.0f;
-const float faceWindowTop = 653.0f;
-const float faceWidth = 69.0f;
-const float faceHeight = 94.0f;
-const float faceBorder = 18.0f;
+const float faceWindowMargin = -24.0f;
+const float faceWindowTop = 676.0f;
+const float faceWidth = 105.0f;
+const float faceHeight = 106.0f;
 const int tiredPercent = 60;
 const int panicPercent = 30;
 
 const float answerWidth = 1060.0f;
-const float answerGap = 10.0f;
-const float answerCenterY = 924.0f;
+const float shortAnswerWidth = 576.0f;
+const float answerGap = 12.0f;
+const float answerCenterY = 938.0f;
 
-const float namePlateHeight = 66.0f;
-const float namePlateOverlap = 6.0f;
-const float namePadding = 24.0f;
+const float giftStoneY = 590.0f;
+const float namePlateY = 1050.0f;
 const float speechY = 700.0f;
-const float speechGap = 8.0f;
+const float speechGap = -36.0f;
 
 const float talkCycle = 6.0f;
 const float talkLength = 1.8f;
@@ -46,14 +45,14 @@ const float mouthSpeed = 7.0f;
 
 void DrawStageScene(const Scene &scene)
 {
-    DrawLayer(scene.backdrop, hudTop + backdropDrop);
+    DrawLayer(scene.backdrop, std::min(sceneBottom + backdropDrop + scene.drop, scene.backdrop.height * worldScale));
     DrawScreenShade(backdropShade);
-    DrawLayer(scene.ground, hudTop);
+    DrawLayer(scene.ground, std::min(sceneBottom + scene.drop, scene.ground.height * worldScale));
 }
 
-void DrawStageBar(const Assets &assets)
+void DrawStageBar(Texture2D plants)
 {
-    DrawBox(assets.tooltipBox, stageBar, stageBarTint);
+    DrawPlants(plants);
 }
 
 void DrawProp(Texture2D prop)
@@ -70,8 +69,8 @@ void DrawStageText(const Assets &assets, const char *text)
 {
     float width = MeasureTextEx(assets.font, Tr(text), smallText, 0.0f).x + stageTextPadding * 2;
     Rectangle box = CenteredRect(stageTextY, width, stageTextHeight);
-    DrawTooltipPanel(assets, box);
-    DrawTextCenter(assets.font, text, {box.x + box.width / 2.0f, box.y + box.height / 2.0f}, smallText, textColor);
+    DrawPanel(assets, box);
+    DrawTextCenter(assets.font, text, {box.x + box.width / 2.0f, box.y + box.height / 2.0f }, smallText, textColor);
 }
 
 Rectangle GetHeroFaceWindow()
@@ -90,6 +89,12 @@ Rectangle GetAnswerButton(int index, int count)
     return CenteredRect(answerCenterY - total / 2.0f + index * (buttonHeight + answerGap), answerWidth, buttonHeight);
 }
 
+Rectangle GetShortAnswerButton(int index, int count)
+{
+    Rectangle answer = GetAnswerButton(index, count);
+    return CenteredRect(answer.y, shortAnswerWidth, answer.height);
+}
+
 Mood GetMoodFromHp(const PlayerState &player)
 {
     if (player.hp * 100 < player.maxHp * panicPercent)
@@ -103,12 +108,10 @@ Mood GetMoodFromHp(const PlayerState &player)
     return Mood::Normal;
 }
 
-void DrawFace(const Assets &assets, Texture2D faces, Mood mood, Rectangle window)
+void DrawFace(Texture2D faces, Mood mood, Rectangle window)
 {
     Rectangle fromImage{static_cast<float>(mood) * faceWidth, 0.0f, faceWidth, faceHeight};
-    Rectangle toScreen{window.x + faceBorder, window.y + faceBorder, window.width - faceBorder * 2, window.height - faceBorder * 2};
-    DrawTooltipPanel(assets, window);
-    DrawPart(faces, fromImage, toScreen, WHITE);
+    DrawPart(faces, fromImage, window, WHITE);
 }
 
 static Mood MoveMouth(Mood mood, float delay)
@@ -118,11 +121,14 @@ static Mood MoveMouth(Mood mood, float delay)
     return mood == Mood::Normal && open ? Mood::Talking : mood;
 }
 
-static void DrawNamePlate(const Assets &assets, const char *name, Rectangle face)
+void DrawNamePlate(const Assets &assets, const char *name, float centerX, float y)
 {
-    Rectangle plate{face.x, face.y - namePlateHeight + namePlateOverlap, face.width, namePlateHeight};
-    DrawTooltipPanel(assets, plate);
-    DrawTextFit(assets.font, name, {plate.x + plate.width / 2.0f, plate.y + plate.height / 2.0f}, bigText, plate.width - namePadding * 2, goldColor);
+    DrawTextOutlined(assets.font, name, {centerX, y}, smallText, goldColor);
+}
+
+void DrawGiftStone(const Assets &assets)
+{
+    DrawIcon(assets.openStone, {screenWidth / 2.0f, giftStoneY}, uiScale, WHITE);
 }
 
 void DrawTalk(const Assets &assets, const PlayerState &player, NpcId npc, const Talk &talk)
@@ -131,10 +137,10 @@ void DrawTalk(const Assets &assets, const PlayerState &player, NpcId npc, const 
     Rectangle npcFace = GetNpcFaceWindow();
     Mood heroMood = talk.heroMood == Mood::Normal ? GetMoodFromHp(player) : talk.heroMood;
 
-    DrawNamePlate(assets, GetCharacter(player.character).name.c_str(), heroFace);
-    DrawNamePlate(assets, GetNpcName(npc), npcFace);
-    DrawFace(assets, assets.heroFaces[static_cast<int>(player.character)], MoveMouth(heroMood, talkCycle / 2.0f), heroFace);
-    DrawFace(assets, assets.npcFaces[static_cast<int>(npc)], MoveMouth(talk.npcMood, 0.0f), npcFace);
+    DrawFace(assets.heroFaces[static_cast<int>(player.character)], MoveMouth(heroMood, talkCycle / 2.0f), heroFace);
+    DrawFace(assets.npcFaces[static_cast<int>(npc)], MoveMouth(talk.npcMood, 0.0f), npcFace);
+    DrawNamePlate(assets, GetCharacter(player.character).name.c_str(), heroFace.x + heroFace.width / 2.0f, namePlateY);
+    DrawNamePlate(assets, GetNpcName(npc), npcFace.x + npcFace.width / 2.0f, namePlateY);
     DrawSpeech(assets, talk.heroLine.c_str(), {heroFace.x + heroFace.width + speechGap, speechY}, false);
     DrawSpeech(assets, talk.npcLine.c_str(), {npcFace.x - speechGap, speechY}, true);
 }

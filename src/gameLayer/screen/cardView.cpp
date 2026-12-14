@@ -1,6 +1,7 @@
 #include "cardView.h"
 #include <algorithm>
 #include <string>
+#include "gameConfig.h"
 #include "cards/cardDatabase.h"
 #include "language/language.h"
 #include "ui/image.h"
@@ -9,59 +10,63 @@
 #include "ui/widget.h"
 
 const float tooltipMinWidth = 420.0f;
-const float tooltipPadding = 60.0f;
-const float tooltipNameY = 44.0f;
-const float tooltipKindY = 100.0f;
-const float tooltipEffectsY = 144.0f;
-const float costBadgeScale = 6.0f;
-const float slotBadgeOverlap = 16.0f;
-const float kindBarGap = 8.0f;
-const float kindBarHeight = 8.0f;
-const float rowPadding = 30.0f;
-const float rowTextGap = 36.0f;
-const float rowNameY = 24.0f;
-const float rowDetailsY = 88.0f;
+const float tooltipPadding = 84.0f;
+const float tooltipNameY = 46.0f;
+const float tooltipKindY = 98.0f;
+const float tooltipEffectsY = 142.0f;
+const float costBadgeScale = 5.0f;
+const float costTextDrop = 12.0f;
+const float bigCardScale = 10.0f;
+const float bigPictureY = 160.0f;
+const float bigNameY = 106.0f;
+const float bigNameWidth = 250.0f;
+const float cardFrameScale = 6.0f;
+const float cardPictureScale = 6.0f;
+const float cardPictureY = 96.0f;
+const float cardNameY = 198.0f;
+const float cardNameSize = 30.0f;
+const float giftCardY = 500.0f;
+const float giftTextY = 316.0f;
+const float giftGlowScale = 8.0f;
+const float cardNameWidth = 148.0f;
 
-void DrawCostBadge(const Assets &assets, Vector2 topLeft, const Card &card, bool playable)
+void DrawCostBadge(const Assets &assets, Vector2 center, const Card &card)
 {
-    Vector2 center{topLeft.x + costBadgeSize / 2.0f, topLeft.y + costBadgeSize / 2.0f};
-    DrawIcon(playable ? assets.costSlot : assets.costSlotLocked, center, costBadgeScale, WHITE);
-    DrawTextCenter(assets.font, GetCostText(card).c_str(), center, smallText, inkColor);
+    DrawIcon(assets.energyFull, center, costBadgeScale, WHITE);
+    DrawTextOutlined(assets.font, GetCostText(card).c_str(), {center.x, center.y + costTextDrop}, smallText, textColor);
 }
 
-static Texture2D GetKindBar(const Assets &assets, CardKind kind)
+static Texture2D GetCardFrame(const Assets &assets, CardKind kind)
 {
     switch (kind)
     {
     case CardKind::Attack:
-        return assets.redBar;
+        return assets.attackFrame;
     case CardKind::Skill:
-        return assets.tealBar;
+        return assets.skillFrame;
     case CardKind::Power:
-        return assets.orangeBar;
+        return assets.powerFrame;
     }
-    return assets.redBar;
+    return assets.attackFrame;
 }
 
-void DrawKindBar(const Assets &assets, Vector2 iconCenter, CardKind kind, bool playable)
-{
-    Rectangle bar{iconCenter.x - slotSize / 2.0f, iconCenter.y + slotSize / 2.0f + kindBarGap, slotSize, kindBarHeight};
-    DrawBar(GetKindBar(assets, kind), bar, playable ? WHITE : unplayableTint);
-}
-
-void DrawCardSlot(const Assets &assets, DeckCard id, Rectangle rect, bool playable, bool selected)
+void DrawCardFace(const Assets &assets, DeckCard id, Rectangle rect, Color tint, Color nameColor)
 {
     const Card &card = GetCard(id);
-    Color tint = playable ? WHITE : unplayableTint;
-    Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
+    float centerX = rect.x + rect.width / 2.0f;
+    DrawIcon(assets.cardPictures[static_cast<int>(id.id)], {centerX, rect.y + cardPictureY}, cardPictureScale, tint);
+    DrawIcon(GetCardFrame(assets, card.kind), {centerX, rect.y + rect.height / 2.0f}, cardFrameScale, tint);
+    DrawTextFit(assets.font, GetCardName(card).c_str(), {centerX, rect.y + cardNameY}, cardNameSize, cardNameWidth, nameColor);
+}
 
-    if (selected)
-    {
-        DrawSelection(assets, rect);
-    }
-    DrawIcon(assets.cardIcons[static_cast<int>(id.id)], center, slotScale, tint);
-    DrawKindBar(assets, center, card.kind, playable);
-    DrawCostBadge(assets, {rect.x - slotBadgeOverlap, rect.y - slotBadgeOverlap}, card, playable);
+void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center)
+{
+    const Card &card = GetCard(id);
+    float pictureY = center.y - bigCardHeight / 2.0f + bigPictureY;
+    DrawIcon(assets.cardPictures[static_cast<int>(id.id)], {center.x, pictureY}, bigCardScale, WHITE);
+    DrawIcon(GetCardFrame(assets, card.kind), center, bigCardScale, WHITE);
+    DrawTextFit(assets.font, GetCardName(card).c_str(), {center.x, center.y + bigNameY}, bigText, bigNameWidth, textColor);
+    DrawCostBadge(assets, {center.x - bigCardWidth / 2.0f, center.y - bigCardHeight / 2.0f}, card);
 }
 
 void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const std::string &effects)
@@ -73,21 +78,16 @@ void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, co
     DrawTooltipPanel(assets, box);
 
     float x = box.x + box.width / 2.0f;
-    DrawTextOutlined(assets.font, GetCardName(card).c_str(), {x, box.y + tooltipNameY}, bigText, goldColor);
+    DrawTextCenter(assets.font, GetCardName(card).c_str(), {x, box.y + tooltipNameY}, bigText, goldColor);
     DrawTextCenter(assets.font, TextFormat(Tr("%s - Cost %s"), Tr(GetKindName(card.kind)), GetCostText(card).c_str()), {x, box.y + tooltipKindY}, smallText, peachColor);
     DrawTextCenter(assets.font, effects.c_str(), {x, box.y + tooltipEffectsY}, smallText, textColor);
 }
 
-void DrawCardRow(const Assets &assets, DeckCard id, Rectangle rect)
+void DrawCardGift(const Assets &assets, DeckCard id)
 {
     const Card &card = GetCard(id);
-    DrawRowPanel(assets, rect);
-
-    Rectangle slot{rect.x + rowPadding, rect.y + (rect.height - slotSize) / 2.0f, slotSize, slotSize};
-    DrawCardSlot(assets, id, slot, true, false);
-
-    float textX = slot.x + slot.width + rowTextGap;
-    std::string details = std::string(Tr(GetKindName(card.kind))) + " - " + DescribeEffects(card);
-    DrawTextLeft(assets.font, GetCardName(card).c_str(), {textX, rect.y + rowNameY}, bigText, textColor);
-    DrawTextLeftFit(assets.font, details.c_str(), {textX, rect.y + rowDetailsY}, smallText, rect.x + rect.width - rowPadding - textX, peachColor);
+    Vector2 center{screenWidth / 2.0f, giftCardY};
+    DrawIcon(assets.giftGlow, center, giftGlowScale, WHITE);
+    DrawCardFace(assets, id, {center.x - cardWidth / 2.0f, center.y - cardHeight / 2.0f, cardWidth, cardHeight}, WHITE, textColor);
+    DrawTextOutlined(assets.font, DescribeEffects(card).c_str(), {center.x, giftTextY}, smallText, textColor);
 }

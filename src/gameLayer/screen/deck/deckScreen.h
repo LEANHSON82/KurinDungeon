@@ -7,7 +7,7 @@
 bool IsDeckRequested();
 ScreenAction UpdateDeckScreen(const std::vector<DeckCard> &deck, int &page);
 
-void DrawDeckButton(const Assets &assets);
+void DrawDeckButton(const Assets &assets, int cardsOwned);
 enum class CardPickMode
 {
     Upgrade,

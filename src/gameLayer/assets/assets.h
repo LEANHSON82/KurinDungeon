@@ -43,6 +43,7 @@ struct Scene
 {
     Texture2D backdrop{};
     Texture2D ground{};
+    float drop = 0.0f;
 };
 
 struct BoxImage
@@ -76,9 +77,7 @@ struct Assets
     Scene cave;
     Scene lagoon;
     Scene heroForest;
-    Scene ruinsGate;
-    Scene dungeon;
-    Scene graveyard;
+    Scene menuForest;
 
     CharacterSprites knight;
     CharacterSprites archer;
@@ -103,7 +102,6 @@ struct Assets
 
     Texture2D heartIcon{};
     Texture2D shieldIcon{};
-    Texture2D starIcon{};
     Texture2D strengthIcon{};
     Texture2D swordIcon{};
     Texture2D weakIcon{};
@@ -118,7 +116,6 @@ struct Assets
     Texture2D chargeIcon{};
     Texture2D summonIcon{};
     Texture2D healAllIcon{};
-    Texture2D cardIcons[cardCount]{};
     Texture2D cardPictures[cardCount]{};
     Texture2D relicArt[relicCount]{};
     Texture2D goldIcon{};
@@ -145,41 +142,47 @@ struct Assets
     Texture2D swordProp{};
     Texture2D targetArrow{};
     Texture2D cursor{};
-    Texture2D divider{};
-    Texture2D orbEmpty{};
-    Texture2D orbHealth{};
-    Texture2D orbGold{};
-    Texture2D leftOrbFrame{};
-    Texture2D rightOrbFrame{};
 
-    BoxImage windowBox;
-    BoxImage tooltipBox;
-    BoxImage rowBox;
+    Texture2D battlePlants{};
+    Texture2D screenPlants{};
+    Texture2D moon{};
+    Texture2D lockedMoon{};
+    Texture2D bigMoon{};
+    Texture2D firefly{};
+    BoxImage panelBox;
+    BoxImage twigBox;
+    BoxImage selectFrame;
+    Texture2D walkedStep{};
+    Texture2D openStep{};
+    Texture2D lockedStep{};
+    Texture2D mapPlants{};
+    BoxImage shopShelf;
+    Texture2D shopPost{};
+    Texture2D giftGlow{};
     BoxImage boardBox;
-    BoxImage tileBox;
-    BoxImage openTileBox;
-    BoxImage ribbonBox;
+    Texture2D vine{};
+    Texture2D tallPlants{};
+    Texture2D roomStone{};
+    Texture2D openStone{};
+    Texture2D oldStone{};
+    Texture2D bossGate{};
+    Texture2D openBossGate{};
     BoxImage buttonNormal;
     BoxImage buttonHover;
     BoxImage buttonPressed;
-    BoxImage mainButtonNormal;
-    BoxImage mainButtonHover;
-    BoxImage mainButtonPressed;
     BoxImage healthFrame;
     BoxImage healthFill;
-    BoxImage selectFrame;
+    BoxImage healthChange;
     BoxImage speechBox;
     Texture2D speechTail{};
-    Texture2D costSlot{};
-    Texture2D costSlotLocked{};
+    Texture2D blockBadge{};
+    Texture2D menuIcon{};
+    Texture2D deckIcon{};
     Texture2D energyFull{};
     Texture2D energyEmpty{};
     Texture2D attackFrame{};
     Texture2D skillFrame{};
     Texture2D powerFrame{};
-    Texture2D redBar{};
-    Texture2D tealBar{};
-    Texture2D orangeBar{};
 
     Sound playCard{};
     Sound hit{};

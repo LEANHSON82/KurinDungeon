@@ -28,6 +28,10 @@ std::string DescribeEffect(const Effect &effect, Target target, const Statuses &
         return Format(Tr("Lose %d HP"), effect.value);
     case EffectType::ApplyStatus:
     {
+        if (effect.status == StatusType::Fortress)
+        {
+            return Tr("Your Block is kept every turn");
+        }
         std::string name = Tr(GetStatusDefinition(effect.status).name);
         if (target == Target::Self)
         {

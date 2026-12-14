@@ -1,6 +1,8 @@
 #include <raylib.h>
 #include "rewardScreen.h"
 #include "gameConfig.h"
+#include "cards/cardDatabase.h"
+#include "language/language.h"
 #include "screen/cardView.h"
 #include "screen/relicView.h"
 #include "relics/relicDatabase.h"
@@ -9,22 +11,28 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float rowWidth = 860.0f;
-const float rowGap = 40.0f;
-const float firstRowY = 320.0f;
-const float goldY = 240.0f;
-const float lootGap = 220.0f;
+const float titleY = 170.0f;
+const float moonY = 330.0f;
+const float choicePitch = 440.0f;
+const float choiceY = 340.0f;
+const float choiceLift = 30.0f;
+const float effectsY = 806.0f;
+const float effectsWidth = 420.0f;
+const float lootY = 956.0f;
+const float goldX = 500.0f;
+const float relicX = 700.0f;
 const float relicIconScale = 4.0f;
-const float rowShift = 18.0f;
+const float relicGap = 24.0f;
 
-static Rectangle GetChoiceRect(int index)
+static Rectangle GetChoiceRect(int index, int count)
 {
-    return {(screenWidth - rowWidth) / 2.0f, firstRowY + index * (rowHeight + rowGap), rowWidth, rowHeight};
+    float left = (screenWidth - (count - 1) * choicePitch - bigCardWidth) / 2.0f;
+    return {left + index * choicePitch, choiceY, bigCardWidth, bigCardHeight};
 }
 
 static Rectangle GetSkipButton()
 {
-    return CenteredRect(900.0f, 360.0f, buttonHeight);
+    return {1380.0f, lootY - buttonHeight / 2.0f, 360.0f, buttonHeight};
 }
 
 ScreenAction UpdateRewardScreen(const std::vector<CardId> &choices, int &chosenIndex)
@@ -32,7 +40,7 @@ ScreenAction UpdateRewardScreen(const std::vector<CardId> &choices, int &chosenI
     int count = static_cast<int>(choices.size());
     for (int i = 0; i < count; i++)
     {
-        if (IsKeyPressed(KEY_ONE + i) || IsClicked(GetChoiceRect(i)))
+        if (IsKeyPressed(KEY_ONE + i) || IsClicked(GetChoiceRect(i, count)))
         {
             chosenIndex = i;
             return ScreenAction::CardChosen;
@@ -46,36 +54,46 @@ ScreenAction UpdateRewardScreen(const std::vector<CardId> &choices, int &chosenI
     return ScreenAction::None;
 }
 
-static void DrawLoot(int gold, bool hasRelic, RelicId relic, const Assets &assets)
+static void DrawLoot(int gold, bool hasRelic, RelicId id, const Assets &assets)
 {
+    DrawGoldAmount(assets, TextFormat("+%d", gold), {hasRelic ? goldX : screenWidth / 2.0f, lootY});
     if (!hasRelic)
     {
-        DrawGoldAmount(assets, TextFormat("+%d", gold), {screenWidth / 2.0f, goldY});
         return;
     }
-
-    DrawGoldAmount(assets, TextFormat("+%d", gold), {screenWidth / 2.0f - lootGap, goldY});
-    float relicX = screenWidth / 2.0f + 40.0f;
-    DrawIcon(assets.relicArt[static_cast<int>(relic)], {relicX, goldY}, relicIconScale, WHITE);
-    DrawTextLeft(assets.font, GetRelic(relic).name.c_str(), {relicX + 50.0f, goldY - 30.0f}, bigText, goldColor);
+    const Relic &relic = GetRelic(id);
+    Texture2D art = assets.relicArt[static_cast<int>(id)];
+    float textX = relicX + art.width * relicIconScale / 2.0f + relicGap;
+    DrawIcon(art, {relicX, lootY}, relicIconScale, WHITE);
+    DrawTextLeft(assets.font, relic.name.c_str(), {textX, lootY - bigText}, bigText, goldColor);
+    DrawTextLeftFit(assets.font, DescribeRelic(relic).c_str(), {textX, lootY + 6.0f}, smallText, GetSkipButton().x - relicGap - textX, peachColor);
 }
 
 void DrawRewardScreen(const std::vector<CardId> &choices, int gold, bool hasRelic, RelicId relic, const Scene &scene, const Assets &assets)
 {
-    DrawSceneBackdrop(assets, scene, 150, "Choose a card");
+    DrawSceneBackdrop(assets, scene, 150);
+    DrawIcon(assets.bigMoon, {screenWidth / 2.0f, moonY}, uiScale, WHITE);
+    DrawScreenShade(70);
+    DrawPlants(assets.screenPlants);
+    DrawFireflies(assets);
+    DrawHeading(assets.titleFont, "Choose a card", {screenWidth / 2.0f, titleY}, titleText, goldColor);
     DrawLoot(gold, hasRelic, relic, assets);
 
-    for (int i = 0; i < static_cast<int>(choices.size()); i++)
+    int count = static_cast<int>(choices.size());
+    for (int i = 0; i < count; i++)
     {
-        Rectangle row = GetChoiceRect(i);
-        float shift = UpdateHover(assets, row) * rowShift;
-        row.x += shift;
-        if (shift > 0.0f)
+        DeckCard card{choices[i], false};
+        Rectangle rect = GetChoiceRect(i, count);
+        bool hovered = IsHovered(rect);
+        Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
+        DrawTextFit(assets.font, DescribeEffects(GetCard(card)).c_str(), {center.x, effectsY}, smallText, effectsWidth, hovered ? goldColor : textColor);
+        rect.y -= UpdateHover(assets, rect) * choiceLift;
+        center.y = rect.y + rect.height / 2.0f;
+        if (hovered)
         {
-            DrawSelection(assets, row);
+            DrawSelection(assets, rect);
         }
-        DrawCardRow(assets, {choices[i], false}, row);
+        DrawBigCard(assets, card, center);
     }
-
     DrawButton(assets, GetSkipButton(), "Skip", false);
 }

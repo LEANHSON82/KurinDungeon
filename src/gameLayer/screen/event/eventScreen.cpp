@@ -9,14 +9,13 @@
 #include "screen/ui/style.h"
 #include "screen/ui/widget.h"
 
-const float giftWidth = 860.0f;
-const float giftY = 280.0f;
+const Vector2 giftCenter{960.0f, 490.0f};
 
 ScreenAction UpdateEventScreen(const EventScreenState &state, EventId id, int &chosenIndex)
 {
     if (state.chosen != -1)
     {
-        bool done = IsKeyPressed(KEY_ENTER) || IsClicked(GetAnswerButton(0, 1));
+        bool done = IsKeyPressed(KEY_ENTER) || IsClicked(GetShortAnswerButton(0, 1));
         return done ? ScreenAction::EventLeft : ScreenAction::None;
     }
 
@@ -43,14 +42,14 @@ static void DrawChoices(const Event &event, const Assets &assets)
 
 static void DrawGift(const EventScreenState &state, const RunState &run, const Assets &assets)
 {
-    Rectangle row = CenteredRect(giftY, giftWidth, rowHeight);
     if (state.gotRelic)
     {
-        DrawRelicRow(assets, run.relics.back(), row);
+        DrawGiftStone(assets);
+        DrawRelicGift(assets, run.relics.back(), giftCenter);
     }
     else if (state.gotCard)
     {
-        DrawCardRow(assets, run.player.masterDeck.back(), row);
+        DrawCardGift(assets, run.player.masterDeck.back());
     }
 }
 
@@ -62,7 +61,8 @@ void DrawEventScreen(const EventScreenState &state, const RunState &run, const A
     {
         DrawProp(GetEventProp(assets, event.id));
     }
-    DrawStageBar(assets);
+    DrawStageBar(assets.screenPlants);
+    DrawFireflies(assets);
     DrawRibbon(assets, event.name.c_str(), {screenWidth / 2.0f, headerY});
 
     if (state.chosen == -1)
@@ -77,5 +77,5 @@ void DrawEventScreen(const EventScreenState &state, const RunState &run, const A
     DrawStageText(assets, choice.label.c_str());
     DrawGift(state, run, assets);
     DrawTalk(assets, run.player, event.npc, choice.talk);
-    DrawButton(assets, GetAnswerButton(0, 1), "Continue", true);
+    DrawButton(assets, GetShortAnswerButton(0, 1), "Continue", true);
 }

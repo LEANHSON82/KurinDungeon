@@ -3,6 +3,7 @@
 #include "shopScreen.h"
 #include "gameConfig.h"
 #include "cards/cardDatabase.h"
+#include "characters/heroLines.h"
 #include "screen/cardView.h"
 #include "screen/relicView.h"
 #include "screen/stage.h"
@@ -11,28 +12,32 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const int itemsPerRow = 3;
-const float itemWidth = 610.0f;
-const float itemGap = 15.0f;
-const float firstItemX = 30.0f;
-const float firstItemY = 230.0f;
-const float goldY = 188.0f;
-const float priceInset = 90.0f;
-const float priceY = 54.0f;
+const float itemPitch = 230.0f;
+const float itemY = 338.0f;
+const float itemLift = 12.0f;
+const float shopTitleY = 64.0f;
+const Vector2 goldCenter{120.0f, 58.0f};
+const Rectangle shelfRect{340.0f, 572.0f, 1240.0f, 84.0f};
+const float priceY = 626.0f;
+const Vector2 postCenter{330.0f, 602.0f};
+const float relicScale = 6.0f;
+const float relicRise = 54.0f;
+const float tipBottom = 316.0f;
+const float relicTipTop = 154.0f;
+const float relicTipLeft = 106.0f;
 const float thanksLength = 2.5f;
 const double lineTime = 4.0;
 const char *const shopkeeperLines[]{
     "Welcome, traveler!",
     "Take your time!",
-    "Everything is top quality!",
+    "Touch it, buy it. House rule!",
     "No refunds, sorry!",
 };
 
 static Rectangle GetItemRect(int index)
 {
-    int column = index % itemsPerRow;
-    int row = index / itemsPerRow;
-    return {firstItemX + column * (itemWidth + itemGap), firstItemY + row * (rowHeight + itemGap), itemWidth, rowHeight};
+    float left = (screenWidth - shopCardCount * itemPitch - cardWidth) / 2.0f;
+    return {left + index * itemPitch, itemY, cardWidth, cardHeight};
 }
 
 static int GetItemCount(const ShopStock &shop)
@@ -66,7 +71,7 @@ static int GetPrice(const ShopStock &shop, int index)
 ScreenAction UpdateShopScreen(ShopScreenState &state, const ShopStock &shop, int gold, int &chosenItem, float deltaTime)
 {
     state.thanksTime = std::max(0.0f, state.thanksTime - deltaTime);
-    if (IsKeyPressed(KEY_ENTER) || IsClicked(GetAnswerButton(0, 1)))
+    if (IsKeyPressed(KEY_ENTER) || IsClicked(GetShortAnswerButton(0, 1)))
     {
         return ScreenAction::ShopLeft;
     }
@@ -84,20 +89,65 @@ ScreenAction UpdateShopScreen(ShopScreenState &state, const ShopStock &shop, int
     return ScreenAction::None;
 }
 
-static void DrawPrice(const ShopStock &shop, int index, int gold, Rectangle rect, const Assets &assets)
+static void DrawStall(const Assets &assets)
 {
-    Vector2 center{rect.x + rect.width - priceInset, rect.y + priceY};
+    Texture2D post = assets.shopPost;
+    float width = static_cast<float>(post.width);
+    float height = static_cast<float>(post.height);
+    Rectangle left{postCenter.x - width * uiScale / 2.0f, postCenter.y - height * uiScale / 2.0f, width * uiScale, height * uiScale};
+    Rectangle right = left;
+    right.x = screenWidth - left.x - left.width;
+    DrawPart(post, {0.0f, 0.0f, width, height}, left, WHITE);
+    DrawPart(post, {0.0f, 0.0f, -width, height}, right, WHITE);
+}
+
+static void DrawItem(const ShopStock &shop, int index, int gold, const Assets &assets)
+{
+    Rectangle rect = GetItemRect(index);
+    float centerX = rect.x + rect.width / 2.0f;
     if (IsSold(shop, index))
     {
-        DrawTextOutlined(assets.font, "Sold", {center.x, center.y}, bigText, peachColor);
+        DrawTextOutlined(assets.font, "Sold", {centerX, priceY}, smallText, peachColor);
         return;
     }
+
     int price = GetPrice(shop, index);
-    DrawGoldAmount(assets, TextFormat("%d", price), center);
-    if (gold < price)
+    bool canBuy = gold >= price;
+    Color tint = canBuy ? WHITE : unplayableTint;
+    rect.y -= UpdateHover(assets, rect) * itemLift;
+    if (IsRelicItem(shop, index))
     {
-        DrawBox(assets.rowBox, rect, Fade(BLACK, 0.45f));
+        Vector2 center{centerX, rect.y + rect.height - relicRise};
+        DrawIcon(assets.giftGlow, center, uiScale, tint);
+        DrawIcon(assets.relicArt[static_cast<int>(shop.relic)], center, relicScale, tint);
     }
+    else
+    {
+        DeckCard card{shop.cards[index], false};
+        if (canBuy && IsHovered(GetItemRect(index)))
+        {
+            DrawSelection(assets, rect);
+        }
+        DrawCardFace(assets, card, rect, tint, canBuy ? textColor : peachColor);
+        DrawCostBadge(assets, {rect.x, rect.y}, GetCard(card));
+    }
+    DrawGoldAmount(assets, TextFormat("%d", price), {centerX, priceY});
+}
+
+static void DrawItemInfo(const ShopStock &shop, int index, const Assets &assets)
+{
+    if (index == -1 || IsSold(shop, index))
+    {
+        return;
+    }
+    Rectangle rect = GetItemRect(index);
+    if (IsRelicItem(shop, index))
+    {
+        DrawRelicTooltip(assets, shop.relic, {rect.x - relicTipLeft, relicTipTop});
+        return;
+    }
+    DeckCard card{shop.cards[index], false};
+    DrawCardTooltip(assets, card, {rect.x + rect.width / 2.0f, tipBottom}, DescribeEffects(GetCard(card)));
 }
 
 static const char *GetShopkeeperLine()
@@ -118,20 +168,22 @@ static int GetHoveredItem(const ShopStock &shop)
     return -1;
 }
 
-static Talk GetShopTalk(const ShopScreenState &state, const ShopStock &shop, int gold)
+static Talk GetShopTalk(const ShopScreenState &state, const RunState &run)
 {
+    const ShopStock &shop = run.shop;
+    int gold = run.gold;
     int item = GetHoveredItem(shop);
     if (state.thanksTime > 0.0f)
     {
         return {"I will take it!", Mood::Happy, "Thank you so much!", Mood::Happy};
     }
-    if (IsHovered(GetAnswerButton(0, 1)))
+    if (IsHovered(GetShortAnswerButton(0, 1)))
     {
         return {"Goodbye!", Mood::Happy, "Come back soon!", Mood::Happy};
     }
     if (item == -1)
     {
-        return {"What do you have today?", Mood::Normal, GetShopkeeperLine(), Mood::Normal};
+        return {GetHeroLine(run.player.character, HeroMoment::EnterShop), Mood::Normal, GetShopkeeperLine(), Mood::Normal};
     }
     if (IsSold(shop, item))
     {
@@ -152,33 +204,16 @@ void DrawShopScreen(const ShopScreenState &state, const RunState &run, const Ass
 {
     const ShopStock &shop = run.shop;
     DrawStageScene(assets.desert);
-    DrawStageBar(assets);
-    DrawRibbon(assets, "Shop", {screenWidth / 2.0f, headerY});
-    DrawGoldAmount(assets, TextFormat("%d", run.gold), {screenWidth / 2.0f, goldY});
-    DrawTalk(assets, run.player, NpcId::Shopkeeper, GetShopTalk(state, shop, run.gold));
-
+    DrawStall(assets);
+    DrawStageBar(assets.screenPlants);
+    DrawBox(assets.shopShelf, shelfRect, WHITE);
+    DrawRibbon(assets, "Shop", {screenWidth / 2.0f, shopTitleY});
+    DrawGoldAmount(assets, TextFormat("%d", run.gold), goldCenter);
     for (int i = 0; i < GetItemCount(shop); i++)
     {
-        Rectangle rect = GetItemRect(i);
-        bool canBuy = !IsSold(shop, i) && run.gold >= GetPrice(shop, i);
-        if (canBuy && UpdateHover(assets, rect) > 0.0f)
-        {
-            DrawSelection(assets, rect);
-        }
-        if (IsRelicItem(shop, i))
-        {
-            DrawRelicRow(assets, shop.relic, rect);
-        }
-        else
-        {
-            DrawCardRow(assets, {shop.cards[i], false}, rect);
-        }
-        if (IsSold(shop, i))
-        {
-            DrawBox(assets.rowBox, rect, Fade(BLACK, 0.6f));
-        }
-        DrawPrice(shop, i, run.gold, rect, assets);
+        DrawItem(shop, i, run.gold, assets);
     }
-
-    DrawButton(assets, GetAnswerButton(0, 1), "Leave", true);
+    DrawItemInfo(shop, GetHoveredItem(shop), assets);
+    DrawTalk(assets, run.player, NpcId::Shopkeeper, GetShopTalk(state, run));
+    DrawButton(assets, GetShortAnswerButton(0, 1), "Leave", true);
 }

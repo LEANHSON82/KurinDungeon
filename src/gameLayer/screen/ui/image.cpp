@@ -4,9 +4,8 @@
 #include "style.h"
 
 const float animationFrameTime = 0.1f;
-const float feetFromTop = 57.0f;
+const float feetPart = 0.57f;
 const Color shadowTint{60, 45, 70, 120};
-const Rectangle barPart{5.0f, 7.0f, 38.0f, 2.0f};
 
 void DrawPart(Texture2D texture, Rectangle fromImage, Rectangle toScreen, Color tint)
 {
@@ -43,10 +42,10 @@ void DrawScene(const Scene &scene)
 
 static void DrawFrame(Texture2D texture, int frame, Vector2 feet, float scale, bool flip, Color tint)
 {
-    const float frameSize = spriteFrameSize;
+    float frameSize = static_cast<float>(texture.height);
     Rectangle fromImage{frame * frameSize, 0.0f, flip ? -frameSize : frameSize, frameSize};
     float size = frameSize * scale;
-    Rectangle toScreen{feet.x - size / 2.0f, feet.y - feetFromTop * scale, size, size};
+    Rectangle toScreen{feet.x - size / 2.0f, feet.y - size * feetPart, size, size};
     DrawPart(texture, fromImage, toScreen, tint);
 }
 
@@ -54,12 +53,6 @@ void DrawSprite(const SpriteSheet &sheet, int frame, Vector2 feet, bool flip, Co
 {
     DrawFrame(sheet.shadow, frame, feet, worldScale, flip, shadowTint);
     DrawFrame(sheet.texture, frame, feet, worldScale, flip, tint);
-}
-
-void DrawPortrait(const SpriteSheet &sheet, int frame, Vector2 feet, bool flip)
-{
-    DrawFrame(sheet.shadow, frame, feet, portraitScale, flip, shadowTint);
-    DrawFrame(sheet.texture, frame, feet, portraitScale, flip, WHITE);
 }
 
 static void DrawTiled(Texture2D texture, Rectangle fromImage, Rectangle toScreen, Color tint)
@@ -107,17 +100,6 @@ void DrawBox(const BoxImage &image, Rectangle box, Color tint)
             DrawTiled(image.texture, fromImage, toScreen, tint);
         }
     }
-}
-
-void DrawBar(Texture2D bar, Rectangle toScreen, Color tint)
-{
-    DrawPart(bar, barPart, toScreen, tint);
-}
-
-void DrawBarDown(Texture2D bar, Vector2 topCenter, float length, float width, Color tint)
-{
-    Rectangle toScreen{topCenter.x + width / 2.0f, topCenter.y, length, width};
-    DrawTexturePro(bar, barPart, toScreen, {0.0f, 0.0f}, 90.0f, tint);
 }
 
 int GetLoopFrame(const SpriteSheet &sheet, float time)

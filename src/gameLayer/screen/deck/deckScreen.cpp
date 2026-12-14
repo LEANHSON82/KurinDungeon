@@ -16,41 +16,26 @@ struct DeckEntry
     int count = 0;
 };
 
-const Rectangle deckButton{1740.0f, 110.0f, 160.0f, buttonHeight};
-const float boardWidth = 1700.0f;
-const float boardHeight = 960.0f;
-const float boardY = 60.0f;
-const float gridTop = 190.0f;
+const Rectangle deckButton{1814.0f, 8.0f, 100.0f, 100.0f};
+const float titleY = 80.0f;
 const int tileColumns = 8;
-const int tileRows = 3;
+const int tileRows = 2;
 const int tilesPerPage = tileColumns * tileRows;
-const float tileWidth = 180.0f;
-const float tileHeight = 200.0f;
-const float tileGapX = 20.0f;
-const float tileGapY = 16.0f;
-const float tileIconY = 80.0f;
-const float tileNameY = 166.0f;
-const float tileNameSize = 30.0f;
-const float tileNameWidth = 156.0f;
-const float tileIconScale = 6.0f;
-const float countInset = 34.0f;
-const float buttonsY = 850.0f;
+const float tilePitchX = 192.0f;
+const float tilePitchY = 282.0f;
+const float gridTop = 224.0f;
+const float countInset = 12.0f;
+const float buttonsY = 940.0f;
 const float tooltipGap = 8.0f;
-const unsigned char deckShade = 200;
-const float lockedShade = 0.6f;
+const unsigned char deckShade = 232;
 
-static Rectangle GetBoard()
+static Rectangle GetTileRect(int index, int cardsShown)
 {
-    return CenteredRect(boardY, boardWidth, boardHeight);
-}
-
-static Rectangle GetTileRect(int index)
-{
+    int widestRow = std::min(cardsShown, tileColumns);
     int column = index % tileColumns;
     int row = index / tileColumns;
-    float gridWidth = tileColumns * tileWidth + (tileColumns - 1) * tileGapX;
-    float left = (screenWidth - gridWidth) / 2.0f;
-    return {left + column * (tileWidth + tileGapX), boardY + gridTop + row * (tileHeight + tileGapY), tileWidth, tileHeight};
+    float left = (screenWidth - (widestRow - 1) * tilePitchX - cardWidth) / 2.0f + column * tilePitchX;
+    return {left, gridTop + row * tilePitchY, cardWidth, cardHeight};
 }
 
 static std::vector<DeckEntry> CountCards(const std::vector<DeckCard> &deck)
@@ -71,6 +56,11 @@ static std::vector<DeckEntry> CountCards(const std::vector<DeckCard> &deck)
     return entries;
 }
 
+static int GetCardsShown(int entryCount, int page)
+{
+    return std::clamp(entryCount - page * tilesPerPage, 1, tilesPerPage);
+}
+
 static int GetPageCount(int entryCount)
 {
     return std::max(1, (entryCount + tilesPerPage - 1) / tilesPerPage);
@@ -83,30 +73,25 @@ bool IsDeckRequested()
 
 ScreenAction UpdateDeckScreen(const std::vector<DeckCard> &deck, int &page)
 {
-    int pageCount = GetPageCount(static_cast<int>(CountCards(deck).size()));
-    if (UpdatePageButtons(boardY + buttonsY, page, pageCount) || IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_D))
+    int entryCount = static_cast<int>(CountCards(deck).size());
+    if (UpdatePageButtons(buttonsY, page, GetPageCount(entryCount)) || IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_D))
     {
         return ScreenAction::BackPressed;
     }
     return ScreenAction::None;
 }
 
-void DrawDeckButton(const Assets &assets)
+void DrawDeckButton(const Assets &assets, int cardsOwned)
 {
-    DrawButton(assets, deckButton, "Deck", false);
+    DrawCornerIcon(assets, deckButton, assets.deckIcon, TextFormat("%d", cardsOwned));
 }
 
-static void DrawTile(const Assets &assets, const DeckEntry &entry, Rectangle tile)
+static void DrawTile(const Assets &assets, const DeckEntry &entry, Rectangle tile, bool locked)
 {
-    const Card &card = GetCard(entry.card);
-    float centerX = tile.x + tile.width / 2.0f;
-    DrawBox(assets.tooltipBox, tile, WHITE);
-    DrawIcon(assets.cardIcons[static_cast<int>(entry.card.id)], {centerX, tile.y + tileIconY}, tileIconScale, WHITE);
-    DrawKindBar(assets, {centerX, tile.y + tileIconY}, card.kind, true);
-    DrawTextFit(assets.font, GetCardName(card).c_str(), {centerX, tile.y + tileNameY}, tileNameSize, tileNameWidth, textColor);
+    DrawCardFace(assets, entry.card, tile, locked ? unplayableTint : WHITE, textColor);
     if (entry.count > 1)
     {
-        DrawTextOutlined(assets.font, TextFormat("x%d", entry.count), {tile.x + tile.width - countInset, tile.y + countInset}, smallText, goldColor);
+        DrawTextOutlined(assets.font, TextFormat("x%d", entry.count), {tile.x + tile.width - countInset, tile.y + countInset}, bigText, goldColor);
     }
 }
 
@@ -114,28 +99,29 @@ static void DrawCardBoard(const Assets &assets, const char *title, const std::ve
 {
     int entryCount = static_cast<int>(entries.size());
     int first = page * tilesPerPage;
+    int cardsShown = GetCardsShown(entryCount, page);
     int hovered = -1;
 
     DrawScreenShade(deckShade);
-    DrawBoard(assets, GetBoard(), title);
+    DrawPlants(assets.screenPlants);
+    DrawFireflies(assets);
+    DrawRibbon(assets, title, {screenWidth / 2.0f, titleY});
     for (int i = first; i < entryCount && i < first + tilesPerPage; i++)
     {
-        Rectangle tile = GetTileRect(i - first);
-        DrawTile(assets, entries[i], tile);
-        if (upgrading && entries[i].card.upgraded)
-        {
-            DrawRectangleRec(tile, Fade(shadeColor, lockedShade));
-        }
-        else if (IsHovered(tile))
+        Rectangle tile = GetTileRect(i - first, cardsShown);
+        bool locked = upgrading && entries[i].card.upgraded;
+        if (!locked && IsHovered(tile))
         {
             hovered = i;
+            DrawSelection(assets, tile);
         }
+        DrawTile(assets, entries[i], tile, locked);
     }
-    DrawPageButtons(assets, boardY + buttonsY, page, GetPageCount(entryCount), backLabel);
+    DrawPageButtons(assets, buttonsY, page, GetPageCount(entryCount), backLabel);
 
     if (hovered != -1)
     {
-        Rectangle tile = GetTileRect(hovered - first);
+        Rectangle tile = GetTileRect(hovered - first, cardsShown);
         float bottom = std::max(tile.y - tooltipGap, cardTooltipHeight);
         DeckCard shown = entries[hovered].card;
         shown.upgraded = shown.upgraded || upgrading;
@@ -152,7 +138,7 @@ void DrawDeckScreen(const std::vector<DeckCard> &deck, int page, const Assets &a
 ScreenAction UpdateCardPickScreen(const std::vector<DeckCard> &deck, CardPickMode mode, int &page, int &chosenIndex)
 {
     int deckSize = static_cast<int>(deck.size());
-    if (UpdatePageButtons(boardY + buttonsY, page, GetPageCount(deckSize)))
+    if (UpdatePageButtons(buttonsY, page, GetPageCount(deckSize)))
     {
         return ScreenAction::BackPressed;
     }
@@ -161,7 +147,7 @@ ScreenAction UpdateCardPickScreen(const std::vector<DeckCard> &deck, CardPickMod
     for (int i = first; i < deckSize && i < first + tilesPerPage; i++)
     {
         bool locked = mode == CardPickMode::Upgrade && deck[i].upgraded;
-        if (!locked && IsClicked(GetTileRect(i - first)))
+        if (!locked && IsClicked(GetTileRect(i - first, GetCardsShown(deckSize, page))))
         {
             chosenIndex = i;
             return ScreenAction::CardPicked;

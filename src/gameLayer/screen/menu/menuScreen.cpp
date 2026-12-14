@@ -6,15 +6,17 @@
 #include "screen/ui/widget.h"
 
 const float firstButtonY = 575.0f;
-const float menuLogoY = 290.0f;
+const float menuCenterX = 470.0f;
+const float menuLogoY = 260.0f;
+const float menuTextY = 440.0f;
 const float menuLogoWidth = 800.0f;
 const float menuLogoHeight = 400.0f;
-const float buttonGap = 92.0f;
+const float buttonGap = 98.0f;
 const float menuButtonWidth = 360.0f;
 
 static Rectangle GetMenuButton(int row)
 {
-    return CenteredRect(firstButtonY + row * buttonGap, menuButtonWidth, buttonHeight);
+    return {menuCenterX - menuButtonWidth / 2.0f, firstButtonY + row * buttonGap, menuButtonWidth, buttonHeight};
 }
 
 ScreenAction UpdateMenuScreen(bool hasSave)
@@ -45,9 +47,9 @@ ScreenAction UpdateMenuScreen(bool hasSave)
 
 void DrawMenuScreen(bool hasSave, const Assets &assets)
 {
-    DrawSceneBackdrop(assets, assets.forest, 110);
-    DrawLogo(assets, {screenWidth / 2.0f, menuLogoY}, menuLogoWidth, menuLogoHeight, 1.0f);
-    DrawTextOutlined(assets.font, "A dungeon deckbuilder", {screenWidth / 2.0f, 470.0f}, bigText, peachColor);
+    DrawSceneBackdrop(assets, assets.menuForest, 0);
+    DrawLogo(assets, {menuCenterX, menuLogoY}, menuLogoWidth, menuLogoHeight, 1.0f);
+    DrawTextOutlined(assets.font, "A dungeon deckbuilder", {menuCenterX, menuTextY}, bigText, peachColor);
     int first = hasSave ? 1 : 0;
     if (hasSave)
     {

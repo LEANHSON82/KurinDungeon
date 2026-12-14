@@ -9,18 +9,12 @@ const float feetY = 590.0f;
 const float playerX = 480.0f;
 const float enemyCenterX = 1440.0f;
 const float enemyGap = 240.0f;
-const float windowTop = 796.0f;
-const float windowHeight = 268.0f;
-const float windowMargin = 20.0f;
-const float windowGap = 16.0f;
-const float heroWindowWidth = 540.0f;
-const float skillWindowWidth = 920.0f;
-const float skillPadding = 34.0f;
-const float cardWidth = 168.0f;
-const float cardHeight = 246.0f;
-const float cardPitch = 174.0f;
-const float endTurnInset = 28.0f;
-const float endTurnTop = 24.0f;
+const Rectangle heroArea{0.0f, hudTop, 770.0f, 300.0f};
+const Rectangle handArea{776.0f, 800.0f, 808.0f, 252.0f};
+const Rectangle pileArea{1620.0f, 962.0f, 264.0f, 90.0f};
+const Rectangle endTurnButton{1612.0f, 692.0f, 280.0f, 250.0f};
+const float cardPitch = 160.0f;
+const float handCurve = 24.0f;
 
 Vector2 GetActorFeet(int actor, int enemyCount)
 {
@@ -35,51 +29,47 @@ Vector2 GetActorFeet(int actor, int enemyCount)
 Rectangle GetActorRect(int actor, int enemyCount)
 {
     Vector2 feet = GetActorFeet(actor, enemyCount);
-    return {feet.x - 100.0f, feet.y - 200.0f, 200.0f, 220.0f};
+    return {feet.x - 100.0f, feet.y - 340.0f, 200.0f, 360.0f};
 }
 
 Rectangle GetActorInfoRect(int actor, int enemyCount)
 {
     Vector2 feet = GetActorFeet(actor, enemyCount);
-    return {feet.x - 110.0f, feet.y - 270.0f, 220.0f, 450.0f};
+    return {feet.x - 110.0f, feet.y - 420.0f, 220.0f, 600.0f};
 }
 
 Rectangle GetHeroWindow()
 {
-    return {windowMargin, windowTop, heroWindowWidth, windowHeight};
+    return heroArea;
 }
 
-Rectangle GetSkillWindow()
+Rectangle GetHandArea()
 {
-    Rectangle hero = GetHeroWindow();
-    return {hero.x + hero.width + windowGap, windowTop, skillWindowWidth, windowHeight};
+    return handArea;
 }
 
-Rectangle GetTurnWindow()
+Rectangle GetPileArea()
 {
-    Rectangle skills = GetSkillWindow();
-    float left = skills.x + skills.width + windowGap;
-    return {left, windowTop, screenWidth - windowMargin - left, windowHeight};
+    return pileArea;
 }
 
 Rectangle GetCardRect(int index, int handCount)
 {
-    Rectangle window = GetSkillWindow();
-    float room = window.width - skillPadding * 2;
     float pitch = cardPitch;
     if (handCount > 1)
     {
-        pitch = std::min(cardPitch, (room - cardWidth) / (handCount - 1));
+        pitch = std::min(cardPitch, (handArea.width - cardWidth) / (handCount - 1));
     }
     float total = (handCount - 1) * pitch + cardWidth;
-    float left = window.x + (window.width - total) / 2.0f;
-    return {left + index * pitch, window.y + (window.height - cardHeight) / 2.0f, cardWidth, cardHeight};
+    float left = handArea.x + (handArea.width - total) / 2.0f;
+    float middle = (handCount - 1) / 2.0f;
+    float side = (index - middle) / std::max(2.0f, middle);
+    return {left + index * pitch, handArea.y + side * side * handCurve, cardWidth, cardHeight};
 }
 
 Rectangle GetEndTurnButton()
 {
-    Rectangle window = GetTurnWindow();
-    return {window.x + endTurnInset, window.y + endTurnTop, window.width - endTurnInset * 2, buttonHeight};
+    return endTurnButton;
 }
 
 Rectangle GetContinueButton()
