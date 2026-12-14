@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 #include <raylib.h>
 #include "assets/assets.h"
 #include "cards/card.h"
@@ -12,5 +13,5 @@ const float costBadgeSize = 48.0f;
 void DrawCostBadge(const Assets &assets, Vector2 topLeft, const Card &card, bool playable);
 void DrawKindBar(const Assets &assets, Vector2 iconCenter, CardKind kind, bool playable);
 void DrawCardSlot(const Assets &assets, DeckCard id, Rectangle rect, bool playable, bool selected);
-void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const Statuses &source, const Statuses &victim);
+void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const std::string &effects);
 void DrawCardRow(const Assets &assets, DeckCard id, Rectangle rect);

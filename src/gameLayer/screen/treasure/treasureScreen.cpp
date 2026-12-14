@@ -3,12 +3,9 @@
 #include "gameConfig.h"
 #include "screen/relicView.h"
 #include "screen/stage.h"
-#include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/widget.h"
 
-const Vector2 chestCenter{960.0f, 510.0f};
-const float chestScale = 12.0f;
 const float rowWidth = 860.0f;
 const float rowY = 200.0f;
 const float rowHeight = 150.0f;
@@ -22,21 +19,33 @@ ScreenAction UpdateTreasureScreen()
     return ScreenAction::None;
 }
 
-void DrawTreasureScreen(const RunState &run, const Assets &assets)
+static Talk GetTreasureTalk(bool reacting)
 {
-    const Talk talk{"Wow, a treasure!", Mood::Happy, "Take it, it is yours!", Mood::Normal};
+    if (reacting)
+    {
+        return {"This is mine now!", Mood::Happy, "Use it well!", Mood::Happy};
+    }
+    return {"Wow, a treasure!", Mood::Normal, "Take it, it is yours!", Mood::Normal};
+}
+
+void DrawTreasureScreen(const RunState &run, bool reacting, const Assets &assets)
+{
     DrawStageScene(assets.cave);
-    DrawIcon(assets.treasureRoom, chestCenter, chestScale, WHITE);
+    DrawProp(assets.chestProp);
     DrawStageBar(assets);
     DrawRibbon(assets, "Treasure", {screenWidth / 2.0f, headerY});
-    DrawTalk(assets, run.player, NpcId::Chest, talk);
+    DrawTalk(assets, run.player, NpcId::Chest, GetTreasureTalk(reacting));
 
     if (run.hasRewardRelic)
     {
         DrawRelicRow(assets, run.rewardRelic, CenteredRect(rowY, rowWidth, rowHeight));
-        DrawButton(assets, GetAnswerButton(0, 1), "Take relic", true);
-        return;
     }
-    DrawGoldAmount(assets, TextFormat("+%d", noRelicGold), {screenWidth / 2.0f, rowY + rowHeight / 2.0f});
-    DrawButton(assets, GetAnswerButton(0, 1), "Take gold", true);
+    else
+    {
+        DrawGoldAmount(assets, TextFormat("+%d", noRelicGold), {screenWidth / 2.0f, rowY + rowHeight / 2.0f});
+    }
+    if (!reacting)
+    {
+        DrawButton(assets, GetAnswerButton(0, 1), run.hasRewardRelic ? "Take relic" : "Take gold", true);
+    }
 }

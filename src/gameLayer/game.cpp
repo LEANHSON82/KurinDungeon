@@ -18,6 +18,10 @@
 #include "screen/ui/widget.h"
 #include "screen/treasure/treasureScreen.h"
 
+const float fadeDuration = 0.35f;
+const float reactionDuration = 1.8f;
+const float shortestReaction = 0.4f;
+
 Game::Game(bool useFixedSeed, std::uint32_t seed)
     : hasFixedSeed(useFixedSeed), fixedSeed(seed)
 {
@@ -93,6 +97,8 @@ void Game::ChangeScreen(GameScreen nextScreen)
         eventView = EventScreenState{};
     }
     screen = nextScreen;
+    fadeTime = fadeDuration;
+    reactionTime = 0.0f;
 }
 
 void Game::StartRun(CharacterId character)
@@ -120,7 +126,7 @@ void Game::StartBattle(const Room &room)
 {
     battle = std::make_unique<Battle>(run.player, room.enemies, run.relics, static_cast<std::uint32_t>(run.rng()), room.rule);
     battleView = BattleScreenState{};
-    battleView.enemies.resize(room.enemies.size());
+    PrepareBattleView(battleView, *battle);
     battleView.scene = GetRoomScene(assets, room, run.tower);
 }
 
@@ -215,7 +221,7 @@ void Game::TakeRest()
 {
     RestAtFire(run);
     PlayGameSound(assets.heal);
-    FinishRoom();
+    StartReaction();
 }
 
 void Game::ChooseEventOption(int choiceIndex)
@@ -229,10 +235,32 @@ void Game::ChooseEventOption(int choiceIndex)
     PlayGameSound(eventView.gotRelic ? assets.relic : assets.click);
 }
 
-void Game::TakeTreasure()
+void Game::StartReaction()
 {
-    PlayGameSound(run.hasRewardRelic ? assets.relic : assets.coin);
-    OpenTreasure(run);
+    reactionTime = reactionDuration;
+}
+
+void Game::UpdateReaction(float deltaTime)
+{
+    reactionTime -= deltaTime;
+    bool skipped = IsKeyPressed(KEY_ENTER) || IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+    bool canSkip = reactionTime < reactionDuration - shortestReaction;
+    if (reactionTime <= 0.0f || (skipped && canSkip))
+    {
+        FinishReaction();
+    }
+}
+
+void Game::FinishReaction()
+{
+    if (screen == GameScreen::Treasure)
+    {
+        OpenTreasure(run);
+    }
+    else if (screen == GameScreen::Shrine)
+    {
+        OfferBlood(run);
+    }
     FinishRoom();
 }
 
@@ -403,6 +431,7 @@ void Game::Update(float deltaTime)
     GameScreen screenBefore = screen;
     Overlay overlayBefore = overlay;
     bool pausedBefore = paused;
+    fadeTime = std::max(0.0f, fadeTime - deltaTime);
 
     if (overlay != Overlay::None)
     {
@@ -493,9 +522,8 @@ void Game::UpdateShrine()
     ScreenAction action = UpdateShrineScreen(run);
     if (action == ScreenAction::BloodOffered)
     {
-        OfferBlood(run);
         PlayGameSound(assets.relic);
-        FinishRoom();
+        StartReaction();
     }
     else if (action == ScreenAction::CardOfferChosen)
     {
@@ -538,6 +566,12 @@ void Game::UpdateShop(float deltaTime)
 
 void Game::UpdateScreen(float deltaTime)
 {
+    if (reactionTime > 0.0f)
+    {
+        UpdateReaction(deltaTime);
+        return;
+    }
+
     switch (screen)
     {
     case GameScreen::Logo:
@@ -589,7 +623,8 @@ void Game::UpdateScreen(float deltaTime)
     case GameScreen::Treasure:
         if (UpdateTreasureScreen() == ScreenAction::TreasureTaken)
         {
-            TakeTreasure();
+            PlayGameSound(run.hasRewardRelic ? assets.relic : assets.coin);
+            StartReaction();
         }
         break;
     case GameScreen::Victory:
@@ -606,11 +641,11 @@ void Game::DrawCardPick() const
 {
     if (pickReturn == GameScreen::Rest)
     {
-        DrawRestScreen(run.player, assets);
+        DrawRestScreen(run.player, reactionTime > 0.0f, assets);
     }
     else if (pickReturn == GameScreen::Shrine)
     {
-        DrawShrineScreen(run, assets);
+        DrawShrineScreen(run, reactionTime > 0.0f, assets);
     }
     else
     {
@@ -645,7 +680,7 @@ void Game::DrawScreen() const
         DrawRewardScreen(run.rewardChoices, run.rewardGold, run.hasRewardRelic, run.rewardRelic, GetRoomScene(assets, run.map.GetRoom(run.currentRoom), run.tower), assets);
         break;
     case GameScreen::Rest:
-        DrawRestScreen(run.player, assets);
+        DrawRestScreen(run.player, reactionTime > 0.0f, assets);
         break;
     case GameScreen::Shop:
         DrawShopScreen(shopView, run, assets);
@@ -654,10 +689,10 @@ void Game::DrawScreen() const
         DrawEventScreen(eventView, run, assets);
         break;
     case GameScreen::Treasure:
-        DrawTreasureScreen(run, assets);
+        DrawTreasureScreen(run, reactionTime > 0.0f, assets);
         break;
     case GameScreen::Shrine:
-        DrawShrineScreen(run, assets);
+        DrawShrineScreen(run, reactionTime > 0.0f, assets);
         break;
     case GameScreen::CardPick:
         DrawCardPick();
@@ -671,19 +706,8 @@ void Game::DrawScreen() const
     }
 }
 
-void Game::Draw() const
+void Game::DrawOverlay() const
 {
-    DrawScreen();
-
-    if (IsInRun())
-    {
-        DrawPauseButton(assets);
-        DrawDeckButton(assets);
-    }
-    if (paused)
-    {
-        DrawPauseMenu(assets);
-    }
     if (overlay == Overlay::Settings)
     {
         DrawSettingsScreen(settings, assets);
@@ -696,5 +720,26 @@ void Game::Draw() const
     {
         DrawDeckScreen(run.player.masterDeck, deckPage, assets);
     }
+}
+
+void Game::Draw() const
+{
+    SetHoverEnabled(!paused && overlay == Overlay::None);
+    DrawScreen();
+    if (IsInRun())
+    {
+        DrawPauseButton(assets);
+        DrawDeckButton(assets);
+    }
+
+    SetHoverEnabled(overlay == Overlay::None);
+    if (paused)
+    {
+        DrawPauseMenu(assets);
+    }
+
+    SetHoverEnabled(true);
+    DrawOverlay();
+    DrawScreenShade(static_cast<unsigned char>(255.0f * fadeTime / fadeDuration));
     DrawCursor();
 }

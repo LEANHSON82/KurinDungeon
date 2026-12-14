@@ -2,6 +2,7 @@
 #include "testing.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
+#include "characters/heroLines.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "combat/status.h"
 #include "events/eventDatabase.h"
@@ -60,6 +61,22 @@ TEST(EveryNpcNameHasVietnamese)
     }
 }
 
+TEST(EveryHeroLineHasVietnamese)
+{
+    for (int hero = 0; hero < characterCount; hero++)
+    {
+        for (int moment = 0; moment < heroMomentCount; moment++)
+        {
+            std::vector<std::string> lines = GetHeroLines(static_cast<CharacterId>(hero), static_cast<HeroMoment>(moment));
+            CHECK(!lines.empty());
+            for (const std::string &line : lines)
+            {
+                CHECK(HasVietnamese(line));
+            }
+        }
+    }
+}
+
 TEST(EveryEventAndStatusHasVietnamese)
 {
     for (int i = 0; i < eventCount; i++)
@@ -93,4 +110,9 @@ TEST(CardDescriptionFollowsTheLanguage)
     SetLanguage(Language::English);
     CHECK(english != vietnamese);
     CHECK(vietnamese.find("6") != std::string::npos);
+}
+
+TEST(RepeatedHitsAreWrittenOnce)
+{
+    CHECK(DescribeEffects(GetCard(CardId::TripleShot)).find(" x3") != std::string::npos);
 }

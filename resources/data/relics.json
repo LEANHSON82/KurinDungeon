@@ -2,7 +2,7 @@
   {
     "id": "FieldBandage",
     "name": "Healing Flask",
-    "art": "081_minor_healing_potion.png",
+    "art": "relic_healing_flask.png",
     "starter": true,
     "trigger": "BattleWon",
     "target": "Self",
@@ -11,7 +11,7 @@
   {
     "id": "MagicStaff",
     "name": "Magic Staff",
-    "art": "073_lightning_staff.png",
+    "art": "relic_magic_staff.png",
     "starter": true,
     "trigger": "BattleStart",
     "target": "AllEnemies",
@@ -20,7 +20,7 @@
   {
     "id": "OakShield",
     "name": "Oak Shield",
-    "art": "045_wooden_shield.png",
+    "art": "relic_oak_shield.png",
     "trigger": "BattleStart",
     "target": "Self",
     "effect": { "type": "Block", "value": 8 }
@@ -28,7 +28,7 @@
   {
     "id": "IronBuckler",
     "name": "Iron Buckler",
-    "art": "064_steel_buckler.png",
+    "art": "relic_iron_buckler.png",
     "trigger": "TurnStart",
     "target": "Self",
     "effect": { "type": "Block", "value": 2 }
@@ -36,7 +36,7 @@
   {
     "id": "EmberStone",
     "name": "Ember Stone",
-    "art": "096_ruby.png",
+    "art": "relic_ember_stone.png",
     "trigger": "BattleStart",
     "target": "Self",
     "effect": { "type": "GainEnergy", "value": 1 }
@@ -44,7 +44,7 @@
   {
     "id": "Satchel",
     "name": "Satchel",
-    "art": "103_satchel.png",
+    "art": "relic_satchel.png",
     "trigger": "BattleStart",
     "target": "Self",
     "effect": { "type": "DrawCards", "value": 2 }
@@ -52,7 +52,7 @@
   {
     "id": "HexAmulet",
     "name": "Hex Amulet",
-    "art": "080_ice_necklace.png",
+    "art": "relic_hex_amulet.png",
     "trigger": "BattleStart",
     "target": "AllEnemies",
     "effect": { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 }
@@ -60,7 +60,7 @@
   {
     "id": "WarDrum",
     "name": "War Drum",
-    "art": "293_drum_1.png",
+    "art": "relic_war_drum.png",
     "trigger": "AttackPlayed",
     "target": "Self",
     "effect": { "type": "Block", "value": 1 }
@@ -68,7 +68,7 @@
   {
     "id": "LuckyCoin",
     "name": "Lucky Coin",
-    "art": "272_coin_silver.png",
+    "art": "relic_lucky_coin.png",
     "trigger": "BattleWon",
     "target": "Self",
     "effect": { "type": "GainGold", "value": 15 }
@@ -76,7 +76,7 @@
   {
     "id": "WolfFang",
     "name": "Wolf Fang",
-    "art": "198_wolf_fang.png",
+    "art": "relic_wolf_fang.png",
     "trigger": "BattleStart",
     "target": "AllEnemies",
     "effect": { "type": "ApplyStatus", "status": "Weak", "value": 1 }
@@ -84,7 +84,7 @@
   {
     "id": "RedMushroom",
     "name": "Red Mushroom",
-    "art": "185_mushroom_red.png",
+    "art": "relic_red_mushroom.png",
     "trigger": "BattleStart",
     "target": "Self",
     "effect": { "type": "Heal", "value": 3 }
@@ -92,7 +92,7 @@
   {
     "id": "FireRing",
     "name": "Fire Ring",
-    "art": "075_fire_ring.png",
+    "art": "relic_fire_ring.png",
     "trigger": "BattleStart",
     "target": "Self",
     "effect": { "type": "ApplyStatus", "status": "Strength", "value": 1 }
@@ -100,7 +100,7 @@
   {
     "id": "ScoutBoots",
     "name": "Scout's Boots",
-    "art": "057_leather_boots.png",
+    "art": "relic_scouts_boots.png",
     "starter": true,
     "trigger": "BattleStart",
     "target": "Self",
@@ -109,7 +109,7 @@
   {
     "id": "SpikedShield",
     "name": "Spiked Shield",
-    "art": "065_steel_round_shield.png",
+    "art": "relic_spiked_shield.png",
     "owner": "Knight",
     "trigger": "BattleStart",
     "target": "Self",
@@ -118,7 +118,7 @@
   {
     "id": "HeavyPlate",
     "name": "Heavy Plate",
-    "art": "053_steel_armor.png",
+    "art": "relic_heavy_plate.png",
     "owner": "Knight",
     "trigger": "TurnStart",
     "target": "Self",
@@ -127,7 +127,7 @@
   {
     "id": "PoisonVial",
     "name": "Poison Vial",
-    "art": "088_green_potion.png",
+    "art": "relic_poison_vial.png",
     "owner": "Archer",
     "trigger": "BattleStart",
     "target": "AllEnemies",
@@ -136,7 +136,7 @@
   {
     "id": "SnakeFang",
     "name": "Snake Fang",
-    "art": "199_wolf_fang_2.png",
+    "art": "relic_snake_fang.png",
     "owner": "Archer",
     "trigger": "AttackPlayed",
     "target": "AllEnemies",
@@ -145,7 +145,7 @@
   {
     "id": "Tinder",
     "name": "Tinder",
-    "art": "111_wood_log.png",
+    "art": "relic_tinder.png",
     "owner": "Wizard",
     "trigger": "TurnStart",
     "target": "AllEnemies",
@@ -154,7 +154,7 @@
   {
     "id": "EmberOrb",
     "name": "Ember Orb",
-    "art": "258_crystal_ball.png",
+    "art": "relic_ember_orb.png",
     "owner": "Wizard",
     "trigger": "AttackPlayed",
     "target": "AllEnemies",

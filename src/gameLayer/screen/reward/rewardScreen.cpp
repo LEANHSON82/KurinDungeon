@@ -15,6 +15,7 @@ const float firstRowY = 320.0f;
 const float goldY = 240.0f;
 const float lootGap = 220.0f;
 const float relicIconScale = 4.0f;
+const float rowShift = 18.0f;
 
 static Rectangle GetChoiceRect(int index)
 {
@@ -66,7 +67,14 @@ void DrawRewardScreen(const std::vector<CardId> &choices, int gold, bool hasReli
 
     for (int i = 0; i < static_cast<int>(choices.size()); i++)
     {
-        DrawCardRow(assets, {choices[i], false}, GetChoiceRect(i));
+        Rectangle row = GetChoiceRect(i);
+        float shift = UpdateHover(assets, row) * rowShift;
+        row.x += shift;
+        if (shift > 0.0f)
+        {
+            DrawSelection(assets, row);
+        }
+        DrawCardRow(assets, {choices[i], false}, row);
     }
 
     DrawButton(assets, GetSkipButton(), "Skip", false);

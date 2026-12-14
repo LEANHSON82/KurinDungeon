@@ -5,4 +5,4 @@
 
 ScreenAction UpdateRestScreen();
 
-void DrawRestScreen(const PlayerState &player, const Assets &assets);
+void DrawRestScreen(const PlayerState &player, bool reacting, const Assets &assets);

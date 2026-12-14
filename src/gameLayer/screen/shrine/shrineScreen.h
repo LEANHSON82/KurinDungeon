@@ -5,4 +5,4 @@
 
 ScreenAction UpdateShrineScreen(const RunState &run);
 
-void DrawShrineScreen(const RunState &run, const Assets &assets);
+void DrawShrineScreen(const RunState &run, bool reacting, const Assets &assets);

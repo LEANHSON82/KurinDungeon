@@ -15,5 +15,5 @@ Rectangle GetCardRect(int index, int handCount);
 Rectangle GetEndTurnButton();
 Rectangle GetContinueButton();
 
-int GetCardUnderMouse(const Battle &battle);
+int GetCardUnderMouse(int handCount);
 int GetEnemyUnderMouse(const Battle &battle);

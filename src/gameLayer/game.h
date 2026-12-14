@@ -45,7 +45,6 @@ private:
     void TakeReward(int choiceIndex);
     void TakeRest();
     void ChooseEventOption(int choiceIndex);
-    void TakeTreasure();
     void OpenCardPick(CardPickMode mode, GameScreen returnScreen);
     void PickCard(int deckIndex);
     void LeaveCardPick();
@@ -61,10 +60,14 @@ private:
     void UpdateRest();
     void UpdateCardPick();
     void UpdateShrine();
+    void StartReaction();
+    void UpdateReaction(float deltaTime);
+    void FinishReaction();
     void UpdateShop(float deltaTime);
     void UpdateEvent();
     void DrawScreen() const;
     void DrawCardPick() const;
+    void DrawOverlay() const;
     void ApplySettings();
     MusicTrack GetWantedMusic() const;
     void ChangeMusic();
@@ -81,6 +84,8 @@ private:
     CardPickMode pickMode = CardPickMode::Upgrade;
     GameScreen pickReturn = GameScreen::Map;
     Settings settings;
+    float fadeTime = 0.0f;
+    float reactionTime = 0.0f;
     MusicTrack music = MusicTrack::None;
     bool hasSave = false;
     bool hasFixedSeed = false;

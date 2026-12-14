@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include <vector>
 #include "gameConfig.h"
 #include "image.h"
 #include "language/language.h"
@@ -13,15 +14,41 @@ const float ribbonHeight = 96.0f;
 const float speechHeight = 72.0f;
 const float speechPadding = 36.0f;
 const float speechBobSpeed = 4.0f;
+const float speechLettersPerSecond = 45.0f;
+const float hoverSpeed = 12.0f;
+const float buttonLift = 6.0f;
+const float buttonSink = 6.0f;
+
+struct HoverSpot
+{
+    Rectangle rect{};
+    float amount = 0.0f;
+    bool hovered = false;
+};
+
+struct Speaker
+{
+    std::string text;
+    double startTime = 0.0;
+};
+
+static bool hoverEnabled = true;
+static std::vector<HoverSpot> hoverSpots;
+static Speaker speakers[2];
 
 Rectangle CenteredRect(float y, float width, float height)
 {
     return {screenWidth / 2.0f - width / 2.0f, y, width, height};
 }
 
+void SetHoverEnabled(bool enabled)
+{
+    hoverEnabled = enabled;
+}
+
 bool IsHovered(Rectangle rect)
 {
-    return CheckCollisionPointRec(GetMousePosition(), rect);
+    return hoverEnabled && CheckCollisionPointRec(GetMousePosition(), rect);
 }
 
 bool IsClicked(Rectangle rect)
@@ -29,25 +56,71 @@ bool IsClicked(Rectangle rect)
     return IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && IsHovered(rect);
 }
 
-void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool main)
+static HoverSpot &FindHoverSpot(Rectangle rect)
 {
-    const BoxImage *image = main ? &assets.mainButtonNormal : &assets.buttonNormal;
-    if (IsHovered(rect))
+    for (HoverSpot &spot : hoverSpots)
     {
-        bool held = IsMouseButtonDown(MOUSE_BUTTON_LEFT);
-        if (main)
+        if (spot.rect.x == rect.x && spot.rect.y == rect.y && spot.rect.width == rect.width)
         {
-            image = held ? &assets.mainButtonPressed : &assets.mainButtonHover;
-        }
-        else
-        {
-            image = held ? &assets.buttonPressed : &assets.buttonHover;
+            return spot;
         }
     }
+    hoverSpots.push_back({rect, 0.0f, false});
+    return hoverSpots.back();
+}
 
-    DrawBox(*image, rect, WHITE);
-    Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
-    DrawTextOutlined(assets.font, label, center, bigText, main ? goldColor : peachColor);
+float UpdateHover(const Assets &assets, Rectangle rect)
+{
+    HoverSpot &spot = FindHoverSpot(rect);
+    bool hovered = IsHovered(rect);
+    if (hovered && !spot.hovered)
+    {
+        PlayGameSound(assets.hover);
+    }
+    spot.hovered = hovered;
+    spot.amount = MoveToward(spot.amount, hovered ? 1.0f : 0.0f, hoverSpeed * GetFrameTime());
+    return spot.amount;
+}
+
+float MoveToward(float value, float goal, float step)
+{
+    if (value < goal)
+    {
+        return std::min(value + step, goal);
+    }
+    return std::max(value - step, goal);
+}
+
+static const BoxImage &GetButtonImage(const Assets &assets, bool main, bool hovered, bool held)
+{
+    if (held)
+    {
+        return main ? assets.mainButtonPressed : assets.buttonPressed;
+    }
+    if (hovered)
+    {
+        return main ? assets.mainButtonHover : assets.buttonHover;
+    }
+    return main ? assets.mainButtonNormal : assets.buttonNormal;
+}
+
+void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool main)
+{
+    bool hovered = IsHovered(rect);
+    bool held = hovered && IsMouseButtonDown(MOUSE_BUTTON_LEFT);
+    float lift = UpdateHover(assets, rect) * buttonLift;
+    Rectangle box = rect;
+    box.y += held ? buttonSink : -lift;
+
+    DrawBox(GetButtonImage(assets, main, hovered, held), box, WHITE);
+    Vector2 center{box.x + box.width / 2.0f, box.y + box.height / 2.0f};
+    DrawTextOutlined(assets.font, label, center, bigText, main || hovered ? goldColor : textColor);
+}
+
+void DrawLockedButton(const Assets &assets, Rectangle rect, const char *label)
+{
+    DrawBox(assets.buttonPressed, rect, unplayableTint);
+    DrawTextOutlined(assets.font, label, {rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f}, bigText, unplayableTint);
 }
 
 void DrawSelection(const Assets &assets, Rectangle rect)
@@ -82,12 +155,34 @@ void DrawBoardPanel(const Assets &assets, Rectangle rect)
     DrawShadowedBox(assets.boardBox, rect);
 }
 
-void DrawSpeech(const Assets &assets, const char *text, Vector2 tip, bool onRight)
+static std::string GetSpokenPart(const char *text, bool onRight)
 {
+    Speaker &speaker = speakers[onRight ? 1 : 0];
+    if (speaker.text != text)
+    {
+        speaker.text = text;
+        speaker.startTime = GetTime();
+    }
+
+    int letters = static_cast<int>((GetTime() - speaker.startTime) * speechLettersPerSecond);
+    int length = 0;
+    while (letters > 0 && text[length] != '\0')
+    {
+        int letterSize = 0;
+        GetCodepointNext(text + length, &letterSize);
+        length += letterSize;
+        letters--;
+    }
+    return std::string(text, length);
+}
+
+void DrawSpeech(const Assets &assets, const char *english, Vector2 tip, bool onRight)
+{
+    const char *text = Tr(english);
     float bob = std::sin(static_cast<float>(GetTime()) * speechBobSpeed) > 0.0f ? uiScale : 0.0f;
     float tailWidth = assets.speechTail.width * uiScale;
     float tailHeight = assets.speechTail.height * uiScale;
-    float width = MeasureTextEx(assets.font, Tr(text), smallText, 0.0f).x + speechPadding * 2;
+    float width = MeasureTextEx(assets.font, text, smallText, 0.0f).x + speechPadding * 2;
     float gap = tailWidth - uiScale;
     float left = onRight ? tip.x - gap - width : tip.x + gap;
     Rectangle box{left, tip.y - speechHeight / 2.0f + bob, width, speechHeight};
@@ -95,10 +190,15 @@ void DrawSpeech(const Assets &assets, const char *text, Vector2 tip, bool onRigh
 
     DrawBox(assets.speechBox, box, WHITE);
     DrawPart(assets.speechTail, tail, {onRight ? tip.x - tailWidth : tip.x, tip.y - tailHeight / 2.0f + bob, tailWidth, tailHeight}, WHITE);
-    DrawTextCenter(assets.font, text, {box.x + box.width / 2.0f, box.y + box.height / 2.0f}, smallText, inkColor);
+    DrawTextLeft(assets.font, GetSpokenPart(text, onRight).c_str(), {box.x + speechPadding, box.y + (box.height - smallText) / 2.0f}, smallText, inkColor);
 }
 
 void DrawHealthBar(const Assets &assets, Vector2 center, float width, int hp, int maxHp)
+{
+    DrawMovingHealthBar(assets, center, width, hp, maxHp, static_cast<float>(hp));
+}
+
+void DrawMovingHealthBar(const Assets &assets, Vector2 center, float width, int hp, int maxHp, float filledHp)
 {
     const float height = 54.0f;
     Rectangle frame{center.x - width / 2.0f, center.y - height / 2.0f, width, height};
@@ -106,7 +206,7 @@ void DrawHealthBar(const Assets &assets, Vector2 center, float width, int hp, in
 
     const float border = 2 * uiScale;
     Rectangle channel{frame.x + border, frame.y + border, frame.width - border * 2, frame.height - border * 2};
-    float filled = maxHp > 0 ? channel.width * std::clamp(hp, 0, maxHp) / maxHp : 0.0f;
+    float filled = maxHp > 0 ? channel.width * std::clamp(filledHp, 0.0f, static_cast<float>(maxHp)) / maxHp : 0.0f;
     DrawBox(assets.healthFill, {channel.x, channel.y, filled, channel.height}, WHITE);
 
     Vector2 textCenter{center.x, channel.y + channel.height / 2.0f};

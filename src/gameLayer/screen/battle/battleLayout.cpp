@@ -14,11 +14,12 @@ const float windowHeight = 268.0f;
 const float windowMargin = 20.0f;
 const float windowGap = 16.0f;
 const float heroWindowWidth = 540.0f;
-const float skillWindowWidth = 880.0f;
-const float skillPadding = 20.0f;
-const float cardWidth = 160.0f;
-const float cardPitch = 170.0f;
-const float endTurnInset = 34.0f;
+const float skillWindowWidth = 920.0f;
+const float skillPadding = 34.0f;
+const float cardWidth = 168.0f;
+const float cardHeight = 246.0f;
+const float cardPitch = 174.0f;
+const float endTurnInset = 28.0f;
 const float endTurnTop = 24.0f;
 
 Vector2 GetActorFeet(int actor, int enemyCount)
@@ -72,7 +73,7 @@ Rectangle GetCardRect(int index, int handCount)
     }
     float total = (handCount - 1) * pitch + cardWidth;
     float left = window.x + (window.width - total) / 2.0f;
-    return {left + index * pitch, window.y + skillPadding, cardWidth, window.height - skillPadding * 2};
+    return {left + index * pitch, window.y + (window.height - cardHeight) / 2.0f, cardWidth, cardHeight};
 }
 
 Rectangle GetEndTurnButton()
@@ -86,12 +87,11 @@ Rectangle GetContinueButton()
     return CenteredRect(500.0f, 336.0f, buttonHeight);
 }
 
-int GetCardUnderMouse(const Battle &battle)
+int GetCardUnderMouse(int handCount)
 {
-    int count = static_cast<int>(battle.GetDeck().GetHand().size());
-    for (int i = count - 1; i >= 0; i--)
+    for (int i = handCount - 1; i >= 0; i--)
     {
-        if (IsHovered(GetCardRect(i, count)))
+        if (IsHovered(GetCardRect(i, handCount)))
         {
             return i;
         }

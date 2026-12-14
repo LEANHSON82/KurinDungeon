@@ -14,10 +14,11 @@ const float boardWidth = 1000.0f;
 const float boardHeight = 760.0f;
 const float boardY = 160.0f;
 const float titleY = 110.0f;
-const float dividerY = 200.0f;
-const float heroFeetY = 420.0f;
-const float messageY = 480.0f;
-const float statsY = 550.0f;
+const float dividerY = 192.0f;
+const float heroFeetY = 440.0f;
+const float fallenLift = 30.0f;
+const float messageY = 500.0f;
+const float statsY = 565.0f;
 const float buttonY = 630.0f;
 const float menuButtonWidth = 432.0f;
 
@@ -49,6 +50,7 @@ static void DrawHero(const RunState &run, bool won, const Assets &assets)
         DrawPortrait(sprites.idle, GetLoopFrame(sprites.idle, static_cast<float>(GetTime())), feet, false);
         return;
     }
+    feet.y -= fallenLift;
     DrawPortrait(sprites.death, sprites.death.frameCount - 1, feet, false);
 }
 
@@ -63,7 +65,10 @@ void DrawEndScreen(const RunState &run, bool won, const Assets &assets)
     DrawSceneBackdrop(assets, won ? assets.duskField : assets.cave, 150);
     DrawBoardPanel(assets, board);
     DrawHeading(assets.titleFont, won ? "Victory" : "Defeat", {centerX, board.y + titleY}, bannerText, won ? goldColor : redColor);
-    DrawDivider(assets, {centerX, board.y + dividerY});
+    if (!won)
+    {
+        DrawDivider(assets, {centerX, board.y + dividerY});
+    }
     DrawHero(run, won, assets);
     DrawTextCenter(assets.font, message.c_str(), {centerX, board.y + messageY}, bigText, textColor);
     DrawTextCenter(assets.font, TextFormat(Tr("Gold %d      Relics %d      Cards %d"), run.gold, relicsOwned, deckSize), {centerX, board.y + statsY}, smallText, peachColor);

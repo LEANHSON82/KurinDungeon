@@ -5,11 +5,12 @@
 #include "run/player.h"
 
 const float hudTop = 780.0f;
-const float faceWindowWidth = 311.0f;
-const float faceWindowHeight = 411.0f;
+const float faceWindowWidth = 312.0f;
+const float faceWindowHeight = 412.0f;
 
 void DrawStageScene(const Scene &scene);
 void DrawStageBar(const Assets &assets);
+void DrawProp(Texture2D prop);
 void DrawStageText(const Assets &assets, const char *text);
 
 Rectangle GetHeroFaceWindow();

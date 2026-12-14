@@ -3,7 +3,8 @@
 #include "enumNames.h"
 #include "jsonReader.h"
 
-const std::string cardArtFolder = "images/icons/spells/";
+const std::string cardIconFolder = "images/cards/icons/";
+const std::string cardPictureFolder = "images/cards/pictures/";
 const std::set<std::string> cardFields{"id", "name", "art", "kind", "rarity", "cost", "target", "exhaust", "effects"};
 
 static int ReadCost(const Json &data)
@@ -27,7 +28,9 @@ static Card ReadCard(const Json &data)
     Card card;
     card.id = ReadName(data, "id", cardIdNames);
     card.name = data.at("name").get<std::string>();
-    card.art = cardArtFolder + data.at("art").get<std::string>();
+    std::string art = data.at("art").get<std::string>();
+    card.icon = cardIconFolder + art;
+    card.picture = cardPictureFolder + art;
     card.kind = ReadName(data, "kind", cardKindNames);
     card.rarity = ReadName(data, "rarity", cardRarityNames);
     card.cost = ReadCost(data);

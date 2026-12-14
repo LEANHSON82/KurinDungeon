@@ -1,5 +1,8 @@
 #include "assets.h"
 
+const float hoverLoudness = 0.25f;
+const float hoverPitch = 1.6f;
+
 void PlayGameSound(const Sound &sound)
 {
     if (IsSoundReady(sound))
@@ -18,6 +21,11 @@ void SetSoundLevel(const Assets &assets, int percent)
         {
             SetSoundVolume(sound, percent / 100.0f);
         }
+    }
+    if (IsSoundReady(assets.hover))
+    {
+        SetSoundVolume(assets.hover, percent / 100.0f * hoverLoudness);
+        SetSoundPitch(assets.hover, hoverPitch);
     }
 }
 

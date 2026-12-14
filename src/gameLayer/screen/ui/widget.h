@@ -4,10 +4,14 @@
 #include "style.h"
 
 Rectangle CenteredRect(float y, float width, float height);
+void SetHoverEnabled(bool enabled);
 bool IsHovered(Rectangle rect);
 bool IsClicked(Rectangle rect);
+float UpdateHover(const Assets &assets, Rectangle rect);
+float MoveToward(float value, float goal, float step);
 
 void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool main);
+void DrawLockedButton(const Assets &assets, Rectangle rect, const char *label);
 void DrawSelection(const Assets &assets, Rectangle rect);
 void DrawPanel(const Assets &assets, Rectangle rect);
 void DrawTooltipPanel(const Assets &assets, Rectangle rect);
@@ -18,8 +22,9 @@ void DrawBoard(const Assets &assets, Rectangle board, const char *title);
 void DrawDivider(const Assets &assets, Vector2 center);
 void DrawLogo(const Assets &assets, Vector2 center, float maxWidth, float maxHeight, float alpha);
 void DrawOrb(const Assets &assets, Vector2 center, Texture2D fill, bool frameOnRight, float full, const char *label);
-void DrawSpeech(const Assets &assets, const char *text, Vector2 tip, bool onRight);
+void DrawSpeech(const Assets &assets, const char *english, Vector2 tip, bool onRight);
 void DrawHealthBar(const Assets &assets, Vector2 center, float width, int hp, int maxHp);
+void DrawMovingHealthBar(const Assets &assets, Vector2 center, float width, int hp, int maxHp, float filledHp);
 
 Rectangle GetPageButton(float y, int index);
 bool UpdatePageButtons(float y, int &page, int pageCount);

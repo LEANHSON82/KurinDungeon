@@ -6,6 +6,7 @@
 #include "screen/cardView.h"
 #include "screen/relicView.h"
 #include "screen/stage.h"
+#include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
@@ -95,7 +96,7 @@ static void DrawPrice(const ShopStock &shop, int index, int gold, Rectangle rect
     DrawGoldAmount(assets, TextFormat("%d", price), center);
     if (gold < price)
     {
-        DrawRectangleRec(rect, Fade(shadeColor, 0.45f));
+        DrawBox(assets.rowBox, rect, Fade(BLACK, 0.45f));
     }
 }
 
@@ -159,6 +160,11 @@ void DrawShopScreen(const ShopScreenState &state, const RunState &run, const Ass
     for (int i = 0; i < GetItemCount(shop); i++)
     {
         Rectangle rect = GetItemRect(i);
+        bool canBuy = !IsSold(shop, i) && run.gold >= GetPrice(shop, i);
+        if (canBuy && UpdateHover(assets, rect) > 0.0f)
+        {
+            DrawSelection(assets, rect);
+        }
         if (IsRelicItem(shop, i))
         {
             DrawRelicRow(assets, shop.relic, rect);
@@ -169,7 +175,7 @@ void DrawShopScreen(const ShopScreenState &state, const RunState &run, const Ass
         }
         if (IsSold(shop, i))
         {
-            DrawRectangleRec(rect, Fade(shadeColor, 0.6f));
+            DrawBox(assets.rowBox, rect, Fade(BLACK, 0.6f));
         }
         DrawPrice(shop, i, run.gold, rect, assets);
     }

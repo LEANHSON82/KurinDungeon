@@ -65,7 +65,7 @@ static void DrawEnemyPage(const Assets &assets)
     DrawLine(assets, 1, noIcon, "The box under each enemy shows what it will do after you end your turn:");
     DrawLine(assets, 2, assets.swordIcon, "It attacks for that much damage. 4x2 means two hits of 4.");
     DrawLine(assets, 3, assets.shieldIcon, "It gains that much Block.");
-    DrawLine(assets, 4, assets.starIcon, "It gains Strength and hits harder from now on.");
+    DrawLine(assets, 4, assets.strengthIcon, "It gains Strength and hits harder from now on.");
     DrawLine(assets, 5, assets.weakIcon, "It puts a harmful status on you.");
     DrawLine(assets, 6, noIcon, "Hover over an enemy or your hero to read the details.");
 }
@@ -73,7 +73,7 @@ static void DrawEnemyPage(const Assets &assets)
 static void DrawStatusPage(const Assets &assets)
 {
     const Texture2D noIcon{};
-    DrawLine(assets, 0, assets.starIcon, "Strength: every attack deals 1 more damage for each point.");
+    DrawLine(assets, 0, assets.strengthIcon, "Strength: every attack deals 1 more damage for each point.");
     DrawLine(assets, 1, assets.weakIcon, "Weak: deals 25% less damage. The number is how many turns are left.");
     DrawLine(assets, 2, assets.vulnerableIcon, "Vulnerable: takes 50% more damage. The number is how many turns are left.");
     DrawLine(assets, 3, assets.poisonIcon, "Poison: loses that much HP each turn, then 1 less. Archer cards add it.");

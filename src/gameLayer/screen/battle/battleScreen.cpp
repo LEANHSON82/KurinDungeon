@@ -3,10 +3,42 @@
 #include "battleLayout.h"
 #include "battleLog.h"
 #include "battlePlayback.h"
+#include "handMotion.h"
+#include "heroTalk.h"
 #include "cards/cardDatabase.h"
 #include "screen/ui/widget.h"
 
 const int selectKeyCount = 9;
+const float refuseLength = 0.35f;
+const float tiredLength = 1.2f;
+const float cardGoalRise = 220.0f;
+const float cardGoalLeft = 84.0f;
+
+static Vector2 GetThrowGoal(const Battle &battle, const Card &card, int target)
+{
+    int slots = battle.GetEnemySlots();
+    Vector2 feet = GetActorFeet(playerActor, slots);
+    if (card.target == Target::SingleEnemy)
+    {
+        feet = GetActorFeet(target, slots);
+    }
+    else if (card.target == Target::AllEnemies)
+    {
+        feet = GetActorFeet(slots / 2, slots);
+    }
+    return {feet.x - cardGoalLeft, feet.y - cardGoalRise};
+}
+
+static void RefuseCard(BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
+{
+    const Card &card = GetCard(battle.GetDeck().GetHand()[index]);
+    state.selectedCard = -1;
+    state.refusedCard = index;
+    state.refuseTime = refuseLength;
+    state.tiredTime = card.cost > battle.GetEnergy() ? tiredLength : 0.0f;
+    ShowHeroMood(state, Mood::Tired);
+    PlayGameSound(assets.block);
+}
 
 static int NextLivingEnemy(const Battle &battle, int from, int step)
 {
@@ -33,11 +65,16 @@ static int NextLivingEnemy(const Battle &battle, int from, int step)
 
 static void PlaySelectedCard(BattleScreenState &state, Battle &battle, const Assets &assets, int target)
 {
-    const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
-    if (!battle.PlayCard(state.selectedCard, target))
+    int index = state.selectedCard;
+    DeckCard id = battle.GetDeck().GetHand()[index];
+    const Card &card = GetCard(id);
+    if (!battle.PlayCard(index, target))
     {
         return;
     }
+    ThrowCard(state, id, index, GetThrowGoal(battle, card, target));
+    ShoutCardName(state, card);
+    ShowResources(state, battle);
     LogBattle(battle, TextFormat("PlayCard %s", card.name.c_str()));
     PlayGameSound(assets.playCard);
     state.selectedCard = -1;
@@ -45,9 +82,15 @@ static void PlaySelectedCard(BattleScreenState &state, Battle &battle, const Ass
 
 static void ClickCard(BattleScreenState &state, Battle &battle, const Assets &assets, int card)
 {
+    if (!battle.CanPlayCard(card, state.target))
+    {
+        RefuseCard(state, battle, assets, card);
+        return;
+    }
     if (GetCard(battle.GetDeck().GetHand()[card]).target != Target::Self)
     {
         state.selectedCard = card == state.selectedCard ? -1 : card;
+        PlayGameSound(assets.hover);
         return;
     }
     state.selectedCard = card;
@@ -133,7 +176,7 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
         return;
     }
 
-    int card = GetCardUnderMouse(battle);
+    int card = GetCardUnderMouse(static_cast<int>(state.hand.size()));
     if (card != -1)
     {
         ClickCard(state, battle, assets, card);
@@ -147,6 +190,8 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
 ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const Assets &assets, float deltaTime)
 {
     UpdatePlayback(state, battle, assets, deltaTime);
+    UpdateHand(state, battle, deltaTime);
+    UpdateHeroTalk(state, deltaTime);
     if (!battle.IsEnemyAlive(state.target))
     {
         state.target = NextLivingEnemy(battle, state.target, 1);
@@ -167,7 +212,9 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
 
     if (IsKeyPressed(KEY_E) || IsClicked(GetEndTurnButton()))
     {
+        ThrowWholeHand(state, battle);
         battle.EndPlayerTurn();
+        PlayGameSound(assets.click);
         state.selectedCard = -1;
         LogBattle(battle, "EndTurn");
         return ScreenAction::None;

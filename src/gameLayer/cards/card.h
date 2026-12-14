@@ -137,7 +137,8 @@ struct Card
     CardId id = CardId::Strike;
     CardOwner owner = CardOwner::Neutral;
     std::string name;
-    std::string art;
+    std::string icon;
+    std::string picture;
     CardKind kind = CardKind::Attack;
     CardRarity rarity = CardRarity::Common;
     int cost = 0;

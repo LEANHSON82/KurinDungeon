@@ -3,7 +3,7 @@
 #include "enumNames.h"
 #include "jsonReader.h"
 
-const std::string relicArtFolder = "images/icons/base/";
+const std::string relicArtFolder = "images/ui/kurin/";
 const std::set<std::string> relicFields{"id", "name", "art", "owner", "starter", "trigger", "target", "effect"};
 
 static Relic ReadRelic(const Json &data)

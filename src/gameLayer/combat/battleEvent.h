@@ -22,4 +22,6 @@ struct BattleEvent
     int target = playerActor;
     int value = 0;
     StatusType status = StatusType::Strength;
+    int hpAfter = 0;
+    int blockAfter = 0;
 };

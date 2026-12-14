@@ -2,7 +2,7 @@
   {
     "id": "Bandage",
     "name": "Bandage",
-    "art": "141_spirit_bond.png",
+    "art": "bandage.png",
     "kind": "Skill",
     "rarity": "Common",
     "cost": 1,
@@ -15,7 +15,7 @@
   {
     "id": "Steady",
     "name": "Steady",
-    "art": "134_totemic_protection.png",
+    "art": "steady.png",
     "kind": "Skill",
     "rarity": "Common",
     "cost": 0,
@@ -27,7 +27,7 @@
   {
     "id": "BattlePlan",
     "name": "Battle Plan",
-    "art": "159_reverse_fate.png",
+    "art": "battle_plan.png",
     "kind": "Skill",
     "rarity": "Uncommon",
     "cost": 1,
@@ -39,7 +39,7 @@
   {
     "id": "Surge",
     "name": "Surge",
-    "art": "160_haste.png",
+    "art": "surge.png",
     "kind": "Skill",
     "rarity": "Uncommon",
     "cost": 0,
@@ -52,7 +52,7 @@
   {
     "id": "SecondWind",
     "name": "Second Wind",
-    "art": "135_ancestral_guidance.png",
+    "art": "second_wind.png",
     "kind": "Skill",
     "rarity": "Uncommon",
     "cost": 1,
@@ -65,7 +65,7 @@
   {
     "id": "LeechStrike",
     "name": "Leech Strike",
-    "art": "181_life_drain.png",
+    "art": "leech_strike.png",
     "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 1,
@@ -78,7 +78,7 @@
   {
     "id": "DarkPact",
     "name": "Dark Pact",
-    "art": "178_blood_pact.png",
+    "art": "dark_pact.png",
     "kind": "Skill",
     "rarity": "Rare",
     "cost": 0,
@@ -92,7 +92,7 @@
   {
     "id": "Adrenaline",
     "name": "Adrenaline",
-    "art": "163_blink.png",
+    "art": "adrenaline.png",
     "kind": "Skill",
     "rarity": "Rare",
     "cost": 0,

@@ -163,9 +163,9 @@ void LoadAssets(Assets &assets)
     assets.dungeon = LoadFlatScene(assets, "dungeon");
     assets.graveyard = LoadFlatScene(assets, "graveyard");
 
-    assets.knight = LoadBlockingCharacter(assets, "knight_templar");
-    assets.archer = LoadCharacter(assets, "archer");
-    assets.wizard = LoadCharacter(assets, "wizard");
+    assets.knight = LoadBlockingCharacter(assets, "kurin_knight");
+    assets.archer = LoadCharacter(assets, "kurin_archer");
+    assets.wizard = LoadCharacter(assets, "kurin_wizard");
     assets.slime = LoadCharacter(assets, "slime");
     assets.armoredOrc = LoadBlockingCharacter(assets, "armored_orc");
     assets.eliteOrc = LoadCharacter(assets, "elite_orc");
@@ -187,13 +187,14 @@ void LoadAssets(Assets &assets)
     assets.heartIcon = LoadGameTexture(assets, "images/ui/mini_icons/Icon_03.png");
     assets.shieldIcon = LoadGameTexture(assets, "images/ui/mini_icons/Icon_10.png");
     assets.starIcon = LoadGameTexture(assets, "images/ui/mini_icons/Icon_01.png");
+    assets.strengthIcon = LoadGameTexture(assets, "images/ui/kurin/status_strength.png");
     assets.swordIcon = LoadGameTexture(assets, "images/ui/mini_icons/Icon_09.png");
-    assets.weakIcon = LoadGameTexture(assets, "images/icons/base/149_debuff.png");
-    assets.vulnerableIcon = LoadGameTexture(assets, "images/ui/mini_icons/Icon_31.png");
-    assets.poisonIcon = LoadGameTexture(assets, "images/icons/base/170_poisoned.png");
-    assets.burnIcon = LoadGameTexture(assets, "images/icons/base/141_fire.png");
-    assets.thornsIcon = LoadGameTexture(assets, "images/icons/base/176_bleeding_resistance.png");
-    assets.fortressIcon = LoadGameTexture(assets, "images/icons/base/063_golden_armor.png");
+    assets.weakIcon = LoadGameTexture(assets, "images/ui/kurin/status_weak.png");
+    assets.vulnerableIcon = LoadGameTexture(assets, "images/ui/kurin/status_vulnerable.png");
+    assets.poisonIcon = LoadGameTexture(assets, "images/ui/kurin/status_poison.png");
+    assets.burnIcon = LoadGameTexture(assets, "images/ui/kurin/status_burn.png");
+    assets.thornsIcon = LoadGameTexture(assets, "images/ui/kurin/status_thorns.png");
+    assets.fortressIcon = LoadGameTexture(assets, "images/ui/kurin/status_fortress.png");
     assets.pierceIcon = LoadGameTexture(assets, "images/icons/base/158_impale.png");
     assets.drainIcon = LoadGameTexture(assets, "images/icons/base/169_bleeding.png");
     assets.defendAllIcon = LoadGameTexture(assets, "images/icons/base/159_defense_buff.png");
@@ -202,7 +203,9 @@ void LoadAssets(Assets &assets)
     assets.healAllIcon = LoadGameTexture(assets, "images/icons/base/167_heal.png");
     for (int i = 0; i < cardCount; i++)
     {
-        assets.cardArt[i] = LoadGameTexture(assets, GetCard(static_cast<CardId>(i)).art.c_str());
+        const Card &card = GetCard(static_cast<CardId>(i));
+        assets.cardIcons[i] = LoadGameTexture(assets, card.icon.c_str());
+        assets.cardPictures[i] = LoadGameTexture(assets, card.picture.c_str());
     }
     for (int i = 0; i < relicCount; i++)
     {
@@ -234,9 +237,12 @@ void LoadAssets(Assets &assets)
     assets.npcFaces[static_cast<int>(NpcId::Chest)] = LoadGameTexture(assets, "images/ui/kurin/face_chest.png");
     assets.npcFaces[static_cast<int>(NpcId::Veteran)] = LoadGameTexture(assets, "images/ui/kurin/face_veteran.png");
 
-    assets.scrollProp = LoadGameTexture(assets, "images/icons/base/248_scroll_open.png");
-    assets.waterProp = LoadGameTexture(assets, "images/icons/base/333_bucket_water.png");
-    assets.swordProp = LoadGameTexture(assets, "images/icons/base/022_golden_sword.png");
+    assets.campfireProp = LoadGameTexture(assets, "images/props/campfire.png");
+    assets.chestProp = LoadGameTexture(assets, "images/props/chest.png");
+    assets.shrineProp = LoadGameTexture(assets, "images/props/shrine_heart.png");
+    assets.scrollProp = LoadGameTexture(assets, "images/props/old_books.png");
+    assets.waterProp = LoadGameTexture(assets, "images/props/spring.png");
+    assets.swordProp = LoadGameTexture(assets, "images/props/old_sword.png");
 
     assets.windowBox = LoadBox(assets, "images/ui/kurin/window.png", {0, 0, 46, 46}, 7, 7);
     assets.tileBox = LoadBox(assets, "images/ui/kurin/tile.png", {0, 0, 16, 16}, 5, 5);
@@ -281,6 +287,7 @@ void LoadAssets(Assets &assets)
     assets.victory = LoadOptionalSound("sounds/victory.wav");
     assets.defeat = LoadOptionalSound("sounds/defeat.wav");
     assets.click = LoadOptionalSound("sounds/click.ogg");
+    assets.hover = LoadOptionalSound("sounds/click.ogg");
     assets.coin = LoadOptionalSound("sounds/coin.ogg");
     assets.heal = LoadOptionalSound("sounds/heal.ogg");
     assets.relic = LoadOptionalSound("sounds/relic.ogg");
@@ -311,6 +318,7 @@ void UnloadAssets(Assets &assets)
     UnloadOptionalSound(assets.victory);
     UnloadOptionalSound(assets.defeat);
     UnloadOptionalSound(assets.click);
+    UnloadOptionalSound(assets.hover);
     UnloadOptionalSound(assets.coin);
     UnloadOptionalSound(assets.heal);
     UnloadOptionalSound(assets.relic);

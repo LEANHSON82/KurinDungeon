@@ -2,7 +2,7 @@
   {
     "id": "Shoot",
     "name": "Shoot",
-    "art": "045_lightning_bolt.png",
+    "art": "shoot.png",
     "kind": "Attack",
     "rarity": "Starter",
     "cost": 1,
@@ -14,7 +14,7 @@
   {
     "id": "Dodge",
     "name": "Dodge",
-    "art": "048_fly.png",
+    "art": "dodge.png",
     "kind": "Skill",
     "rarity": "Starter",
     "cost": 1,
@@ -26,7 +26,7 @@
   {
     "id": "PoisonArrow",
     "name": "Poison Arrow",
-    "art": "076_poison_arrow.png",
+    "art": "poison_arrow.png",
     "kind": "Attack",
     "rarity": "Starter",
     "cost": 1,
@@ -39,7 +39,7 @@
   {
     "id": "QuickShot",
     "name": "Quick Shot",
-    "art": "049_wind_slash.png",
+    "art": "quick_shot.png",
     "kind": "Attack",
     "rarity": "Common",
     "cost": 0,
@@ -51,7 +51,7 @@
   {
     "id": "DoubleShot",
     "name": "Double Shot",
-    "art": "046_thunderstorm.png",
+    "art": "double_shot.png",
     "kind": "Attack",
     "rarity": "Common",
     "cost": 1,
@@ -64,7 +64,7 @@
   {
     "id": "LegShot",
     "name": "Leg Shot",
-    "art": "070_thorn_whip.png",
+    "art": "leg_shot.png",
     "kind": "Attack",
     "rarity": "Common",
     "cost": 1,
@@ -77,7 +77,7 @@
   {
     "id": "HitAndRun",
     "name": "Hit and Run",
-    "art": "047_tornado.png",
+    "art": "hit_and_run.png",
     "kind": "Attack",
     "rarity": "Common",
     "cost": 1,
@@ -90,7 +90,7 @@
   {
     "id": "Snipe",
     "name": "Snipe",
-    "art": "054_sonic_wave.png",
+    "art": "snipe.png",
     "kind": "Attack",
     "rarity": "Common",
     "cost": 2,
@@ -102,7 +102,7 @@
   {
     "id": "WarningShot",
     "name": "Warning Shot",
-    "art": "052_electric_cage.png",
+    "art": "warning_shot.png",
     "kind": "Skill",
     "rarity": "Common",
     "cost": 1,
@@ -114,7 +114,7 @@
   {
     "id": "PiercingArrow",
     "name": "Piercing Arrow",
-    "art": "051_chain_lightning.png",
+    "art": "piercing_arrow.png",
     "kind": "Attack",
     "rarity": "Common",
     "cost": 1,
@@ -127,7 +127,7 @@
   {
     "id": "ToxicCloud",
     "name": "Toxic Cloud",
-    "art": "073_poison_spray.png",
+    "art": "toxic_cloud.png",
     "kind": "Skill",
     "rarity": "Uncommon",
     "cost": 1,
@@ -139,7 +139,7 @@
   {
     "id": "Venom",
     "name": "Venom",
-    "art": "075_cure_wounds.png",
+    "art": "venom.png",
     "kind": "Skill",
     "rarity": "Uncommon",
     "cost": 1,
@@ -151,7 +151,7 @@
   {
     "id": "TripleShot",
     "name": "Triple Shot",
-    "art": "050_thunderclap.png",
+    "art": "triple_shot.png",
     "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 2,
@@ -165,7 +165,7 @@
   {
     "id": "SmokeBomb",
     "name": "Smoke Bomb",
-    "art": "071_quicksand.png",
+    "art": "smoke_bomb.png",
     "kind": "Skill",
     "rarity": "Uncommon",
     "cost": 1,
@@ -178,7 +178,7 @@
   {
     "id": "Focus",
     "name": "Focus",
-    "art": "069_stone_armor.png",
+    "art": "focus.png",
     "kind": "Power",
     "rarity": "Uncommon",
     "cost": 1,
@@ -190,7 +190,7 @@
   {
     "id": "ArrowRain",
     "name": "Arrow Rain",
-    "art": "053_thunder_smash.png",
+    "art": "arrow_rain.png",
     "kind": "Attack",
     "rarity": "Rare",
     "cost": 2,
@@ -203,7 +203,7 @@
   {
     "id": "DeadlyPoison",
     "name": "Deadly Poison",
-    "art": "072_spiked_barricade.png",
+    "art": "deadly_poison.png",
     "kind": "Skill",
     "rarity": "Rare",
     "cost": 1,
@@ -216,7 +216,7 @@
   {
     "id": "Volley",
     "name": "Volley",
-    "art": "067_rock_throw.png",
+    "art": "volley.png",
     "kind": "Attack",
     "rarity": "Uncommon",
     "cost": "X",
@@ -229,7 +229,7 @@
   {
     "id": "RefillQuiver",
     "name": "Refill Quiver",
-    "art": "074_root_grasp.png",
+    "art": "refill_quiver.png",
     "kind": "Skill",
     "rarity": "Common",
     "cost": 1,

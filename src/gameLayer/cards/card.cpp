@@ -53,14 +53,32 @@ std::string DescribeEffect(const Effect &effect, Target target, const Statuses &
 
 std::string DescribeEffects(const Card &card, const Statuses &source, const Statuses &victim)
 {
-    std::string text;
+    std::vector<std::string> parts;
+    std::vector<int> repeats;
     for (const Effect &effect : card.effects)
     {
-        if (!text.empty())
+        std::string part = DescribeEffect(effect, card.target, source, victim);
+        if (!parts.empty() && parts.back() == part)
+        {
+            repeats.back()++;
+            continue;
+        }
+        parts.push_back(part);
+        repeats.push_back(1);
+    }
+
+    std::string text;
+    for (std::size_t i = 0; i < parts.size(); i++)
+    {
+        if (i > 0)
         {
             text += ", ";
         }
-        text += DescribeEffect(effect, card.target, source, victim);
+        text += parts[i];
+        if (repeats[i] > 1)
+        {
+            text += " x" + std::to_string(repeats[i]);
+        }
     }
     if (card.cost == costX)
     {

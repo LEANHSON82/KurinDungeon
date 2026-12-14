@@ -2,7 +2,7 @@
   {
     "id": "Spark",
     "name": "Spark",
-    "art": "005_fire_whip.png",
+    "art": "spark.png",
     "kind": "Attack",
     "rarity": "Starter",
     "cost": 1,
@@ -14,7 +14,7 @@
   {
     "id": "IceShield",
     "name": "Ice Shield",
-    "art": "025_ice_wall.png",
+    "art": "ice_shield.png",
     "kind": "Skill",
     "rarity": "Starter",
     "cost": 1,
@@ -26,7 +26,7 @@
   {
     "id": "Ignite",
     "name": "Ignite",
-    "art": "004_enchant_fire.png",
+    "art": "ignite.png",
     "kind": "Skill",
     "rarity": "Starter",
     "cost": 1,
@@ -38,7 +38,7 @@
   {
     "id": "Fireball",
     "name": "Fireball",
-    "art": "001_fireball.png",
+    "art": "fireball.png",
     "kind": "Attack",
     "rarity": "Common",
     "cost": 2,
@@ -51,7 +51,7 @@
   {
     "id": "ArcaneBolt",
     "name": "Arcane Bolt",
-    "art": "089_magic_missile.png",
+    "art": "arcane_bolt.png",
     "kind": "Attack",
     "rarity": "Common",
     "cost": 1,
@@ -63,7 +63,7 @@
   {
     "id": "FrostArmor",
     "name": "Frost Armor",
-    "art": "027_frost_armor.png",
+    "art": "frost_armor.png",
     "kind": "Skill",
     "rarity": "Common",
     "cost": 1,
@@ -76,7 +76,7 @@
   {
     "id": "Hex",
     "name": "Hex",
-    "art": "093_charm_person.png",
+    "art": "hex.png",
     "kind": "Skill",
     "rarity": "Common",
     "cost": 1,
@@ -89,7 +89,7 @@
   {
     "id": "FlameWave",
     "name": "Flame Wave",
-    "art": "002_flamethrower.png",
+    "art": "flame_wave.png",
     "kind": "Attack",
     "rarity": "Common",
     "cost": 2,
@@ -102,7 +102,7 @@
   {
     "id": "ManaBurst",
     "name": "Mana Burst",
-    "art": "092_mana_explosion.png",
+    "art": "mana_burst.png",
     "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 2,
@@ -115,7 +115,7 @@
   {
     "id": "Blizzard",
     "name": "Blizzard",
-    "art": "026_blizzard.png",
+    "art": "blizzard.png",
     "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 2,
@@ -128,7 +128,7 @@
   {
     "id": "FireWall",
     "name": "Fire Wall",
-    "art": "003_fire_wall.png",
+    "art": "fire_wall.png",
     "kind": "Skill",
     "rarity": "Uncommon",
     "cost": 2,
@@ -141,7 +141,7 @@
   {
     "id": "Curse",
     "name": "Curse",
-    "art": "097_major_illusion.png",
+    "art": "curse.png",
     "kind": "Skill",
     "rarity": "Uncommon",
     "cost": 1,
@@ -153,7 +153,7 @@
   {
     "id": "ArcanePower",
     "name": "Arcane Power",
-    "art": "095_hypnotic_pattern.png",
+    "art": "arcane_power.png",
     "kind": "Power",
     "rarity": "Uncommon",
     "cost": 1,
@@ -165,7 +165,7 @@
   {
     "id": "Inferno",
     "name": "Inferno",
-    "art": "007_infernal_chains.png",
+    "art": "inferno.png",
     "kind": "Skill",
     "rarity": "Rare",
     "cost": 2,
@@ -178,7 +178,7 @@
   {
     "id": "Meteor",
     "name": "Meteor",
-    "art": "010_armageddon.png",
+    "art": "meteor.png",
     "kind": "Attack",
     "rarity": "Rare",
     "cost": 3,
@@ -191,7 +191,7 @@
   {
     "id": "Detonate",
     "name": "Detonate",
-    "art": "098_disintegrate.png",
+    "art": "detonate.png",
     "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 1,
@@ -203,7 +203,7 @@
   {
     "id": "Channel",
     "name": "Channel",
-    "art": "096_mage_hand.png",
+    "art": "channel.png",
     "kind": "Skill",
     "rarity": "Common",
     "cost": 0,
@@ -216,7 +216,7 @@
   {
     "id": "Firestorm",
     "name": "Firestorm",
-    "art": "008_blaze_step.png",
+    "art": "firestorm.png",
     "kind": "Skill",
     "rarity": "Rare",
     "cost": "X",
@@ -228,7 +228,7 @@
   {
     "id": "Kindle",
     "name": "Kindle",
-    "art": "009_phoenix_rebirth.png",
+    "art": "kindle.png",
     "kind": "Skill",
     "rarity": "Common",
     "cost": 1,

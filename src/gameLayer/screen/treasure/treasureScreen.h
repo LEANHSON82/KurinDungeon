@@ -5,4 +5,4 @@
 
 ScreenAction UpdateTreasureScreen();
 
-void DrawTreasureScreen(const RunState &run, const Assets &assets);
+void DrawTreasureScreen(const RunState &run, bool reacting, const Assets &assets);

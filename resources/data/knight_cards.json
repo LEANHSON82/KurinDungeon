@@ -2,7 +2,7 @@
   {
     "id": "Strike",
     "name": "Strike",
-    "art": "199_power_strike.png",
+    "art": "strike.png",
     "kind": "Attack",
     "rarity": "Starter",
     "cost": 1,
@@ -14,7 +14,7 @@
   {
     "id": "Defend",
     "name": "Defend",
-    "art": "112_holy_shield.png",
+    "art": "defend.png",
     "kind": "Skill",
     "rarity": "Starter",
     "cost": 1,
@@ -26,7 +26,7 @@
   {
     "id": "ShieldBash",
     "name": "Shield Bash",
-    "art": "119_guardian_s_aura.png",
+    "art": "shield_bash.png",
     "kind": "Attack",
     "rarity": "Starter",
     "cost": 1,
@@ -38,7 +38,7 @@
   {
     "id": "HeavyStrike",
     "name": "Heavy Strike",
-    "art": "208_finishing_blow.png",
+    "art": "heavy_strike.png",
     "kind": "Attack",
     "rarity": "Common",
     "cost": 2,
@@ -50,7 +50,7 @@
   {
     "id": "Cleave",
     "name": "Cleave",
-    "art": "200_whirlwind.png",
+    "art": "cleave.png",
     "kind": "Attack",
     "rarity": "Common",
     "cost": 1,
@@ -62,7 +62,7 @@
   {
     "id": "GuardedStrike",
     "name": "Guarded Strike",
-    "art": "206_parry.png",
+    "art": "guarded_strike.png",
     "kind": "Attack",
     "rarity": "Common",
     "cost": 1,
@@ -75,7 +75,7 @@
   {
     "id": "Brace",
     "name": "Brace",
-    "art": "118_light_s_blessing.png",
+    "art": "brace.png",
     "kind": "Skill",
     "rarity": "Common",
     "cost": 1,
@@ -88,7 +88,7 @@
   {
     "id": "Taunt",
     "name": "Taunt",
-    "art": "202_counterattack.png",
+    "art": "taunt.png",
     "kind": "Skill",
     "rarity": "Common",
     "cost": 1,
@@ -101,7 +101,7 @@
   {
     "id": "IronWall",
     "name": "Iron Wall",
-    "art": "114_circle_of_protection.png",
+    "art": "iron_wall.png",
     "kind": "Skill",
     "rarity": "Uncommon",
     "cost": 2,
@@ -113,7 +113,7 @@
   {
     "id": "CrushingBlow",
     "name": "Crushing Blow",
-    "art": "201_hardened_fist.png",
+    "art": "crushing_blow.png",
     "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 2,
@@ -126,7 +126,7 @@
   {
     "id": "RecklessBlow",
     "name": "Reckless Blow",
-    "art": "207_berserker_s_rage.png",
+    "art": "reckless_blow.png",
     "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 1,
@@ -139,7 +139,7 @@
   {
     "id": "Sweep",
     "name": "Sweep",
-    "art": "203_shocking_wave.png",
+    "art": "sweep.png",
     "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 2,
@@ -151,7 +151,7 @@
   {
     "id": "SpikedArmor",
     "name": "Spiked Armor",
-    "art": "116_purge_evil.png",
+    "art": "spiked_armor.png",
     "kind": "Power",
     "rarity": "Uncommon",
     "cost": 1,
@@ -163,7 +163,7 @@
   {
     "id": "ShieldCharge",
     "name": "Shield Charge",
-    "art": "113_divine_smite.png",
+    "art": "shield_charge.png",
     "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 2,
@@ -176,7 +176,7 @@
   {
     "id": "Menace",
     "name": "Menace",
-    "art": "205_magic_weapon.png",
+    "art": "menace.png",
     "kind": "Skill",
     "rarity": "Uncommon",
     "cost": 1,
@@ -188,7 +188,7 @@
   {
     "id": "Execute",
     "name": "Execute",
-    "art": "115_sacred_flames.png",
+    "art": "execute.png",
     "kind": "Attack",
     "rarity": "Rare",
     "cost": 2,
@@ -201,7 +201,7 @@
   {
     "id": "BattleCry",
     "name": "Battle Cry",
-    "art": "204_battlecry.png",
+    "art": "battle_cry.png",
     "kind": "Power",
     "rarity": "Rare",
     "cost": 1,
@@ -213,7 +213,7 @@
   {
     "id": "Bulwark",
     "name": "Bulwark",
-    "art": "120_resurrection.png",
+    "art": "bulwark.png",
     "kind": "Skill",
     "rarity": "Rare",
     "cost": 2,
@@ -225,7 +225,7 @@
   {
     "id": "Fortress",
     "name": "Fortress",
-    "art": "117_angelic_wings.png",
+    "art": "fortress.png",
     "kind": "Power",
     "rarity": "Rare",
     "cost": 2,
@@ -237,7 +237,7 @@
   {
     "id": "BarbedShield",
     "name": "Barbed Shield",
-    "art": "111_healing_light.png",
+    "art": "barbed_shield.png",
     "kind": "Skill",
     "rarity": "Common",
     "cost": 1,
@@ -250,7 +250,7 @@
   {
     "id": "GroundSlam",
     "name": "Ground Slam",
-    "art": "068_earthquake.png",
+    "art": "ground_slam.png",
     "kind": "Attack",
     "rarity": "Uncommon",
     "cost": "X",

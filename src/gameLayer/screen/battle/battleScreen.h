@@ -5,11 +5,18 @@
 #include "combat/battle.h"
 #include "screen/screenAction.h"
 
+const int noActor = -2;
+
 struct ActorView
 {
     AnimationType animation = AnimationType::Idle;
     float time = 0.0f;
     bool dead = false;
+    int hp = 0;
+    int block = 0;
+    float barHp = 0.0f;
+    Statuses status;
+    Intent intent;
 };
 
 struct FloatingText
@@ -17,6 +24,20 @@ struct FloatingText
     std::string text;
     Vector2 position{};
     Color color = WHITE;
+    float time = 0.0f;
+};
+
+struct HandCard
+{
+    Vector2 position{};
+    float delay = 0.0f;
+};
+
+struct FlyingCard
+{
+    DeckCard card;
+    Vector2 from{};
+    Vector2 goal{};
     float time = 0.0f;
 };
 
@@ -28,12 +49,31 @@ struct BattleScreenState
 
     std::vector<BattleEvent> pending;
     float eventTimer = 0.0f;
+    bool attackStarted = false;
+    int lastAttacker = noActor;
+    int lastVictim = noActor;
     bool endSoundPlayed = false;
-    float painTime = 0.0f;
+    int turn = 1;
+    int energy = 0;
+    int drawCount = 0;
+    int discardCount = 0;
+    int exhaustCount = 0;
+    float shakeTime = 0.0f;
+    std::string heroLine;
+    float lineTime = 0.0f;
+    Mood heroMood = Mood::Normal;
+    float moodTime = 0.0f;
+    std::vector<HandCard> hand;
+    std::vector<FlyingCard> flying;
+    int refusedCard = -1;
+    float refuseTime = 0.0f;
+    float tiredTime = 0.0f;
     ActorView player;
     std::vector<ActorView> enemies;
     std::vector<FloatingText> texts;
 };
+
+void PrepareBattleView(BattleScreenState &state, const Battle &battle);
 
 ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const Assets &assets, float deltaTime);
 

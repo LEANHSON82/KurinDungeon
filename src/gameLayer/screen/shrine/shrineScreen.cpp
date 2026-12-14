@@ -11,7 +11,6 @@
 const float giftY = 280.0f;
 const float giftWidth = 860.0f;
 const float giftHeight = 150.0f;
-const float lockedShade = 0.55f;
 const int choiceCount = 3;
 
 static bool IsChoiceOpen(const RunState &run, int index)
@@ -40,8 +39,12 @@ ScreenAction UpdateShrineScreen(const RunState &run)
     return ScreenAction::None;
 }
 
-static Talk GetShrineTalk(const RunState &run)
+static Talk GetShrineTalk(const RunState &run, bool reacting)
 {
+    if (reacting)
+    {
+        return {"Ouch! There, take it!", Mood::Hit, "The gods are pleased!", Mood::Happy};
+    }
     if (IsChoiceOpen(run, 0) && IsHovered(GetAnswerButton(0, choiceCount)))
     {
         return {"This is going to hurt...", Mood::Panic, "Be brave!", Mood::Happy};
@@ -57,13 +60,13 @@ static Talk GetShrineTalk(const RunState &run)
     return {"Someone is watching me...", Mood::Normal, "What will you offer?", Mood::Normal};
 }
 
-void DrawShrineScreen(const RunState &run, const Assets &assets)
+void DrawShrineScreen(const RunState &run, bool reacting, const Assets &assets)
 {
     DrawStageScene(assets.duskField);
     DrawStageBar(assets);
     DrawRibbon(assets, "Shrine", {screenWidth / 2.0f, headerY});
     DrawStageText(assets, "The old gods take an offering and give a gift.");
-    DrawTalk(assets, run.player, NpcId::Maiden, GetShrineTalk(run));
+    DrawTalk(assets, run.player, NpcId::Maiden, GetShrineTalk(run, reacting));
 
     Rectangle gift = CenteredRect(giftY, giftWidth, giftHeight);
     if (run.hasRewardRelic)
@@ -75,6 +78,11 @@ void DrawShrineScreen(const RunState &run, const Assets &assets)
         DrawGoldAmount(assets, TextFormat("+%d", noRelicGold), {screenWidth / 2.0f, gift.y + gift.height / 2.0f});
     }
 
+    if (reacting)
+    {
+        return;
+    }
+
     const char *labels[] = {
         TextFormat(Tr("1. Offer blood: lose %d HP"), shrineHpCost),
         Tr("2. Offer a card: remove it from your deck"),
@@ -83,10 +91,13 @@ void DrawShrineScreen(const RunState &run, const Assets &assets)
     for (int i = 0; i < choiceCount; i++)
     {
         Rectangle button = GetAnswerButton(i, choiceCount);
-        DrawButton(assets, button, labels[i], i == 0);
-        if (!IsChoiceOpen(run, i))
+        if (IsChoiceOpen(run, i))
         {
-            DrawRectangleRec(button, Fade(shadeColor, lockedShade));
+            DrawButton(assets, button, labels[i], i == 0);
+        }
+        else
+        {
+            DrawLockedButton(assets, button, labels[i]);
         }
     }
 }

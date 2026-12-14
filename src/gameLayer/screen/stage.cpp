@@ -14,14 +14,18 @@ const unsigned char backdropShade = 60;
 const Rectangle stageBar{-40.0f, hudTop, screenWidth + 80.0f, screenHeight - hudTop + 40.0f};
 const Color stageBarTint{150, 140, 160, 255};
 
+const Vector2 propCenter{960.0f, 510.0f};
+const float propWidth = 40.0f;
+const float propFrameTime = 0.12f;
+
 const float stageTextY = 176.0f;
 const float stageTextHeight = 80.0f;
 const float stageTextPadding = 40.0f;
 
 const float faceWindowMargin = 20.0f;
 const float faceWindowTop = 653.0f;
-const float faceWidth = 55.0f;
-const float faceHeight = 75.0f;
+const float faceWidth = 69.0f;
+const float faceHeight = 94.0f;
 const float faceBorder = 18.0f;
 const int tiredPercent = 60;
 const int panicPercent = 30;
@@ -50,6 +54,16 @@ void DrawStageScene(const Scene &scene)
 void DrawStageBar(const Assets &assets)
 {
     DrawBox(assets.tooltipBox, stageBar, stageBarTint);
+}
+
+void DrawProp(Texture2D prop)
+{
+    int frameCount = static_cast<int>(prop.width / propWidth);
+    int frame = frameCount > 0 ? static_cast<int>(GetTime() / propFrameTime) % frameCount : 0;
+    float width = propWidth * worldScale;
+    float height = prop.height * worldScale;
+    Rectangle fromImage{frame * propWidth, 0.0f, propWidth, static_cast<float>(prop.height)};
+    DrawPart(prop, fromImage, {propCenter.x - width / 2.0f, propCenter.y - height / 2.0f, width, height}, WHITE);
 }
 
 void DrawStageText(const Assets &assets, const char *text)

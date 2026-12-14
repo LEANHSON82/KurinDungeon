@@ -6,12 +6,9 @@
 #include "screen/cardView.h"
 #include "screen/relicView.h"
 #include "screen/stage.h"
-#include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/widget.h"
 
-const Vector2 propCenter{960.0f, 500.0f};
-const float propScale = 12.0f;
 const float giftWidth = 860.0f;
 const float giftY = 280.0f;
 
@@ -63,7 +60,7 @@ void DrawEventScreen(const EventScreenState &state, const RunState &run, const A
     DrawStageScene(GetEventScene(assets, event.id));
     if (!state.gotRelic && !state.gotCard)
     {
-        DrawIcon(GetEventProp(assets, event.id), propCenter, propScale, WHITE);
+        DrawProp(GetEventProp(assets, event.id));
     }
     DrawStageBar(assets);
     DrawRibbon(assets, event.name.c_str(), {screenWidth / 2.0f, headerY});

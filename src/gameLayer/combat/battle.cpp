@@ -616,7 +616,7 @@ void Battle::CheckResult()
 
 void Battle::AddEvent(BattleEventType type, int source, int target, int value, StatusType status)
 {
-    events.push_back({type, source, target, value, status});
+    events.push_back({type, source, target, value, status, EditHp(target), EditBlock(target)});
 }
 
 std::vector<BattleEvent> Battle::TakeEvents()

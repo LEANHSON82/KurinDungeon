@@ -28,11 +28,11 @@ const float relicBarY = 96.0f;
 const float towerLabelY = 250.0f;
 const float roomIconScale = 4.0f;
 
-const Color pathBorderTint{60, 44, 58, 255};
-const Color lockedPathTint{130, 120, 140, 255};
-const Color clearedTint{150, 130, 136, 255};
-const Color lockedTint{110, 96, 110, 255};
-const Color lockedTileTint{150, 140, 160, 255};
+const Color pathBorderTint{30, 29, 57, 255};
+const Color lockedPathTint{170, 160, 175, 255};
+const Color clearedTint{180, 165, 170, 255};
+const Color lockedTint{205, 195, 205, 255};
+const Color lockedTileTint{200, 195, 205, 255};
 
 static float GetMiddleColumn(const DungeonMap &map)
 {

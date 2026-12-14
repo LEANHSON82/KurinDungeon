@@ -104,6 +104,7 @@ struct Assets
     Texture2D heartIcon{};
     Texture2D shieldIcon{};
     Texture2D starIcon{};
+    Texture2D strengthIcon{};
     Texture2D swordIcon{};
     Texture2D weakIcon{};
     Texture2D vulnerableIcon{};
@@ -117,7 +118,8 @@ struct Assets
     Texture2D chargeIcon{};
     Texture2D summonIcon{};
     Texture2D healAllIcon{};
-    Texture2D cardArt[cardCount]{};
+    Texture2D cardIcons[cardCount]{};
+    Texture2D cardPictures[cardCount]{};
     Texture2D relicArt[relicCount]{};
     Texture2D goldIcon{};
 
@@ -135,6 +137,9 @@ struct Assets
     Texture2D mapHero{};
     Texture2D heroFaces[characterCount]{};
     Texture2D npcFaces[npcCount]{};
+    Texture2D campfireProp{};
+    Texture2D chestProp{};
+    Texture2D shrineProp{};
     Texture2D scrollProp{};
     Texture2D waterProp{};
     Texture2D swordProp{};
@@ -182,6 +187,7 @@ struct Assets
     Sound victory{};
     Sound defeat{};
     Sound click{};
+    Sound hover{};
     Sound coin{};
     Sound heal{};
     Sound relic{};

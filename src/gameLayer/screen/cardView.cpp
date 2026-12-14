@@ -59,15 +59,14 @@ void DrawCardSlot(const Assets &assets, DeckCard id, Rectangle rect, bool playab
     {
         DrawSelection(assets, rect);
     }
-    DrawIcon(assets.cardArt[static_cast<int>(id.id)], center, slotScale, tint);
+    DrawIcon(assets.cardIcons[static_cast<int>(id.id)], center, slotScale, tint);
     DrawKindBar(assets, center, card.kind, playable);
     DrawCostBadge(assets, {rect.x - slotBadgeOverlap, rect.y - slotBadgeOverlap}, card, playable);
 }
 
-void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const Statuses &source, const Statuses &victim)
+void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const std::string &effects)
 {
     const Card &card = GetCard(id);
-    std::string effects = DescribeEffects(card, source, victim);
     float textWidth = MeasureTextEx(assets.font, effects.c_str(), smallText, 0.0f).x;
     float width = std::max(tooltipMinWidth, textWidth + tooltipPadding);
     Rectangle box{bottomCenter.x - width / 2.0f, bottomCenter.y - cardTooltipHeight, width, cardTooltipHeight};

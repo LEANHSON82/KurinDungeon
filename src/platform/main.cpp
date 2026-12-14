@@ -74,7 +74,9 @@ int main(int argc, char **argv)
             BeginDrawing();
             ClearBackground(BLACK);
             Rectangle source{0.0f, 0.0f, static_cast<float>(screenWidth), -static_cast<float>(screenHeight)};
+            BeginBlendMode(BLEND_ALPHA_PREMULTIPLY);
             DrawTexturePro(canvas.texture, source, viewport, {0.0f, 0.0f}, 0.0f, WHITE);
+            EndBlendMode();
             EndDrawing();
         }
     }

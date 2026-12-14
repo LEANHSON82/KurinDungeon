@@ -91,7 +91,7 @@ Texture2D GetStatusIcon(const Assets &assets, StatusType type)
     switch (type)
     {
     case StatusType::Strength:
-        return assets.starIcon;
+        return assets.strengthIcon;
     case StatusType::Weak:
         return assets.weakIcon;
     case StatusType::Vulnerable:
@@ -107,7 +107,7 @@ Texture2D GetStatusIcon(const Assets &assets, StatusType type)
     case StatusType::Count:
         break;
     }
-    return assets.starIcon;
+    return assets.strengthIcon;
 }
 
 Texture2D GetRoomIcon(const Assets &assets, RoomType type)
@@ -229,15 +229,15 @@ Texture2D GetEventProp(const Assets &assets, EventId id)
     switch (id)
     {
     case EventId::OldShrine:
-        return assets.shrineRoom;
+        return assets.shrineProp;
     case EventId::AbandonedCamp:
-        return assets.restRoom;
+        return assets.campfireProp;
     case EventId::LostScroll:
         return assets.scrollProp;
     case EventId::HiddenSpring:
         return assets.waterProp;
     case EventId::CursedChest:
-        return assets.treasureRoom;
+        return assets.chestProp;
     case EventId::OldVeteran:
         return assets.swordProp;
     case EventId::Count:

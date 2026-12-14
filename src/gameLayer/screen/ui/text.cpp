@@ -32,7 +32,7 @@ void DrawTextOutlined(const Font &font, const char *english, Vector2 center, flo
         {
             if (x != 0 || y != 0)
             {
-                DrawCentered(font, text, {center.x + x * thickness, center.y + y * thickness}, size, inkColor);
+                DrawCentered(font, text, {center.x + x * thickness, center.y + y * thickness}, size, Fade(inkColor, color.a / 255.0f));
             }
         }
     }

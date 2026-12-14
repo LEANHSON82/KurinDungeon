@@ -14,7 +14,8 @@ TEST(EveryCardHasData)
         const Card &card = GetCard(static_cast<CardId>(i));
         CHECK(card.id == static_cast<CardId>(i));
         CHECK(!card.name.empty());
-        CHECK(!card.art.empty());
+        CHECK(!card.icon.empty());
+        CHECK(!card.picture.empty());
         CHECK(!card.effects.empty());
         CHECK(card.cost == costX || (card.cost >= 0 && card.cost <= 3));
         CHECK(!DescribeEffects(card).empty());

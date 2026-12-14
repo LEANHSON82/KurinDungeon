@@ -33,7 +33,6 @@ const float tileNameY = 166.0f;
 const float tileNameSize = 30.0f;
 const float tileNameWidth = 156.0f;
 const float tileIconScale = 6.0f;
-const float badgeInset = 8.0f;
 const float countInset = 34.0f;
 const float buttonsY = 850.0f;
 const float tooltipGap = 8.0f;
@@ -102,10 +101,9 @@ static void DrawTile(const Assets &assets, const DeckEntry &entry, Rectangle til
     const Card &card = GetCard(entry.card);
     float centerX = tile.x + tile.width / 2.0f;
     DrawBox(assets.tooltipBox, tile, WHITE);
-    DrawIcon(assets.cardArt[static_cast<int>(entry.card.id)], {centerX, tile.y + tileIconY}, tileIconScale, WHITE);
+    DrawIcon(assets.cardIcons[static_cast<int>(entry.card.id)], {centerX, tile.y + tileIconY}, tileIconScale, WHITE);
     DrawKindBar(assets, {centerX, tile.y + tileIconY}, card.kind, true);
     DrawTextFit(assets.font, GetCardName(card).c_str(), {centerX, tile.y + tileNameY}, tileNameSize, tileNameWidth, textColor);
-    DrawCostBadge(assets, {tile.x + badgeInset, tile.y + badgeInset}, card, true);
     if (entry.count > 1)
     {
         DrawTextOutlined(assets.font, TextFormat("x%d", entry.count), {tile.x + tile.width - countInset, tile.y + countInset}, smallText, goldColor);
@@ -141,7 +139,7 @@ static void DrawCardBoard(const Assets &assets, const char *title, const std::ve
         float bottom = std::max(tile.y - tooltipGap, cardTooltipHeight);
         DeckCard shown = entries[hovered].card;
         shown.upgraded = shown.upgraded || upgrading;
-        DrawCardTooltip(assets, shown, {tile.x + tile.width / 2.0f, bottom}, Statuses{}, Statuses{});
+        DrawCardTooltip(assets, shown, {tile.x + tile.width / 2.0f, bottom}, DescribeEffects(GetCard(shown)));
     }
 }
 
