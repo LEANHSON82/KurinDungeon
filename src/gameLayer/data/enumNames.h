@@ -3,6 +3,7 @@
 #include <string>
 #include "cards/card.h"
 #include "characters/character.h"
+#include "characters/talk.h"
 #include "combat/enemies/enemyDefinition.h"
 #include "events/event.h"
 #include "relics/relic.h"
@@ -20,4 +21,6 @@ extern const std::map<std::string, RelicId> relicIdNames;
 extern const std::map<std::string, RelicTrigger> relicTriggerNames;
 extern const std::map<std::string, EventId> eventIdNames;
 extern const std::map<std::string, OutcomeType> outcomeTypeNames;
+extern const std::map<std::string, NpcId> npcIdNames;
+extern const std::map<std::string, Mood> moodNames;
 extern const std::map<std::string, CharacterId> characterIdNames;

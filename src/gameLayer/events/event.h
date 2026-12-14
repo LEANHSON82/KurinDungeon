@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include "characters/talk.h"
 
 enum class EventId
 {
@@ -34,6 +35,7 @@ struct Outcome
 struct EventChoice
 {
     std::string label;
+    Talk talk;
     std::vector<Outcome> outcomes;
 };
 
@@ -42,5 +44,7 @@ struct Event
     EventId id = EventId::OldShrine;
     std::string name;
     std::string text;
+    NpcId npc = NpcId::Maiden;
+    Talk talk;
     std::vector<EventChoice> choices;
 };

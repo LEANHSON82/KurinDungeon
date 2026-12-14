@@ -3,9 +3,22 @@
     "id": "OldShrine",
     "name": "Old Shrine",
     "text": "A cracked shrine hums in the dark. It wants something from you.",
+    "npc": "Maiden",
+    "talk": {
+      "heroLine": "What is that humming?",
+      "heroMood": "Normal",
+      "npcLine": "The shrine is hungry...",
+      "npcMood": "Normal"
+    },
     "choices": [
       {
         "label": "Offer blood: lose 8 HP, gain a relic",
+        "talk": {
+          "heroLine": "Ouch! That really hurts!",
+          "heroMood": "Hit",
+          "npcLine": "It accepts your gift!",
+          "npcMood": "Happy"
+        },
         "outcomes": [
           { "type": "LoseHp", "value": 8 },
           { "type": "GainRelic" }
@@ -13,6 +26,12 @@
       },
       {
         "label": "Walk away",
+        "talk": {
+          "heroLine": "Sorry, not today.",
+          "heroMood": "Normal",
+          "npcLine": "It will remember you...",
+          "npcMood": "Sad"
+        },
         "outcomes": []
       }
     ]
@@ -20,16 +39,35 @@
   {
     "id": "AbandonedCamp",
     "name": "Abandoned Camp",
-    "text": "A cold campfire and a pile of packs. Nobody is coming back.",
+    "text": "A cold campfire and a pile of packs. Only one traveler is left.",
+    "npc": "Traveler",
+    "talk": {
+      "heroLine": "Is anyone here?",
+      "heroMood": "Normal",
+      "npcLine": "Brr... so cold!",
+      "npcMood": "Sad"
+    },
     "choices": [
       {
         "label": "Rest by the fire: heal 12 HP",
+        "talk": {
+          "heroLine": "So warm...",
+          "heroMood": "Happy",
+          "npcLine": "Stay as long as you like!",
+          "npcMood": "Happy"
+        },
         "outcomes": [
           { "type": "Heal", "value": 12 }
         ]
       },
       {
         "label": "Search the packs: gain 40 gold",
+        "talk": {
+          "heroLine": "Look, some gold!",
+          "heroMood": "Happy",
+          "npcLine": "Take it, they left it.",
+          "npcMood": "Normal"
+        },
         "outcomes": [
           { "type": "GainGold", "value": 40 }
         ]
@@ -40,15 +78,34 @@
     "id": "LostScroll",
     "name": "Lost Scroll",
     "text": "A scroll lies on a broken table, its ink still fresh.",
+    "npc": "Scholar",
+    "talk": {
+      "heroLine": "Hmm... let me see.",
+      "heroMood": "Normal",
+      "npcLine": "Can you read this?",
+      "npcMood": "Normal"
+    },
     "choices": [
       {
         "label": "Study it: gain a random card",
+        "talk": {
+          "heroLine": "I learned something new!",
+          "heroMood": "Happy",
+          "npcLine": "You are so smart!",
+          "npcMood": "Happy"
+        },
         "outcomes": [
           { "type": "GainCard" }
         ]
       },
       {
         "label": "Sell it later: gain 25 gold",
+        "talk": {
+          "heroLine": "This will sell well.",
+          "heroMood": "Happy",
+          "npcLine": "But... my research!",
+          "npcMood": "Sad"
+        },
         "outcomes": [
           { "type": "GainGold", "value": 25 }
         ]
@@ -59,15 +116,34 @@
     "id": "HiddenSpring",
     "name": "Hidden Spring",
     "text": "Clear water runs between the roots of a dead tree.",
+    "npc": "Spring",
+    "talk": {
+      "heroLine": "Is it safe to drink?",
+      "heroMood": "Normal",
+      "npcLine": "The water is lovely today!",
+      "npcMood": "Happy"
+    },
     "choices": [
       {
         "label": "Drink deeply: heal 15 HP",
+        "talk": {
+          "heroLine": "Ahh, so fresh!",
+          "heroMood": "Happy",
+          "npcLine": "Drink all you want!",
+          "npcMood": "Happy"
+        },
         "outcomes": [
           { "type": "Heal", "value": 15 }
         ]
       },
       {
         "label": "Bathe in it: gain 5 max HP",
+        "talk": {
+          "heroLine": "I feel stronger!",
+          "heroMood": "Happy",
+          "npcLine": "Splash! Splash!",
+          "npcMood": "Happy"
+        },
         "outcomes": [
           { "type": "GainMaxHp", "value": 5 }
         ]
@@ -78,9 +154,22 @@
     "id": "CursedChest",
     "name": "Cursed Chest",
     "text": "A chest wrapped in black chains. Something inside whispers.",
+    "npc": "Chest",
+    "talk": {
+      "heroLine": "Did that chest just talk?!",
+      "heroMood": "Panic",
+      "npcLine": "Let me out... please?",
+      "npcMood": "Sad"
+    },
     "choices": [
       {
         "label": "Break the chains: lose 10 HP, gain 60 gold",
+        "talk": {
+          "heroLine": "Ow! These chains bite!",
+          "heroMood": "Hit",
+          "npcLine": "Free at last! Take this gold!",
+          "npcMood": "Happy"
+        },
         "outcomes": [
           { "type": "LoseHp", "value": 10 },
           { "type": "GainGold", "value": 60 }
@@ -88,6 +177,12 @@
       },
       {
         "label": "Leave it alone",
+        "talk": {
+          "heroLine": "Nope. Nope. Nope.",
+          "heroMood": "Panic",
+          "npcLine": "Hey! Come back!",
+          "npcMood": "Sad"
+        },
         "outcomes": []
       }
     ]
@@ -96,9 +191,22 @@
     "id": "OldVeteran",
     "name": "Old Veteran",
     "text": "A scarred soldier sharpens a blade by the road and nods at you.",
+    "npc": "Veteran",
+    "talk": {
+      "heroLine": "I am ready!",
+      "heroMood": "Normal",
+      "npcLine": "Show me what you can do!",
+      "npcMood": "Normal"
+    },
     "choices": [
       {
-        "label": "Train with him: lose 6 HP, gain a random card",
+        "label": "Train with her: lose 6 HP, gain a random card",
+        "talk": {
+          "heroLine": "Ouch... one more time!",
+          "heroMood": "Hit",
+          "npcLine": "Good! You learn fast!",
+          "npcMood": "Happy"
+        },
         "outcomes": [
           { "type": "LoseHp", "value": 6 },
           { "type": "GainCard" }
@@ -106,6 +214,12 @@
       },
       {
         "label": "Share a meal: heal 8 HP",
+        "talk": {
+          "heroLine": "This is delicious!",
+          "heroMood": "Happy",
+          "npcLine": "Eat well, fight well!",
+          "npcMood": "Happy"
+        },
         "outcomes": [
           { "type": "Heal", "value": 8 }
         ]

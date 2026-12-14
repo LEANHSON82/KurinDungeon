@@ -52,6 +52,14 @@ TEST(EveryCardRelicAndEnemyNameHasVietnamese)
     }
 }
 
+TEST(EveryNpcNameHasVietnamese)
+{
+    for (int i = 0; i < npcCount; i++)
+    {
+        CHECK(HasVietnamese(GetNpcName(static_cast<NpcId>(i))));
+    }
+}
+
 TEST(EveryEventAndStatusHasVietnamese)
 {
     for (int i = 0; i < eventCount; i++)
@@ -59,9 +67,13 @@ TEST(EveryEventAndStatusHasVietnamese)
         const Event &event = GetEvent(static_cast<EventId>(i));
         CHECK(HasVietnamese(event.name));
         CHECK(HasVietnamese(event.text));
+        CHECK(HasVietnamese(event.talk.heroLine));
+        CHECK(HasVietnamese(event.talk.npcLine));
         for (const EventChoice &choice : event.choices)
         {
             CHECK(HasVietnamese(choice.label));
+            CHECK(HasVietnamese(choice.talk.heroLine));
+            CHECK(HasVietnamese(choice.talk.npcLine));
         }
     }
     for (int i = 0; i < statusCount; i++)

@@ -8,8 +8,10 @@
 #include "screen/battle/battleScreen.h"
 #include "screen/characterSelect/characterSelectScreen.h"
 #include "screen/deck/deckScreen.h"
+#include "screen/event/eventScreen.h"
 #include "screen/logo/logoScreen.h"
 #include "screen/screen.h"
+#include "screen/shop/shopScreen.h"
 #include "settings/settings.h"
 
 enum class Overlay
@@ -59,7 +61,8 @@ private:
     void UpdateRest();
     void UpdateCardPick();
     void UpdateShrine();
-    void UpdateShop();
+    void UpdateShop(float deltaTime);
+    void UpdateEvent();
     void DrawScreen() const;
     void DrawCardPick() const;
     void ApplySettings();
@@ -87,4 +90,6 @@ private:
     RunState run;
     std::unique_ptr<Battle> battle;
     BattleScreenState battleView;
+    ShopScreenState shopView;
+    EventScreenState eventView;
 };

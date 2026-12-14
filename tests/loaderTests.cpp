@@ -59,6 +59,7 @@ TEST(EveryIdHasAName)
     CHECK_EQUAL(static_cast<int>(relicIdNames.size()), relicCount);
     CHECK_EQUAL(static_cast<int>(eventIdNames.size()), eventCount);
     CHECK_EQUAL(static_cast<int>(characterIdNames.size()), characterCount);
+    CHECK_EQUAL(static_cast<int>(npcIdNames.size()), npcCount);
     CHECK_EQUAL(static_cast<int>(statusNames.size()), statusCount);
 }
 

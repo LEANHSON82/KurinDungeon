@@ -92,7 +92,7 @@ void DrawRelicRow(const Assets &assets, RelicId id, Rectangle rect)
 
     float textX = rect.x + rowPadding + iconSize + rowTextGap;
     DrawTextLeft(assets.font, relic.name.c_str(), {textX, rect.y + rowNameY}, bigText, goldColor);
-    DrawTextLeft(assets.font, DescribeRelic(relic).c_str(), {textX, rect.y + rowDetailsY}, smallText, peachColor);
+    DrawTextLeftFit(assets.font, DescribeRelic(relic).c_str(), {textX, rect.y + rowDetailsY}, smallText, rect.x + rect.width - rowPadding - textX, peachColor);
 }
 
 void DrawGoldAmount(const Assets &assets, const char *text, Vector2 center)

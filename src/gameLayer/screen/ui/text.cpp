@@ -39,14 +39,21 @@ void DrawTextOutlined(const Font &font, const char *english, Vector2 center, flo
     DrawCentered(font, text, center, size, color);
 }
 
-void DrawTextFit(const Font &font, const char *text, Vector2 center, float size, float maxWidth, Color color)
+static float FitSize(const Font &font, const char *text, float size, float maxWidth)
 {
     float width = MeasureTextEx(font, Tr(text), size, 0.0f).x;
-    if (width > maxWidth)
-    {
-        size = size * maxWidth / width;
-    }
-    DrawTextOutlined(font, text, center, size, color);
+    return width > maxWidth ? size * maxWidth / width : size;
+}
+
+void DrawTextFit(const Font &font, const char *text, Vector2 center, float size, float maxWidth, Color color)
+{
+    DrawTextOutlined(font, text, center, FitSize(font, text, size, maxWidth), color);
+}
+
+void DrawTextLeftFit(const Font &font, const char *text, Vector2 topLeft, float size, float maxWidth, Color color)
+{
+    float fitSize = FitSize(font, text, size, maxWidth);
+    DrawTextLeft(font, text, {topLeft.x, topLeft.y + (size - fitSize) / 2.0f}, fitSize, color);
 }
 
 void DrawHeading(const Font &titleFont, const char *text, Vector2 center, float size, Color color)

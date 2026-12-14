@@ -15,19 +15,6 @@ static Texture2D LoadGameTexture(Assets &assets, const char *file)
     return texture;
 }
 
-static Texture2D LoadSmoothTexture(Assets &assets, const char *file)
-{
-    if (!FileExists(ResourcePath(file)))
-    {
-        return Texture2D{};
-    }
-    Texture2D texture = LoadTexture(ResourcePath(file));
-    GenTextureMipmaps(&texture);
-    SetTextureFilter(texture, TEXTURE_FILTER_TRILINEAR);
-    assets.textures.push_back(texture);
-    return texture;
-}
-
 static BoxImage LoadBox(Assets &assets, const char *file, Rectangle part, float cornerX, float cornerY)
 {
     BoxImage box;
@@ -162,7 +149,8 @@ void LoadAssets(Assets &assets)
 {
     assets.font = LoadGameFont("fonts/kurin_pixel.ttf", mainFontSize);
     assets.titleFont = LoadGameFont("fonts/kurin_pixel.ttf", titleFontSize);
-    assets.logo = LoadSmoothTexture(assets, "images/branding/kurin-logo.png");
+    assets.logo = LoadGameTexture(assets, "images/branding/kurin-logo.png");
+    assets.splash = LoadGameTexture(assets, "images/branding/kurin-splash.png");
 
     assets.forest = LoadScene(assets, "forest");
     assets.autumnForest = LoadScene(assets, "autumn_forest");
@@ -170,6 +158,7 @@ void LoadAssets(Assets &assets)
     assets.desert = LoadScene(assets, "desert");
     assets.cave = LoadScene(assets, "cave");
     assets.lagoon = LoadScene(assets, "lagoon");
+    assets.heroForest = LoadFlatScene(assets, "hero_forest");
     assets.ruinsGate = LoadFlatScene(assets, "ruins_gate");
     assets.dungeon = LoadFlatScene(assets, "dungeon");
     assets.graveyard = LoadFlatScene(assets, "graveyard");
@@ -177,8 +166,6 @@ void LoadAssets(Assets &assets)
     assets.knight = LoadBlockingCharacter(assets, "knight_templar");
     assets.archer = LoadCharacter(assets, "archer");
     assets.wizard = LoadCharacter(assets, "wizard");
-    assets.shopkeeper = LoadSheet(assets, "priest", "idle");
-    assets.eventNpc = LoadSheet(assets, "soldier", "idle");
     assets.slime = LoadCharacter(assets, "slime");
     assets.armoredOrc = LoadBlockingCharacter(assets, "armored_orc");
     assets.eliteOrc = LoadCharacter(assets, "elite_orc");
@@ -236,13 +223,28 @@ void LoadAssets(Assets &assets)
     assets.arenaRoom = LoadGameTexture(assets, "images/icons/base/266_trophy.png");
     assets.mapHero = LoadGameTexture(assets, "images/icons/base/060_steel_helmet.png");
 
-    assets.windowBox = LoadBox(assets, "images/ui/kurin/window.png", {0, 0, 24, 19}, 7, 7);
-    assets.tileBox = LoadBox(assets, "images/ui/kurin/tile.png", {0, 0, 16, 15}, 5, 5);
-    assets.openTileBox = LoadBox(assets, "images/ui/kurin/tile_open.png", {0, 0, 16, 15}, 5, 5);
-    assets.ribbonBox = LoadBox(assets, "images/ui/kurin/ribbon.png", {0, 0, 44, 14}, 9, 6);
-    assets.tooltipBox = LoadBox(assets, "images/ui/kurin/tooltip.png", {0, 0, 16, 11}, 4, 4);
-    assets.rowBox = LoadBox(assets, "images/ui/kurin/row.png", {0, 0, 20, 10}, 4, 4);
-    assets.boardBox = LoadBox(assets, "images/ui/kurin/board.png", {0, 0, 42, 42}, 10, 10);
+    assets.heroFaces[static_cast<int>(CharacterId::Knight)] = LoadGameTexture(assets, "images/ui/kurin/face_knight.png");
+    assets.heroFaces[static_cast<int>(CharacterId::Archer)] = LoadGameTexture(assets, "images/ui/kurin/face_archer.png");
+    assets.heroFaces[static_cast<int>(CharacterId::Wizard)] = LoadGameTexture(assets, "images/ui/kurin/face_wizard.png");
+    assets.npcFaces[static_cast<int>(NpcId::Shopkeeper)] = LoadGameTexture(assets, "images/ui/kurin/face_shopkeeper.png");
+    assets.npcFaces[static_cast<int>(NpcId::Maiden)] = LoadGameTexture(assets, "images/ui/kurin/face_maiden.png");
+    assets.npcFaces[static_cast<int>(NpcId::Traveler)] = LoadGameTexture(assets, "images/ui/kurin/face_traveler.png");
+    assets.npcFaces[static_cast<int>(NpcId::Scholar)] = LoadGameTexture(assets, "images/ui/kurin/face_scholar.png");
+    assets.npcFaces[static_cast<int>(NpcId::Spring)] = LoadGameTexture(assets, "images/ui/kurin/face_spring.png");
+    assets.npcFaces[static_cast<int>(NpcId::Chest)] = LoadGameTexture(assets, "images/ui/kurin/face_chest.png");
+    assets.npcFaces[static_cast<int>(NpcId::Veteran)] = LoadGameTexture(assets, "images/ui/kurin/face_veteran.png");
+
+    assets.scrollProp = LoadGameTexture(assets, "images/icons/base/248_scroll_open.png");
+    assets.waterProp = LoadGameTexture(assets, "images/icons/base/333_bucket_water.png");
+    assets.swordProp = LoadGameTexture(assets, "images/icons/base/022_golden_sword.png");
+
+    assets.windowBox = LoadBox(assets, "images/ui/kurin/window.png", {0, 0, 46, 46}, 7, 7);
+    assets.tileBox = LoadBox(assets, "images/ui/kurin/tile.png", {0, 0, 16, 16}, 5, 5);
+    assets.openTileBox = LoadBox(assets, "images/ui/kurin/tile_open.png", {0, 0, 16, 16}, 5, 5);
+    assets.ribbonBox = LoadBox(assets, "images/ui/kurin/ribbon.png", {0, 0, 60, 16}, 9, 6);
+    assets.tooltipBox = LoadBox(assets, "images/ui/kurin/tooltip.png", {0, 0, 40, 28}, 4, 4);
+    assets.rowBox = LoadBox(assets, "images/ui/kurin/row.png", {0, 0, 40, 28}, 4, 4);
+    assets.boardBox = LoadBox(assets, "images/ui/kurin/board.png", {0, 0, 64, 64}, 8, 8);
     assets.targetArrow = LoadGameTexture(assets, "images/ui/cursors/Tick02_Down.png");
     assets.cursor = LoadGameTexture(assets, "images/ui/cursors/Gauntlet.png");
     assets.divider = LoadGameTexture(assets, "images/ui/kurin/divider.png");
@@ -251,15 +253,17 @@ void LoadAssets(Assets &assets)
     assets.orbGold = LoadGameTexture(assets, "images/ui/kurin/orb_gold.png");
     assets.leftOrbFrame = LoadGameTexture(assets, "images/ui/kurin/orb_frame_left.png");
     assets.rightOrbFrame = LoadGameTexture(assets, "images/ui/kurin/orb_frame_right.png");
-    assets.buttonNormal = LoadBox(assets, "images/ui/kurin/button_normal.png", {0, 0, 46, 13}, 3, 3);
-    assets.buttonHover = LoadBox(assets, "images/ui/kurin/button_hover.png", {0, 0, 46, 13}, 3, 3);
-    assets.buttonPressed = LoadBox(assets, "images/ui/kurin/button_pressed.png", {0, 0, 46, 13}, 3, 3);
-    assets.mainButtonNormal = LoadBox(assets, "images/ui/kurin/button_main_normal.png", {0, 0, 46, 13}, 3, 3);
-    assets.mainButtonHover = LoadBox(assets, "images/ui/kurin/button_main_hover.png", {0, 0, 46, 13}, 3, 3);
-    assets.mainButtonPressed = LoadBox(assets, "images/ui/kurin/button_main_pressed.png", {0, 0, 46, 13}, 3, 3);
-    assets.healthFrame = LoadBox(assets, "images/ui/kurin/health_frame.png", {0, 0, 18, 9}, 3, 4);
-    assets.healthFill = LoadGameTexture(assets, "images/ui/kurin/health_fill.png");
-    assets.selectFrame = LoadBox(assets, "images/ui/kurin/select.png", {0, 0, 12, 7}, 2, 2);
+    assets.buttonNormal = LoadBox(assets, "images/ui/kurin/button_normal.png", {0, 0, 40, 13}, 4, 4);
+    assets.buttonHover = LoadBox(assets, "images/ui/kurin/button_hover.png", {0, 0, 40, 13}, 4, 4);
+    assets.buttonPressed = LoadBox(assets, "images/ui/kurin/button_pressed.png", {0, 0, 40, 13}, 4, 4);
+    assets.mainButtonNormal = LoadBox(assets, "images/ui/kurin/button_main_normal.png", {0, 0, 40, 13}, 4, 4);
+    assets.mainButtonHover = LoadBox(assets, "images/ui/kurin/button_main_hover.png", {0, 0, 40, 13}, 4, 4);
+    assets.mainButtonPressed = LoadBox(assets, "images/ui/kurin/button_main_pressed.png", {0, 0, 40, 13}, 4, 4);
+    assets.healthFrame = LoadBox(assets, "images/ui/kurin/health_frame.png", {0, 0, 40, 9}, 4, 4);
+    assets.healthFill = LoadBox(assets, "images/ui/kurin/health_fill.png", {0, 0, 24, 5}, 0, 0);
+    assets.selectFrame = LoadBox(assets, "images/ui/kurin/select.png", {0, 0, 36, 32}, 4, 4);
+    assets.speechBox = LoadBox(assets, "images/ui/kurin/speech.png", {0, 0, 36, 12}, 4, 4);
+    assets.speechTail = LoadGameTexture(assets, "images/ui/kurin/speech_tail_side.png");
     assets.costSlot = LoadGameTexture(assets, "images/ui/kurin/cost.png");
     assets.costSlotLocked = LoadGameTexture(assets, "images/ui/kurin/cost_locked.png");
     assets.energyFull = LoadGameTexture(assets, "images/ui/kurin/energy.png");

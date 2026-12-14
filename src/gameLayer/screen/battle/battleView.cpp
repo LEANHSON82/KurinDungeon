@@ -34,17 +34,17 @@ const float intentIconScale = 4.0f;
 const float intentIconOffset = 32.0f;
 const float intentValueOffset = 30.0f;
 
-const float heroPadding = 40.0f;
-const float heroNameY = 18.0f;
-const float heroHealthY = 106.0f;
-const float heroEnergyY = 148.0f;
+const float heroTextGap = 18.0f;
+const float heroRightInset = 34.0f;
+const float heroNameY = 50.0f;
+const float heroHealthY = 112.0f;
+const float heroEnergyY = 152.0f;
 const float heroBlockY = 196.0f;
-const float heroLabelWidth = 176.0f;
+const float heroBadgeInset = 14.0f;
 
 const float pipSize = 32.0f;
 const float pipGap = 10.0f;
 const float pipScale = 6.0f;
-const float heroBadgeWidth = 110.0f;
 const float heroBadgeIconScale = 4.0f;
 const float heroBadgeValueOffset = 56.0f;
 
@@ -62,9 +62,6 @@ const float pileLineHeight = 44.0f;
 const float tooltipGap = 12.0f;
 const float tooltipCenterX = 820.0f;
 
-const float backdropDrop = 90.0f;
-const unsigned char backdropShade = 60;
-
 const float arrowAboveFeet = 190.0f;
 const float arrowScale = 8.0f;
 const float arrowBobSpeed = 6.0f;
@@ -81,9 +78,6 @@ const float infoMinWidth = 420.0f;
 
 const float resultY = 400.0f;
 const Vector2 relicBarPosition{30.0f, 30.0f};
-
-const Rectangle hudBar{-40.0f, hudTop, screenWidth + 80.0f, screenHeight - hudTop + 40.0f};
-const Color hudTint{150, 140, 160, 255};
 
 static const Card *GetSelectedCard(const BattleScreenState &state, const Battle &battle)
 {
@@ -291,12 +285,13 @@ static void DrawHint(const BattleScreenState &state, const Battle &battle, const
     DrawTextOutlined(assets.font, hint, {screenWidth / 2.0f, headerY}, bigText, goldColor);
 }
 
-static void DrawEnergyPips(const Assets &assets, Vector2 left, int energy)
+static void DrawEnergyPips(const Assets &assets, Vector2 left, float width, int energy)
 {
-    int shown = energy > Battle::startingEnergy ? energy : Battle::startingEnergy;
+    int shown = std::max(energy, Battle::startingEnergy);
+    float pitch = std::min(pipSize + pipGap, (width - pipSize) / (shown - 1));
     for (int i = 0; i < shown; i++)
     {
-        Vector2 center{left.x + i * (pipSize + pipGap) + pipSize / 2.0f, left.y + pipSize / 2.0f};
+        Vector2 center{left.x + i * pitch + pipSize / 2.0f, left.y + pipSize / 2.0f};
         DrawIcon(i < energy ? assets.energyFull : assets.energyEmpty, center, pipScale, WHITE);
     }
 }
@@ -308,31 +303,38 @@ static void DrawHeroBadge(const Assets &assets, Texture2D icon, int value, Vecto
     DrawTextLeft(assets.font, TextFormat("%d", value), {left.x + heroBadgeValueOffset, left.y}, smallText, textColor);
 }
 
-static void DrawHeroWindow(const Battle &battle, const Assets &assets)
+static Mood GetHeroMood(const BattleScreenState &state, const Battle &battle)
+{
+    if (state.player.dead)
+    {
+        return Mood::Fallen;
+    }
+    if (state.painTime > 0.0f)
+    {
+        return Mood::Hit;
+    }
+    if (battle.GetResult() == BattleResult::Won)
+    {
+        return Mood::Happy;
+    }
+    return GetMoodFromHp(battle.GetPlayer());
+}
+
+static void DrawHeroWindow(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     const PlayerState &player = battle.GetPlayer();
-    const Statuses &statuses = battle.GetStatuses(playerActor);
     Rectangle window = GetHeroWindow();
-    float left = window.x + heroPadding;
-    float width = window.width - heroPadding * 2;
+    Rectangle face = GetHeroFaceWindow();
+    float left = face.x + face.width + heroTextGap;
+    float width = window.x + window.width - heroRightInset - left;
+    float centerX = left + width / 2.0f;
     DrawPanel(assets, window);
+    DrawFace(assets, assets.heroFaces[static_cast<int>(player.character)], GetHeroMood(state, battle), face);
 
-    DrawTextLeft(assets.font, GetCharacter(player.character).name.c_str(), {left, window.y + heroNameY}, bigText, goldColor);
-    DrawHealthBar(assets, {left + width / 2.0f, window.y + heroHealthY}, width, player.hp, player.maxHp);
-    DrawTextLeft(assets.font, "Energy", {left, window.y + heroEnergyY}, smallText, peachColor);
-    DrawEnergyPips(assets, {left + heroLabelWidth, window.y + heroEnergyY + (smallText - pipSize) / 2.0f}, battle.GetEnergy());
-
-    float x = left;
-    DrawHeroBadge(assets, assets.shieldIcon, battle.GetPlayerBlock(), {x, window.y + heroBlockY});
-    for (int i = 0; i < statusCount; i++)
-    {
-        StatusType type = static_cast<StatusType>(i);
-        if (GetStatus(statuses, type) > 0)
-        {
-            x += heroBadgeWidth;
-            DrawHeroBadge(assets, GetStatusIcon(assets, type), GetStatus(statuses, type), {x, window.y + heroBlockY});
-        }
-    }
+    DrawTextFit(assets.font, GetCharacter(player.character).name.c_str(), {centerX, window.y + heroNameY}, bigText, width, goldColor);
+    DrawHealthBar(assets, {centerX, window.y + heroHealthY}, width, player.hp, player.maxHp);
+    DrawEnergyPips(assets, {left, window.y + heroEnergyY}, width, battle.GetEnergy());
+    DrawHeroBadge(assets, assets.shieldIcon, battle.GetPlayerBlock(), {left - heroBadgeInset, window.y + heroBlockY});
 }
 
 static Texture2D GetCardFrame(const Assets &assets, CardKind kind)
@@ -415,11 +417,10 @@ static void DrawHandTooltip(const BattleScreenState &state, const Battle &battle
 
 static void DrawHud(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    DrawBox(assets.tooltipBox, hudBar, hudTint);
-    DrawHeroWindow(battle, assets);
+    DrawStageBar(assets);
+    DrawHeroWindow(state, battle, assets);
     DrawSkillWindow(state, battle, assets);
     DrawTurnWindow(battle, assets);
-    DrawHandTooltip(state, battle, assets);
 }
 
 static std::string DescribeIntent(const Battle &battle, int index)
@@ -537,7 +538,7 @@ static void DrawActorTooltip(const BattleScreenState &state, const Battle &battl
         }
     }
 
-    if (lines.empty() && (IsHovered(GetActorInfoRect(playerActor, enemyCount)) || IsHovered(GetHeroWindow())))
+    if (lines.empty() && (IsHovered(GetActorInfoRect(playerActor, enemyCount)) || IsHovered(GetHeroWindow()) || IsHovered(GetHeroFaceWindow())))
     {
         lines = {Tr(GetCharacter(battle.GetPlayer().character).name.c_str())};
         AddStatusLines(lines, battle.GetStatuses(playerActor), battle.GetPlayerBlock());
@@ -555,9 +556,7 @@ static void DrawActorTooltip(const BattleScreenState &state, const Battle &battl
 
 void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    DrawLayer(state.scene.backdrop, hudTop + backdropDrop);
-    DrawScreenShade(backdropShade);
-    DrawLayer(state.scene.ground, hudTop);
+    DrawStageScene(state.scene);
     DrawTextOutlined(assets.font, TextFormat(Tr("Turn %d"), battle.GetTurn()), {screenWidth / 2.0f, turnLabelY}, bigText, peachColor);
     if (battle.GetRule() != BattleRule::None)
     {
@@ -576,12 +575,15 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
     {
         bool won = battle.GetResult() == BattleResult::Won;
         DrawScreenShade(120);
+        DrawHud(state, battle, assets);
+        DrawRelicBar(assets, battle.GetRelics(), relicBarPosition);
         DrawHeading(assets.titleFont, won ? "Victory" : "Defeat", {screenWidth / 2.0f, resultY}, bannerText, won ? goldColor : redColor);
         DrawButton(assets, GetContinueButton(), "Continue", true);
         return;
     }
 
     DrawHud(state, battle, assets);
+    DrawHandTooltip(state, battle, assets);
     DrawHint(state, battle, assets);
     DrawRelicBar(assets, battle.GetRelics(), relicBarPosition);
     DrawActorTooltip(state, battle, assets);

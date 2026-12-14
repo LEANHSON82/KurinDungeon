@@ -9,6 +9,7 @@ const float eventGap = 0.35f;
 const float textLifetime = 0.9f;
 const float textRiseSpeed = 60.0f;
 const float textHeight = 110.0f;
+const float painDuration = 0.7f;
 
 static ActorView &GetActor(BattleScreenState &state, int actor)
 {
@@ -49,6 +50,14 @@ static void AddText(BattleScreenState &state, const Battle &battle, int actor, c
     state.texts.push_back({text, {feet.x, feet.y - textHeight}, color, 0.0f});
 }
 
+static void ShowPain(BattleScreenState &state, int actor)
+{
+    if (actor == playerActor)
+    {
+        state.painTime = painDuration;
+    }
+}
+
 static void ShowNewEnemy(BattleScreenState &state, int enemyIndex)
 {
     if (enemyIndex >= static_cast<int>(state.enemies.size()))
@@ -67,6 +76,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         StartAnimation(GetActor(state, event.target), AnimationType::Hurt);
         if (event.value > 0)
         {
+            ShowPain(state, event.target);
             AddText(state, battle, event.target, TextFormat("-%d", event.value), redColor);
             PlayGameSound(assets.hit);
         }
@@ -82,6 +92,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         PlayGameSound(assets.block);
         break;
     case BattleEventType::HpLoss:
+        ShowPain(state, event.target);
         StartAnimation(GetActor(state, event.target), AnimationType::Hurt);
         AddText(state, battle, event.target, TextFormat("-%d", event.value), redColor);
         PlayGameSound(assets.hit);
@@ -136,6 +147,7 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
         state.texts.erase(state.texts.begin());
     }
 
+    state.painTime = std::max(0.0f, state.painTime - deltaTime);
     state.eventTimer = std::max(0.0f, state.eventTimer - deltaTime);
     if (state.eventTimer <= 0.0f && !state.pending.empty())
     {

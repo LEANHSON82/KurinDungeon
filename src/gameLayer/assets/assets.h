@@ -3,8 +3,10 @@
 #include <vector>
 #include "cards/card.h"
 #include "characters/character.h"
+#include "characters/talk.h"
 #include "combat/enemies/enemy.h"
 #include "combat/status.h"
+#include "events/event.h"
 #include "map/dungeonMap.h"
 #include "relics/relic.h"
 
@@ -65,6 +67,7 @@ struct Assets
     Font font{};
     Font titleFont{};
     Texture2D logo{};
+    Texture2D splash{};
 
     Scene forest;
     Scene autumnForest;
@@ -72,6 +75,7 @@ struct Assets
     Scene desert;
     Scene cave;
     Scene lagoon;
+    Scene heroForest;
     Scene ruinsGate;
     Scene dungeon;
     Scene graveyard;
@@ -79,8 +83,6 @@ struct Assets
     CharacterSprites knight;
     CharacterSprites archer;
     CharacterSprites wizard;
-    SpriteSheet shopkeeper;
-    SpriteSheet eventNpc;
     CharacterSprites slime;
     CharacterSprites armoredOrc;
     CharacterSprites eliteOrc;
@@ -131,6 +133,11 @@ struct Assets
     Texture2D shrineRoom{};
     Texture2D arenaRoom{};
     Texture2D mapHero{};
+    Texture2D heroFaces[characterCount]{};
+    Texture2D npcFaces[npcCount]{};
+    Texture2D scrollProp{};
+    Texture2D waterProp{};
+    Texture2D swordProp{};
     Texture2D targetArrow{};
     Texture2D cursor{};
     Texture2D divider{};
@@ -154,8 +161,10 @@ struct Assets
     BoxImage mainButtonHover;
     BoxImage mainButtonPressed;
     BoxImage healthFrame;
-    Texture2D healthFill{};
+    BoxImage healthFill;
     BoxImage selectFrame;
+    BoxImage speechBox;
+    Texture2D speechTail{};
     Texture2D costSlot{};
     Texture2D costSlotLocked{};
     Texture2D energyFull{};
@@ -193,6 +202,8 @@ const CharacterSprites &GetEnemySprites(const Assets &assets, EnemyId id);
 const SpriteSheet &GetAnimation(const CharacterSprites &sprites, AnimationType type);
 Texture2D GetStatusIcon(const Assets &assets, StatusType type);
 Texture2D GetRoomIcon(const Assets &assets, RoomType type);
+const Scene &GetEventScene(const Assets &assets, EventId id);
+Texture2D GetEventProp(const Assets &assets, EventId id);
 const Scene &GetRoomScene(const Assets &assets, const Room &room, int tower);
 
 void PlayGameSound(const Sound &sound);

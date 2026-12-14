@@ -1,5 +1,6 @@
 #include "widget.h"
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include "gameConfig.h"
 #include "image.h"
@@ -9,7 +10,9 @@
 const float ribbonPadding = 100.0f;
 const float ribbonTop = 42.0f;
 const float ribbonHeight = 96.0f;
-const Rectangle healthFillPart{0.0f, 0.0f, 1.0f, 4.0f};
+const float speechHeight = 72.0f;
+const float speechPadding = 36.0f;
+const float speechBobSpeed = 4.0f;
 
 Rectangle CenteredRect(float y, float width, float height)
 {
@@ -79,16 +82,32 @@ void DrawBoardPanel(const Assets &assets, Rectangle rect)
     DrawShadowedBox(assets.boardBox, rect);
 }
 
+void DrawSpeech(const Assets &assets, const char *text, Vector2 tip, bool onRight)
+{
+    float bob = std::sin(static_cast<float>(GetTime()) * speechBobSpeed) > 0.0f ? uiScale : 0.0f;
+    float tailWidth = assets.speechTail.width * uiScale;
+    float tailHeight = assets.speechTail.height * uiScale;
+    float width = MeasureTextEx(assets.font, Tr(text), smallText, 0.0f).x + speechPadding * 2;
+    float gap = tailWidth - uiScale;
+    float left = onRight ? tip.x - gap - width : tip.x + gap;
+    Rectangle box{left, tip.y - speechHeight / 2.0f + bob, width, speechHeight};
+    Rectangle tail{0.0f, 0.0f, static_cast<float>(onRight ? -assets.speechTail.width : assets.speechTail.width), static_cast<float>(assets.speechTail.height)};
+
+    DrawBox(assets.speechBox, box, WHITE);
+    DrawPart(assets.speechTail, tail, {onRight ? tip.x - tailWidth : tip.x, tip.y - tailHeight / 2.0f + bob, tailWidth, tailHeight}, WHITE);
+    DrawTextCenter(assets.font, text, {box.x + box.width / 2.0f, box.y + box.height / 2.0f}, smallText, inkColor);
+}
+
 void DrawHealthBar(const Assets &assets, Vector2 center, float width, int hp, int maxHp)
 {
-    const float height = 56.0f;
+    const float height = 54.0f;
     Rectangle frame{center.x - width / 2.0f, center.y - height / 2.0f, width, height};
     DrawBox(assets.healthFrame, frame, WHITE);
 
     const float border = 2 * uiScale;
     Rectangle channel{frame.x + border, frame.y + border, frame.width - border * 2, frame.height - border * 2};
     float filled = maxHp > 0 ? channel.width * std::clamp(hp, 0, maxHp) / maxHp : 0.0f;
-    DrawPart(assets.healthFill, healthFillPart, {channel.x, channel.y, filled, channel.height}, WHITE);
+    DrawBox(assets.healthFill, {channel.x, channel.y, filled, channel.height}, WHITE);
 
     Vector2 textCenter{center.x, channel.y + channel.height / 2.0f};
     DrawTextOutlined(assets.font, TextFormat("%d/%d", hp, maxHp), textCenter, smallText, textColor);
@@ -155,7 +174,7 @@ void DrawLogo(const Assets &assets, Vector2 center, float maxWidth, float maxHei
         DrawTextCenter(assets.titleFont, "KURIN", center, logoText, Fade(goldColor, alpha));
         return;
     }
-    float scale = std::min(maxWidth / assets.logo.width, maxHeight / assets.logo.height);
+    float scale = std::floor(std::min(maxWidth / assets.logo.width, maxHeight / assets.logo.height));
     float width = assets.logo.width * scale;
     float height = assets.logo.height * scale;
     Rectangle source{0.0f, 0.0f, static_cast<float>(assets.logo.width), static_cast<float>(assets.logo.height)};

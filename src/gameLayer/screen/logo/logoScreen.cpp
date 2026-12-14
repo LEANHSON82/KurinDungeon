@@ -2,12 +2,11 @@
 #include <raylib.h>
 #include "logoScreen.h"
 #include "gameConfig.h"
+#include "screen/ui/image.h"
 #include "screen/ui/style.h"
-#include "screen/ui/widget.h"
 
 const float logoTime = 3.0f;
-const float logoWidth = 1000.0f;
-const float logoHeight = 700.0f;
+const float splashScale = 10.0f;
 const float fadeInTime = 0.65f;
 const float fadeOutTime = 0.35f;
 
@@ -29,5 +28,5 @@ void DrawLogoScreen(const LogoScreenState &state, const Assets &assets)
     float alpha = std::min(fadeIn, fadeOut);
 
     ClearBackground(shadeColor);
-    DrawLogo(assets, {screenWidth / 2.0f, screenHeight / 2.0f}, logoWidth, logoHeight, alpha);
+    DrawIcon(assets.splash, {screenWidth / 2.0f, screenHeight / 2.0f}, splashScale, Fade(WHITE, alpha));
 }

@@ -7,7 +7,6 @@
 #include "screen/characterSelect/characterSelectScreen.h"
 #include "screen/deck/deckScreen.h"
 #include "screen/end/endScreen.h"
-#include "screen/event/eventScreen.h"
 #include "screen/help/helpScreen.h"
 #include "screen/map/mapScreen.h"
 #include "screen/menu/menuScreen.h"
@@ -15,7 +14,6 @@
 #include "screen/rest/restScreen.h"
 #include "screen/settings/settingsScreen.h"
 #include "screen/reward/rewardScreen.h"
-#include "screen/shop/shopScreen.h"
 #include "screen/shrine/shrineScreen.h"
 #include "screen/ui/widget.h"
 #include "screen/treasure/treasureScreen.h"
@@ -85,6 +83,14 @@ void Game::ChangeScreen(GameScreen nextScreen)
     if (nextScreen == GameScreen::CharacterSelect)
     {
         characterSelect = CharacterSelectState{};
+    }
+    if (nextScreen == GameScreen::Shop)
+    {
+        shopView = ShopScreenState{};
+    }
+    if (nextScreen == GameScreen::Event)
+    {
+        eventView = EventScreenState{};
     }
     screen = nextScreen;
 }
@@ -214,8 +220,13 @@ void Game::TakeRest()
 
 void Game::ChooseEventOption(int choiceIndex)
 {
+    std::size_t relicsBefore = run.relics.size();
+    std::size_t cardsBefore = run.player.masterDeck.size();
     ApplyEventChoice(run, choiceIndex);
-    FinishRoom();
+    eventView.chosen = choiceIndex;
+    eventView.gotRelic = run.relics.size() > relicsBefore;
+    eventView.gotCard = run.player.masterDeck.size() > cardsBefore;
+    PlayGameSound(eventView.gotRelic ? assets.relic : assets.click);
 }
 
 void Game::TakeTreasure()
@@ -496,10 +507,24 @@ void Game::UpdateShrine()
     }
 }
 
-void Game::UpdateShop()
+void Game::UpdateEvent()
+{
+    int chosenIndex = -1;
+    ScreenAction action = UpdateEventScreen(eventView, run.event, chosenIndex);
+    if (action == ScreenAction::EventChoiceMade)
+    {
+        ChooseEventOption(chosenIndex);
+    }
+    else if (action == ScreenAction::EventLeft)
+    {
+        FinishRoom();
+    }
+}
+
+void Game::UpdateShop(float deltaTime)
 {
     int chosenItem = -1;
-    ScreenAction action = UpdateShopScreen(run.shop, run.gold, chosenItem);
+    ScreenAction action = UpdateShopScreen(shopView, run.shop, run.gold, chosenItem, deltaTime);
     if (action == ScreenAction::ItemBought)
     {
         BuyItem(run, chosenItem);
@@ -556,17 +581,11 @@ void Game::UpdateScreen(float deltaTime)
         UpdateShrine();
         break;
     case GameScreen::Shop:
-        UpdateShop();
+        UpdateShop(deltaTime);
         break;
     case GameScreen::Event:
-    {
-        int chosenIndex = -1;
-        if (UpdateEventScreen(run.event, chosenIndex) == ScreenAction::EventChoiceMade)
-        {
-            ChooseEventOption(chosenIndex);
-        }
+        UpdateEvent();
         break;
-    }
     case GameScreen::Treasure:
         if (UpdateTreasureScreen() == ScreenAction::TreasureTaken)
         {
@@ -629,13 +648,13 @@ void Game::DrawScreen() const
         DrawRestScreen(run.player, assets);
         break;
     case GameScreen::Shop:
-        DrawShopScreen(run.shop, run.gold, assets);
+        DrawShopScreen(shopView, run, assets);
         break;
     case GameScreen::Event:
-        DrawEventScreen(run.event, assets);
+        DrawEventScreen(eventView, run, assets);
         break;
     case GameScreen::Treasure:
-        DrawTreasureScreen(run.hasRewardRelic, run.rewardRelic, assets);
+        DrawTreasureScreen(run, assets);
         break;
     case GameScreen::Shrine:
         DrawShrineScreen(run, assets);

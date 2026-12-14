@@ -1,44 +1,42 @@
 #include <raylib.h>
 #include "treasureScreen.h"
 #include "gameConfig.h"
-#include "run/runState.h"
 #include "screen/relicView.h"
+#include "screen/stage.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
-#include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float chestY = 380.0f;
-const float chestScale = 14.0f;
+const Vector2 chestCenter{960.0f, 510.0f};
+const float chestScale = 12.0f;
 const float rowWidth = 860.0f;
-const float rowY = 560.0f;
+const float rowY = 200.0f;
 const float rowHeight = 150.0f;
-
-static Rectangle GetTakeButton()
-{
-    return CenteredRect(840.0f, 400.0f, buttonHeight);
-}
 
 ScreenAction UpdateTreasureScreen()
 {
-    if (IsKeyPressed(KEY_ENTER) || IsClicked(GetTakeButton()))
+    if (IsKeyPressed(KEY_ENTER) || IsClicked(GetAnswerButton(0, 1)))
     {
         return ScreenAction::TreasureTaken;
     }
     return ScreenAction::None;
 }
 
-void DrawTreasureScreen(bool hasRelic, RelicId relic, const Assets &assets)
+void DrawTreasureScreen(const RunState &run, const Assets &assets)
 {
-    DrawSceneBackdrop(assets, assets.cave, 110, "Treasure");
-    DrawIcon(assets.treasureRoom, {screenWidth / 2.0f, chestY}, chestScale, WHITE);
+    const Talk talk{"Wow, a treasure!", Mood::Happy, "Take it, it is yours!", Mood::Normal};
+    DrawStageScene(assets.cave);
+    DrawIcon(assets.treasureRoom, chestCenter, chestScale, WHITE);
+    DrawStageBar(assets);
+    DrawRibbon(assets, "Treasure", {screenWidth / 2.0f, headerY});
+    DrawTalk(assets, run.player, NpcId::Chest, talk);
 
-    if (hasRelic)
+    if (run.hasRewardRelic)
     {
-        DrawRelicRow(assets, relic, CenteredRect(rowY, rowWidth, rowHeight));
-        DrawButton(assets, GetTakeButton(), "Take relic", true);
+        DrawRelicRow(assets, run.rewardRelic, CenteredRect(rowY, rowWidth, rowHeight));
+        DrawButton(assets, GetAnswerButton(0, 1), "Take relic", true);
         return;
     }
     DrawGoldAmount(assets, TextFormat("+%d", noRelicGold), {screenWidth / 2.0f, rowY + rowHeight / 2.0f});
-    DrawButton(assets, GetTakeButton(), "Take gold", true);
+    DrawButton(assets, GetAnswerButton(0, 1), "Take gold", true);
 }

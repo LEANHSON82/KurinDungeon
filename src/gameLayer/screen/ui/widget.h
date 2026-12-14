@@ -18,6 +18,7 @@ void DrawBoard(const Assets &assets, Rectangle board, const char *title);
 void DrawDivider(const Assets &assets, Vector2 center);
 void DrawLogo(const Assets &assets, Vector2 center, float maxWidth, float maxHeight, float alpha);
 void DrawOrb(const Assets &assets, Vector2 center, Texture2D fill, bool frameOnRight, float full, const char *label);
+void DrawSpeech(const Assets &assets, const char *text, Vector2 tip, bool onRight);
 void DrawHealthBar(const Assets &assets, Vector2 center, float width, int hp, int maxHp);
 
 Rectangle GetPageButton(float y, int index);

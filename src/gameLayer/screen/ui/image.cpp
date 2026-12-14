@@ -1,4 +1,5 @@
 #include "image.h"
+#include <algorithm>
 #include "gameConfig.h"
 #include "style.h"
 
@@ -61,6 +62,26 @@ void DrawPortrait(const SpriteSheet &sheet, int frame, Vector2 feet, bool flip)
     DrawFrame(sheet.texture, frame, feet, portraitScale, flip, WHITE);
 }
 
+static void DrawTiled(Texture2D texture, Rectangle fromImage, Rectangle toScreen, Color tint)
+{
+    float tileWidth = fromImage.width * uiScale;
+    float tileHeight = fromImage.height * uiScale;
+    if (tileWidth <= 0.0f || tileHeight <= 0.0f)
+    {
+        return;
+    }
+    for (float y = 0.0f; y < toScreen.height; y += tileHeight)
+    {
+        for (float x = 0.0f; x < toScreen.width; x += tileWidth)
+        {
+            float width = std::min(tileWidth, toScreen.width - x);
+            float height = std::min(tileHeight, toScreen.height - y);
+            Rectangle from{fromImage.x, fromImage.y, width / uiScale, height / uiScale};
+            DrawPart(texture, from, {toScreen.x + x, toScreen.y + y, width, height}, tint);
+        }
+    }
+}
+
 void DrawBox(const BoxImage &image, Rectangle box, Color tint)
 {
     Rectangle part = image.part;
@@ -83,7 +104,7 @@ void DrawBox(const BoxImage &image, Rectangle box, Color tint)
         {
             Rectangle fromImage{fromX[column], fromY[row], fromWidth[column], fromHeight[row]};
             Rectangle toScreen{toX[column], toY[row], toWidth[column], toHeight[row]};
-            DrawPart(image.texture, fromImage, toScreen, tint);
+            DrawTiled(image.texture, fromImage, toScreen, tint);
         }
     }
 }

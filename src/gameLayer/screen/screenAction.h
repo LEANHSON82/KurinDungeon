@@ -21,6 +21,7 @@ enum class ScreenAction
     ItemBought,
     ShopLeft,
     EventChoiceMade,
+    EventLeft,
     TreasureTaken,
     ReturnToMenu,
     ResumePressed,

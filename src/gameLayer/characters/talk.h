@@ -1,0 +1,38 @@
+#pragma once
+#include <string>
+
+enum class Mood
+{
+    Normal,
+    Tired,
+    Hit,
+    Panic,
+    Happy,
+    Fallen,
+    Talking,
+    Sad,
+};
+
+enum class NpcId
+{
+    Shopkeeper,
+    Maiden,
+    Traveler,
+    Scholar,
+    Spring,
+    Chest,
+    Veteran,
+    Count,
+};
+
+const int npcCount = static_cast<int>(NpcId::Count);
+
+struct Talk
+{
+    std::string heroLine;
+    Mood heroMood = Mood::Normal;
+    std::string npcLine;
+    Mood npcMood = Mood::Normal;
+};
+
+const char *GetNpcName(NpcId id);

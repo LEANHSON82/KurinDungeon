@@ -90,5 +90,5 @@ void DrawCardRow(const Assets &assets, DeckCard id, Rectangle rect)
     float textX = slot.x + slot.width + rowTextGap;
     std::string details = std::string(Tr(GetKindName(card.kind))) + " - " + DescribeEffects(card);
     DrawTextLeft(assets.font, GetCardName(card).c_str(), {textX, rect.y + rowNameY}, bigText, textColor);
-    DrawTextLeft(assets.font, details.c_str(), {textX, rect.y + rowDetailsY}, smallText, peachColor);
+    DrawTextLeftFit(assets.font, details.c_str(), {textX, rect.y + rowDetailsY}, smallText, rect.x + rect.width - rowPadding - textX, peachColor);
 }

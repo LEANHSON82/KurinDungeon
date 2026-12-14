@@ -202,6 +202,27 @@ const std::map<std::string, OutcomeType> outcomeTypeNames{
     {"GainMaxHp", OutcomeType::GainMaxHp},
 };
 
+const std::map<std::string, NpcId> npcIdNames{
+    {"Shopkeeper", NpcId::Shopkeeper},
+    {"Maiden", NpcId::Maiden},
+    {"Traveler", NpcId::Traveler},
+    {"Scholar", NpcId::Scholar},
+    {"Spring", NpcId::Spring},
+    {"Chest", NpcId::Chest},
+    {"Veteran", NpcId::Veteran},
+};
+
+const std::map<std::string, Mood> moodNames{
+    {"Normal", Mood::Normal},
+    {"Tired", Mood::Tired},
+    {"Hit", Mood::Hit},
+    {"Panic", Mood::Panic},
+    {"Happy", Mood::Happy},
+    {"Fallen", Mood::Fallen},
+    {"Talking", Mood::Talking},
+    {"Sad", Mood::Sad},
+};
+
 const std::map<std::string, CharacterId> characterIdNames{
     {"Knight", CharacterId::Knight},
     {"Archer", CharacterId::Archer},

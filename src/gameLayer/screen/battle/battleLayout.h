@@ -1,8 +1,7 @@
 #pragma once
 #include <raylib.h>
 #include "combat/battle.h"
-
-const float hudTop = 780.0f;
+#include "screen/stage.h"
 
 Vector2 GetActorFeet(int actor, int enemyCount);
 Rectangle GetActorRect(int actor, int enemyCount);

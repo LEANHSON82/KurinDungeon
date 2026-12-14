@@ -29,6 +29,7 @@ struct BattleScreenState
     std::vector<BattleEvent> pending;
     float eventTimer = 0.0f;
     bool endSoundPlayed = false;
+    float painTime = 0.0f;
     ActorView player;
     std::vector<ActorView> enemies;
     std::vector<FloatingText> texts;

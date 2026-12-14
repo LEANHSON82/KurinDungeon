@@ -1,8 +1,16 @@
 #pragma once
 #include "assets/assets.h"
 #include "events/event.h"
+#include "run/runState.h"
 #include "screen/screenAction.h"
 
-ScreenAction UpdateEventScreen(EventId id, int &chosenIndex);
+struct EventScreenState
+{
+    int chosen = -1;
+    bool gotRelic = false;
+    bool gotCard = false;
+};
 
-void DrawEventScreen(EventId id, const Assets &assets);
+ScreenAction UpdateEventScreen(const EventScreenState &state, EventId id, int &chosenIndex);
+
+void DrawEventScreen(const EventScreenState &state, const RunState &run, const Assets &assets);

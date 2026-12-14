@@ -4,32 +4,15 @@
 #include "language/language.h"
 #include "run/runRules.h"
 #include "screen/relicView.h"
-#include "screen/ui/image.h"
+#include "screen/stage.h"
 #include "screen/ui/style.h"
-#include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float boardWidth = 1300.0f;
-const float boardHeight = 820.0f;
-const float boardY = 130.0f;
-const float textY = 220.0f;
-const float giftY = 270.0f;
+const float giftY = 280.0f;
 const float giftWidth = 860.0f;
 const float giftHeight = 150.0f;
-const float firstChoiceY = 480.0f;
-const float choiceWidth = 1000.0f;
-const float choiceGap = 100.0f;
 const float lockedShade = 0.55f;
-
-static Rectangle GetBoard()
-{
-    return CenteredRect(boardY, boardWidth, boardHeight);
-}
-
-static Rectangle GetChoiceButton(int index)
-{
-    return CenteredRect(boardY + firstChoiceY + index * choiceGap, choiceWidth, buttonHeight);
-}
+const int choiceCount = 3;
 
 static bool IsChoiceOpen(const RunState &run, int index)
 {
@@ -47,9 +30,9 @@ static bool IsChoiceOpen(const RunState &run, int index)
 ScreenAction UpdateShrineScreen(const RunState &run)
 {
     const ScreenAction actions[] = {ScreenAction::BloodOffered, ScreenAction::CardOfferChosen, ScreenAction::ShrineLeft};
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < choiceCount; i++)
     {
-        if (IsChoiceOpen(run, i) && (IsKeyPressed(KEY_ONE + i) || IsClicked(GetChoiceButton(i))))
+        if (IsChoiceOpen(run, i) && (IsKeyPressed(KEY_ONE + i) || IsClicked(GetAnswerButton(i, choiceCount))))
         {
             return actions[i];
         }
@@ -57,23 +40,39 @@ ScreenAction UpdateShrineScreen(const RunState &run)
     return ScreenAction::None;
 }
 
+static Talk GetShrineTalk(const RunState &run)
+{
+    if (IsChoiceOpen(run, 0) && IsHovered(GetAnswerButton(0, choiceCount)))
+    {
+        return {"This is going to hurt...", Mood::Panic, "Be brave!", Mood::Happy};
+    }
+    if (IsChoiceOpen(run, 1) && IsHovered(GetAnswerButton(1, choiceCount)))
+    {
+        return {"I can let one go.", Mood::Normal, "They like cards too.", Mood::Happy};
+    }
+    if (IsHovered(GetAnswerButton(2, choiceCount)))
+    {
+        return {"Maybe not today.", Mood::Normal, "They will be sad...", Mood::Sad};
+    }
+    return {"Someone is watching me...", Mood::Normal, "What will you offer?", Mood::Normal};
+}
+
 void DrawShrineScreen(const RunState &run, const Assets &assets)
 {
-    Rectangle board = GetBoard();
-    float centerX = screenWidth / 2.0f;
+    DrawStageScene(assets.duskField);
+    DrawStageBar(assets);
+    DrawRibbon(assets, "Shrine", {screenWidth / 2.0f, headerY});
+    DrawStageText(assets, "The old gods take an offering and give a gift.");
+    DrawTalk(assets, run.player, NpcId::Maiden, GetShrineTalk(run));
 
-    DrawSceneBackdrop(assets, assets.duskField, 130);
-    DrawBoard(assets, board, "Shrine");
-    DrawTextCenter(assets.font, "The old gods take an offering and give a gift.", {centerX, board.y + textY}, smallText, textColor);
-
-    Rectangle gift = CenteredRect(board.y + giftY, giftWidth, giftHeight);
+    Rectangle gift = CenteredRect(giftY, giftWidth, giftHeight);
     if (run.hasRewardRelic)
     {
         DrawRelicRow(assets, run.rewardRelic, gift);
     }
     else
     {
-        DrawGoldAmount(assets, TextFormat("+%d", noRelicGold), {centerX, gift.y + gift.height / 2.0f});
+        DrawGoldAmount(assets, TextFormat("+%d", noRelicGold), {screenWidth / 2.0f, gift.y + gift.height / 2.0f});
     }
 
     const char *labels[] = {
@@ -81,9 +80,9 @@ void DrawShrineScreen(const RunState &run, const Assets &assets)
         Tr("2. Offer a card: remove it from your deck"),
         Tr("3. Walk away"),
     };
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < choiceCount; i++)
     {
-        Rectangle button = GetChoiceButton(i);
+        Rectangle button = GetAnswerButton(i, choiceCount);
         DrawButton(assets, button, labels[i], i == 0);
         if (!IsChoiceOpen(run, i))
         {

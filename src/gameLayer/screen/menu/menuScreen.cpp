@@ -6,7 +6,7 @@
 #include "screen/ui/widget.h"
 
 const float firstButtonY = 575.0f;
-const float menuLogoY = 250.0f;
+const float menuLogoY = 290.0f;
 const float menuLogoWidth = 800.0f;
 const float menuLogoHeight = 400.0f;
 const float buttonGap = 92.0f;

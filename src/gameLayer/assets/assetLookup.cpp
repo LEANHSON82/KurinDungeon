@@ -201,3 +201,47 @@ const Scene &GetRoomScene(const Assets &assets, const Room &room, int tower)
     }
     return assets.forest;
 }
+
+const Scene &GetEventScene(const Assets &assets, EventId id)
+{
+    switch (id)
+    {
+    case EventId::OldShrine:
+        return assets.ruinsGate;
+    case EventId::AbandonedCamp:
+        return assets.forest;
+    case EventId::LostScroll:
+        return assets.dungeon;
+    case EventId::HiddenSpring:
+        return assets.lagoon;
+    case EventId::CursedChest:
+        return assets.graveyard;
+    case EventId::OldVeteran:
+        return assets.autumnForest;
+    case EventId::Count:
+        break;
+    }
+    return assets.forest;
+}
+
+Texture2D GetEventProp(const Assets &assets, EventId id)
+{
+    switch (id)
+    {
+    case EventId::OldShrine:
+        return assets.shrineRoom;
+    case EventId::AbandonedCamp:
+        return assets.restRoom;
+    case EventId::LostScroll:
+        return assets.scrollProp;
+    case EventId::HiddenSpring:
+        return assets.waterProp;
+    case EventId::CursedChest:
+        return assets.treasureRoom;
+    case EventId::OldVeteran:
+        return assets.swordProp;
+    case EventId::Count:
+        break;
+    }
+    return assets.eventRoom;
+}

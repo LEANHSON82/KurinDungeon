@@ -2,51 +2,52 @@
 #include "language/language.h"
 #include "restScreen.h"
 #include "gameConfig.h"
+#include "screen/stage.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
-#include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const Vector2 heroFeet{780.0f, 620.0f};
-const Vector2 fireCenter{1180.0f, 540.0f};
+const Vector2 fireCenter{960.0f, 500.0f};
 const float fireScale = 12.0f;
-const float healthY = 740.0f;
-const float heartScale = 5.0f;
-
-const float choiceY = 840.0f;
-const float choiceWidth = 440.0f;
-const float choiceGap = 480.0f;
-
-static Rectangle GetChoiceButton(int index)
-{
-    float center = screenWidth / 2.0f + (index - 0.5f) * choiceGap;
-    return {center - choiceWidth / 2.0f, choiceY, choiceWidth, buttonHeight};
-}
+const Vector2 healthCenter{960.0f, 220.0f};
+const float healthWidth = 480.0f;
+const int choiceCount = 2;
 
 ScreenAction UpdateRestScreen()
 {
-    if (IsKeyPressed(KEY_ONE) || IsClicked(GetChoiceButton(0)))
+    if (IsKeyPressed(KEY_ONE) || IsClicked(GetAnswerButton(0, choiceCount)))
     {
         return ScreenAction::RestTaken;
     }
-    if (IsKeyPressed(KEY_TWO) || IsClicked(GetChoiceButton(1)))
+    if (IsKeyPressed(KEY_TWO) || IsClicked(GetAnswerButton(1, choiceCount)))
     {
         return ScreenAction::UpgradeChosen;
     }
     return ScreenAction::None;
 }
 
+static Talk GetRestTalk()
+{
+    if (IsHovered(GetAnswerButton(0, choiceCount)))
+    {
+        return {"I could sleep for days...", Mood::Tired, "I will keep watch.", Mood::Happy};
+    }
+    if (IsHovered(GetAnswerButton(1, choiceCount)))
+    {
+        return {"Time to train!", Mood::Happy, "Good luck!", Mood::Happy};
+    }
+    return {"Phew... finally a break.", Mood::Normal, "Come, sit by the fire!", Mood::Normal};
+}
+
 void DrawRestScreen(const PlayerState &player, const Assets &assets)
 {
-    DrawSceneBackdrop(assets, assets.lagoon, 90, "Rest");
-
-    const SpriteSheet &idle = GetHeroSprites(assets, player.character).idle;
-    DrawPortrait(idle, GetLoopFrame(idle, static_cast<float>(GetTime())), heroFeet, false);
+    DrawStageScene(assets.lagoon);
     DrawIcon(assets.restRoom, fireCenter, fireScale, WHITE);
+    DrawStageBar(assets);
+    DrawRibbon(assets, "Rest", {screenWidth / 2.0f, headerY});
+    DrawHealthBar(assets, healthCenter, healthWidth, player.hp, player.maxHp);
+    DrawTalk(assets, player, NpcId::Traveler, GetRestTalk());
 
-    DrawIcon(assets.heartIcon, {screenWidth / 2.0f - 110.0f, healthY}, heartScale, WHITE);
-    DrawTextOutlined(assets.font, TextFormat("%d / %d", player.hp, player.maxHp), {screenWidth / 2.0f + 40.0f, healthY}, bigText, textColor);
-
-    DrawButton(assets, GetChoiceButton(0), TextFormat(Tr("Heal %d HP"), restHeal), true);
-    DrawButton(assets, GetChoiceButton(1), "Upgrade a card", false);
+    DrawButton(assets, GetAnswerButton(0, choiceCount), TextFormat(Tr("Heal %d HP"), restHeal), true);
+    DrawButton(assets, GetAnswerButton(1, choiceCount), "Upgrade a card", false);
 }

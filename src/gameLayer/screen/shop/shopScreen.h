@@ -3,6 +3,11 @@
 #include "run/runState.h"
 #include "screen/screenAction.h"
 
-ScreenAction UpdateShopScreen(const ShopStock &shop, int gold, int &chosenItem);
+struct ShopScreenState
+{
+    float thanksTime = 0.0f;
+};
 
-void DrawShopScreen(const ShopStock &shop, int gold, const Assets &assets);
+ScreenAction UpdateShopScreen(ShopScreenState &state, const ShopStock &shop, int gold, int &chosenItem, float deltaTime);
+
+void DrawShopScreen(const ShopScreenState &state, const RunState &run, const Assets &assets);
