@@ -68,6 +68,9 @@ const std::map<std::string, CardId> cardIdNames{
     {"LeechStrike", CardId::LeechStrike},
     {"DarkPact", CardId::DarkPact},
     {"Adrenaline", CardId::Adrenaline},
+    {"HolyRadiance", CardId::HolyRadiance},
+    {"BattleRhythm", CardId::BattleRhythm},
+    {"BurningPages", CardId::BurningPages},
 };
 
 const std::map<std::string, CardOwner> cardOwnerNames{
@@ -119,6 +122,9 @@ const std::map<std::string, StatusType> statusNames{
     {"Burn", StatusType::Burn},
     {"Thorns", StatusType::Thorns},
     {"Fortress", StatusType::Fortress},
+    {"Radiance", StatusType::Radiance},
+    {"Rhythm", StatusType::Rhythm},
+    {"Cinders", StatusType::Cinders},
 };
 
 const std::map<std::string, EnemyId> enemyIdNames{
@@ -175,6 +181,24 @@ const std::map<std::string, RelicId> relicIdNames{
     {"SnakeFang", RelicId::SnakeFang},
     {"Tinder", RelicId::Tinder},
     {"EmberOrb", RelicId::EmberOrb},
+    {"BrawlerGloves", RelicId::BrawlerGloves},
+    {"OldTome", RelicId::OldTome},
+    {"PocketForge", RelicId::PocketForge},
+    {"AshUrn", RelicId::AshUrn},
+    {"BloodFang", RelicId::BloodFang},
+    {"LootBag", RelicId::LootBag},
+    {"WarriorScar", RelicId::WarriorScar},
+    {"ThornCrown", RelicId::ThornCrown},
+    {"Hourglass", RelicId::Hourglass},
+    {"NightCloak", RelicId::NightCloak},
+    {"MagicBattery", RelicId::MagicBattery},
+    {"OldCompass", RelicId::OldCompass},
+    {"Anchor", RelicId::Anchor},
+    {"HolyHammer", RelicId::HolyHammer},
+    {"VenomJar", RelicId::VenomJar},
+    {"LightQuiver", RelicId::LightQuiver},
+    {"OilLamp", RelicId::OilLamp},
+    {"BurningInk", RelicId::BurningInk},
 };
 
 const std::map<std::string, RelicTrigger> relicTriggerNames{
@@ -182,6 +206,18 @@ const std::map<std::string, RelicTrigger> relicTriggerNames{
     {"TurnStart", RelicTrigger::TurnStart},
     {"AttackPlayed", RelicTrigger::AttackPlayed},
     {"BattleWon", RelicTrigger::BattleWon},
+    {"SkillPlayed", RelicTrigger::SkillPlayed},
+    {"PowerPlayed", RelicTrigger::PowerPlayed},
+    {"CardExhausted", RelicTrigger::CardExhausted},
+    {"EnemyKilled", RelicTrigger::EnemyKilled},
+    {"FirstHpLoss", RelicTrigger::FirstHpLoss},
+    {"HpLostOnTurn", RelicTrigger::HpLostOnTurn},
+    {"ThirdTurn", RelicTrigger::ThirdTurn},
+    {"TurnEndNoBlock", RelicTrigger::TurnEndNoBlock},
+    {"DeckShuffled", RelicTrigger::DeckShuffled},
+    {"BigBlock", RelicTrigger::BigBlock},
+    {"FirstSkill", RelicTrigger::FirstSkill},
+    {"Passive", RelicTrigger::Passive},
 };
 
 const std::map<std::string, EventId> eventIdNames{

@@ -19,6 +19,7 @@ enum class ScreenAction
     CardOfferChosen,
     ShrineLeft,
     ItemBought,
+    RemovalChosen,
     ShopLeft,
     EventChoiceMade,
     EventLeft,

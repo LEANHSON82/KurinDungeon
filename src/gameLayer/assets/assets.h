@@ -1,6 +1,7 @@
 #pragma once
 #include <raylib.h>
 #include <vector>
+#include "audio.h"
 #include "cards/card.h"
 #include "characters/character.h"
 #include "characters/talk.h"
@@ -13,15 +14,6 @@
 const int mainFontSize = 20;
 const int titleFontSize = 20;
 const int spriteFrameSize = 100;
-
-enum class MusicTrack
-{
-    None,
-    Menu,
-    Map,
-    Battle,
-    Boss,
-};
 
 enum class AnimationType
 {
@@ -44,6 +36,7 @@ struct Scene
     Texture2D backdrop{};
     Texture2D ground{};
     float drop = 0.0f;
+    float propDrop = 0.0f;
 };
 
 struct BoxImage
@@ -110,6 +103,9 @@ struct Assets
     Texture2D burnIcon{};
     Texture2D thornsIcon{};
     Texture2D fortressIcon{};
+    Texture2D radianceIcon{};
+    Texture2D rhythmIcon{};
+    Texture2D cindersIcon{};
     Texture2D pierceIcon{};
     Texture2D drainIcon{};
     Texture2D defendAllIcon{};
@@ -184,25 +180,12 @@ struct Assets
     Texture2D skillFrame{};
     Texture2D powerFrame{};
 
-    Sound playCard{};
-    Sound hit{};
-    Sound block{};
-    Sound victory{};
-    Sound defeat{};
-    Sound click{};
-    Sound hover{};
-    Sound coin{};
-    Sound heal{};
-    Sound relic{};
-
-    Music menuMusic{};
-    Music mapMusic{};
-    Music battleMusic{};
-    Music bossMusic{};
+    GameAudio audio;
 
     std::vector<Texture2D> textures;
 };
 
+const char *ResourcePath(const char *file);
 void LoadAssets(Assets &assets);
 void UnloadAssets(Assets &assets);
 
@@ -214,10 +197,3 @@ Texture2D GetRoomIcon(const Assets &assets, RoomType type);
 const Scene &GetEventScene(const Assets &assets, EventId id);
 Texture2D GetEventProp(const Assets &assets, EventId id);
 const Scene &GetRoomScene(const Assets &assets, const Room &room, int tower);
-
-void PlayGameSound(const Sound &sound);
-void SetSoundLevel(const Assets &assets, int percent);
-void SetMusicLevel(const Assets &assets, int percent);
-void StartMusic(const Assets &assets, MusicTrack track);
-void StopMusic(const Assets &assets, MusicTrack track);
-void UpdateMusic(const Assets &assets, MusicTrack track);

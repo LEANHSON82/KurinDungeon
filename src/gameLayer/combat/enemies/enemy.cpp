@@ -6,6 +6,7 @@ Enemy CreateEnemy(EnemyId id)
     const EnemyDefinition &definition = GetEnemyDefinition(id);
     Enemy enemy;
     enemy.id = id;
+    enemy.maxHp = definition.maxHp;
     enemy.hp = definition.maxHp;
     enemy.status.thorns = definition.thorns;
     return enemy;

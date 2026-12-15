@@ -30,7 +30,7 @@
     "art": "battle_plan.png",
     "kind": "Skill",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 0,
     "target": "Self",
     "effects": [
       { "type": "DrawCards", "value": 2 }
@@ -85,7 +85,8 @@
     "target": "Self",
     "exhaust": true,
     "effects": [
-      { "type": "LoseHp", "value": 4 },
+      { "type": "LoseHp", "value": 2 },
+      { "type": "GainEnergy", "value": 1 },
       { "type": "DrawCards", "value": 3 }
     ]
   },

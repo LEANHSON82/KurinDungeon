@@ -55,14 +55,14 @@ void DrawStageBar(Texture2D plants)
     DrawPlants(plants);
 }
 
-void DrawProp(Texture2D prop)
+void DrawProp(Texture2D prop, float drop)
 {
     int frameCount = static_cast<int>(prop.width / propWidth);
     int frame = frameCount > 0 ? static_cast<int>(GetTime() / propFrameTime) % frameCount : 0;
     float width = propWidth * worldScale;
     float height = prop.height * worldScale;
     Rectangle fromImage{frame * propWidth, 0.0f, propWidth, static_cast<float>(prop.height)};
-    DrawPart(prop, fromImage, {propCenter.x - width / 2.0f, propCenter.y - height / 2.0f, width, height}, WHITE);
+    DrawPart(prop, fromImage, {propCenter.x - width / 2.0f, propCenter.y + drop - height / 2.0f, width, height}, WHITE);
 }
 
 void DrawStageText(const Assets &assets, const char *text)

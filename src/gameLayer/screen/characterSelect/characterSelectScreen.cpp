@@ -25,6 +25,19 @@ const float deckY = 872.0f;
 const float relicY = 910.0f;
 const float relicTextY = 946.0f;
 const float confirmY = 988.0f;
+const Rectangle backButton{60.0f, confirmY, 280.0f, buttonHeight};
+const Rectangle hardButton{1420.0f, confirmY, 440.0f, buttonHeight};
+const float hintWidth = 880.0f;
+const float hintHeight = 84.0f;
+const float hintGap = 20.0f;
+const float boardY = 310.0f;
+const float boardWidth = 960.0f;
+const float boardHeight = 420.0f;
+const float warningY = 470.0f;
+const float answerY = 570.0f;
+const float answerWidth = 360.0f;
+const float answerGap = 40.0f;
+const unsigned char warningShade = 170;
 
 static Rectangle GetPanel(int index)
 {
@@ -41,6 +54,12 @@ static Rectangle GetHeroArea(int index)
 static Rectangle GetConfirmButton()
 {
     return CenteredRect(confirmY, 360.0f, buttonHeight);
+}
+
+static Rectangle GetWarningButton(int index)
+{
+    float left = (screenWidth - answerWidth * 2.0f - answerGap) / 2.0f;
+    return {left + index * (answerWidth + answerGap), answerY, answerWidth, buttonHeight};
 }
 
 static std::string DescribeDeck(const CharacterDefinition &character)
@@ -63,8 +82,29 @@ static std::string DescribeDeck(const CharacterDefinition &character)
     return text;
 }
 
-ScreenAction UpdateCharacterSelectScreen(CharacterSelectState &state)
+static ScreenAction UpdateWarning(CharacterSelectState &state)
 {
+    if (IsClicked(GetWarningButton(1)))
+    {
+        return ScreenAction::CharacterConfirmed;
+    }
+    if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_ENTER) || IsClicked(GetWarningButton(0)))
+    {
+        state.askingToReplace = false;
+    }
+    return ScreenAction::None;
+}
+
+ScreenAction UpdateCharacterSelectScreen(CharacterSelectState &state, bool hasSave)
+{
+    if (state.askingToReplace)
+    {
+        return UpdateWarning(state);
+    }
+    if (IsKeyPressed(KEY_ESCAPE) || IsClicked(backButton))
+    {
+        return ScreenAction::BackPressed;
+    }
     if (IsKeyPressed(KEY_LEFT))
     {
         state.selected = std::max(0, state.selected - 1);
@@ -72,6 +112,10 @@ ScreenAction UpdateCharacterSelectScreen(CharacterSelectState &state)
     if (IsKeyPressed(KEY_RIGHT))
     {
         state.selected = std::min(characterCount - 1, state.selected + 1);
+    }
+    if (IsHardUnlocked(state.progress) && (IsKeyPressed(KEY_H) || IsClicked(hardButton)))
+    {
+        state.hard = !state.hard;
     }
     for (int i = 0; i < characterCount; i++)
     {
@@ -83,13 +127,50 @@ ScreenAction UpdateCharacterSelectScreen(CharacterSelectState &state)
 
     if (IsKeyPressed(KEY_ENTER) || IsClicked(GetConfirmButton()))
     {
+        if (hasSave)
+        {
+            state.askingToReplace = true;
+            return ScreenAction::None;
+        }
         return ScreenAction::CharacterConfirmed;
     }
     return ScreenAction::None;
 }
 
-static void DrawCharacterPanel(const Assets &assets, int index, bool selected)
+static std::string DescribeHealth(const CharacterDefinition &character, int wins, int hardWins)
 {
+    std::string text = TextFormat(Tr("%d HP"), character.maxHp);
+    if (wins > 0)
+    {
+        text += TextFormat(Tr("   Wins %d"), wins);
+    }
+    if (hardWins > 0)
+    {
+        text += TextFormat(Tr("   Hard wins %d"), hardWins);
+    }
+    return text;
+}
+
+static void DrawHardButton(const CharacterSelectState &state, const Assets &assets)
+{
+    if (!IsHardUnlocked(state.progress))
+    {
+        DrawLockedButton(assets, hardButton, "Win once to unlock Hard");
+        return;
+    }
+    DrawButton(assets, hardButton, state.hard ? "Difficulty: Hard" : "Difficulty: Normal", state.hard);
+    if (IsHovered(hardButton))
+    {
+        Rectangle hint{hardButton.x + hardButton.width - hintWidth, hardButton.y - hintGap - hintHeight, hintWidth, hintHeight};
+        DrawTooltipPanel(assets, hint);
+        DrawTooltipPanel(assets, hint);
+        DrawTextCenter(assets.font, "Hard: enemies have more HP, bosses hit harder, campfires heal 15 HP", {hint.x + hint.width / 2.0f, hint.y + hint.height / 2.0f}, smallText, textColor);
+    }
+}
+
+static void DrawCharacterPanel(const CharacterSelectState &state, const Assets &assets, int index)
+{
+    bool selected = index == state.selected;
     CharacterId id = static_cast<CharacterId>(index);
     const CharacterDefinition &character = GetCharacter(id);
     Rectangle panel = GetPanel(index);
@@ -107,19 +188,37 @@ static void DrawCharacterPanel(const Assets &assets, int index, bool selected)
     const Relic &relic = GetRelic(character.starterRelic);
     Color titleColor = selected ? goldColor : peachColor;
     DrawTextOutlined(assets.titleFont, character.name.c_str(), {stone.x, nameY}, headingText, titleColor);
-    DrawTextOutlined(assets.font, TextFormat(Tr("%d HP"), character.maxHp), {stone.x, healthY}, smallText, textColor);
+    DrawTextOutlined(assets.font, DescribeHealth(character, state.progress.wins[index], state.progress.hardWins[index]).c_str(), {stone.x, healthY}, smallText, textColor);
     DrawTextOutlined(assets.font, DescribeDeck(character).c_str(), {stone.x, deckY}, smallText, peachColor);
     DrawTextOutlined(assets.font, relic.name.c_str(), {stone.x, relicY}, smallText, titleColor);
     DrawTextOutlined(assets.font, DescribeRelic(relic).c_str(), {stone.x, relicTextY}, smallText, textColor);
 }
 
+static void DrawWarning(const Assets &assets)
+{
+    Rectangle board = CenteredRect(boardY, boardWidth, boardHeight);
+    DrawScreenShade(warningShade);
+    DrawBoard(assets, board, "Start over?");
+    DrawTextCenter(assets.font, "Your saved run will be lost.", {screenWidth / 2.0f, warningY}, smallText, textColor);
+    DrawButton(assets, GetWarningButton(0), "Back", true);
+    DrawButton(assets, GetWarningButton(1), "New game", false);
+}
+
 void DrawCharacterSelectScreen(const CharacterSelectState &state, const Assets &assets)
 {
+    SetHoverEnabled(!state.askingToReplace);
     DrawSceneBackdrop(assets, assets.heroForest, 0, "Choose your hero");
     DrawPlants(assets.tallPlants);
     for (int i = 0; i < characterCount; i++)
     {
-        DrawCharacterPanel(assets, i, i == state.selected);
+        DrawCharacterPanel(state, assets, i);
     }
+    DrawButton(assets, backButton, "Back", false);
     DrawButton(assets, GetConfirmButton(), "Confirm", true);
+    DrawHardButton(state, assets);
+    SetHoverEnabled(true);
+    if (state.askingToReplace)
+    {
+        DrawWarning(assets);
+    }
 }

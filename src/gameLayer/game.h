@@ -20,6 +20,7 @@ enum class Overlay
     Settings,
     Help,
     Deck,
+    Pile,
 };
 
 class Game
@@ -36,7 +37,7 @@ public:
 
 private:
     void ChangeScreen(GameScreen nextScreen);
-    void StartRun(CharacterId character);
+    void StartRun(CharacterId character, bool hard);
     void ContinueRun();
     void StartBattle(const Room &room);
     void UpdateBattle(float deltaTime);
@@ -54,8 +55,11 @@ private:
     bool IsInRun() const;
     bool UpdatePause();
     void UpdateOverlay();
+    bool OpenPile();
+    const std::vector<DeckCard> &GetShownPile() const;
     void UpdateScreen(float deltaTime);
     void UpdateMenu();
+    void UpdateCharacterSelect();
     void UpdateReward();
     void UpdateRest();
     void UpdateCardPick();
@@ -70,7 +74,9 @@ private:
     void DrawOverlay() const;
     void ApplySettings();
     MusicTrack GetWantedMusic() const;
-    void ChangeMusic();
+    MusicTrack GetBattleMusic() const;
+    MusicTrack GetWantedAmbience() const;
+    void ChangeMusic(float deltaTime);
 
     Assets assets;
 
@@ -80,14 +86,17 @@ private:
     Overlay overlay = Overlay::None;
     int helpPage = 0;
     int deckPage = 0;
+    int shownPile = 0;
     int pickPage = 0;
     CardPickMode pickMode = CardPickMode::Upgrade;
     GameScreen pickReturn = GameScreen::Map;
     Settings settings;
+    Progress progress;
     float fadeTime = 0.0f;
     float reactionTime = 0.0f;
     HealthBar restBar;
-    MusicTrack music = MusicTrack::None;
+    MusicPlayer music;
+    MusicPlayer ambience;
     bool hasSave = false;
     bool hasFixedSeed = false;
     std::uint32_t fixedSeed = 0;

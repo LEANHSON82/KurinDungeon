@@ -41,6 +41,7 @@ struct Room
 bool CanHaveRoom(RoomType type, int floor);
 bool IsFightRoom(RoomType type);
 EnemyId GetTowerBoss(int tower);
+bool IsBoss(EnemyId id);
 
 class DungeonMap
 {

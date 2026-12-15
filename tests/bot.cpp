@@ -308,7 +308,7 @@ static void UpgradeBestCard(RunState &run)
 
 static void VisitRest(RunState &run)
 {
-    bool healIsUseful = run.player.maxHp - run.player.hp >= restHeal;
+    bool healIsUseful = run.player.maxHp - run.player.hp >= GetRestHeal(run);
     if (healIsUseful || ChooseDeckCard(run, true) == -1)
     {
         RestAtFire(run);
@@ -335,6 +335,10 @@ static void VisitShop(RunState &run)
 {
     int cardCountInShop = static_cast<int>(run.shop.cards.size());
     BuyItem(run, cardCountInShop);
+    if (CanBuyRemoval(run))
+    {
+        BuyRemoval(run, ChooseDeckCard(run, false));
+    }
     for (int i = 0; i < cardCountInShop; i++)
     {
         if (static_cast<int>(run.player.masterDeck.size()) < maxDeckSize)
@@ -359,7 +363,7 @@ static void VisitEvent(RunState &run)
 static bool FightRoom(RunState &run, RunReport &report)
 {
     const Room &room = run.map.GetRoom(run.currentRoom);
-    Battle battle(run.player, room.enemies, run.relics, static_cast<std::uint32_t>(run.rng()), room.rule);
+    Battle battle(run.player, room.enemies, run.relics, static_cast<std::uint32_t>(run.rng()), room.rule, run.hard);
     if (!PlayBattle(battle))
     {
         return false;
@@ -408,10 +412,10 @@ static bool VisitRoom(RunState &run, RunReport &report)
     return true;
 }
 
-RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run)
+RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run, bool hard)
 {
     RunReport report;
-    StartNewRun(run, character, seed);
+    StartNewRun(run, character, seed, hard);
 
     while (true)
     {

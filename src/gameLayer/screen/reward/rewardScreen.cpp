@@ -18,6 +18,7 @@ const float choiceY = 340.0f;
 const float choiceLift = 30.0f;
 const float effectsY = 806.0f;
 const float effectsWidth = 420.0f;
+const float effectsLineHeight = 34.0f;
 const float lootY = 956.0f;
 const float goldX = 500.0f;
 const float relicX = 700.0f;
@@ -86,7 +87,7 @@ void DrawRewardScreen(const std::vector<CardId> &choices, int gold, bool hasReli
         Rectangle rect = GetChoiceRect(i, count);
         bool hovered = IsHovered(rect);
         Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
-        DrawTextFit(assets.font, DescribeEffects(GetCard(card)).c_str(), {center.x, effectsY}, smallText, effectsWidth, hovered ? goldColor : textColor);
+        DrawTextLines(assets.font, DescribeEffects(GetCard(card)).c_str(), {center.x, effectsY}, smallText, effectsWidth, effectsLineHeight, hovered ? goldColor : textColor);
         rect.y -= UpdateHover(assets, rect) * choiceLift;
         center.y = rect.y + rect.height / 2.0f;
         if (hovered)

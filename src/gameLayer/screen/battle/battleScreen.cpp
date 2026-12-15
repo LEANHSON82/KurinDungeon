@@ -37,7 +37,7 @@ static void RefuseCard(BattleScreenState &state, const Battle &battle, const Ass
     state.refuseTime = refuseLength;
     state.tiredTime = card.cost > battle.GetEnergy() ? tiredLength : 0.0f;
     ShowHeroMood(state, Mood::Tired);
-    PlayGameSound(assets.block);
+    PlayGameSound(assets.audio, SoundId::Denied);
 }
 
 static int NextLivingEnemy(const Battle &battle, int from, int step)
@@ -76,7 +76,7 @@ static void PlaySelectedCard(BattleScreenState &state, Battle &battle, const Ass
     ShoutCardName(state, card);
     ShowResources(state, battle);
     LogBattle(battle, TextFormat("PlayCard %s", card.name.c_str()));
-    PlayGameSound(assets.playCard);
+    PlayGameSound(assets.audio, SoundId::CardPlay);
     state.selectedCard = -1;
 }
 
@@ -90,7 +90,7 @@ static void ClickCard(BattleScreenState &state, Battle &battle, const Assets &as
     if (GetCard(battle.GetDeck().GetHand()[card]).target != Target::Self)
     {
         state.selectedCard = card == state.selectedCard ? -1 : card;
-        PlayGameSound(assets.hover);
+        PlayGameSound(assets.audio, SoundId::CardPick);
         return;
     }
     state.selectedCard = card;
@@ -190,7 +190,7 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
 ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const Assets &assets, float deltaTime)
 {
     UpdatePlayback(state, battle, assets, deltaTime);
-    UpdateHand(state, battle, deltaTime);
+    UpdateHand(state, battle, assets, deltaTime);
     UpdateHeroTalk(state, deltaTime);
     if (!battle.IsEnemyAlive(state.target))
     {
@@ -214,7 +214,7 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
     {
         ThrowWholeHand(state, battle);
         battle.EndPlayerTurn();
-        PlayGameSound(assets.click);
+        PlayGameSound(assets.audio, SoundId::Click);
         state.selectedCard = -1;
         LogBattle(battle, "EndTurn");
         return ScreenAction::None;

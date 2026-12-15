@@ -8,6 +8,6 @@ struct ShopScreenState
     float thanksTime = 0.0f;
 };
 
-ScreenAction UpdateShopScreen(ShopScreenState &state, const ShopStock &shop, int gold, int &chosenItem, float deltaTime);
+ScreenAction UpdateShopScreen(ShopScreenState &state, const RunState &run, int &chosenItem, float deltaTime);
 
 void DrawShopScreen(const ShopScreenState &state, const RunState &run, const Assets &assets);

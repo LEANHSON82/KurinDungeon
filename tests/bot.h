@@ -16,4 +16,4 @@ struct RunReport
 
 bool PlayBattle(Battle &battle);
 RunReport PlayRun(CharacterId character, std::uint32_t seed);
-RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run);
+RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run, bool hard = false);

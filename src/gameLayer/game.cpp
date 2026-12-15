@@ -4,6 +4,7 @@
 #include "game.h"
 #include "run/runRules.h"
 #include "save/saveGame.h"
+#include "screen/battle/battleLayout.h"
 #include "screen/characterSelect/characterSelectScreen.h"
 #include "screen/deck/deckScreen.h"
 #include "screen/end/endScreen.h"
@@ -27,6 +28,7 @@ Game::Game(bool useFixedSeed, std::uint32_t seed)
 {
     LoadAssets(assets);
     settings = LoadSettings();
+    progress = LoadProgress();
     ApplySettings();
     HideCursor();
 }
@@ -40,8 +42,7 @@ Game::~Game()
 void Game::ApplySettings()
 {
     SetLanguage(settings.language);
-    SetSoundLevel(assets, settings.soundVolume);
-    SetMusicLevel(assets, settings.musicVolume);
+    SetSoundLevel(assets.audio, settings.soundVolume);
     if (settings.fullscreen != IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE))
     {
         ToggleBorderlessWindowed();
@@ -50,28 +51,70 @@ void Game::ApplySettings()
 
 MusicTrack Game::GetWantedMusic() const
 {
-    if (screen == GameScreen::Logo)
+    MusicTrack mapMusic = run.tower == 0 ? MusicTrack::FirstMap : MusicTrack::SecondMap;
+    switch (screen == GameScreen::CardPick ? pickReturn : screen)
     {
+    case GameScreen::Logo:
         return MusicTrack::None;
+    case GameScreen::Battle:
+        return GetBattleMusic();
+    case GameScreen::Reward:
+    case GameScreen::Victory:
+        return MusicTrack::Victory;
+    case GameScreen::GameOver:
+        return MusicTrack::Defeat;
+    case GameScreen::Shop:
+        return MusicTrack::Shop;
+    case GameScreen::Rest:
+        return MusicTrack::Rest;
+    case GameScreen::Shrine:
+    case GameScreen::Event:
+        return MusicTrack::Shrine;
+    default:
+        return IsInRun() ? mapMusic : MusicTrack::Menu;
     }
-    if (screen == GameScreen::Battle)
-    {
-        bool boss = run.map.GetRoom(run.currentRoom).type == RoomType::Boss;
-        return boss ? MusicTrack::Boss : MusicTrack::Battle;
-    }
-    return IsInRun() ? MusicTrack::Map : MusicTrack::Menu;
 }
 
-void Game::ChangeMusic()
+MusicTrack Game::GetBattleMusic() const
 {
-    MusicTrack wanted = GetWantedMusic();
-    if (wanted != music)
+    if (battle && battleView.finished)
     {
-        StopMusic(assets, music);
-        StartMusic(assets, wanted);
-        music = wanted;
+        return battle->GetResult() == BattleResult::Won ? MusicTrack::Victory : MusicTrack::Defeat;
     }
-    UpdateMusic(assets, music);
+    bool firstTower = run.tower == 0;
+    switch (run.map.GetRoom(run.currentRoom).type)
+    {
+    case RoomType::Boss:
+        return firstTower ? MusicTrack::FirstBoss : MusicTrack::SecondBoss;
+    case RoomType::Elite:
+    case RoomType::Arena:
+        return MusicTrack::Elite;
+    default:
+        return firstTower ? MusicTrack::FirstBattle : MusicTrack::SecondBattle;
+    }
+}
+
+MusicTrack Game::GetWantedAmbience() const
+{
+    switch (screen == GameScreen::CardPick ? pickReturn : screen)
+    {
+    case GameScreen::Map:
+    case GameScreen::Shrine:
+    case GameScreen::Event:
+        return MusicTrack::NightForest;
+    case GameScreen::Rest:
+        return MusicTrack::Campfire;
+    case GameScreen::Treasure:
+        return MusicTrack::Cave;
+    default:
+        return MusicTrack::None;
+    }
+}
+
+void Game::ChangeMusic(float deltaTime)
+{
+    UpdateMusicPlayer(music, assets.audio, GetWantedMusic(), settings.musicVolume, deltaTime);
+    UpdateMusicPlayer(ambience, assets.audio, GetWantedAmbience(), settings.soundVolume, deltaTime);
 }
 
 void Game::ChangeScreen(GameScreen nextScreen)
@@ -87,6 +130,7 @@ void Game::ChangeScreen(GameScreen nextScreen)
     if (nextScreen == GameScreen::CharacterSelect)
     {
         characterSelect = CharacterSelectState{};
+        characterSelect.progress = progress;
     }
     if (nextScreen == GameScreen::Shop)
     {
@@ -102,11 +146,11 @@ void Game::ChangeScreen(GameScreen nextScreen)
     ResetHealthBar(restBar, run.player.hp);
 }
 
-void Game::StartRun(CharacterId character)
+void Game::StartRun(CharacterId character, bool hard)
 {
     battle.reset();
     std::uint32_t seed = hasFixedSeed ? fixedSeed : std::random_device{}();
-    StartNewRun(run, character, seed);
+    StartNewRun(run, character, seed, hard);
     TraceLog(LOG_INFO, "Run seed: %u", static_cast<unsigned>(run.seed));
     SaveRun(run);
 }
@@ -125,7 +169,7 @@ void Game::ContinueRun()
 
 void Game::StartBattle(const Room &room)
 {
-    battle = std::make_unique<Battle>(run.player, room.enemies, run.relics, static_cast<std::uint32_t>(run.rng()), room.rule);
+    battle = std::make_unique<Battle>(run.player, room.enemies, run.relics, static_cast<std::uint32_t>(run.rng()), room.rule, run.hard);
     battleView = BattleScreenState{};
     PrepareBattleView(battleView, *battle);
     battleView.scene = GetRoomScene(assets, room, run.tower);
@@ -155,6 +199,7 @@ void Game::EnterRoom(int roomId)
 
     const Room &room = run.map.GetRoom(roomId);
     run.currentRoom = roomId;
+    PlayGameSound(assets.audio, SoundId::Step);
     RollRoomContents(run);
     switch (room.type)
     {
@@ -163,6 +208,7 @@ void Game::EnterRoom(int roomId)
     case RoomType::Arena:
     case RoomType::Boss:
         StartBattle(room);
+        PlayGameSound(assets.audio, room.type == RoomType::Boss ? SoundId::BossEncounter : SoundId::Encounter);
         ChangeScreen(GameScreen::Battle);
         break;
     case RoomType::Forge:
@@ -203,12 +249,14 @@ void Game::OnBattleOver(BattleResult result)
     {
         run.map.MarkCleared(run.currentRoom);
         DeleteSave();
+        AddWin(progress, run.player.character, run.hard);
+        SaveProgress(progress);
         ChangeScreen(GameScreen::Victory);
         return;
     }
 
     GiveBattleRewards(run);
-    PlayGameSound(run.hasRewardRelic ? assets.relic : assets.coin);
+    PlayGameSound(assets.audio, run.hasRewardRelic ? SoundId::Relic : SoundId::Coin);
     ChangeScreen(GameScreen::Reward);
 }
 
@@ -221,7 +269,7 @@ void Game::TakeReward(int choiceIndex)
 void Game::TakeRest()
 {
     RestAtFire(run);
-    PlayGameSound(assets.heal);
+    PlayGameSound(assets.audio, SoundId::Heal);
     StartReaction();
 }
 
@@ -233,7 +281,7 @@ void Game::ChooseEventOption(int choiceIndex)
     eventView.chosen = choiceIndex;
     eventView.gotRelic = run.relics.size() > relicsBefore;
     eventView.gotCard = run.player.masterDeck.size() > cardsBefore;
-    PlayGameSound(eventView.gotRelic ? assets.relic : assets.click);
+    PlayGameSound(assets.audio, eventView.gotRelic ? SoundId::Relic : SoundId::Click);
 }
 
 void Game::StartReaction()
@@ -275,15 +323,22 @@ void Game::OpenCardPick(CardPickMode mode, GameScreen returnScreen)
 
 void Game::PickCard(int deckIndex)
 {
+    if (pickReturn == GameScreen::Shop)
+    {
+        BuyRemoval(run, deckIndex);
+        PlayGameSound(assets.audio, SoundId::Buy);
+        ChangeScreen(GameScreen::Shop);
+        return;
+    }
     if (pickMode == CardPickMode::Upgrade)
     {
         UpgradeDeckCard(run, deckIndex);
-        PlayGameSound(assets.heal);
+        PlayGameSound(assets.audio, SoundId::Upgrade);
     }
     else
     {
         OfferCard(run, deckIndex);
-        PlayGameSound(assets.relic);
+        PlayGameSound(assets.audio, SoundId::Offer);
     }
     FinishRoom();
 }
@@ -300,6 +355,10 @@ void Game::LeaveCardPick()
 
 const char *Game::GetCardPickTitle() const
 {
+    if (pickReturn == GameScreen::Shop)
+    {
+        return "Remove a card";
+    }
     if (pickMode == CardPickMode::Remove)
     {
         return "Offer a card";
@@ -349,6 +408,31 @@ bool Game::IsInRun() const
     }
 }
 
+bool Game::OpenPile()
+{
+    for (int i = 0; i < pileCount; i++)
+    {
+        if (battle && IsClicked(GetPileRect(i)))
+        {
+            shownPile = i;
+            deckPage = 0;
+            overlay = Overlay::Pile;
+            return true;
+        }
+    }
+    return false;
+}
+
+const std::vector<DeckCard> &Game::GetShownPile() const
+{
+    const Deck &deck = battle->GetDeck();
+    if (shownPile == 0)
+    {
+        return deck.GetDrawPile();
+    }
+    return shownPile == 1 ? deck.GetDiscardPile() : deck.GetExhaustPile();
+}
+
 bool Game::UpdatePause()
 {
     if (!paused)
@@ -358,6 +442,10 @@ bool Game::UpdatePause()
         {
             deckPage = 0;
             overlay = Overlay::Deck;
+            return true;
+        }
+        if (screen == GameScreen::Battle && !choosingTarget && OpenPile())
+        {
             return true;
         }
         if (IsPauseRequested() && !choosingTarget)
@@ -405,9 +493,10 @@ void Game::UpdateOverlay()
         }
         return;
     }
-    if (overlay == Overlay::Deck)
+    if (overlay == Overlay::Deck || overlay == Overlay::Pile)
     {
-        if (UpdateDeckScreen(run.player.masterDeck, deckPage) == ScreenAction::BackPressed)
+        const std::vector<DeckCard> &cards = overlay == Overlay::Deck ? run.player.masterDeck : GetShownPile();
+        if (UpdateDeckScreen(cards, deckPage) == ScreenAction::BackPressed)
         {
             overlay = Overlay::None;
         }
@@ -418,7 +507,7 @@ void Game::UpdateOverlay()
     if (action == ScreenAction::SettingsChanged)
     {
         ApplySettings();
-        PlayGameSound(assets.click);
+        PlayGameSound(assets.audio, SoundId::Click);
     }
     else if (action == ScreenAction::BackPressed)
     {
@@ -443,11 +532,16 @@ void Game::Update(float deltaTime)
         UpdateScreen(deltaTime);
     }
 
-    if (screen != screenBefore || overlay != overlayBefore || paused != pausedBefore)
+    if (overlay != overlayBefore || paused != pausedBefore)
     {
-        PlayGameSound(assets.click);
+        bool opened = overlay != Overlay::None || (paused && overlayBefore == Overlay::None);
+        PlayGameSound(assets.audio, opened ? SoundId::Open : SoundId::Close);
     }
-    ChangeMusic();
+    else if (screen != screenBefore)
+    {
+        PlayGameSound(assets.audio, SoundId::Click);
+    }
+    ChangeMusic(deltaTime);
 }
 
 void Game::UpdateMenu()
@@ -473,6 +567,20 @@ void Game::UpdateMenu()
     else if (action == ScreenAction::QuitPressed)
     {
         quit = true;
+    }
+}
+
+void Game::UpdateCharacterSelect()
+{
+    ScreenAction action = UpdateCharacterSelectScreen(characterSelect, hasSave);
+    if (action == ScreenAction::CharacterConfirmed)
+    {
+        StartRun(static_cast<CharacterId>(characterSelect.selected), characterSelect.hard);
+        ChangeScreen(GameScreen::Map);
+    }
+    else if (action == ScreenAction::BackPressed)
+    {
+        ChangeScreen(GameScreen::Menu);
     }
 }
 
@@ -523,7 +631,7 @@ void Game::UpdateShrine()
     ScreenAction action = UpdateShrineScreen(run);
     if (action == ScreenAction::BloodOffered)
     {
-        PlayGameSound(assets.relic);
+        PlayGameSound(assets.audio, SoundId::Offer);
         StartReaction();
     }
     else if (action == ScreenAction::CardOfferChosen)
@@ -539,7 +647,7 @@ void Game::UpdateShrine()
 void Game::UpdateEvent()
 {
     int chosenIndex = -1;
-    ScreenAction action = UpdateEventScreen(eventView, run.event, chosenIndex);
+    ScreenAction action = UpdateEventScreen(eventView, run, chosenIndex);
     if (action == ScreenAction::EventChoiceMade)
     {
         ChooseEventOption(chosenIndex);
@@ -553,11 +661,15 @@ void Game::UpdateEvent()
 void Game::UpdateShop(float deltaTime)
 {
     int chosenItem = -1;
-    ScreenAction action = UpdateShopScreen(shopView, run.shop, run.gold, chosenItem, deltaTime);
+    ScreenAction action = UpdateShopScreen(shopView, run, chosenItem, deltaTime);
     if (action == ScreenAction::ItemBought)
     {
         BuyItem(run, chosenItem);
-        PlayGameSound(assets.coin);
+        PlayGameSound(assets.audio, SoundId::Buy);
+    }
+    else if (action == ScreenAction::RemovalChosen)
+    {
+        OpenCardPick(CardPickMode::Remove, GameScreen::Shop);
     }
     else if (action == ScreenAction::ShopLeft)
     {
@@ -586,11 +698,7 @@ void Game::UpdateScreen(float deltaTime)
         UpdateMenu();
         break;
     case GameScreen::CharacterSelect:
-        if (UpdateCharacterSelectScreen(characterSelect) == ScreenAction::CharacterConfirmed)
-        {
-            StartRun(static_cast<CharacterId>(characterSelect.selected));
-            ChangeScreen(GameScreen::Map);
-        }
+        UpdateCharacterSelect();
         break;
     case GameScreen::Map:
     {
@@ -625,7 +733,7 @@ void Game::UpdateScreen(float deltaTime)
     case GameScreen::Treasure:
         if (UpdateTreasureScreen() == ScreenAction::TreasureTaken)
         {
-            PlayGameSound(run.hasRewardRelic ? assets.relic : assets.coin);
+            PlayGameSound(assets.audio, SoundId::Chest);
             StartReaction();
         }
         break;
@@ -643,11 +751,15 @@ void Game::DrawCardPick() const
 {
     if (pickReturn == GameScreen::Rest)
     {
-        DrawRestScreen(run.player, restBar, reactionTime > 0.0f, assets);
+        DrawRestScreen(run, restBar, reactionTime > 0.0f, assets);
     }
     else if (pickReturn == GameScreen::Shrine)
     {
         DrawShrineScreen(run, reactionTime > 0.0f, assets);
+    }
+    else if (pickReturn == GameScreen::Shop)
+    {
+        DrawShopScreen(shopView, run, assets);
     }
     else
     {
@@ -689,7 +801,7 @@ void Game::DrawScreen() const
         DrawRewardScreen(run.rewardChoices, run.rewardGold, run.hasRewardRelic, run.rewardRelic, GetRoomScene(assets, run.map.GetRoom(run.currentRoom), run.tower), assets);
         break;
     case GameScreen::Rest:
-        DrawRestScreen(run.player, restBar, reactionTime > 0.0f, assets);
+        DrawRestScreen(run, restBar, reactionTime > 0.0f, assets);
         break;
     case GameScreen::Shop:
         DrawShopScreen(shopView, run, assets);
@@ -727,7 +839,12 @@ void Game::DrawOverlay() const
     }
     if (overlay == Overlay::Deck)
     {
-        DrawDeckScreen(run.player.masterDeck, deckPage, assets);
+        DrawDeckScreen(run.player.masterDeck, "Your deck: %d cards", deckPage, assets);
+    }
+    if (overlay == Overlay::Pile)
+    {
+        const char *titles[] = {"Cards left to draw: %d", "Used cards: %d", "Cards gone this battle: %d"};
+        DrawDeckScreen(GetShownPile(), titles[shownPile], deckPage, assets);
     }
 }
 

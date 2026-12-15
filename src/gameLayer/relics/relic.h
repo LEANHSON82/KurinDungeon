@@ -23,6 +23,24 @@ enum class RelicId
     SnakeFang,
     Tinder,
     EmberOrb,
+    BrawlerGloves,
+    OldTome,
+    PocketForge,
+    AshUrn,
+    BloodFang,
+    LootBag,
+    WarriorScar,
+    ThornCrown,
+    Hourglass,
+    NightCloak,
+    MagicBattery,
+    OldCompass,
+    Anchor,
+    HolyHammer,
+    VenomJar,
+    LightQuiver,
+    OilLamp,
+    BurningInk,
     Count,
 };
 
@@ -34,6 +52,18 @@ enum class RelicTrigger
     TurnStart,
     AttackPlayed,
     BattleWon,
+    SkillPlayed,
+    PowerPlayed,
+    CardExhausted,
+    EnemyKilled,
+    FirstHpLoss,
+    HpLostOnTurn,
+    ThirdTurn,
+    TurnEndNoBlock,
+    DeckShuffled,
+    BigBlock,
+    FirstSkill,
+    Passive,
 };
 
 struct Relic
@@ -42,8 +72,10 @@ struct Relic
     std::string name;
     std::string art;
     RelicTrigger trigger = RelicTrigger::BattleStart;
+    int every = 1;
     Target target = Target::Self;
     Effect effect;
+    std::string text;
     bool starter = false;
     CardOwner owner = CardOwner::Neutral;
 };

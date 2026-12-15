@@ -104,6 +104,12 @@ Texture2D GetStatusIcon(const Assets &assets, StatusType type)
         return assets.thornsIcon;
     case StatusType::Fortress:
         return assets.fortressIcon;
+    case StatusType::Radiance:
+        return assets.radianceIcon;
+    case StatusType::Rhythm:
+        return assets.rhythmIcon;
+    case StatusType::Cinders:
+        return assets.cindersIcon;
     case StatusType::Count:
         break;
     }

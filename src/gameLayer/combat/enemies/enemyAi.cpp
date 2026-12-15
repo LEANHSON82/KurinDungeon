@@ -3,7 +3,7 @@
 
 bool IsBelowHalfHp(const Enemy &enemy)
 {
-    return enemy.hp * 2 <= GetEnemyDefinition(enemy.id).maxHp;
+    return enemy.hp * 2 <= enemy.maxHp;
 }
 
 static bool HasSummon(const std::vector<Intent> &moves)
@@ -27,6 +27,22 @@ bool CanSummon(EnemyId id)
 bool AddsEnemies(EnemyId id)
 {
     return CanSummon(id) || GetEnemyDefinition(id).splitCount > 0;
+}
+
+int GetNextOpening(EnemyId id, int step)
+{
+    const std::vector<Intent> &moves = GetEnemyDefinition(id).moves;
+    int moveCount = static_cast<int>(moves.size());
+    for (int next = step + 1; next < step + moveCount; next++)
+    {
+        bool sameMove = moves[next % moveCount].type == moves[step % moveCount].type;
+        bool needsCharge = moves[(next - 1) % moveCount].type == IntentType::Charge;
+        if (!sameMove && !needsCharge)
+        {
+            return next % moveCount;
+        }
+    }
+    return step;
 }
 
 void ChooseNextIntent(Enemy &enemy)

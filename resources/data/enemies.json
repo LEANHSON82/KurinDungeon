@@ -119,7 +119,7 @@
   {
     "id": "SkeletonArcher",
     "name": "Skeleton Archer",
-    "maxHp": 38,
+    "maxHp": 32,
     "moves": [
       { "type": "Attack", "value": 5, "hits": 2 },
       { "type": "Debuff", "status": "Burn", "value": 4 },

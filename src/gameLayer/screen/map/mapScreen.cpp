@@ -7,6 +7,7 @@
 #include "mapScreen.h"
 #include "gameConfig.h"
 #include "combat/enemies/enemyDatabase.h"
+#include "run/runRules.h"
 #include "screen/relicView.h"
 #include "screen/ui/healthBar.h"
 #include "screen/ui/image.h"
@@ -18,7 +19,7 @@ const float floorGap = 190.0f;
 const float gateGap = 70.0f;
 const float columnGap = 155.0f;
 const float mapLeft = 130.0f;
-const float mapCenterY = 545.0f;
+const float mapCenterY = 590.0f;
 const float roomShift = 10.0f;
 const Vector2 roomArea{138.0f, 156.0f};
 const Vector2 gateArea{222.0f, 252.0f};
@@ -26,7 +27,7 @@ const float roomAreaRise = 24.0f;
 const float stoneWidth = 85.0f;
 const float stoneHeight = 55.0f;
 const float gateWidth = 130.0f;
-const float stepGap = 48.0f;
+const float stepGap = 42.0f;
 const float stepWave = 8.0f;
 const float iconRise = 48.0f;
 const float iconLift = 12.0f;
@@ -44,7 +45,6 @@ const float towerLabelY = 72.0f;
 const float roomIconScale = 5.0f;
 
 const Color clearedTint{110, 115, 125, 255};
-const Color lockedTint{190, 190, 200, 255};
 
 static float GetMiddleColumn(const DungeonMap &map)
 {
@@ -177,7 +177,7 @@ static std::string DescribeEnemies(const std::vector<EnemyId> &enemies)
     return text;
 }
 
-static std::string DescribeRoom(const Room &room)
+static std::string DescribeRoom(const Room &room, int heal)
 {
     switch (room.type)
     {
@@ -189,7 +189,7 @@ static std::string DescribeRoom(const Room &room)
     case RoomType::Boss:
         return DescribeEnemies(room.enemies);
     case RoomType::Rest:
-        return TextFormat(Tr("Heal %d HP or upgrade a card"), restHeal);
+        return TextFormat(Tr("Heal %d HP or upgrade a card"), heal);
     case RoomType::Forge:
         return Tr("Upgrade a card");
     case RoomType::Shrine:
@@ -310,12 +310,13 @@ static void DrawRoom(const DungeonMap &map, int currentRoom, int id, Vector2 pos
     }
     float lift = UpdateHover(assets, GetRoomRect(room, position)) * iconLift;
     float bob = open ? wave * uiScale : 0.0f;
-    Color tint = open ? WHITE : room.cleared ? clearedTint : lockedTint;
+    Color tint = room.cleared && !open ? clearedTint : WHITE;
     DrawIcon(GetRoomIcon(assets, room.type), {position.x, position.y - iconRise - lift + bob}, roomIconScale, tint);
 }
 
-static void DrawRoomInfo(const DungeonMap &map, int currentRoom, int room, Vector2 position, const Assets &assets)
+static void DrawRoomInfo(const RunState &run, int room, Vector2 position, const Assets &assets)
 {
+    const DungeonMap &map = run.map;
     const float infoPadding = 48.0f;
     const float ruleLine = 44.0f;
     const float gap = 130.0f;
@@ -335,14 +336,14 @@ static void DrawRoomInfo(const DungeonMap &map, int currentRoom, int room, Vecto
 
     float centerX = box.x + box.width / 2.0f;
     DrawTextCenter(assets.font, GetRoomName(map.GetRoom(room).type), {centerX, box.y + 56.0f}, bigText, goldColor);
-    DrawTextFit(assets.font, DescribeRoom(map.GetRoom(room)).c_str(), {centerX, box.y + 108.0f}, smallText, box.width - infoPadding * 2, textColor);
+    DrawTextFit(assets.font, DescribeRoom(map.GetRoom(room), GetRestHeal(run)).c_str(), {centerX, box.y + 108.0f}, smallText, box.width - infoPadding * 2, textColor);
     float stateY = box.y + 150.0f;
     if (hasRule)
     {
         DrawTextCenter(assets.font, GetBattleRuleText(map.GetRoom(room).rule), {centerX, stateY}, smallText, goldColor);
         stateY += ruleLine;
     }
-    DrawTextCenter(assets.font, DescribeState(map, currentRoom, room), {centerX, stateY}, smallText, peachColor);
+    DrawTextCenter(assets.font, DescribeState(map, run.currentRoom, room), {centerX, stateY}, smallText, peachColor);
 }
 
 static void DrawRunPanel(const RunState &run, const Assets &assets)
@@ -365,7 +366,7 @@ void DrawMapScreen(const RunState &run, const Assets &assets)
     float wave = std::sin(static_cast<float>(GetTime()) * 5.0f);
 
     DrawSceneBackdrop(assets, run.tower == 0 ? assets.cave : assets.duskField, 130);
-    DrawRibbon(assets, TextFormat(Tr("Tower %d / %d"), run.tower + 1, towerCount), {screenWidth / 2.0f, towerLabelY});
+    DrawRibbon(assets, TextFormat(Tr(run.hard ? "Tower %d / %d - Hard" : "Tower %d / %d"), run.tower + 1, towerCount), {screenWidth / 2.0f, towerLabelY});
     DrawPaths(map, currentRoom, positions, assets);
     for (int id = 0; id < map.GetRoomCount(); id++)
     {
@@ -380,6 +381,6 @@ void DrawMapScreen(const RunState &run, const Assets &assets)
 
     if (pointed != -1)
     {
-        DrawRoomInfo(map, currentRoom, pointed, positions[pointed], assets);
+        DrawRoomInfo(run, pointed, positions[pointed], assets);
     }
 }

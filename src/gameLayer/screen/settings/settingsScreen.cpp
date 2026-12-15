@@ -18,6 +18,8 @@ const float stepButtonWidth = 144.0f;
 const float toggleWidth = 414.0f;
 const float backY = 586.0f;
 const float backWidth = 360.0f;
+const float creditGap = 48.0f;
+const float creditLine = 44.0f;
 const unsigned char settingsShade = 200;
 const int musicRow = 0;
 const int soundRow = 1;
@@ -122,4 +124,7 @@ void DrawSettingsScreen(const Settings &settings, const Assets &assets)
     DrawButton(assets, language, GetLanguageName(settings.language), false);
 
     DrawButton(assets, GetBackButton(), "Back", true);
+    float creditY = board.y + board.height + creditGap;
+    DrawTextOutlined(assets.font, "Original music by Marllon Silva (xDeviruchi), Leohpaz", {screenWidth / 2.0f, creditY}, smallText, peachColor);
+    DrawTextOutlined(assets.font, "Sound effects: TomMusic, Leohpaz, Margaritana, Kenney", {screenWidth / 2.0f, creditY + creditLine}, smallText, peachColor);
 }

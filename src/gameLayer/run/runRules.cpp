@@ -5,10 +5,11 @@
 #include "events/eventDatabase.h"
 #include "relics/relicDatabase.h"
 
-void StartNewRun(RunState &run, CharacterId character, std::uint32_t seed)
+void StartNewRun(RunState &run, CharacterId character, std::uint32_t seed, bool hard)
 {
     run = RunState{};
     run.seed = seed;
+    run.hard = hard;
     run.rng.seed(seed);
 
     const CharacterDefinition &definition = GetCharacter(character);
@@ -55,7 +56,7 @@ void RollRoomContents(RunState &run)
         StockShop(run);
         break;
     case RoomType::Event:
-        run.event = RollEvent(run.rng);
+        run.event = RollEvent(run.rng, run.seenEvents);
         break;
     case RoomType::Treasure:
     case RoomType::Shrine:
@@ -129,9 +130,14 @@ void AddRewardCard(RunState &run, int choiceIndex)
     run.rewardChoices.clear();
 }
 
+int GetRestHeal(const RunState &run)
+{
+    return run.hard ? hardRestHeal : restHeal;
+}
+
 void RestAtFire(RunState &run)
 {
-    HealPlayer(run, restHeal);
+    HealPlayer(run, GetRestHeal(run));
 }
 
 void BuyItem(RunState &run, int item)
@@ -193,14 +199,32 @@ static void ApplyOutcome(RunState &run, const Outcome &outcome)
     }
 }
 
-void ApplyEventChoice(RunState &run, int choiceIndex)
+bool CanChooseEvent(const RunState &run, int choiceIndex)
 {
     const Event &event = GetEvent(run.event);
     if (choiceIndex < 0 || choiceIndex >= static_cast<int>(event.choices.size()))
     {
+        return false;
+    }
+
+    for (const Outcome &outcome : event.choices[choiceIndex].outcomes)
+    {
+        if (outcome.type == OutcomeType::LoseHp && run.player.hp <= outcome.value)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+void ApplyEventChoice(RunState &run, int choiceIndex)
+{
+    if (!CanChooseEvent(run, choiceIndex))
+    {
         return;
     }
 
+    const Event &event = GetEvent(run.event);
     for (const Outcome &outcome : event.choices[choiceIndex].outcomes)
     {
         ApplyOutcome(run, outcome);
@@ -269,7 +293,7 @@ void OfferBlood(RunState &run)
     TakeShrineGift(run);
 }
 
-bool OfferCard(RunState &run, int deckIndex)
+static bool RemoveDeckCard(RunState &run, int deckIndex)
 {
     int deckSize = static_cast<int>(run.player.masterDeck.size());
     if (!CanRemoveDeckCard(run) || deckIndex < 0 || deckIndex >= deckSize)
@@ -277,6 +301,31 @@ bool OfferCard(RunState &run, int deckIndex)
         return false;
     }
     run.player.masterDeck.erase(run.player.masterDeck.begin() + deckIndex);
+    return true;
+}
+
+bool CanBuyRemoval(const RunState &run)
+{
+    return !run.shop.cardRemoved && run.gold >= removePrice && CanRemoveDeckCard(run);
+}
+
+bool BuyRemoval(RunState &run, int deckIndex)
+{
+    if (!CanBuyRemoval(run) || !RemoveDeckCard(run, deckIndex))
+    {
+        return false;
+    }
+    run.gold -= removePrice;
+    run.shop.cardRemoved = true;
+    return true;
+}
+
+bool OfferCard(RunState &run, int deckIndex)
+{
+    if (!RemoveDeckCard(run, deckIndex))
+    {
+        return false;
+    }
     TakeShrineGift(run);
     return true;
 }

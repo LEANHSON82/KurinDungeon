@@ -3,6 +3,7 @@
 #include "gameConfig.h"
 #include "language/language.h"
 #include "events/eventDatabase.h"
+#include "run/runRules.h"
 #include "screen/cardView.h"
 #include "screen/relicView.h"
 #include "screen/stage.h"
@@ -11,7 +12,7 @@
 
 const Vector2 giftCenter{960.0f, 490.0f};
 
-ScreenAction UpdateEventScreen(const EventScreenState &state, EventId id, int &chosenIndex)
+ScreenAction UpdateEventScreen(const EventScreenState &state, const RunState &run, int &chosenIndex)
 {
     if (state.chosen != -1)
     {
@@ -19,10 +20,10 @@ ScreenAction UpdateEventScreen(const EventScreenState &state, EventId id, int &c
         return done ? ScreenAction::EventLeft : ScreenAction::None;
     }
 
-    int count = static_cast<int>(GetEvent(id).choices.size());
+    int count = static_cast<int>(GetEvent(run.event).choices.size());
     for (int i = 0; i < count; i++)
     {
-        if (IsKeyPressed(KEY_ONE + i) || IsClicked(GetAnswerButton(i, count)))
+        if (CanChooseEvent(run, i) && (IsKeyPressed(KEY_ONE + i) || IsClicked(GetAnswerButton(i, count))))
         {
             chosenIndex = i;
             return ScreenAction::EventChoiceMade;
@@ -31,12 +32,22 @@ ScreenAction UpdateEventScreen(const EventScreenState &state, EventId id, int &c
     return ScreenAction::None;
 }
 
-static void DrawChoices(const Event &event, const Assets &assets)
+static void DrawChoices(const RunState &run, const Assets &assets)
 {
+    const Event &event = GetEvent(run.event);
     int count = static_cast<int>(event.choices.size());
     for (int i = 0; i < count; i++)
     {
-        DrawButton(assets, GetAnswerButton(i, count), TextFormat("%d. %s", i + 1, Tr(event.choices[i].label.c_str())), i == 0);
+        Rectangle button = GetAnswerButton(i, count);
+        const char *label = TextFormat("%d. %s", i + 1, Tr(event.choices[i].label.c_str()));
+        if (CanChooseEvent(run, i))
+        {
+            DrawButton(assets, button, label, i == 0);
+        }
+        else
+        {
+            DrawLockedButton(assets, button, label);
+        }
     }
 }
 
@@ -56,10 +67,11 @@ static void DrawGift(const EventScreenState &state, const RunState &run, const A
 void DrawEventScreen(const EventScreenState &state, const RunState &run, const Assets &assets)
 {
     const Event &event = GetEvent(run.event);
-    DrawStageScene(GetEventScene(assets, event.id));
+    const Scene &scene = GetEventScene(assets, event.id);
+    DrawStageScene(scene);
     if (!state.gotRelic && !state.gotCard)
     {
-        DrawProp(GetEventProp(assets, event.id));
+        DrawProp(GetEventProp(assets, event.id), scene.propDrop);
     }
     DrawStageBar(assets.screenPlants);
     DrawFireflies(assets);
@@ -69,7 +81,7 @@ void DrawEventScreen(const EventScreenState &state, const RunState &run, const A
     {
         DrawStageText(assets, event.text.c_str());
         DrawTalk(assets, run.player, event.npc, event.talk);
-        DrawChoices(event, assets);
+        DrawChoices(run, assets);
         return;
     }
 

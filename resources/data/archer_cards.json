@@ -237,5 +237,18 @@
     "effects": [
       { "type": "AddCard", "card": "QuickShot", "value": 2 }
     ]
+  },
+  {
+    "id": "BattleRhythm",
+    "name": "Battle Rhythm",
+    "art": "battle_rhythm.png",
+    "kind": "Power",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Rhythm", "value": 1 },
+      { "type": "AddCard", "card": "QuickShot", "value": 2 }
+    ]
   }
 ]

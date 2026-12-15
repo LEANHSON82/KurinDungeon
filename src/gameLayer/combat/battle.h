@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <random>
 #include <vector>
 #include "cards/deck.h"
 #include "combat/battleEvent.h"
@@ -23,9 +24,17 @@ public:
     static constexpr int maxEnemies = 3;
 
     static constexpr int strongEnemyStrength = 3;
+    static constexpr int radianceBlock = 10;
+    static constexpr int rhythmAttacks = 2;
+    static constexpr int bigBlock = 10;
+    static constexpr int anchorBlock = 8;
+    static constexpr int batteryEnergy = 1;
+    static constexpr int hardEnemyHpPercent = 115;
+    static constexpr int hardBossHpPercent = 120;
+    static constexpr int hardBossStrength = 1;
 
     Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, const std::vector<RelicId> &relicIds, std::uint32_t seed,
-           BattleRule battleRule = BattleRule::None);
+           BattleRule battleRule = BattleRule::None, bool hardMode = false);
 
     bool CanPlayCard(int handIndex, int targetIndex) const;
     bool PlayCard(int handIndex, int targetIndex);
@@ -49,9 +58,19 @@ public:
     std::vector<BattleEvent> TakeEvents();
 
 private:
+    Enemy MakeEnemy(EnemyId id) const;
+    void TriggerRadiance();
+    void TriggerRhythm();
+    void TriggerCinders();
     void StartPlayerTurn();
     void ChooseEnemyIntents();
-    void TriggerRelics(RelicTrigger trigger);
+    bool HasRelic(RelicId id) const;
+    int PickRandomEnemy();
+    void StaggerCopies();
+    void TriggerRelics(RelicTrigger trigger, int count = 0);
+    void DrawCards(int count);
+    void OnPlayerHurt();
+    void OnEnemyKilled(int enemyIndex);
     void ExecuteEnemyTurn();
     void PerformIntent(int enemyIndex);
     void TakeDamageOverTime(int actor);
@@ -86,6 +105,12 @@ private:
     int playerBlock = 0;
     int turn = 1;
     int enemySlots = 0;
+    int attacksThisTurn = 0;
+    int skillsThisTurn = 0;
+    bool wasHurt = false;
+    bool enemyTurn = false;
+    bool hard = false;
+    std::mt19937 rng;
     BattleRule rule = BattleRule::None;
     BattleResult result = BattleResult::InProgress;
     std::vector<BattleEvent> events;

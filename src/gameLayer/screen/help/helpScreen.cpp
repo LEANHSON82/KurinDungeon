@@ -122,7 +122,7 @@ static void DrawMapPage(const Assets &assets)
 {
     DrawLine(assets, 0, assets.combatRoom, "Battle: win to earn gold and pick one new card.");
     DrawLine(assets, 1, assets.eliteRoom, "Elite: a harder battle that also gives a relic.");
-    DrawLine(assets, 2, assets.restRoom, "Campfire: heal 20 HP or upgrade a card.");
+    DrawLine(assets, 2, assets.restRoom, "Campfire: heal HP or upgrade a card.");
     DrawLine(assets, 3, assets.shopRoom, "Shop: spend gold on cards and a relic.");
     DrawLine(assets, 4, assets.eventRoom, "Event: make a choice for a reward or a price.");
     DrawLine(assets, 5, assets.treasureRoom, "Treasure: a free relic.");
@@ -140,7 +140,7 @@ static void DrawSpecialRoomPage(const Assets &assets)
 
 static void DrawRunPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.heartIcon, "Your HP stays the same between rooms. At 0 HP the run is over.");
+    DrawLine(assets, 0, assets.heartIcon, "HP carries over between rooms and refills in a new tower. At 0 HP the run ends.");
     DrawLine(assets, 1, assets.goldIcon, "Gold comes from battles and events. Spend it in shops.");
     DrawLine(assets, 2, assets.treasureRoom, "Relics give a bonus for the whole run. Hover over a relic to read it.");
     DrawLine(assets, 3, assets.mapHero, "On the map, click a room joined to yours to move there.");

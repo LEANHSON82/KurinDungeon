@@ -1,88 +1,190 @@
+#include "audio.h"
+#include <algorithm>
 #include "assets.h"
 
-const float hoverLoudness = 0.25f;
-const float hoverPitch = 1.6f;
+const float musicFadeTime = 0.6f;
+const float pitchChange = 0.04f;
 
-void PlayGameSound(const Sound &sound)
+struct SoundFile
 {
-    if (IsSoundReady(sound))
+    SoundId id;
+    const char *name;
+};
+
+struct MusicFile
+{
+    MusicTrack track;
+    const char *name;
+};
+
+static const SoundFile soundFiles[] = {
+    {SoundId::Hover, "hover"},
+    {SoundId::Click, "click"},
+    {SoundId::Open, "open"},
+    {SoundId::Close, "close"},
+    {SoundId::Denied, "denied"},
+    {SoundId::CardDraw, "card_draw"},
+    {SoundId::CardPick, "card_pick"},
+    {SoundId::CardPlay, "card_play"},
+    {SoundId::CardShuffle, "card_shuffle"},
+    {SoundId::SwordSwing, "sword_swing"},
+    {SoundId::SwordHit, "sword_hit"},
+    {SoundId::SwordBlocked, "sword_blocked"},
+    {SoundId::BowSwing, "bow_swing"},
+    {SoundId::BowHit, "bow_hit"},
+    {SoundId::BowBlocked, "bow_blocked"},
+    {SoundId::FireSwing, "fire_swing"},
+    {SoundId::FireHit, "fire_hit"},
+    {SoundId::ClawSwing, "claw_swing"},
+    {SoundId::SlimeSwing, "slime_swing"},
+    {SoundId::OrcSwing, "orc_swing"},
+    {SoundId::BodyHit, "body_hit"},
+    {SoundId::Block, "block"},
+    {SoundId::Heal, "heal"},
+    {SoundId::Buff, "buff"},
+    {SoundId::Debuff, "debuff"},
+    {SoundId::Poison, "poison"},
+    {SoundId::Burn, "burn"},
+    {SoundId::Death, "death"},
+    {SoundId::OrcDeath, "orc_death"},
+    {SoundId::Summon, "summon"},
+    {SoundId::Encounter, "encounter"},
+    {SoundId::BossEncounter, "boss_encounter"},
+    {SoundId::Step, "step"},
+    {SoundId::Chest, "chest"},
+    {SoundId::Buy, "buy"},
+    {SoundId::Coin, "coin"},
+    {SoundId::Relic, "relic"},
+    {SoundId::Upgrade, "upgrade"},
+    {SoundId::Offer, "offer"},
+};
+
+static const MusicFile musicFiles[] = {
+    {MusicTrack::Menu, "menu"},
+    {MusicTrack::FirstMap, "map_1"},
+    {MusicTrack::SecondMap, "map_2"},
+    {MusicTrack::Shop, "shop"},
+    {MusicTrack::Rest, "rest"},
+    {MusicTrack::Shrine, "shrine"},
+    {MusicTrack::FirstBattle, "battle_1"},
+    {MusicTrack::SecondBattle, "battle_2"},
+    {MusicTrack::Elite, "elite"},
+    {MusicTrack::FirstBoss, "boss_1"},
+    {MusicTrack::SecondBoss, "boss_2"},
+    {MusicTrack::Victory, "victory"},
+    {MusicTrack::Defeat, "defeat"},
+    {MusicTrack::NightForest, "night"},
+    {MusicTrack::Campfire, "fire"},
+    {MusicTrack::Cave, "cave"},
+};
+
+void LoadAudio(GameAudio &audio)
+{
+    for (const SoundFile &file : soundFiles)
     {
-        PlaySound(sound);
+        std::vector<Sound> &variants = audio.sounds[static_cast<int>(file.id)];
+        const char *path = ResourcePath(TextFormat("sounds/%s_1.ogg", file.name));
+        while (FileExists(path))
+        {
+            variants.push_back(LoadSound(path));
+            int next = static_cast<int>(variants.size()) + 1;
+            path = ResourcePath(TextFormat("sounds/%s_%d.ogg", file.name, next));
+        }
+    }
+    for (const MusicFile &file : musicFiles)
+    {
+        const char *path = ResourcePath(TextFormat("music/%s.ogg", file.name));
+        if (FileExists(path))
+        {
+            audio.music[static_cast<int>(file.track)] = LoadMusicStream(path);
+        }
+    }
+    audio.music[static_cast<int>(MusicTrack::Defeat)].looping = false;
+}
+
+void UnloadAudio(GameAudio &audio)
+{
+    for (std::vector<Sound> &variants : audio.sounds)
+    {
+        for (Sound sound : variants)
+        {
+            UnloadSound(sound);
+        }
+        variants.clear();
+    }
+    for (Music &music : audio.music)
+    {
+        if (IsMusicReady(music))
+        {
+            UnloadMusicStream(music);
+        }
+        music = Music{};
     }
 }
 
-void SetSoundLevel(const Assets &assets, int percent)
+void PlayGameSound(const GameAudio &audio, SoundId id)
 {
-    const Sound sounds[] = {assets.playCard, assets.hit, assets.block, assets.victory, assets.defeat,
-                            assets.click, assets.coin, assets.heal, assets.relic};
-    for (const Sound &sound : sounds)
+    const std::vector<Sound> &variants = audio.sounds[static_cast<int>(id)];
+    if (variants.empty())
     {
-        if (IsSoundReady(sound))
+        return;
+    }
+    Sound sound = variants[GetRandomValue(0, static_cast<int>(variants.size()) - 1)];
+    SetSoundPitch(sound, 1.0f + pitchChange * GetRandomValue(-100, 100) / 100.0f);
+    PlaySound(sound);
+}
+
+void SetSoundLevel(const GameAudio &audio, int percent)
+{
+    for (const std::vector<Sound> &variants : audio.sounds)
+    {
+        for (Sound sound : variants)
         {
             SetSoundVolume(sound, percent / 100.0f);
         }
     }
-    if (IsSoundReady(assets.hover))
-    {
-        SetSoundVolume(assets.hover, percent / 100.0f * hoverLoudness);
-        SetSoundPitch(assets.hover, hoverPitch);
-    }
 }
 
-static Music GetMusic(const Assets &assets, MusicTrack track)
+static void StopTrack(const Music &music, MusicTrack track)
 {
-    switch (track)
+    if (!IsMusicReady(music))
     {
-    case MusicTrack::None:
-        break;
-    case MusicTrack::Menu:
-        return assets.menuMusic;
-    case MusicTrack::Map:
-        return assets.mapMusic;
-    case MusicTrack::Battle:
-        return assets.battleMusic;
-    case MusicTrack::Boss:
-        return assets.bossMusic;
+        return;
     }
-    return Music{};
+    if (track == MusicTrack::FirstMap || track == MusicTrack::SecondMap)
+    {
+        PauseMusicStream(music);
+        return;
+    }
+    StopMusicStream(music);
 }
 
-void SetMusicLevel(const Assets &assets, int percent)
+void UpdateMusicPlayer(MusicPlayer &player, const GameAudio &audio, MusicTrack wanted, int percent, float deltaTime)
 {
-    const MusicTrack tracks[] = {MusicTrack::Menu, MusicTrack::Map, MusicTrack::Battle, MusicTrack::Boss};
-    for (MusicTrack track : tracks)
+    float step = deltaTime / musicFadeTime;
+    if (player.track != wanted)
     {
-        Music music = GetMusic(assets, track);
-        if (IsMusicReady(music))
+        player.loudness -= step;
+        if (player.loudness <= 0.0f)
         {
-            SetMusicVolume(music, percent / 100.0f);
+            StopTrack(audio.music[static_cast<int>(player.track)], player.track);
+            player.track = wanted;
+            player.loudness = 0.0f;
+            if (IsMusicReady(audio.music[static_cast<int>(wanted)]))
+            {
+                PlayMusicStream(audio.music[static_cast<int>(wanted)]);
+            }
         }
     }
-}
-
-void StartMusic(const Assets &assets, MusicTrack track)
-{
-    Music music = GetMusic(assets, track);
-    if (IsMusicReady(music))
+    else
     {
-        PlayMusicStream(music);
+        player.loudness = std::min(1.0f, player.loudness + step);
     }
-}
 
-void StopMusic(const Assets &assets, MusicTrack track)
-{
-    Music music = GetMusic(assets, track);
+    const Music &music = audio.music[static_cast<int>(player.track)];
     if (IsMusicReady(music))
     {
-        StopMusicStream(music);
-    }
-}
-
-void UpdateMusic(const Assets &assets, MusicTrack track)
-{
-    Music music = GetMusic(assets, track);
-    if (IsMusicReady(music))
-    {
+        SetMusicVolume(music, player.loudness * percent / 100.0f);
         UpdateMusicStream(music);
     }
 }

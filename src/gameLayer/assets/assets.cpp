@@ -3,8 +3,9 @@
 #include "relics/relicDatabase.h"
 
 const float horizonDrop = 360.0f;
+const float shoreDrop = 42.0f;
 
-static const char *ResourcePath(const char *file)
+const char *ResourcePath(const char *file)
 {
     return TextFormat("%sresources/%s", GetApplicationDirectory(), file);
 }
@@ -112,42 +113,6 @@ static void UnloadGameFont(Font &font)
     }
 }
 
-static Sound LoadOptionalSound(const char *file)
-{
-    const char *path = ResourcePath(file);
-    if (!FileExists(path))
-    {
-        return Sound{};
-    }
-    return LoadSound(path);
-}
-
-static Music LoadOptionalMusic(const char *file)
-{
-    const char *path = ResourcePath(file);
-    if (!FileExists(path))
-    {
-        return Music{};
-    }
-    return LoadMusicStream(path);
-}
-
-static void UnloadOptionalMusic(Music &music)
-{
-    if (IsMusicReady(music))
-    {
-        UnloadMusicStream(music);
-    }
-}
-
-static void UnloadOptionalSound(Sound &sound)
-{
-    if (IsSoundReady(sound))
-    {
-        UnloadSound(sound);
-    }
-}
-
 void LoadAssets(Assets &assets)
 {
     assets.font = LoadGameFont("fonts/kurin_pixel.ttf", mainFontSize);
@@ -161,6 +126,7 @@ void LoadAssets(Assets &assets)
     assets.desert = LoadScene(assets, "desert");
     assets.cave = LoadScene(assets, "cave", horizonDrop);
     assets.lagoon = LoadScene(assets, "lagoon");
+    assets.lagoon.propDrop = shoreDrop;
     assets.heroForest = LoadFlatScene(assets, "hero_forest");
     assets.menuForest = LoadFlatScene(assets, "menu_forest");
 
@@ -195,6 +161,9 @@ void LoadAssets(Assets &assets)
     assets.burnIcon = LoadGameTexture(assets, "images/ui/kurin/status_burn.png");
     assets.thornsIcon = LoadGameTexture(assets, "images/ui/kurin/status_thorns.png");
     assets.fortressIcon = LoadGameTexture(assets, "images/ui/kurin/status_fortress.png");
+    assets.radianceIcon = LoadGameTexture(assets, "images/ui/kurin/status_radiance.png");
+    assets.rhythmIcon = LoadGameTexture(assets, "images/ui/kurin/status_rhythm.png");
+    assets.cindersIcon = LoadGameTexture(assets, "images/ui/kurin/status_cinders.png");
     assets.pierceIcon = LoadGameTexture(assets, "images/icons/base/158_impale.png");
     assets.drainIcon = LoadGameTexture(assets, "images/icons/base/169_bleeding.png");
     assets.defendAllIcon = LoadGameTexture(assets, "images/icons/base/159_defense_buff.png");
@@ -286,21 +255,7 @@ void LoadAssets(Assets &assets)
     assets.skillFrame = LoadGameTexture(assets, "images/ui/kurin/card_skill.png");
     assets.powerFrame = LoadGameTexture(assets, "images/ui/kurin/card_power.png");
 
-    assets.playCard = LoadOptionalSound("sounds/play_card.wav");
-    assets.hit = LoadOptionalSound("sounds/hit.wav");
-    assets.block = LoadOptionalSound("sounds/block.wav");
-    assets.victory = LoadOptionalSound("sounds/victory.wav");
-    assets.defeat = LoadOptionalSound("sounds/defeat.wav");
-    assets.click = LoadOptionalSound("sounds/click.ogg");
-    assets.hover = LoadOptionalSound("sounds/click.ogg");
-    assets.coin = LoadOptionalSound("sounds/coin.ogg");
-    assets.heal = LoadOptionalSound("sounds/heal.ogg");
-    assets.relic = LoadOptionalSound("sounds/relic.ogg");
-
-    assets.menuMusic = LoadOptionalMusic("music/menu.ogg");
-    assets.mapMusic = LoadOptionalMusic("music/map.ogg");
-    assets.battleMusic = LoadOptionalMusic("music/battle.ogg");
-    assets.bossMusic = LoadOptionalMusic("music/boss.ogg");
+    LoadAudio(assets.audio);
 }
 
 void UnloadAssets(Assets &assets)
@@ -317,19 +272,5 @@ void UnloadAssets(Assets &assets)
     UnloadGameFont(assets.font);
     UnloadGameFont(assets.titleFont);
 
-    UnloadOptionalSound(assets.playCard);
-    UnloadOptionalSound(assets.hit);
-    UnloadOptionalSound(assets.block);
-    UnloadOptionalSound(assets.victory);
-    UnloadOptionalSound(assets.defeat);
-    UnloadOptionalSound(assets.click);
-    UnloadOptionalSound(assets.hover);
-    UnloadOptionalSound(assets.coin);
-    UnloadOptionalSound(assets.heal);
-    UnloadOptionalSound(assets.relic);
-
-    UnloadOptionalMusic(assets.menuMusic);
-    UnloadOptionalMusic(assets.mapMusic);
-    UnloadOptionalMusic(assets.battleMusic);
-    UnloadOptionalMusic(assets.bossMusic);
+    UnloadAudio(assets.audio);
 }

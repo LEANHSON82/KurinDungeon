@@ -173,6 +173,18 @@ bool DungeonMap::HasRestParent(int roomId) const
     return false;
 }
 
+bool IsBoss(EnemyId id)
+{
+    for (int tower = 0; tower < towerCount; tower++)
+    {
+        if (GetTowerBoss(tower) == id)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 EnemyId GetTowerBoss(int tower)
 {
     return GetTowerEnemies(tower).boss;
@@ -245,8 +257,8 @@ RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, int tower) cons
     const RoomType types[roomKindCount] = {RoomType::Combat, RoomType::Event, RoomType::Shop, RoomType::Elite, RoomType::Treasure,
                                            RoomType::Rest, RoomType::Forge, RoomType::Shrine, RoomType::Arena};
     const int towerWeights[towerCount][roomKindCount] = {
-        {44, 18, 9, 12, 5, 11, 5, 4, 3},
-        {40, 16, 9, 12, 5, 11, 6, 5, 7},
+        {41, 18, 12, 12, 5, 11, 5, 4, 3},
+        {37, 16, 12, 12, 5, 11, 6, 5, 7},
     };
     const int *weights = towerWeights[tower];
     std::vector<RoomType> allowed;

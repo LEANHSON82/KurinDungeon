@@ -3,6 +3,7 @@
 #include "bot.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
+#include "events/eventDatabase.h"
 #include "run/runRules.h"
 
 static void MoveToRoomOfType(RunState &run, RoomType type)
@@ -125,14 +126,23 @@ TEST(EventChoicesChangeTheRun)
     CHECK_EQUAL(run.relics.size(), 2u);
 }
 
-TEST(EventsNeverKillThePlayer)
+TEST(EventsThatCostTooMuchHpCannotBeChosen)
 {
     RunState run;
     StartNewRun(run, CharacterId::Knight, 100);
-    run.player.hp = 2;
+    run.player.hp = 10;
     run.event = EventId::CursedChest;
+    CHECK(!CanChooseEvent(run, 0));
+    CHECK(CanChooseEvent(run, 1));
+    ApplyEventChoice(run, 0);
+    CHECK_EQUAL(run.player.hp, 10);
+    CHECK_EQUAL(run.gold, startingGold);
+
+    run.player.hp = 11;
+    CHECK(CanChooseEvent(run, 0));
     ApplyEventChoice(run, 0);
     CHECK_EQUAL(run.player.hp, 1);
+    CHECK_EQUAL(run.gold, startingGold + 60);
 }
 
 TEST(TreasureGivesARelicOrGold)
@@ -294,4 +304,35 @@ TEST(BeatingTheFirstBossOpensTheSecondTower)
     CHECK_EQUAL(run.player.hp, run.player.maxHp);
     CHECK_EQUAL(run.currentRoom, run.map.GetStartRoom());
     CHECK(run.map.Validate());
+}
+
+TEST(ShopRemovesOneCardPerVisit)
+{
+    RunState run;
+    StartNewRun(run, CharacterId::Knight, 100);
+    MoveToRoomOfType(run, RoomType::Shop);
+    run.shop = ShopStock{};
+    run.gold = removePrice - 1;
+    CHECK(!BuyRemoval(run, 0));
+    run.gold = removePrice * 2;
+    CHECK(BuyRemoval(run, 0));
+    CHECK_EQUAL(run.gold, removePrice);
+    CHECK_EQUAL(run.player.masterDeck.size(), 9u);
+    CHECK(!BuyRemoval(run, 0));
+    CHECK_EQUAL(run.player.masterDeck.size(), 9u);
+}
+
+TEST(EventsDoNotRepeatUntilAllWereSeen)
+{
+    std::mt19937 rng(3);
+    std::vector<EventId> seen;
+    std::vector<EventId> rolled;
+    for (int i = 0; i < eventCount; i++)
+    {
+        EventId event = RollEvent(rng, seen);
+        CHECK(std::find(rolled.begin(), rolled.end(), event) == rolled.end());
+        rolled.push_back(event);
+    }
+    RollEvent(rng, seen);
+    CHECK_EQUAL(seen.size(), 1u);
 }

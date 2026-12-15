@@ -53,12 +53,13 @@ struct BattleScreenState
     bool attackStarted = false;
     int lastAttacker = noActor;
     int lastVictim = noActor;
-    bool endSoundPlayed = false;
+    bool finished = false;
     int turn = 1;
     int energy = 0;
     int drawCount = 0;
     int discardCount = 0;
     int exhaustCount = 0;
+    int reshuffles = 0;
     float shakeTime = 0.0f;
     std::string heroLine;
     float lineTime = 0.0f;

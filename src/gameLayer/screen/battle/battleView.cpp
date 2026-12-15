@@ -23,7 +23,9 @@
 const float barWidth = 192.0f;
 const float barHeight = 36.0f;
 const float blockInset = 6.0f;
+const int statusesPerRow = 2;
 const float statusBadgeWidth = 110.0f;
+const float statusRowHeight = 50.0f;
 const float statusIconOffset = 34.0f;
 const float statusValueOffset = 82.0f;
 const float statusIconScale = 4.0f;
@@ -47,7 +49,7 @@ const float energyScale = 5.0f;
 const float energyBobSpeed = 3.0f;
 const float moonCenterY = 830.0f;
 const float moonLift = 12.0f;
-const float endTurnTextY = 906.0f;
+const float endTurnSignY = 866.0f;
 
 const float throwFadePart = 0.3f;
 const float refuseShake = 10.0f;
@@ -220,12 +222,15 @@ static void DrawStatuses(const Assets &assets, const Statuses &statuses, Vector2
         }
     }
 
-    float x = center.x - active.size() * statusBadgeWidth / 2.0f;
-    for (StatusType type : active)
+    int count = static_cast<int>(active.size());
+    for (int i = 0; i < count; i++)
     {
-        DrawIcon(GetStatusIcon(assets, type), {x + statusIconOffset, center.y}, statusIconScale, WHITE);
-        DrawTextOutlined(assets.font, TextFormat("%d", GetStatus(statuses, type)), {x + statusValueOffset, center.y}, smallText, textColor);
-        x += statusBadgeWidth;
+        int row = i / statusesPerRow;
+        int inRow = std::min(statusesPerRow, count - row * statusesPerRow);
+        float x = center.x + (i % statusesPerRow - inRow / 2.0f) * statusBadgeWidth;
+        float y = center.y + row * statusRowHeight;
+        DrawIcon(GetStatusIcon(assets, active[i]), {x + statusIconOffset, y}, statusIconScale, WHITE);
+        DrawTextOutlined(assets.font, TextFormat("%d", GetStatus(statuses, active[i])), {x + statusValueOffset, y}, smallText, textColor);
     }
 }
 
@@ -260,7 +265,7 @@ static void DrawEnemyInfo(const BattleScreenState &state, const Battle &battle, 
     Vector2 feet = GetActorFeet(index, battle.GetEnemySlots());
     Vector2 center = GetInfoPoint(feet);
     const ActorView &view = state.enemies[index];
-    DrawHealthBar(assets, view.bar, center, barWidth, barHeight, GetEnemyDefinition(enemy.id).maxHp);
+    DrawHealthBar(assets, view.bar, center, barWidth, barHeight, enemy.maxHp);
 
     DrawBlockBadge(assets, {center.x - barWidth / 2.0f + blockInset, center.y}, view.block);
     DrawStatuses(assets, view.status, GetStatusPoint(feet));
@@ -445,10 +450,10 @@ static void DrawHand(const BattleScreenState &state, const Battle &battle, const
 
 static void DrawPile(const Assets &assets, const char *name, int count, int index)
 {
-    Rectangle area = GetPileArea();
-    float width = area.width / 3.0f;
-    float x = area.x + width * (index + 0.5f);
-    DrawTextCenter(assets.font, name, {x, area.y + smallText / 2.0f}, smallText, peachColor);
+    Rectangle area = GetPileRect(index);
+    float x = area.x + area.width / 2.0f;
+    Color nameColor = IsHovered(area) ? goldColor : peachColor;
+    DrawTextCenter(assets.font, name, {x, area.y + smallText / 2.0f}, smallText, nameColor);
     DrawTextCenter(assets.font, TextFormat("%d", count), {x, area.y + pileValueY + smallText / 2.0f}, smallText, textColor);
 }
 
@@ -464,8 +469,15 @@ static void DrawTurnPage(const BattleScreenState &state, const Assets &assets)
 {
     Rectangle button = GetEndTurnButton();
     bool locked = IsPlayingBack(state);
-    Color color = locked ? unplayableTint : IsHovered(button) ? textColor : goldColor;
-    DrawTextOutlined(assets.font, "End Turn", {button.x + button.width / 2.0f, endTurnTextY}, bigText, color);
+    Rectangle sign{button.x, endTurnSignY, button.width, buttonHeight};
+    if (locked)
+    {
+        DrawLockedButton(assets, sign, "End Turn");
+    }
+    else
+    {
+        DrawButton(assets, sign, "End Turn", true);
+    }
     DrawPile(assets, "Left", state.drawCount, 0);
     DrawPile(assets, "Used", state.discardCount, 1);
     DrawPile(assets, "Gone", state.exhaustCount, 2);

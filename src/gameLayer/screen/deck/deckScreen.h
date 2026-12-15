@@ -16,4 +16,4 @@ enum class CardPickMode
 
 ScreenAction UpdateCardPickScreen(const std::vector<DeckCard> &deck, CardPickMode mode, int &page, int &chosenIndex);
 void DrawCardPickScreen(const std::vector<DeckCard> &deck, CardPickMode mode, int page, const char *title, const Assets &assets);
-void DrawDeckScreen(const std::vector<DeckCard> &deck, int page, const Assets &assets);
+void DrawDeckScreen(const std::vector<DeckCard> &deck, const char *title, int page, const Assets &assets);

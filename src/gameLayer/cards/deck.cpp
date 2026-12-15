@@ -29,6 +29,7 @@ void Deck::DrawCards(int count)
 
             drawPile.swap(discardPile);
             Shuffle();
+            reshuffles++;
         }
 
         hand.push_back(drawPile.back());
@@ -46,22 +47,31 @@ void Deck::AddToHand(DeckCard card)
     hand.push_back(card);
 }
 
-void Deck::RemovePlayedCard(int handIndex, bool exhaust)
+DeckCard Deck::TakeFromHand(int handIndex)
 {
-    if (!IsValidHandIndex(handIndex))
-    {
-        return;
-    }
+    DeckCard card = hand[handIndex];
+    hand.erase(hand.begin() + handIndex);
+    return card;
+}
 
+void Deck::PutAway(DeckCard card, bool exhaust)
+{
     if (exhaust)
     {
-        exhaustPile.push_back(hand[handIndex]);
+        exhaustPile.push_back(card);
     }
     else
     {
-        discardPile.push_back(hand[handIndex]);
+        discardPile.push_back(card);
     }
-    hand.erase(hand.begin() + handIndex);
+}
+
+void Deck::RemovePlayedCard(int handIndex, bool exhaust)
+{
+    if (IsValidHandIndex(handIndex))
+    {
+        PutAway(TakeFromHand(handIndex), exhaust);
+    }
 }
 
 void Deck::DiscardHand()

@@ -27,5 +27,9 @@ Thumbs.db
 /resources/images/
 /resources/fonts/
 /resources/sounds/
+/resources/music/
 /resources/licenses/
 /resources/*.zip
+
+# Store page pictures (kept on this machine only)
+/screenshots/

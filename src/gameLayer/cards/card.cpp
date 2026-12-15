@@ -32,6 +32,18 @@ std::string DescribeEffect(const Effect &effect, Target target, const Statuses &
         {
             return Tr("Your Block is kept every turn");
         }
+        if (effect.status == StatusType::Radiance)
+        {
+            return Format(Tr("End turn with 10 Block: all enemies lose %d HP"), effect.value);
+        }
+        if (effect.status == StatusType::Rhythm)
+        {
+            return Format(Tr("Every 2nd Attack in a turn: draw %d"), effect.value);
+        }
+        if (effect.status == StatusType::Cinders)
+        {
+            return Format(Tr("Each Exhausted card: a random enemy loses %d HP"), effect.value);
+        }
         std::string name = Tr(GetStatusDefinition(effect.status).name);
         if (target == Target::Self)
         {

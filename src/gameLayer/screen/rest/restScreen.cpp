@@ -3,6 +3,7 @@
 #include "restScreen.h"
 #include "gameConfig.h"
 #include "characters/heroLines.h"
+#include "run/runRules.h"
 #include "screen/stage.h"
 #include "screen/ui/style.h"
 #include "screen/ui/widget.h"
@@ -42,10 +43,11 @@ static Talk GetRestTalk(CharacterId hero, bool reacting)
     return {GetHeroLine(hero, HeroMoment::SitByFire), Mood::Normal, "Come, sit by the fire!", Mood::Normal};
 }
 
-void DrawRestScreen(const PlayerState &player, const HealthBar &bar, bool reacting, const Assets &assets)
+void DrawRestScreen(const RunState &run, const HealthBar &bar, bool reacting, const Assets &assets)
 {
+    const PlayerState &player = run.player;
     DrawStageScene(assets.lagoon);
-    DrawProp(assets.campfireProp);
+    DrawProp(assets.campfireProp, assets.lagoon.propDrop);
     DrawStageBar(assets.screenPlants);
     DrawFireflies(assets);
     DrawRibbon(assets, "Rest", {screenWidth / 2.0f, headerY});
@@ -56,6 +58,6 @@ void DrawRestScreen(const PlayerState &player, const HealthBar &bar, bool reacti
     {
         return;
     }
-    DrawButton(assets, GetShortAnswerButton(0, choiceCount), TextFormat(Tr("Heal %d HP"), restHeal), true);
+    DrawButton(assets, GetShortAnswerButton(0, choiceCount), TextFormat(Tr("Heal %d HP"), GetRestHeal(run)), true);
     DrawButton(assets, GetShortAnswerButton(1, choiceCount), "Upgrade a card", false);
 }

@@ -4,6 +4,8 @@
 #include "gameConfig.h"
 #include "cards/cardDatabase.h"
 #include "characters/heroLines.h"
+#include "language/language.h"
+#include "run/runRules.h"
 #include "screen/cardView.h"
 #include "screen/relicView.h"
 #include "screen/stage.h"
@@ -68,17 +70,22 @@ static int GetPrice(const ShopStock &shop, int index)
     return GetCardPrice(shop.cards[index]);
 }
 
-ScreenAction UpdateShopScreen(ShopScreenState &state, const ShopStock &shop, int gold, int &chosenItem, float deltaTime)
+ScreenAction UpdateShopScreen(ShopScreenState &state, const RunState &run, int &chosenItem, float deltaTime)
 {
+    const ShopStock &shop = run.shop;
     state.thanksTime = std::max(0.0f, state.thanksTime - deltaTime);
-    if (IsKeyPressed(KEY_ENTER) || IsClicked(GetShortAnswerButton(0, 1)))
+    if (IsKeyPressed(KEY_ENTER) || IsClicked(GetShortAnswerButton(1, 2)))
     {
         return ScreenAction::ShopLeft;
+    }
+    if (CanBuyRemoval(run) && (IsKeyPressed(KEY_R) || IsClicked(GetShortAnswerButton(0, 2))))
+    {
+        return ScreenAction::RemovalChosen;
     }
 
     for (int i = 0; i < GetItemCount(shop); i++)
     {
-        bool canBuy = !IsSold(shop, i) && gold >= GetPrice(shop, i);
+        bool canBuy = !IsSold(shop, i) && run.gold >= GetPrice(shop, i);
         if (canBuy && IsClicked(GetItemRect(i)))
         {
             chosenItem = i;
@@ -177,9 +184,21 @@ static Talk GetShopTalk(const ShopScreenState &state, const RunState &run)
     {
         return {"I will take it!", Mood::Happy, "Thank you so much!", Mood::Happy};
     }
-    if (IsHovered(GetShortAnswerButton(0, 1)))
+    if (IsHovered(GetShortAnswerButton(1, 2)))
     {
         return {"Goodbye!", Mood::Happy, "Come back soon!", Mood::Happy};
+    }
+    if (IsHovered(GetShortAnswerButton(0, 2)))
+    {
+        if (shop.cardRemoved)
+        {
+            return {"My bag feels lighter.", Mood::Happy, "One per visit, friend!", Mood::Normal};
+        }
+        if (gold < removePrice)
+        {
+            return {"I cannot afford it...", Mood::Sad, "No discounts, sorry!", Mood::Sad};
+        }
+        return {"I carry too many cards.", Mood::Normal, "I can take one off your hands.", Mood::Happy};
     }
     if (item == -1)
     {
@@ -215,5 +234,14 @@ void DrawShopScreen(const ShopScreenState &state, const RunState &run, const Ass
     }
     DrawItemInfo(shop, GetHoveredItem(shop), assets);
     DrawTalk(assets, run.player, NpcId::Shopkeeper, GetShopTalk(state, run));
-    DrawButton(assets, GetShortAnswerButton(0, 1), "Leave", true);
+    const char *removeLabel = TextFormat(Tr("Remove a card: %d gold"), removePrice);
+    if (CanBuyRemoval(run))
+    {
+        DrawButton(assets, GetShortAnswerButton(0, 2), removeLabel, false);
+    }
+    else
+    {
+        DrawLockedButton(assets, GetShortAnswerButton(0, 2), removeLabel);
+    }
+    DrawButton(assets, GetShortAnswerButton(1, 2), "Leave", true);
 }

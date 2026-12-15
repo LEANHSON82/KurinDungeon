@@ -9,7 +9,7 @@
 const int defaultRuns = 500;
 const int floorCount = (mapFloors + 1) * towerCount;
 
-static void ReportCharacter(CharacterId character, int runs)
+static void ReportCharacter(CharacterId character, int runs, bool hard)
 {
     int wins = 0;
     int deaths[floorCount] = {};
@@ -18,7 +18,8 @@ static void ReportCharacter(CharacterId character, int runs)
 
     for (int seed = 1; seed <= runs; seed++)
     {
-        RunReport report = PlayRun(character, static_cast<std::uint32_t>(seed));
+        RunState run;
+        RunReport report = PlayRun(character, static_cast<std::uint32_t>(seed), run, hard);
         if (report.won)
         {
             wins++;
@@ -59,7 +60,7 @@ int main(int argc, char **argv)
 
     for (int i = 0; i < characterCount; i++)
     {
-        ReportCharacter(static_cast<CharacterId>(i), runs);
+        ReportCharacter(static_cast<CharacterId>(i), runs, argc > 2);
     }
     return 0;
 }

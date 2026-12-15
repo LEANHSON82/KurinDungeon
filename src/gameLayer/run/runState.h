@@ -14,6 +14,7 @@ const int maxCombatGold = 20;
 const int minEliteGold = 25;
 const int maxEliteGold = 35;
 const int relicPrice = 150;
+const int removePrice = 75;
 const int shopCardCount = 4;
 const int noRelicGold = 50;
 const int arenaBonusGold = 40;
@@ -28,12 +29,14 @@ struct ShopStock
     bool hasRelic = false;
     RelicId relic = RelicId::OakShield;
     bool relicSold = false;
+    bool cardRemoved = false;
 };
 
 struct RunState
 {
     PlayerState player;
     int gold = startingGold;
+    bool hard = false;
     std::vector<RelicId> relics;
 
     DungeonMap map;
@@ -46,6 +49,7 @@ struct RunState
     RelicId rewardRelic = RelicId::OakShield;
     ShopStock shop;
     EventId event = EventId::OldShrine;
+    std::vector<EventId> seenEvents;
 
     std::uint32_t seed = 0;
     std::mt19937 rng;

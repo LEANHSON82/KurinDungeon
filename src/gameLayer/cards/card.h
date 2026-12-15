@@ -72,6 +72,9 @@ enum class CardId
     LeechStrike,
     DarkPact,
     Adrenaline,
+    HolyRadiance,
+    BattleRhythm,
+    BurningPages,
     Count,
 };
 

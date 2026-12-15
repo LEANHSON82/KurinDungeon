@@ -9,7 +9,7 @@
     ],
     "lateGroups": [
       ["Slime", "Slime"],
-      ["Guardian"],
+      ["Guardian", "Bat"],
       ["Skeleton", "Bat"],
       ["Werewolf"],
       ["Bat", "Bat", "Bat"]

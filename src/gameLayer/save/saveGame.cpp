@@ -76,6 +76,14 @@ bool WriteRun(const RunState &run, const std::string &path)
     file << "\n";
 
     file << "rng " << run.rng << "\n";
+    file << "hard " << (run.hard ? 1 : 0) << "\n";
+
+    file << "events " << run.seenEvents.size();
+    for (EventId event : run.seenEvents)
+    {
+        file << " " << static_cast<int>(event);
+    }
+    file << "\n";
     return static_cast<bool>(file);
 }
 
@@ -167,6 +175,17 @@ static bool ReadRunFields(std::ifstream &file, RunState &run)
     if (!file || word != "rng")
     {
         return false;
+    }
+
+    int hard = 0;
+    run.hard = ReadValue(file, "hard", hard) && hard == 1;
+    std::vector<int> events;
+    if (ReadList(file, "events", eventCount, events))
+    {
+        for (int event : events)
+        {
+            run.seenEvents.push_back(static_cast<EventId>(event));
+        }
     }
 
     for (int i = 0; i < static_cast<int>(deck.size()); i++)

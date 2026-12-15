@@ -129,10 +129,9 @@ static void DrawCardBoard(const Assets &assets, const char *title, const std::ve
     }
 }
 
-void DrawDeckScreen(const std::vector<DeckCard> &deck, int page, const Assets &assets)
+void DrawDeckScreen(const std::vector<DeckCard> &deck, const char *title, int page, const Assets &assets)
 {
-    const char *title = TextFormat(Tr("Your deck: %d cards"), static_cast<int>(deck.size()));
-    DrawCardBoard(assets, title, CountCards(deck), page, "Close", false);
+    DrawCardBoard(assets, TextFormat(Tr(title), static_cast<int>(deck.size())), CountCards(deck), page, "Close", false);
 }
 
 ScreenAction UpdateCardPickScreen(const std::vector<DeckCard> &deck, CardPickMode mode, int &page, int &chosenIndex)

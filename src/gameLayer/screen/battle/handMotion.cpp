@@ -30,7 +30,7 @@ static Vector2 GetCardGoal(const BattleScreenState &state, int index, int hovere
     return {rect.x, rect.y - lift};
 }
 
-static void MatchHandSize(BattleScreenState &state, const Battle &battle)
+static void MatchHandSize(BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     std::size_t count = battle.GetDeck().GetHand().size();
     if (state.hand.size() > count)
@@ -42,6 +42,10 @@ static void MatchHandSize(BattleScreenState &state, const Battle &battle)
         return;
     }
 
+    if (state.hand.size() < count)
+    {
+        PlayGameSound(assets.audio, SoundId::CardDraw);
+    }
     float delay = 0.0f;
     while (state.hand.size() < count)
     {
@@ -62,9 +66,9 @@ static void MoveFlyingCards(BattleScreenState &state, float deltaTime)
     }
 }
 
-void UpdateHand(BattleScreenState &state, const Battle &battle, float deltaTime)
+void UpdateHand(BattleScreenState &state, const Battle &battle, const Assets &assets, float deltaTime)
 {
-    MatchHandSize(state, battle);
+    MatchHandSize(state, battle, assets);
     MoveFlyingCards(state, deltaTime);
     state.refuseTime = std::max(0.0f, state.refuseTime - deltaTime);
     state.tiredTime = std::max(0.0f, state.tiredTime - deltaTime);
@@ -77,6 +81,10 @@ void UpdateHand(BattleScreenState &state, const Battle &battle, float deltaTime)
         if (card.delay > 0.0f)
         {
             card.delay -= deltaTime;
+            if (card.delay <= 0.0f)
+            {
+                PlayGameSound(assets.audio, SoundId::CardDraw);
+            }
             continue;
         }
         Vector2 goal = GetCardGoal(state, i, hovered);

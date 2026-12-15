@@ -3,11 +3,50 @@
 #include <string>
 #include "testing.h"
 #include "run/runRules.h"
+#include "save/progress.h"
 #include "save/saveGame.h"
 #include "settings/settings.h"
 
 const char *testRunPath = "kurin_test_run.txt";
 const char *testSettingsPath = "kurin_test_settings.txt";
+const char *testProgressPath = "kurin_test_progress.txt";
+
+TEST(HardRunStaysHardAndOldSavesAreNormal)
+{
+    RunState run;
+    StartNewRun(run, CharacterId::Knight, 5, true);
+    CHECK(WriteRun(run, testRunPath));
+    RunState loaded;
+    CHECK(ReadRun(loaded, testRunPath));
+    CHECK(loaded.hard);
+    CHECK_EQUAL(GetRestHeal(loaded), hardRestHeal);
+
+    std::ifstream file(testRunPath);
+    std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    file.close();
+    std::ofstream old(testRunPath);
+    old << text.substr(0, text.find("hard "));
+    old.close();
+    CHECK(ReadRun(loaded, testRunPath));
+    CHECK(!loaded.hard);
+    std::remove(testRunPath);
+}
+
+TEST(FirstWinUnlocksHard)
+{
+    Progress progress;
+    CHECK(!IsHardUnlocked(progress));
+    AddWin(progress, CharacterId::Wizard, false);
+    CHECK(IsHardUnlocked(progress));
+    AddWin(progress, CharacterId::Wizard, true);
+    CHECK(WriteProgress(progress, testProgressPath));
+    Progress loaded;
+    CHECK(ReadProgress(loaded, testProgressPath));
+    CHECK_EQUAL(loaded.wins[static_cast<int>(CharacterId::Wizard)], 1);
+    CHECK_EQUAL(loaded.hardWins[static_cast<int>(CharacterId::Wizard)], 1);
+    CHECK_EQUAL(loaded.wins[0], 0);
+    std::remove(testProgressPath);
+}
 
 TEST(SavedRunLoadsBackTheSame)
 {
@@ -21,6 +60,8 @@ TEST(SavedRunLoadsBackTheSame)
     run.gold = 123;
     run.player.masterDeck.push_back({CardId::Bulwark, true});
     run.relics.push_back(RelicId::WolfFang);
+    run.relics.push_back(RelicId::BurningInk);
+    run.seenEvents = {static_cast<EventId>(2), static_cast<EventId>(0)};
     run.rng();
 
     CHECK(WriteRun(run, testRunPath));
@@ -39,6 +80,7 @@ TEST(SavedRunLoadsBackTheSame)
     CHECK(loaded.map.GetRoom(firstRoom).cleared);
     CHECK_EQUAL(loaded.map.GetRoomCount(), run.map.GetRoomCount());
     CHECK(loaded.rng == run.rng);
+    CHECK(loaded.seenEvents == run.seenEvents);
     std::remove(testRunPath);
 }
 

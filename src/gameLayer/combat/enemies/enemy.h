@@ -5,6 +5,7 @@
 struct Enemy
 {
     EnemyId id = EnemyId::Slime;
+    int maxHp = 0;
     int hp = 0;
     int block = 0;
     Statuses status;

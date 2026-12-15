@@ -20,11 +20,11 @@ const Card &GetCard(CardId id)
 
 static int GetStatusUpgrade(StatusType status)
 {
-    if (status == StatusType::Poison || status == StatusType::Burn)
+    if (status == StatusType::Poison || status == StatusType::Burn || status == StatusType::Radiance || status == StatusType::Cinders)
     {
         return statusUpgradeBig;
     }
-    if (status == StatusType::Fortress)
+    if (status == StatusType::Fortress || status == StatusType::Rhythm)
     {
         return 0;
     }

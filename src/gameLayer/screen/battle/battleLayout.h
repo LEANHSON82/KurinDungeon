@@ -3,6 +3,8 @@
 #include "combat/battle.h"
 #include "screen/stage.h"
 
+const int pileCount = 3;
+
 Vector2 GetActorFeet(int actor, int enemyCount);
 Rectangle GetActorRect(int actor, int enemyCount);
 Rectangle GetActorInfoRect(int actor, int enemyCount);
@@ -10,6 +12,7 @@ Rectangle GetActorInfoRect(int actor, int enemyCount);
 Rectangle GetHeroWindow();
 Rectangle GetHandArea();
 Rectangle GetPileArea();
+Rectangle GetPileRect(int index);
 Rectangle GetCardRect(int index, int handCount);
 
 Rectangle GetEndTurnButton();

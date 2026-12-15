@@ -1,5 +1,7 @@
 #include "text.h"
 #include <cmath>
+#include <sstream>
+#include <string>
 #include "language/language.h"
 #include "style.h"
 
@@ -54,6 +56,28 @@ void DrawTextLeftFit(const Font &font, const char *text, Vector2 topLeft, float 
 {
     float fitSize = FitSize(font, text, size, maxWidth);
     DrawTextLeft(font, text, {topLeft.x, topLeft.y + (size - fitSize) / 2.0f}, fitSize, color);
+}
+
+void DrawTextLines(const Font &font, const char *text, Vector2 firstLine, float size, float maxWidth, float lineHeight, Color color)
+{
+    std::istringstream words(Tr(text));
+    std::string word;
+    std::string line;
+    while (words >> word)
+    {
+        std::string longer = line.empty() ? word : line + " " + word;
+        if (!line.empty() && MeasureTextEx(font, longer.c_str(), size, 0.0f).x > maxWidth)
+        {
+            DrawCentered(font, line.c_str(), firstLine, size, color);
+            firstLine.y += lineHeight;
+            line = word;
+        }
+        else
+        {
+            line = longer;
+        }
+    }
+    DrawCentered(font, line.c_str(), firstLine, size, color);
 }
 
 void DrawHeading(const Font &titleFont, const char *text, Vector2 center, float size, Color color)

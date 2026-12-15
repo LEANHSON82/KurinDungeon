@@ -46,7 +46,7 @@ TEST(EveryRelicAndEventHasData)
     {
         const Relic &relic = GetRelic(static_cast<RelicId>(i));
         CHECK(!relic.name.empty());
-        CHECK(relic.effect.value > 0);
+        CHECK(relic.trigger == RelicTrigger::Passive || relic.effect.value > 0);
         CHECK(!DescribeRelic(relic).empty());
     }
     for (int i = 0; i < eventCount; i++)
@@ -140,7 +140,7 @@ TEST(HeroRelicsOnlyDropForTheirOwnHero)
             }
             owned.push_back(relic);
         }
-        CHECK_EQUAL(heroRelics, 2);
+        CHECK_EQUAL(heroRelics, 4);
     }
 }
 

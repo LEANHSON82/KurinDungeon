@@ -11,6 +11,6 @@ struct EventScreenState
     bool gotCard = false;
 };
 
-ScreenAction UpdateEventScreen(const EventScreenState &state, EventId id, int &chosenIndex);
+ScreenAction UpdateEventScreen(const EventScreenState &state, const RunState &run, int &chosenIndex);
 
 void DrawEventScreen(const EventScreenState &state, const RunState &run, const Assets &assets);

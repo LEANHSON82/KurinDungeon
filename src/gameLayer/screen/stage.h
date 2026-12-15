@@ -10,7 +10,7 @@ const float faceWindowHeight = 424.0f;
 
 void DrawStageScene(const Scene &scene);
 void DrawStageBar(Texture2D plants);
-void DrawProp(Texture2D prop);
+void DrawProp(Texture2D prop, float drop = 0.0f);
 void DrawStageText(const Assets &assets, const char *text);
 
 Rectangle GetHeroFaceWindow();

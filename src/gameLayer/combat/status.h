@@ -9,6 +9,9 @@ enum class StatusType
     Burn,
     Thorns,
     Fortress,
+    Radiance,
+    Rhythm,
+    Cinders,
     Count,
 };
 
@@ -23,6 +26,9 @@ struct Statuses
     int burn = 0;
     int thorns = 0;
     int fortress = 0;
+    int radiance = 0;
+    int rhythm = 0;
+    int cinders = 0;
 };
 
 struct StatusDefinition

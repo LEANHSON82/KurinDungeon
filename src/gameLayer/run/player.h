@@ -4,6 +4,7 @@
 #include "characters/character.h"
 
 const int restHeal = 20;
+const int hardRestHeal = 15;
 const int rewardChoiceCount = 3;
 
 struct PlayerState

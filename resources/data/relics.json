@@ -159,5 +159,157 @@
     "trigger": "AttackPlayed",
     "target": "AllEnemies",
     "effect": { "type": "ApplyStatus", "status": "Burn", "value": 1 }
+  },
+  {
+    "id": "BrawlerGloves",
+    "name": "Brawler Gloves",
+    "art": "relic_brawler_gloves.png",
+    "trigger": "AttackPlayed",
+    "every": 3,
+    "target": "Self",
+    "effect": { "type": "ApplyStatus", "status": "Strength", "value": 1 }
+  },
+  {
+    "id": "OldTome",
+    "name": "Old Tome",
+    "art": "relic_old_tome.png",
+    "trigger": "SkillPlayed",
+    "every": 3,
+    "target": "AllEnemies",
+    "effect": { "type": "Damage", "value": 5 }
+  },
+  {
+    "id": "PocketForge",
+    "name": "Pocket Forge",
+    "art": "relic_pocket_forge.png",
+    "trigger": "PowerPlayed",
+    "target": "Self",
+    "effect": { "type": "GainEnergy", "value": 1 }
+  },
+  {
+    "id": "AshUrn",
+    "name": "Ash Urn",
+    "art": "relic_ash_urn.png",
+    "trigger": "CardExhausted",
+    "target": "Self",
+    "effect": { "type": "Block", "value": 3 }
+  },
+  {
+    "id": "BloodFang",
+    "name": "Blood Fang",
+    "art": "relic_blood_fang.png",
+    "trigger": "EnemyKilled",
+    "target": "Self",
+    "effect": { "type": "Heal", "value": 2 }
+  },
+  {
+    "id": "LootBag",
+    "name": "Loot Bag",
+    "art": "relic_loot_bag.png",
+    "trigger": "EnemyKilled",
+    "target": "Self",
+    "effect": { "type": "DrawCards", "value": 2 }
+  },
+  {
+    "id": "WarriorScar",
+    "name": "Warrior's Scar",
+    "art": "relic_warrior_scar.png",
+    "trigger": "FirstHpLoss",
+    "target": "Self",
+    "effect": { "type": "DrawCards", "value": 2 }
+  },
+  {
+    "id": "ThornCrown",
+    "name": "Thorn Crown",
+    "art": "relic_thorn_crown.png",
+    "trigger": "HpLostOnTurn",
+    "target": "Self",
+    "effect": { "type": "ApplyStatus", "status": "Strength", "value": 1 }
+  },
+  {
+    "id": "Hourglass",
+    "name": "Hourglass",
+    "art": "relic_hourglass.png",
+    "trigger": "ThirdTurn",
+    "target": "Self",
+    "effect": { "type": "GainEnergy", "value": 2 }
+  },
+  {
+    "id": "NightCloak",
+    "name": "Night Cloak",
+    "art": "relic_night_cloak.png",
+    "trigger": "TurnEndNoBlock",
+    "target": "Self",
+    "effect": { "type": "Block", "value": 5 }
+  },
+  {
+    "id": "MagicBattery",
+    "name": "Magic Battery",
+    "art": "relic_magic_battery.png",
+    "trigger": "Passive",
+    "target": "Self",
+    "text": "Keep 1 unused Energy for the next turn"
+  },
+  {
+    "id": "OldCompass",
+    "name": "Old Compass",
+    "art": "relic_old_compass.png",
+    "trigger": "DeckShuffled",
+    "target": "Self",
+    "effect": { "type": "GainEnergy", "value": 1 }
+  },
+  {
+    "id": "Anchor",
+    "name": "Anchor",
+    "art": "relic_anchor.png",
+    "owner": "Knight",
+    "trigger": "Passive",
+    "target": "Self",
+    "text": "Keep up to 8 Block at the start of your turn"
+  },
+  {
+    "id": "HolyHammer",
+    "name": "Holy Hammer",
+    "art": "relic_holy_hammer.png",
+    "owner": "Knight",
+    "trigger": "BigBlock",
+    "target": "SingleEnemy",
+    "effect": { "type": "Damage", "value": 6 }
+  },
+  {
+    "id": "VenomJar",
+    "name": "Venom Jar",
+    "art": "relic_venom_jar.png",
+    "owner": "Archer",
+    "trigger": "Passive",
+    "target": "Self",
+    "text": "When a poisoned enemy dies, its Poison moves to another enemy"
+  },
+  {
+    "id": "LightQuiver",
+    "name": "Light Quiver",
+    "art": "relic_light_quiver.png",
+    "owner": "Archer",
+    "trigger": "Passive",
+    "target": "Self",
+    "text": "Your first Attack each turn is played twice"
+  },
+  {
+    "id": "OilLamp",
+    "name": "Oil Lamp",
+    "art": "relic_oil_lamp.png",
+    "owner": "Wizard",
+    "trigger": "Passive",
+    "target": "Self",
+    "text": "Burn on enemies drops by a third instead of half"
+  },
+  {
+    "id": "BurningInk",
+    "name": "Burning Ink",
+    "art": "relic_burning_ink.png",
+    "owner": "Wizard",
+    "trigger": "FirstSkill",
+    "target": "AllEnemies",
+    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 2 }
   }
 ]

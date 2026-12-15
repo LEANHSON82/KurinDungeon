@@ -90,7 +90,7 @@ float UpdateHover(const Assets &assets, Rectangle rect)
     bool hovered = IsHovered(rect);
     if (hovered && !spot.hovered)
     {
-        PlayGameSound(assets.hover);
+        PlayGameSound(assets.audio, SoundId::Hover);
     }
     spot.hovered = hovered;
     spot.amount = MoveToward(spot.amount, hovered ? 1.0f : 0.0f, hoverSpeed * GetFrameTime());

@@ -258,5 +258,17 @@
     "effects": [
       { "type": "Damage", "value": 5 }
     ]
+  },
+  {
+    "id": "HolyRadiance",
+    "name": "Holy Radiance",
+    "art": "holy_radiance.png",
+    "kind": "Power",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Radiance", "value": 4 }
+    ]
   }
 ]

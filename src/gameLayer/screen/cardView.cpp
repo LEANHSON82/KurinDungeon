@@ -74,7 +74,8 @@ void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, co
     const Card &card = GetCard(id);
     float textWidth = MeasureTextEx(assets.font, effects.c_str(), smallText, 0.0f).x;
     float width = std::max(tooltipMinWidth, textWidth + tooltipPadding);
-    Rectangle box{bottomCenter.x - width / 2.0f, bottomCenter.y - cardTooltipHeight, width, cardTooltipHeight};
+    float left = std::max(0.0f, std::min(bottomCenter.x - width / 2.0f, screenWidth - width));
+    Rectangle box{left, bottomCenter.y - cardTooltipHeight, width, cardTooltipHeight};
     DrawTooltipPanel(assets, box);
 
     float x = box.x + box.width / 2.0f;
