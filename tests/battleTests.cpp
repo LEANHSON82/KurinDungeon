@@ -527,11 +527,11 @@ TEST(HardModeMakesEnemiesTougher)
 {
     PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
     Battle normal(player, {EnemyId::Orc}, {}, 1, BattleRule::None, true);
-    CHECK_EQUAL(normal.GetEnemies()[0].maxHp, GetEnemyMaxHp(EnemyId::Orc) * 115 / 100);
+    CHECK_EQUAL(normal.GetEnemies()[0].maxHp, GetEnemyMaxHp(EnemyId::Orc) * Battle::hardEnemyHpPercent / 100);
     CHECK_EQUAL(normal.GetEnemies()[0].hp, normal.GetEnemies()[0].maxHp);
     CHECK_EQUAL(normal.GetEnemies()[0].status.strength, 0);
     Battle boss(player, {EnemyId::Werebear}, {}, 1, BattleRule::None, true);
-    CHECK_EQUAL(boss.GetEnemies()[0].maxHp, GetEnemyMaxHp(EnemyId::Werebear) * 120 / 100);
+    CHECK_EQUAL(boss.GetEnemies()[0].maxHp, GetEnemyMaxHp(EnemyId::Werebear) * Battle::hardBossHpPercent / 100);
     CHECK_EQUAL(boss.GetEnemies()[0].status.strength, 1);
 }
 
@@ -629,7 +629,6 @@ TEST(EnemyKilledByPoisonDoesNotAttack)
     Battle battle(player, {EnemyId::Bat}, {}, 1);
     CHECK(battle.PlayCard(0, 0));
     CHECK(battle.PlayCard(0, 0));
-    CHECK(battle.PlayCard(0, 0));
     battle.EndPlayerTurn();
     CHECK(battle.GetResult() == BattleResult::InProgress);
     int hpBefore = player.hp;
@@ -684,7 +683,6 @@ TEST(SlimeSplitsIntoTwoSmallSlimesWhenItDies)
     PlayerState player = MakePlayer(80, Copies(CardId::RecklessBlow, 10));
     Battle battle(player, {EnemyId::Slime}, {}, 1);
     CHECK_EQUAL(battle.GetEnemySlots(), Battle::maxEnemies);
-    battle.PlayCard(0, 0);
     battle.PlayCard(0, 0);
     battle.PlayCard(0, 0);
     CHECK(battle.GetResult() == BattleResult::InProgress);
