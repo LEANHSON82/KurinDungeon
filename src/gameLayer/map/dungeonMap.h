@@ -5,7 +5,6 @@
 #include "combat/battleRule.h"
 #include "combat/enemies/enemyDefinition.h"
 
-const int mapFloors = 7;
 const int mapColumns = 4;
 const int mapPaths = 3;
 const int towerCount = 3;
@@ -35,12 +34,11 @@ struct Room
     BattleRule rule = BattleRule::None;
     bool cleared = false;
 
-    bool IsOnGrid() const { return floor >= 0 && floor < mapFloors; }
+    bool IsOnGrid() const { return type != RoomType::Start && type != RoomType::Boss; }
 };
 
-bool CanHaveRoom(RoomType type, int floor);
+bool CanHaveRoom(RoomType type, int floor, int floorCount);
 bool IsFightRoom(RoomType type);
-EnemyId GetTowerBoss(int tower);
 bool IsBoss(EnemyId id);
 
 class DungeonMap
@@ -55,6 +53,8 @@ public:
     bool HasEdge(int fromRoom, int toRoom) const;
     bool Validate() const;
     int GetStartRoom() const { return 0; }
+    int GetFloorCount() const { return floorCount; }
+    EnemyId GetBoss() const;
     int GetRoomCount() const { return static_cast<int>(rooms.size()); }
     const Room &GetRoom(int roomId) const { return rooms[roomId]; }
 
@@ -65,7 +65,7 @@ private:
     void AddEdge(int fromRoom, int toRoom);
     int PickNextColumn(const std::vector<std::vector<int>> &grid, std::mt19937 &rng, int fromFloor, int column) const;
     void AddPath(std::vector<std::vector<int>> &grid, std::mt19937 &rng, int firstColumn);
-    void AddBoss(const std::vector<std::vector<int>> &grid, int tower);
+    void AddBoss(const std::vector<std::vector<int>> &grid, std::mt19937 &rng, int tower);
     bool HasRestParent(int roomId) const;
     RoomType RollRoomType(std::mt19937 &rng, int roomId, int tower) const;
     void AssignRooms(std::mt19937 &rng, int tower);
@@ -77,5 +77,6 @@ private:
     bool CanReach(int fromRoom, int toRoom) const;
     bool RoomRulesHold() const;
 
+    int floorCount = 0;
     std::vector<Room> rooms;
 };

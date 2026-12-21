@@ -28,11 +28,12 @@ DungeonMap DungeonMap::Generate(std::uint32_t seed, int tower)
 DungeonMap DungeonMap::GenerateOnce(std::uint32_t seed, int tower)
 {
     DungeonMap map;
+    map.floorCount = GetTowerEnemies(tower).floors;
     std::mt19937 rng(seed);
 
     int start = map.AddRoom(RoomType::Start, -1, 0);
     map.rooms[start].cleared = true;
-    std::vector<std::vector<int>> grid(mapFloors, std::vector<int>(mapColumns, -1));
+    std::vector<std::vector<int>> grid(map.floorCount, std::vector<int>(mapColumns, -1));
 
     std::uniform_int_distribution<int> pickColumn(0, mapColumns - 1);
     int firstColumn = -1;
@@ -50,7 +51,7 @@ DungeonMap DungeonMap::GenerateOnce(std::uint32_t seed, int tower)
         map.AddPath(grid, rng, column);
     }
 
-    map.AddBoss(grid, tower);
+    map.AddBoss(grid, rng, tower);
     map.AssignRooms(rng, tower);
     return map;
 }
@@ -133,7 +134,7 @@ void DungeonMap::AddPath(std::vector<std::vector<int>> &grid, std::mt19937 &rng,
 {
     int column = firstColumn;
     int previous = GetStartRoom();
-    for (int floor = 0; floor < mapFloors; floor++)
+    for (int floor = 0; floor < floorCount; floor++)
     {
         if (floor > 0)
         {
@@ -148,17 +149,19 @@ void DungeonMap::AddPath(std::vector<std::vector<int>> &grid, std::mt19937 &rng,
     }
 }
 
-void DungeonMap::AddBoss(const std::vector<std::vector<int>> &grid, int tower)
+void DungeonMap::AddBoss(const std::vector<std::vector<int>> &grid, std::mt19937 &rng, int tower)
 {
-    int boss = AddRoom(RoomType::Boss, mapFloors, 0);
+    int boss = AddRoom(RoomType::Boss, floorCount, 0);
     for (int column = 0; column < mapColumns; column++)
     {
-        if (grid[mapFloors - 1][column] != -1)
+        if (grid[floorCount - 1][column] != -1)
         {
-            AddEdge(grid[mapFloors - 1][column], boss);
+            AddEdge(grid[floorCount - 1][column], boss);
         }
     }
-    rooms[boss].enemies = {GetTowerBoss(tower)};
+    const std::vector<EnemyId> &bosses = GetTowerEnemies(tower).bosses;
+    std::uniform_int_distribution<int> pickBoss(0, static_cast<int>(bosses.size()) - 1);
+    rooms[boss].enemies = {bosses[pickBoss(rng)]};
 }
 
 bool DungeonMap::HasRestParent(int roomId) const
@@ -177,7 +180,8 @@ bool IsBoss(EnemyId id)
 {
     for (int tower = 0; tower < towerCount; tower++)
     {
-        if (GetTowerBoss(tower) == id)
+        const std::vector<EnemyId> &bosses = GetTowerEnemies(tower).bosses;
+        if (std::find(bosses.begin(), bosses.end(), id) != bosses.end())
         {
             return true;
         }
@@ -185,9 +189,9 @@ bool IsBoss(EnemyId id)
     return false;
 }
 
-EnemyId GetTowerBoss(int tower)
+EnemyId DungeonMap::GetBoss() const
 {
-    return GetTowerEnemies(tower).boss;
+    return rooms[FindBoss()].enemies[0];
 }
 
 static EnemyGroup PickGroup(std::mt19937 &rng, const std::vector<EnemyGroup> &groups)
@@ -199,7 +203,7 @@ static EnemyGroup PickGroup(std::mt19937 &rng, const std::vector<EnemyGroup> &gr
 static EnemyGroup PickEnemyGroup(std::mt19937 &rng, int floor, int tower)
 {
     const TowerEnemies &enemies = GetTowerEnemies(tower);
-    bool early = floor < mapFloors / 2;
+    bool early = floor < enemies.floors / 2;
     return PickGroup(rng, early ? enemies.earlyGroups : enemies.lateGroups);
 }
 
@@ -208,31 +212,31 @@ static EnemyGroup PickEliteGroup(std::mt19937 &rng, int tower)
     return PickGroup(rng, GetTowerEnemies(tower).eliteGroups);
 }
 
-bool CanHaveRoom(RoomType type, int floor)
+bool CanHaveRoom(RoomType type, int floor, int floorCount)
 {
     switch (type)
     {
     case RoomType::Combat:
-        return floor < mapFloors - 1;
+        return floor < floorCount - 1;
     case RoomType::Event:
-        return floor >= 1 && floor < mapFloors - 1;
+        return floor >= 1 && floor < floorCount - 1;
     case RoomType::Shop:
     case RoomType::Treasure:
-        return floor >= 2 && floor < mapFloors - 1;
+        return floor >= 2 && floor < floorCount - 1;
     case RoomType::Elite:
-        return floor >= eliteFirstFloor && floor < mapFloors - 1;
+        return floor >= eliteFirstFloor && floor < floorCount - 1;
     case RoomType::Rest:
-        return floor == mapFloors - 1 || (floor >= 2 && floor < mapFloors - 2);
+        return floor == floorCount - 1 || (floor >= 2 && floor < floorCount - 2);
     case RoomType::Forge:
-        return floor >= 2 && floor < mapFloors - 1;
+        return floor >= 2 && floor < floorCount - 1;
     case RoomType::Shrine:
-        return floor >= 1 && floor < mapFloors - 1;
+        return floor >= 1 && floor < floorCount - 1;
     case RoomType::Arena:
-        return floor >= eliteFirstFloor && floor < mapFloors - 1;
+        return floor >= eliteFirstFloor && floor < floorCount - 1;
     case RoomType::Start:
         return floor == -1;
     case RoomType::Boss:
-        return floor == mapFloors;
+        return floor == floorCount;
     }
     return false;
 }
@@ -245,7 +249,7 @@ bool IsFightRoom(RoomType type)
 RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, int tower) const
 {
     const Room &room = rooms[roomId];
-    if (room.floor == mapFloors - 1)
+    if (room.floor == floorCount - 1)
     {
         return RoomType::Rest;
     }
@@ -268,7 +272,7 @@ RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, int tower) cons
     for (int i = 0; i < roomKindCount; i++)
     {
         bool restAfterRest = types[i] == RoomType::Rest && HasRestParent(roomId);
-        if (CanHaveRoom(types[i], room.floor) && !restAfterRest)
+        if (CanHaveRoom(types[i], room.floor, floorCount) && !restAfterRest)
         {
             allowed.push_back(types[i]);
             allowedWeights.push_back(weights[i]);
@@ -291,7 +295,7 @@ RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, int tower) cons
 
 void DungeonMap::AssignRooms(std::mt19937 &rng, int tower)
 {
-    for (int floor = 0; floor < mapFloors; floor++)
+    for (int floor = 0; floor < floorCount; floor++)
     {
         for (int id = 0; id < GetRoomCount(); id++)
         {
@@ -418,11 +422,11 @@ bool DungeonMap::RoomRulesHold() const
     for (int id = 0; id < GetRoomCount(); id++)
     {
         const Room &room = rooms[id];
-        if (!CanHaveRoom(room.type, room.floor))
+        if (!CanHaveRoom(room.type, room.floor, floorCount))
         {
             return false;
         }
-        if (room.type == RoomType::Rest && room.floor < mapFloors - 1 && HasRestParent(id))
+        if (room.type == RoomType::Rest && room.floor < floorCount - 1 && HasRestParent(id))
         {
             return false;
         }

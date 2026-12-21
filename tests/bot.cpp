@@ -1,4 +1,5 @@
 #include "bot.h"
+#include "map/towerEnemies.h"
 #include <algorithm>
 #include "cards/cardDatabase.h"
 #include "combat/enemies/enemyAi.h"
@@ -452,6 +453,16 @@ static bool VisitRoom(RunState &run, RunReport &report, bool randomRewards)
     return true;
 }
 
+int GetFloorsBelow(int tower)
+{
+    int floors = 0;
+    for (int i = 0; i < tower; i++)
+    {
+        floors += GetTowerEnemies(i).floors + 1;
+    }
+    return floors;
+}
+
 RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run, const BotOptions &options)
 {
     RunReport report;
@@ -470,7 +481,7 @@ RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run, cons
         }
 
         run.currentRoom = next;
-        report.lastFloor = run.tower * (mapFloors + 1) + run.map.GetRoom(next).floor;
+        report.lastFloor = GetFloorsBelow(run.tower) + run.map.GetRoom(next).floor;
         report.roomsVisited.push_back(run.map.GetRoom(next).type);
         if (!VisitRoom(run, report, options.randomRewards))
         {

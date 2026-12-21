@@ -91,7 +91,7 @@ private:
     void KillSummonedEnemies(int summoner);
     void SplitEnemy(int enemyIndex);
     int PlaceEnemy(int preferredSlot, EnemyId id);
-    void HealEnemy(int enemyIndex, int amount);
+    void HealEnemy(int healer, int enemyIndex, int amount);
     void HurtAttacker(int attacker, int target);
     void GainBlock(int source, int target, int amount);
     void LoseHp(int target, int amount);

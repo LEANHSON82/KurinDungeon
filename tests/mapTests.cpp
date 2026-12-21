@@ -1,5 +1,7 @@
+#include <algorithm>
 #include "testing.h"
 #include "map/dungeonMap.h"
+#include "map/towerEnemies.h"
 
 TEST(ManySeedsGiveValidMaps)
 {
@@ -34,7 +36,7 @@ TEST(MapStartsClearedAndEndsWithBoss)
         {
             bosses++;
             CHECK(room.next.empty());
-            CHECK_EQUAL(room.floor, mapFloors);
+            CHECK_EQUAL(room.floor, map.GetFloorCount());
         }
     }
     CHECK_EQUAL(bosses, 1);
@@ -52,7 +54,7 @@ TEST(FirstFloorIsCombatAndLastFloorIsRest)
             {
                 CHECK(room.type == RoomType::Combat);
             }
-            if (room.floor == mapFloors - 1)
+            if (room.floor == map.GetFloorCount() - 1)
             {
                 CHECK(room.type == RoomType::Rest);
             }
@@ -100,11 +102,43 @@ TEST(EachTowerHasItsOwnBoss)
             if (room.type == RoomType::Boss)
             {
                 CHECK(room.enemies.size() == 1u);
-                CHECK(room.enemies[0] == GetTowerBoss(tower));
+                const std::vector<EnemyId> &bosses = GetTowerEnemies(tower).bosses;
+                CHECK(std::find(bosses.begin(), bosses.end(), room.enemies[0]) != bosses.end());
+                CHECK(room.enemies[0] == map.GetBoss());
             }
         }
     }
-    CHECK(GetTowerBoss(0) != GetTowerBoss(1));
+    CHECK(DungeonMap::Generate(11, 0).GetBoss() != DungeonMap::Generate(11, 1).GetBoss());
+}
+
+TEST(EveryTowerGivesValidMapsAtItsOwnLength)
+{
+    for (int tower = 0; tower < towerCount; tower++)
+    {
+        for (std::uint32_t seed = 1; seed <= 200; seed++)
+        {
+            DungeonMap map = DungeonMap::Generate(seed, tower);
+            CHECK(map.Validate());
+            CHECK_EQUAL(map.GetFloorCount(), GetTowerEnemies(tower).floors);
+        }
+    }
+    CHECK(GetTowerEnemies(1).floors > GetTowerEnemies(0).floors);
+    CHECK(GetTowerEnemies(2).floors > GetTowerEnemies(1).floors);
+}
+
+TEST(LastTowerCanHaveAnyOfItsBosses)
+{
+    const std::vector<EnemyId> &bosses = GetTowerEnemies(towerCount - 1).bosses;
+    for (EnemyId boss : bosses)
+    {
+        CHECK(IsBoss(boss));
+        int seen = 0;
+        for (std::uint32_t seed = 1; seed <= 100; seed++)
+        {
+            seen += DungeonMap::Generate(seed, towerCount - 1).GetBoss() == boss ? 1 : 0;
+        }
+        CHECK(seen > 0);
+    }
 }
 
 TEST(SecondTowerUsesOnlyNewEnemies)
@@ -129,11 +163,11 @@ TEST(NewRoomsAppearAndKeepToTheirFloors)
     int arenas = 0;
     for (std::uint32_t seed = 1; seed <= 200; seed++)
     {
-        DungeonMap map = DungeonMap::Generate(seed, seed % 2);
+        DungeonMap map = DungeonMap::Generate(seed, seed % towerCount);
         for (int id = 0; id < map.GetRoomCount(); id++)
         {
             const Room &room = map.GetRoom(id);
-            CHECK(CanHaveRoom(room.type, room.floor));
+            CHECK(CanHaveRoom(room.type, room.floor, map.GetFloorCount()));
             forges += room.type == RoomType::Forge ? 1 : 0;
             shrines += room.type == RoomType::Shrine ? 1 : 0;
             arenas += room.type == RoomType::Arena ? 1 : 0;
@@ -148,7 +182,7 @@ TEST(OnlyArenaRoomsHaveASpecialRule)
 {
     for (std::uint32_t seed = 1; seed <= 200; seed++)
     {
-        DungeonMap map = DungeonMap::Generate(seed, seed % 2);
+        DungeonMap map = DungeonMap::Generate(seed, seed % towerCount);
         for (int id = 0; id < map.GetRoomCount(); id++)
         {
             const Room &room = map.GetRoom(id);

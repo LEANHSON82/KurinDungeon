@@ -274,6 +274,24 @@ TEST(PriestHealsOnlyWhenAnAllyIsHurtAndNeverTwiceInARow)
     CHECK(group[0].intent.type != IntentType::HealAll);
 }
 
+TEST(BloodFiendSplitsIntoBloodOrbs)
+{
+    PlayerState player = MakePlayer(200, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::BloodFiend}, {}, 1);
+    while (battle.GetEnemies()[0].id == EnemyId::BloodFiend)
+    {
+        player.hp = 200;
+        if (!battle.PlayCard(0, 0))
+        {
+            battle.EndPlayerTurn();
+        }
+    }
+    CHECK_EQUAL(static_cast<int>(battle.GetEnemies().size()), 2);
+    CHECK(battle.GetEnemies()[0].id == EnemyId::BloodOrb);
+    CHECK(battle.GetEnemies()[1].id == EnemyId::BloodOrb);
+    CHECK(battle.GetResult() == BattleResult::InProgress);
+}
+
 TEST(TemplarKeepsItsShownMoveWhenItsAllyDies)
 {
     PlayerState player = MakePlayer(200, Copies(CardId::Meteor, 10));

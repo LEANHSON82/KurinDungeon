@@ -89,10 +89,12 @@ TEST(WrongEnemyTextIsRejected)
     CHECK(Contains(GetLoadError("[" + slime + ", " + slime + "]", LoadEnemyFile), "already taken"));
     CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 0, \"moves\": []}]", LoadEnemyFile), "maxHp must be more than 0"));
     CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 5, \"moves\": []}]", LoadEnemyFile), "move list is empty"));
+    CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"folder\": \"slime\", \"maxHp\": 5, \"moves\": [{\"type\": \"Attack\", \"value\": 1, \"attack\": 2}]}]", LoadEnemyFile), "attack 2 is not in the attacks list"));
 }
 
 TEST(WrongTowerTextIsRejected)
 {
     CHECK(Contains(GetLoadError("[]", LoadTowerFile), "expected 3 towers"));
-    CHECK(Contains(GetLoadError("[{\"tower\": 1, \"boss\": \"Dragon\"}]", LoadTowerFile), "unknown boss \"Dragon\""));
+    CHECK(Contains(GetLoadError("[{\"tower\": 1, \"floors\": 7, \"bosses\": [\"Dragon\"]}]", LoadTowerFile), "unknown boss \"Dragon\""));
+    CHECK(Contains(GetLoadError("[{\"tower\": 1, \"floors\": 2, \"bosses\": [\"Warden\"]}]", LoadTowerFile), "floors must be at least"));
 }

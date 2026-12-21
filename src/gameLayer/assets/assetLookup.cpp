@@ -23,7 +23,7 @@ const CharacterSprites &GetEnemySprites(const Assets &assets, EnemyId id)
     return assets.enemies[static_cast<int>(id)];
 }
 
-const SpriteSheet &GetAnimation(const CharacterSprites &sprites, AnimationType type)
+const SpriteSheet &GetAnimation(const CharacterSprites &sprites, AnimationType type, int attack)
 {
     const SpriteSheet *sheet = &sprites.idle;
     switch (type)
@@ -31,7 +31,7 @@ const SpriteSheet &GetAnimation(const CharacterSprites &sprites, AnimationType t
     case AnimationType::Idle:
         break;
     case AnimationType::Attack:
-        sheet = &sprites.attack;
+        sheet = attack < static_cast<int>(sprites.attacks.size()) ? &sprites.attacks[attack] : &sprites.attacks[0];
         break;
     case AnimationType::Block:
         sheet = &sprites.block;
@@ -41,6 +41,9 @@ const SpriteSheet &GetAnimation(const CharacterSprites &sprites, AnimationType t
         break;
     case AnimationType::Death:
         sheet = &sprites.death;
+        break;
+    case AnimationType::Appear:
+        sheet = &sprites.appear;
         break;
     }
     return sheet->frameCount > 0 ? *sheet : sprites.idle;

@@ -96,7 +96,7 @@
     "cost": 2,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 14 }
+      { "type": "Damage", "value": 15 }
     ]
   },
   {
@@ -134,7 +134,7 @@
     "cost": 1,
     "target": "AllEnemies",
     "effects": [
-      { "type": "ApplyStatus", "status": "Poison", "value": 3 }
+      { "type": "ApplyStatus", "status": "Poison", "value": 4 }
     ]
   },
   {
@@ -273,7 +273,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "ApplyStatus", "status": "Poison", "value": 1 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 2 },
       { "type": "TriggerPoison" }
     ]
   },

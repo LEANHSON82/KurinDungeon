@@ -15,7 +15,9 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float floorGap = 190.0f;
+const int shortTowerFloors = 7;
+const float shortTowerGap = 190.0f;
+const float longTowerGap = 176.0f;
 const float gateGap = 70.0f;
 const float columnGap = 155.0f;
 const float mapLeft = 130.0f;
@@ -33,6 +35,7 @@ const float iconRise = 48.0f;
 const float iconLift = 12.0f;
 const float gateIconDrop = 24.0f;
 const float gateIconScale = 6.0f;
+const float mapRightMargin = 20.0f;
 
 const Vector2 heartCenter{56.0f, 60.0f};
 const float heartScale = 5.0f;
@@ -62,15 +65,25 @@ static float GetMiddleColumn(const DungeonMap &map)
     return (lowest + highest) / 2.0f;
 }
 
-static std::vector<Vector2> GetRoomPositions(const DungeonMap &map)
+static float GetMapShift(const DungeonMap &map, int currentRoom, float floorGap)
+{
+    float gateX = mapLeft + (map.GetFloorCount() + 1) * floorGap + gateGap;
+    float hidden = std::max(0.0f, gateX + gateArea.x / 2.0f + mapRightMargin - screenWidth);
+    float walked = static_cast<float>(map.GetRoom(currentRoom).floor + 1) / map.GetFloorCount();
+    return hidden * std::min(1.0f, walked);
+}
+
+static std::vector<Vector2> GetRoomPositions(const DungeonMap &map, int currentRoom)
 {
     int count = map.GetRoomCount();
     std::vector<Vector2> positions(count);
     float middleColumn = GetMiddleColumn(map);
+    float floorGap = map.GetFloorCount() > shortTowerFloors ? longTowerGap : shortTowerGap;
+    float shift = GetMapShift(map, currentRoom, floorGap);
     for (int id = 0; id < count; id++)
     {
         const Room &room = map.GetRoom(id);
-        float x = mapLeft + (room.floor + 1) * floorGap;
+        float x = mapLeft + (room.floor + 1) * floorGap - shift;
         float y = mapCenterY;
         if (room.IsOnGrid())
         {
@@ -111,7 +124,7 @@ ScreenAction UpdateMapScreen(const DungeonMap &map, int currentRoom, int &chosen
         return ScreenAction::None;
     }
 
-    int room = GetRoomAtMouse(map, GetRoomPositions(map));
+    int room = GetRoomAtMouse(map, GetRoomPositions(map, currentRoom));
     if (!map.CanVisit(currentRoom, room))
     {
         return ScreenAction::None;
@@ -361,7 +374,7 @@ void DrawMapScreen(const RunState &run, const Assets &assets)
 {
     const DungeonMap &map = run.map;
     int currentRoom = run.currentRoom;
-    std::vector<Vector2> positions = GetRoomPositions(map);
+    std::vector<Vector2> positions = GetRoomPositions(map, currentRoom);
     int pointed = GetRoomAtMouse(map, positions);
     float wave = std::sin(static_cast<float>(GetTime()) * 5.0f);
 

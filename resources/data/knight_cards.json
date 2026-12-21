@@ -281,7 +281,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 6 },
       { "type": "DamageFromThorns" }
     ]
   },
@@ -308,7 +308,7 @@
     "cost": 2,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 11 },
+      { "type": "Block", "value": 9 },
       { "type": "ApplyStatus", "status": "Thorns", "value": 2 }
     ]
   }

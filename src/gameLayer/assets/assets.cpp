@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "assets.h"
 #include "cards/cardDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
@@ -6,6 +7,7 @@
 const float horizonDrop = 360.0f;
 const float shoreDrop = 42.0f;
 const float heroScale = 5.0f;
+const float usualHeight = 120.0f;
 
 const char *ResourcePath(const char *file)
 {
@@ -55,11 +57,14 @@ static SpriteSheet LoadSheet(Assets &assets, const char *character, const char *
     return sheet;
 }
 
-static CharacterSprites LoadCharacter(Assets &assets, const char *character, const char *idle = "idle", const char *attack = "attack01")
+static CharacterSprites LoadCharacter(Assets &assets, const char *character, const std::string &idle = "idle", const std::vector<std::string> &attacks = {"attack01"})
 {
     CharacterSprites sprites;
-    sprites.idle = LoadSheet(assets, character, idle);
-    sprites.attack = LoadSheet(assets, character, attack);
+    sprites.idle = LoadSheet(assets, character, idle.c_str());
+    for (const std::string &attack : attacks)
+    {
+        sprites.attacks.push_back(LoadSheet(assets, character, attack.c_str()));
+    }
     sprites.hurt = LoadSheet(assets, character, "hurt");
     sprites.death = LoadSheet(assets, character, "death");
     return sprites;
@@ -72,12 +77,27 @@ static CharacterSprites LoadBlockingCharacter(Assets &assets, const char *charac
     return sprites;
 }
 
+static float MeasureHeadLift(const EnemyDefinition &enemy, float scale)
+{
+    Image image = LoadImage(ResourcePath(TextFormat("images/characters/%s/%s.png", enemy.folder.c_str(), enemy.idle.c_str())));
+    float frameSize = static_cast<float>(image.height);
+    ImageCrop(&image, {0.0f, 0.0f, frameSize, frameSize});
+    float headY = GetImageAlphaBorder(image, 0.0f).y;
+    UnloadImage(image);
+    return std::max(0.0f, (frameSize * feetPart - headY) * scale - usualHeight);
+}
+
 static CharacterSprites LoadEnemy(Assets &assets, const EnemyDefinition &enemy)
 {
-    CharacterSprites sprites = LoadCharacter(assets, enemy.folder.c_str(), enemy.idle.c_str(), enemy.attack.c_str());
+    CharacterSprites sprites = LoadCharacter(assets, enemy.folder.c_str(), enemy.idle, enemy.attacks);
+    sprites.headLift = MeasureHeadLift(enemy, sprites.idle.scale);
     if (enemy.canBlock)
     {
         sprites.block = LoadSheet(assets, enemy.folder.c_str(), "block");
+    }
+    if (!enemy.appear.empty())
+    {
+        sprites.appear = LoadSheet(assets, enemy.folder.c_str(), enemy.appear.c_str());
     }
     return sprites;
 }
@@ -85,7 +105,10 @@ static CharacterSprites LoadEnemy(Assets &assets, const EnemyDefinition &enemy)
 static CharacterSprites MakeHeroSize(CharacterSprites sprites)
 {
     sprites.idle.scale = heroScale;
-    sprites.attack.scale = heroScale;
+    for (SpriteSheet &attack : sprites.attacks)
+    {
+        attack.scale = heroScale;
+    }
     sprites.block.scale = heroScale;
     sprites.hurt.scale = heroScale;
     sprites.death.scale = heroScale;

@@ -99,7 +99,7 @@ void Battle::PerformIntent(int enemyIndex)
         }
         break;
     case IntentType::Drain:
-        HealEnemy(enemyIndex, DealDamage(enemyIndex, playerActor, intent.value));
+        HealEnemy(enemyIndex, enemyIndex, DealDamage(enemyIndex, playerActor, intent.value));
         break;
     case IntentType::Defend:
         GainBlock(enemyIndex, enemyIndex, intent.value);
@@ -116,7 +116,7 @@ void Battle::PerformIntent(int enemyIndex)
     case IntentType::HealAll:
         for (int i = 0; i < static_cast<int>(enemies.size()); i++)
         {
-            HealEnemy(i, intent.value);
+            HealEnemy(enemyIndex, i, intent.value);
         }
         break;
     case IntentType::Buff:
@@ -140,7 +140,7 @@ void Battle::PerformIntent(int enemyIndex)
     }
 }
 
-void Battle::HealEnemy(int enemyIndex, int amount)
+void Battle::HealEnemy(int healer, int enemyIndex, int amount)
 {
     Enemy &enemy = enemies[enemyIndex];
     int hpBefore = enemy.hp;
@@ -150,7 +150,7 @@ void Battle::HealEnemy(int enemyIndex, int amount)
     }
 
     enemy.hp = std::min(enemy.hp + amount, enemy.maxHp);
-    AddEvent(BattleEventType::Heal, enemyIndex, enemyIndex, enemy.hp - hpBefore);
+    AddEvent(BattleEventType::Heal, healer, enemyIndex, enemy.hp - hpBefore);
 }
 
 void Battle::SummonEnemy(int summoner)

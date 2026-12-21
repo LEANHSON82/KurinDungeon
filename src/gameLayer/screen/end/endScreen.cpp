@@ -45,7 +45,7 @@ void DrawEndScreen(const RunState &run, bool won, const Assets &assets)
     float centerX = screenWidth / 2.0f;
     int deckSize = static_cast<int>(run.player.masterDeck.size());
     int relicsOwned = static_cast<int>(run.relics.size());
-    std::string message = won ? TextFormat(Tr("The %s has fallen."), Tr(GetEnemyDefinition(GetTowerBoss(towerCount - 1)).name.c_str())) : Tr("Your run ends here.");
+    std::string message = won ? TextFormat(Tr("The %s has fallen."), Tr(GetEnemyDefinition(run.map.GetBoss()).name.c_str())) : Tr("Your run ends here.");
 
     DrawSceneBackdrop(assets, won ? assets.duskField : assets.cave, 150);
     DrawIcon(won ? assets.bigMoon : assets.lockedMoon, moonCenter, uiScale, WHITE);

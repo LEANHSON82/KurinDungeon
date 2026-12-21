@@ -14,9 +14,8 @@ const float textRiseSpeed = 170.0f;
 const float textHeight = 110.0f;
 const float textSpacing = 74.0f;
 const float hitPoint = 0.6f;
-const float longestWindup = 0.65f;
+const float longestWindup = 0.8f;
 const float shakeDuration = 0.35f;
-const float liftPerPixel = 2.2f;
 
 static ActorView &GetActor(BattleScreenState &state, int actor)
 {
@@ -26,11 +25,6 @@ static ActorView &GetActor(BattleScreenState &state, int actor)
 const CharacterSprites &GetActorSprites(const Battle &battle, const Assets &assets, int actor)
 {
     return actor == playerActor ? GetHeroSprites(assets, battle.GetPlayer().character) : GetEnemySprites(assets, battle.GetEnemies()[actor].id);
-}
-
-float GetHeadLift(const CharacterSprites &sprites)
-{
-    return (sprites.idle.texture.height - spriteFrameSize) * liftPerPixel;
 }
 
 static void StartAnimation(ActorView &actor, AnimationType type)
@@ -43,6 +37,13 @@ static void StartAnimation(ActorView &actor, AnimationType type)
     actor.time = 0.0f;
 }
 
+static void StartAttack(BattleScreenState &state, int actor)
+{
+    ActorView &view = GetActor(state, actor);
+    view.attack = view.intent.attack - 1;
+    StartAnimation(view, AnimationType::Attack);
+}
+
 static void AdvanceActor(ActorView &actor, const CharacterSprites &sprites, float deltaTime)
 {
     actor.time += deltaTime;
@@ -50,7 +51,7 @@ static void AdvanceActor(ActorView &actor, const CharacterSprites &sprites, floa
     {
         return;
     }
-    if (actor.time >= GetAnimation(sprites, actor.animation).frameCount * frameTime)
+    if (actor.time >= GetAnimation(sprites, actor.animation, actor.attack).frameCount * frameTime)
     {
         StartAnimation(actor, AnimationType::Idle);
     }
@@ -106,6 +107,8 @@ static AttackSounds GetAttackSounds(const Battle &battle, int actor)
     case EnemyId::Hellbat:
     case EnemyId::Hellhound:
     case EnemyId::BloodFiend:
+    case EnemyId::BloodOrb:
+    case EnemyId::WhipDemoness:
         return clawSounds;
     case EnemyId::Slime:
     case EnemyId::SmallSlime:
@@ -113,12 +116,14 @@ static AttackSounds GetAttackSounds(const Battle &battle, int actor)
         return slimeSounds;
     case EnemyId::SkeletonArcher:
     case EnemyId::DemonArcher:
+    case EnemyId::ElfRanger:
         return bowSounds;
     case EnemyId::EvilEye:
     case EnemyId::Ghostfire:
     case EnemyId::FlameGolem:
     case EnemyId::Warlock:
     case EnemyId::Priest:
+    case EnemyId::OldMage:
         return fireSounds;
     default:
         return swordSounds;
@@ -141,7 +146,7 @@ static SoundId GetStatusSound(StatusType type)
 static void AddText(BattleScreenState &state, const Battle &battle, const Assets &assets, int actor, const char *text, Color color)
 {
     Vector2 feet = GetActorFeet(actor, battle.GetEnemySlots());
-    Vector2 position{feet.x, feet.y - textHeight - GetHeadLift(GetActorSprites(battle, assets, actor))};
+    Vector2 position{feet.x, feet.y - textHeight - GetActorSprites(battle, assets, actor).headLift};
     float gap = textSpacing;
     for (const FloatingText &other : state.texts)
     {
@@ -228,6 +233,7 @@ void PrepareBattleView(BattleScreenState &state, const Battle &battle)
         state.enemies[i].hp = battle.GetEnemies()[i].maxHp;
         ResetHealthBar(state.enemies[i].bar, state.enemies[i].hp);
         state.enemies[i].intent = battle.GetEnemies()[i].intent;
+        StartAnimation(state.enemies[i], AnimationType::Appear);
     }
     ShowResources(state, battle);
 }
@@ -262,6 +268,10 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         PlayGameSound(assets.audio, SoundId::BodyHit);
         break;
     case BattleEventType::Heal:
+        if (event.source != playerActor && event.source != state.lastAttacker && GetActor(state, event.source).animation != AnimationType::Attack)
+        {
+            StartAttack(state, event.source);
+        }
         AddText(state, battle, assets, event.target, TextFormat("+%d HP", event.value), tealColor);
         PlayGameSound(assets.audio, SoundId::Heal);
         if (event.target == playerActor && event.value > 0)
@@ -274,7 +284,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         const StatusDefinition &status = GetStatusDefinition(event.status);
         if (event.source != state.lastAttacker)
         {
-            StartAnimation(GetActor(state, event.source), AnimationType::Attack);
+            StartAttack(state, event.source);
         }
         AddStatus(GetActor(state, event.target).status, event.status, event.value);
         AddText(state, battle, assets, event.target, TextFormat("+%d %s", event.value, Tr(status.name)), status.harmful ? debuffColor : goldColor);
@@ -287,8 +297,9 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
     }
     case BattleEventType::Summon:
         ShowNewEnemy(state, event.target);
-        StartAnimation(GetActor(state, event.source), AnimationType::Attack);
+        StartAttack(state, event.source);
         AddText(state, battle, assets, event.target, Tr("Summoned"), goldColor);
+        StartAnimation(GetActor(state, event.target), AnimationType::Appear);
         PlayGameSound(assets.audio, SoundId::Summon);
         break;
     case BattleEventType::Split:
@@ -319,9 +330,9 @@ static bool NeedsWindup(const BattleScreenState &state, const BattleEvent &event
     return !sameSwing;
 }
 
-static float GetWindupTime(const CharacterSprites &sprites)
+static float GetWindupTime(const CharacterSprites &sprites, int attack)
 {
-    float length = sprites.attack.frameCount * frameTime;
+    float length = GetAnimation(sprites, AnimationType::Attack, attack).frameCount * frameTime;
     return std::min(longestWindup, length * hitPoint);
 }
 
@@ -341,10 +352,10 @@ static void PlayNextEvent(BattleScreenState &state, const Battle &battle, const 
     BattleEvent event = state.pending.front();
     if (NeedsWindup(state, event))
     {
-        StartAnimation(GetActor(state, event.source), AnimationType::Attack);
+        StartAttack(state, event.source);
         PlayGameSound(assets.audio, GetAttackSounds(battle, event.source).swing);
         state.attackStarted = true;
-        state.eventTimer = GetWindupTime(GetActorSprites(battle, assets, event.source));
+        state.eventTimer = GetWindupTime(GetActorSprites(battle, assets, event.source), GetActor(state, event.source).attack);
         return;
     }
 

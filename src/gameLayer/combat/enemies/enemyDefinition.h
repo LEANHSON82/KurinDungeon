@@ -41,6 +41,13 @@ enum class EnemyId
     Soldier,
     Priest,
     Templar,
+    ElfRanger,
+    OldMage,
+    BloodOrb,
+    TridentDemon,
+    WhipDemoness,
+    HammerDemon,
+    HellKnight,
     Count,
 };
 
@@ -67,6 +74,7 @@ struct Intent
     int value = 0;
     int hits = 1;
     StatusType status = StatusType::Weak;
+    int attack = 1;
 };
 
 struct EnemyDefinition
@@ -75,7 +83,8 @@ struct EnemyDefinition
     std::string name;
     std::string folder;
     std::string idle;
-    std::string attack;
+    std::vector<std::string> attacks;
+    std::string appear;
     bool canBlock = false;
     int maxHp = 0;
     std::vector<Intent> moves;

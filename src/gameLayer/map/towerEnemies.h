@@ -8,7 +8,8 @@ using EnemyGroup = std::vector<EnemyId>;
 struct TowerEnemies
 {
     int number = 0;
-    EnemyId boss = EnemyId::Warden;
+    int floors = 0;
+    std::vector<EnemyId> bosses;
     std::vector<EnemyGroup> earlyGroups;
     std::vector<EnemyGroup> lateGroups;
     std::vector<EnemyGroup> eliteGroups;

@@ -183,6 +183,13 @@ const std::map<std::string, EnemyId> enemyIdNames{
     {"Soldier", EnemyId::Soldier},
     {"Priest", EnemyId::Priest},
     {"Templar", EnemyId::Templar},
+    {"ElfRanger", EnemyId::ElfRanger},
+    {"OldMage", EnemyId::OldMage},
+    {"BloodOrb", EnemyId::BloodOrb},
+    {"TridentDemon", EnemyId::TridentDemon},
+    {"WhipDemoness", EnemyId::WhipDemoness},
+    {"HammerDemon", EnemyId::HammerDemon},
+    {"HellKnight", EnemyId::HellKnight},
 };
 
 const std::map<std::string, IntentType> intentTypeNames{

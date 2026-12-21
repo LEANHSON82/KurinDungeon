@@ -13,7 +13,7 @@
 
 const int mainFontSize = 20;
 const int titleFontSize = 20;
-const int spriteFrameSize = 100;
+const float feetPart = 0.57f;
 
 enum class AnimationType
 {
@@ -22,6 +22,7 @@ enum class AnimationType
     Block,
     Hurt,
     Death,
+    Appear,
 };
 
 struct SpriteSheet
@@ -51,10 +52,12 @@ struct BoxImage
 struct CharacterSprites
 {
     SpriteSheet idle;
-    SpriteSheet attack;
+    std::vector<SpriteSheet> attacks;
     SpriteSheet block;
     SpriteSheet hurt;
     SpriteSheet death;
+    SpriteSheet appear;
+    float headLift = 0.0f;
 };
 
 struct Assets
@@ -182,7 +185,7 @@ void UnloadAssets(Assets &assets);
 
 const CharacterSprites &GetHeroSprites(const Assets &assets, CharacterId id);
 const CharacterSprites &GetEnemySprites(const Assets &assets, EnemyId id);
-const SpriteSheet &GetAnimation(const CharacterSprites &sprites, AnimationType type);
+const SpriteSheet &GetAnimation(const CharacterSprites &sprites, AnimationType type, int attack = 0);
 Texture2D GetStatusIcon(const Assets &assets, StatusType type);
 Texture2D GetRoomIcon(const Assets &assets, RoomType type);
 const Scene &GetEventScene(const Assets &assets, EventId id);

@@ -1,7 +1,8 @@
 [
   {
     "tower": 1,
-    "boss": "Warden",
+    "floors": 7,
+    "bosses": ["Warden"],
     "earlyGroups": [
       ["Slime"],
       ["Bat", "Bat"],
@@ -24,12 +25,14 @@
   },
   {
     "tower": 2,
-    "boss": "Werebear",
+    "floors": 8,
+    "bosses": ["Werebear"],
     "earlyGroups": [
       ["Orc"],
       ["SkeletonArcher", "SkeletonArcher"],
       ["Deserter"],
-      ["ArmoredSkeleton"]
+      ["ArmoredSkeleton"],
+      ["Soldier", "OldMage"]
     ],
     "lateGroups": [
       ["Orc", "SkeletonArcher"],
@@ -38,7 +41,9 @@
       ["Deserter", "Orc"],
       ["SkeletonArcher", "SkeletonArcher", "SkeletonArcher"],
       ["Templar", "SkeletonArcher"],
-      ["Templar", "Priest"]
+      ["Templar", "Priest"],
+      ["ElfRanger", "OldMage"],
+      ["Templar", "ElfRanger"]
     ],
     "eliteGroups": [
       ["OrcRider"],
@@ -48,12 +53,15 @@
   },
   {
     "tower": 3,
-    "boss": "DemonLord",
+    "floors": 9,
+    "bosses": ["DemonLord", "HellKnight"],
     "earlyGroups": [
       ["Hellbat", "Hellbat"],
       ["LavaSlime"],
       ["Imp"],
-      ["EvilEye", "Hellbat"]
+      ["EvilEye", "Hellbat"],
+      ["BloodOrb", "BloodOrb"],
+      ["TridentDemon"]
     ],
     "lateGroups": [
       ["Hellhound", "Hellbat"],
@@ -62,13 +70,17 @@
       ["Ghostfire", "DarkSpearman"],
       ["HellGuard", "DemonArcher"],
       ["LavaSlime", "Ghostfire"],
-      ["EvilEye", "Imp"]
+      ["EvilEye", "Imp"],
+      ["WhipDemoness", "TridentDemon"],
+      ["WhipDemoness", "Hellbat"],
+      ["BloodOrb", "BloodOrb", "BloodOrb"]
     ],
     "eliteGroups": [
       ["Minotaur"],
       ["FlameGolem"],
       ["Demoness"],
-      ["Warlock"]
+      ["Warlock"],
+      ["HammerDemon"]
     ]
   }
 ]

@@ -11,6 +11,7 @@ const int noActor = -2;
 struct ActorView
 {
     AnimationType animation = AnimationType::Idle;
+    int attack = 0;
     float time = 0.0f;
     bool dead = false;
     int hp = 0;

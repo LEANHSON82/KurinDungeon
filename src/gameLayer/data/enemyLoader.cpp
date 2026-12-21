@@ -2,9 +2,9 @@
 #include "enumNames.h"
 #include "jsonReader.h"
 
-const std::set<std::string> enemyFields{"id", "name", "folder", "idle", "attack", "canBlock", "maxHp", "thorns", "anger", "summon",
+const std::set<std::string> enemyFields{"id", "name", "folder", "idle", "attacks", "appear", "canBlock", "maxHp", "thorns", "anger", "summon",
                                         "splitCount", "splitInto", "moves", "rageMoves", "aloneMoves", "helpMove"};
-const std::set<std::string> moveFields{"type", "status", "value", "hits"};
+const std::set<std::string> moveFields{"type", "status", "value", "hits", "attack"};
 
 static Intent ReadMove(const Json &data)
 {
@@ -24,6 +24,10 @@ static Intent ReadMove(const Json &data)
     {
         move.hits = ReadPositiveNumber(data, "hits");
     }
+    if (data.contains("attack"))
+    {
+        move.attack = ReadPositiveNumber(data, "attack");
+    }
     return move;
 }
 
@@ -39,6 +43,21 @@ static std::vector<Intent> ReadMoves(const Json &list)
         throw std::runtime_error("move list is empty");
     }
     return moves;
+}
+
+static void CheckAttacks(const EnemyDefinition &enemy)
+{
+    std::vector<Intent> moves = enemy.moves;
+    moves.insert(moves.end(), enemy.rageMoves.begin(), enemy.rageMoves.end());
+    moves.insert(moves.end(), enemy.aloneMoves.begin(), enemy.aloneMoves.end());
+    moves.push_back(enemy.helpMove);
+    for (const Intent &move : moves)
+    {
+        if (move.attack > static_cast<int>(enemy.attacks.size()))
+        {
+            throw std::runtime_error("attack " + std::to_string(move.attack) + " is not in the attacks list");
+        }
+    }
 }
 
 static EnemyDefinition ReadEnemy(const Json &data)
@@ -82,8 +101,14 @@ static EnemyDefinition ReadEnemy(const Json &data)
     }
     enemy.folder = data.at("folder").get<std::string>();
     enemy.idle = data.value("idle", "idle");
-    enemy.attack = data.value("attack", "attack01");
+    enemy.attacks = {"attack01"};
+    if (data.contains("attacks"))
+    {
+        enemy.attacks = data.at("attacks").get<std::vector<std::string>>();
+    }
+    enemy.appear = data.value("appear", "");
     enemy.canBlock = data.value("canBlock", false);
+    CheckAttacks(enemy);
     return enemy;
 }
 

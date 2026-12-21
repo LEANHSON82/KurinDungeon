@@ -3,7 +3,9 @@
 #include "jsonReader.h"
 #include "map/dungeonMap.h"
 
-const std::set<std::string> towerFields{"tower", "boss", "earlyGroups", "lateGroups", "eliteGroups"};
+const int shortestTower = 5;
+
+const std::set<std::string> towerFields{"tower", "floors", "bosses", "earlyGroups", "lateGroups", "eliteGroups"};
 
 static std::vector<EnemyGroup> ReadGroups(const Json &data, const char *field)
 {
@@ -25,7 +27,12 @@ static TowerEnemies ReadTower(const Json &data)
 
     TowerEnemies tower;
     tower.number = ReadNumber(data, "tower");
-    tower.boss = ReadName(data, "boss", enemyIdNames);
+    tower.floors = ReadNumber(data, "floors");
+    if (tower.floors < shortestTower)
+    {
+        throw std::runtime_error("floors must be at least " + std::to_string(shortestTower));
+    }
+    tower.bosses = ReadNameList(data.at("bosses"), "boss", enemyIdNames);
     tower.earlyGroups = ReadGroups(data, "earlyGroups");
     tower.lateGroups = ReadGroups(data, "lateGroups");
     tower.eliteGroups = ReadGroups(data, "eliteGroups");

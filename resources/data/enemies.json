@@ -3,12 +3,13 @@
     "id": "Slime",
     "name": "Slime",
     "folder": "slime",
+    "attacks": ["attack01", "attack02"],
     "maxHp": 29,
     "splitCount": 2,
     "splitInto": "SmallSlime",
     "moves": [
       { "type": "Attack", "value": 7 },
-      { "type": "Attack", "value": 7 },
+      { "type": "Attack", "value": 7, "attack": 2 },
       { "type": "Debuff", "status": "Weak", "value": 1 },
       { "type": "Buff", "value": 2 }
     ]
@@ -17,14 +18,15 @@
     "id": "Guardian",
     "name": "Guardian",
     "folder": "armored_orc",
+    "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
     "maxHp": 59,
     "moves": [
       { "type": "DefendAll", "value": 8 },
       { "type": "Attack", "value": 12 },
-      { "type": "HealAll", "value": 8 },
+      { "type": "HealAll", "value": 8, "attack": 3 },
       { "type": "Debuff", "status": "Vulnerable", "value": 2 },
-      { "type": "Attack", "value": 12 },
+      { "type": "Attack", "value": 12, "attack": 2 },
       { "type": "Buff", "value": 3 }
     ]
   },
@@ -32,12 +34,13 @@
     "id": "Brute",
     "name": "Brute",
     "folder": "elite_orc",
+    "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 88,
     "anger": 1,
     "moves": [
       { "type": "Attack", "value": 13 },
-      { "type": "Debuff", "status": "Weak", "value": 2 },
-      { "type": "Attack", "value": 13 },
+      { "type": "Debuff", "status": "Weak", "value": 2, "attack": 3 },
+      { "type": "Attack", "value": 13, "attack": 2 },
       { "type": "Defend", "value": 10 }
     ]
   },
@@ -45,12 +48,13 @@
     "id": "Axeman",
     "name": "Axeman",
     "folder": "armored_axeman",
+    "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 77,
     "moves": [
       { "type": "Charge" },
-      { "type": "Attack", "value": 24 },
+      { "type": "Attack", "value": 24, "attack": 3 },
       { "type": "Debuff", "status": "Vulnerable", "value": 2 },
-      { "type": "Attack", "value": 13 },
+      { "type": "Attack", "value": 13, "attack": 2 },
       { "type": "Buff", "value": 3 }
     ]
   },
@@ -58,20 +62,21 @@
     "id": "Warden",
     "name": "Warden",
     "folder": "necromancer_boss",
+    "attacks": ["attack01", "attack02", "summon"],
     "maxHp": 110,
     "summon": "Skeleton",
     "moves": [
-      { "type": "Summon", "value": 1 },
-      { "type": "Debuff", "status": "Weak", "value": 2 },
+      { "type": "Summon", "value": 1, "attack": 3 },
+      { "type": "Debuff", "status": "Weak", "value": 2, "attack": 2 },
       { "type": "Attack", "value": 10 },
       { "type": "Defend", "value": 10 },
-      { "type": "Attack", "value": 12 },
+      { "type": "Attack", "value": 12, "attack": 2 },
       { "type": "Buff", "value": 2 }
     ],
     "rageMoves": [
-      { "type": "Drain", "value": 8 },
-      { "type": "Attack", "value": 12 },
-      { "type": "Summon", "value": 1 },
+      { "type": "Drain", "value": 8, "attack": 1 },
+      { "type": "Attack", "value": 12, "attack": 2 },
+      { "type": "Summon", "value": 1, "attack": 3 },
       { "type": "Drain", "value": 8 },
       { "type": "Buff", "value": 2 }
     ]
@@ -81,10 +86,11 @@
     "name": "Bat",
     "folder": "bat",
     "idle": "flying",
+    "attacks": ["attack01", "attack02"],
     "maxHp": 20,
     "moves": [
       { "type": "Attack", "value": 3, "hits": 2 },
-      { "type": "Drain", "value": 5 },
+      { "type": "Drain", "value": 5, "attack": 2 },
       { "type": "Buff", "value": 1 }
     ]
   },
@@ -92,11 +98,13 @@
     "id": "Skeleton",
     "name": "Skeleton",
     "folder": "skeleton",
+    "attacks": ["attack01", "attack02"],
+    "appear": "summon",
     "canBlock": true,
     "maxHp": 32,
     "moves": [
       { "type": "Defend", "value": 6 },
-      { "type": "Attack", "value": 10 },
+      { "type": "Attack", "value": 10, "attack": 2 },
       { "type": "Attack", "value": 7 },
       { "type": "Buff", "value": 2 }
     ]
@@ -105,15 +113,16 @@
     "id": "Werewolf",
     "name": "Werewolf",
     "folder": "werewolf",
+    "attacks": ["attack01", "attack02"],
     "maxHp": 67,
     "moves": [
       { "type": "Attack", "value": 7, "hits": 2 },
       { "type": "Buff", "value": 2 },
-      { "type": "Attack", "value": 7, "hits": 2 },
+      { "type": "Attack", "value": 7, "hits": 2, "attack": 2 },
       { "type": "Defend", "value": 6 }
     ],
     "rageMoves": [
-      { "type": "Attack", "value": 6, "hits": 3 },
+      { "type": "Attack", "value": 6, "hits": 3, "attack": 2 },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -121,10 +130,11 @@
     "id": "Orc",
     "name": "Orc",
     "folder": "orc",
+    "attacks": ["attack01", "attack02"],
     "maxHp": 47,
     "moves": [
       { "type": "Attack", "value": 11 },
-      { "type": "Attack", "value": 11 },
+      { "type": "Attack", "value": 11, "attack": 2 },
       { "type": "Buff", "value": 3 }
     ]
   },
@@ -132,7 +142,8 @@
     "id": "SkeletonArcher",
     "name": "Skeleton Archer",
     "folder": "skeleton_archer",
-    "attack": "attack",
+    "attacks": ["attack"],
+    "appear": "summon",
     "maxHp": 29,
     "moves": [
       { "type": "Attack", "value": 5, "hits": 2 },
@@ -145,13 +156,15 @@
     "id": "ArmoredSkeleton",
     "name": "Armored Skeleton",
     "folder": "armored_skeleton",
+    "attacks": ["attack01", "attack02"],
+    "appear": "summon",
     "maxHp": 50,
     "moves": [
       { "type": "Defend", "value": 14 },
       { "type": "Attack", "value": 11 },
       { "type": "Debuff", "status": "Weak", "value": 1 },
       { "type": "Defend", "value": 14 },
-      { "type": "Attack", "value": 11 },
+      { "type": "Attack", "value": 11, "attack": 2 },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -159,11 +172,12 @@
     "id": "Deserter",
     "name": "Deserter",
     "folder": "swordsman",
+    "attacks": ["attack01", "attack02", "attack3"],
     "maxHp": 52,
     "moves": [
       { "type": "Attack", "value": 6, "hits": 2 },
-      { "type": "Debuff", "status": "Poison", "value": 3 },
-      { "type": "Attack", "value": 6, "hits": 2 },
+      { "type": "Debuff", "status": "Poison", "value": 3, "attack": 3 },
+      { "type": "Attack", "value": 6, "hits": 2, "attack": 2 },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -171,14 +185,15 @@
     "id": "Mercenary",
     "name": "Mercenary",
     "folder": "knight",
+    "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
     "maxHp": 61,
     "thorns": 2,
     "moves": [
       { "type": "Attack", "value": 12 },
       { "type": "Defend", "value": 9 },
-      { "type": "Attack", "value": 12 },
-      { "type": "Debuff", "status": "Vulnerable", "value": 1 },
+      { "type": "Attack", "value": 12, "attack": 2 },
+      { "type": "Debuff", "status": "Vulnerable", "value": 1, "attack": 3 },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -186,13 +201,14 @@
     "id": "OrcRider",
     "name": "Orc Rider",
     "folder": "orc_rider",
+    "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
     "maxHp": 99,
     "moves": [
       { "type": "Charge" },
-      { "type": "Attack", "value": 24 },
+      { "type": "Attack", "value": 24, "attack": 3 },
       { "type": "Attack", "value": 12 },
-      { "type": "Debuff", "status": "Weak", "value": 2 },
+      { "type": "Debuff", "status": "Weak", "value": 2, "attack": 2 },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -200,23 +216,26 @@
     "id": "GreatswordSkeleton",
     "name": "Greatsword Skeleton",
     "folder": "greatsword_skeleton",
+    "attacks": ["attack01", "attack02", "attack03"],
+    "appear": "summon",
     "maxHp": 90,
     "moves": [
       { "type": "Attack", "value": 9 },
-      { "type": "Buff", "value": 2 },
-      { "type": "Attack", "value": 19 }
+      { "type": "Buff", "value": 2, "attack": 2 },
+      { "type": "Attack", "value": 19, "attack": 3 }
     ]
   },
   {
     "id": "BlackLancer",
     "name": "Black Lancer",
     "folder": "lancer",
+    "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 90,
     "moves": [
       { "type": "Pierce", "value": 7 },
-      { "type": "Attack", "value": 8, "hits": 2 },
+      { "type": "Attack", "value": 8, "hits": 2, "attack": 2 },
       { "type": "Debuff", "status": "Weak", "value": 2 },
-      { "type": "Pierce", "value": 7 },
+      { "type": "Pierce", "value": 7, "attack": 3 },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -224,18 +243,19 @@
     "id": "Werebear",
     "name": "Werebear",
     "folder": "werebear_boss",
+    "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 183,
     "moves": [
       { "type": "Attack", "value": 15 },
       { "type": "Debuff", "status": "Vulnerable", "value": 2 },
-      { "type": "Attack", "value": 15 },
+      { "type": "Attack", "value": 15, "attack": 2 },
       { "type": "Defend", "value": 12 },
       { "type": "Buff", "value": 2 }
     ],
     "rageMoves": [
-      { "type": "Attack", "value": 6, "hits": 2 },
+      { "type": "Attack", "value": 6, "hits": 2, "attack": 2 },
       { "type": "Buff", "value": 1 },
-      { "type": "Attack", "value": 6, "hits": 3 },
+      { "type": "Attack", "value": 6, "hits": 3, "attack": 3 },
       { "type": "Defend", "value": 10 }
     ]
   },
@@ -243,22 +263,24 @@
     "id": "SmallSlime",
     "name": "Small Slime",
     "folder": "slime",
+    "attacks": ["attack01", "attack02"],
     "maxHp": 9,
     "moves": [
       { "type": "Attack", "value": 3 },
       { "type": "Debuff", "status": "Weak", "value": 1 },
-      { "type": "Attack", "value": 4 }
+      { "type": "Attack", "value": 4, "attack": 2 }
     ]
   },
   {
     "id": "Hellbat",
     "name": "Hellbat",
     "folder": "hellbat",
+    "attacks": ["attack01", "attack02"],
     "maxHp": 30,
     "moves": [
       { "type": "Attack", "value": 5, "hits": 2 },
       { "type": "Debuff", "status": "Burn", "value": 2 },
-      { "type": "Drain", "value": 7 },
+      { "type": "Drain", "value": 7, "attack": 2 },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -266,10 +288,11 @@
     "id": "LavaSlime",
     "name": "Lava Slime",
     "folder": "lava_slime",
+    "attacks": ["attack01", "attack02"],
     "maxHp": 55,
     "moves": [
       { "type": "Attack", "value": 10 },
-      { "type": "Debuff", "status": "Burn", "value": 4 },
+      { "type": "Debuff", "status": "Burn", "value": 4, "attack": 2 },
       { "type": "Attack", "value": 10 },
       { "type": "Defend", "value": 8 }
     ]
@@ -278,12 +301,13 @@
     "id": "EvilEye",
     "name": "Evil Eye",
     "folder": "evil_eye",
+    "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 40,
     "moves": [
-      { "type": "Debuff", "status": "Vulnerable", "value": 2 },
-      { "type": "Pierce", "value": 8 },
+      { "type": "Debuff", "status": "Vulnerable", "value": 2, "attack": 2 },
+      { "type": "Pierce", "value": 8, "attack": 3 },
       { "type": "Debuff", "status": "Weak", "value": 2 },
-      { "type": "Pierce", "value": 8 },
+      { "type": "Pierce", "value": 8, "attack": 3 },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -291,22 +315,24 @@
     "id": "Imp",
     "name": "Imp",
     "folder": "imp",
+    "attacks": ["attack01", "attack02"],
     "maxHp": 50,
     "moves": [
       { "type": "Attack", "value": 7, "hits": 2 },
       { "type": "Buff", "value": 2 },
-      { "type": "Attack", "value": 13 }
+      { "type": "Attack", "value": 13, "attack": 2 }
     ]
   },
   {
     "id": "Hellhound",
     "name": "Hellhound",
     "folder": "hellhound",
+    "attacks": ["attack01", "attack02"],
     "maxHp": 62,
     "moves": [
       { "type": "Attack", "value": 6, "hits": 3 },
       { "type": "Buff", "value": 2 },
-      { "type": "Attack", "value": 6, "hits": 3 },
+      { "type": "Attack", "value": 6, "hits": 3, "attack": 2 },
       { "type": "Debuff", "status": "Burn", "value": 3 }
     ]
   },
@@ -314,10 +340,11 @@
     "id": "DemonArcher",
     "name": "Demon Archer",
     "folder": "demon_archer",
+    "attacks": ["attack01", "attack02"],
     "maxHp": 45,
     "moves": [
       { "type": "Attack", "value": 7, "hits": 2 },
-      { "type": "Debuff", "status": "Burn", "value": 5 },
+      { "type": "Debuff", "status": "Burn", "value": 5, "attack": 2 },
       { "type": "Attack", "value": 7, "hits": 2 },
       { "type": "Buff", "value": 2 }
     ]
@@ -326,49 +353,55 @@
     "id": "BloodFiend",
     "name": "Blood Fiend",
     "folder": "blood_fiend",
+    "attacks": ["attack01", "attack02"],
     "maxHp": 70,
+    "splitCount": 2,
+    "splitInto": "BloodOrb",
     "moves": [
-      { "type": "Drain", "value": 11 },
+      { "type": "Drain", "value": 11, "attack": 2 },
       { "type": "Attack", "value": 14 },
       { "type": "Buff", "value": 2 },
-      { "type": "Drain", "value": 11 }
+      { "type": "Drain", "value": 11, "attack": 2 }
     ]
   },
   {
     "id": "Ghostfire",
     "name": "Ghostfire",
     "folder": "ghostfire",
+    "attacks": ["attack01", "attack02"],
     "maxHp": 26,
     "moves": [
       { "type": "Debuff", "status": "Burn", "value": 3 },
       { "type": "Charge" },
-      { "type": "Explode", "value": 22 }
+      { "type": "Explode", "value": 22, "attack": 2 }
     ]
   },
   {
     "id": "DarkSpearman",
     "name": "Dark Spearman",
     "folder": "dark_spearman",
+    "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 68,
     "moves": [
       { "type": "Pierce", "value": 9 },
-      { "type": "Attack", "value": 15 },
+      { "type": "Attack", "value": 15, "attack": 2 },
       { "type": "Defend", "value": 10 },
-      { "type": "Buff", "value": 2 }
+      { "type": "Buff", "value": 2, "attack": 3 }
     ]
   },
   {
     "id": "HellGuard",
     "name": "Hell Guard",
     "folder": "hell_guard",
+    "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
     "maxHp": 75,
     "thorns": 2,
     "moves": [
       { "type": "DefendAll", "value": 10 },
       { "type": "Attack", "value": 13 },
-      { "type": "Debuff", "status": "Weak", "value": 2 },
-      { "type": "Attack", "value": 13 },
+      { "type": "Debuff", "status": "Weak", "value": 2, "attack": 3 },
+      { "type": "Attack", "value": 13, "attack": 2 },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -376,12 +409,13 @@
     "id": "Minotaur",
     "name": "Minotaur",
     "folder": "minotaur",
+    "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 135,
     "anger": 1,
     "moves": [
       { "type": "Charge" },
-      { "type": "Attack", "value": 28 },
-      { "type": "Attack", "value": 15 },
+      { "type": "Attack", "value": 28, "attack": 3 },
+      { "type": "Attack", "value": 15, "attack": 2 },
       { "type": "Debuff", "status": "Vulnerable", "value": 2 },
       { "type": "Buff", "value": 3 }
     ]
@@ -390,12 +424,13 @@
     "id": "FlameGolem",
     "name": "Flame Golem",
     "folder": "flame_golem",
+    "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 150,
     "moves": [
       { "type": "Defend", "value": 15 },
       { "type": "Attack", "value": 16 },
-      { "type": "Debuff", "status": "Burn", "value": 6 },
-      { "type": "Attack", "value": 16 },
+      { "type": "Debuff", "status": "Burn", "value": 6, "attack": 3 },
+      { "type": "Attack", "value": 16, "attack": 2 },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -403,12 +438,13 @@
     "id": "Demoness",
     "name": "Demoness",
     "folder": "demoness",
+    "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 125,
     "moves": [
       { "type": "Drain", "value": 12 },
-      { "type": "Attack", "value": 8, "hits": 2 },
+      { "type": "Attack", "value": 8, "hits": 2, "attack": 2 },
       { "type": "Debuff", "status": "Weak", "value": 2 },
-      { "type": "Pierce", "value": 10 },
+      { "type": "Pierce", "value": 10, "attack": 3 },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -416,14 +452,15 @@
     "id": "Warlock",
     "name": "Warlock",
     "folder": "warlock",
+    "attacks": ["attack01", "attack02"],
     "maxHp": 115,
     "summon": "Hellbat",
     "moves": [
-      { "type": "Summon", "value": 1 },
-      { "type": "Debuff", "status": "Burn", "value": 5 },
+      { "type": "Summon", "value": 1, "attack": 2 },
+      { "type": "Debuff", "status": "Burn", "value": 5, "attack": 2 },
       { "type": "Attack", "value": 14 },
       { "type": "Defend", "value": 12 },
-      { "type": "Summon", "value": 1 },
+      { "type": "Summon", "value": 1, "attack": 2 },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -431,44 +468,46 @@
     "id": "DemonLord",
     "name": "Demon Lord",
     "folder": "demon_lord",
+    "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 220,
     "summon": "Ghostfire",
     "moves": [
       { "type": "Attack", "value": 16 },
       { "type": "Debuff", "status": "Burn", "value": 4 },
-      { "type": "Attack", "value": 8, "hits": 2 },
+      { "type": "Attack", "value": 8, "hits": 2, "attack": 2 },
       { "type": "Defend", "value": 15 },
       { "type": "Buff", "value": 2 },
       { "type": "Charge" },
-      { "type": "Attack", "value": 28 }
+      { "type": "Attack", "value": 28, "attack": 3 }
     ],
     "rageMoves": [
-      { "type": "Summon", "value": 1 },
-      { "type": "Attack", "value": 6, "hits": 3 },
+      { "type": "Summon", "value": 1, "attack": 2 },
+      { "type": "Attack", "value": 6, "hits": 3, "attack": 2 },
       { "type": "Buff", "value": 1 },
-      { "type": "Attack", "value": 18 }
+      { "type": "Attack", "value": 18, "attack": 3 }
     ]
   },
   {
     "id": "Soldier",
     "name": "Soldier",
     "folder": "soldier",
+    "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 26,
     "moves": [
       { "type": "Attack", "value": 4, "hits": 2 },
-      { "type": "Attack", "value": 4, "hits": 2 },
+      { "type": "Attack", "value": 4, "hits": 2, "attack": 2 },
       { "type": "Buff", "value": 1 }
     ],
     "aloneMoves": [
       { "type": "Defend", "value": 6 },
-      { "type": "Attack", "value": 5 }
+      { "type": "Attack", "value": 5, "attack": 3 }
     ]
   },
   {
     "id": "Priest",
     "name": "Priest",
     "folder": "priest",
-    "attack": "attack",
+    "attacks": ["attack", "heal"],
     "maxHp": 34,
     "moves": [
       { "type": "Attack", "value": 6 },
@@ -476,12 +515,13 @@
       { "type": "Attack", "value": 6 },
       { "type": "Buff", "value": 1 }
     ],
-    "helpMove": { "type": "HealAll", "value": 10 }
+    "helpMove": { "type": "HealAll", "value": 10, "attack": 2 }
   },
   {
     "id": "Templar",
     "name": "Templar",
     "folder": "templar",
+    "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
     "maxHp": 48,
     "moves": [
@@ -489,8 +529,112 @@
       { "type": "Attack", "value": 9 }
     ],
     "aloneMoves": [
-      { "type": "Pierce", "value": 9 },
-      { "type": "Attack", "value": 14 }
+      { "type": "Pierce", "value": 9, "attack": 2 },
+      { "type": "Attack", "value": 14, "attack": 3 }
+    ]
+  },
+  {
+    "id": "ElfRanger",
+    "name": "Elven Ranger",
+    "folder": "elf_ranger",
+    "attacks": ["attack01", "attack02"],
+    "maxHp": 36,
+    "moves": [
+      { "type": "Attack", "value": 4, "hits": 3 },
+      { "type": "Debuff", "status": "Vulnerable", "value": 1, "attack": 2 },
+      { "type": "Attack", "value": 4, "hits": 3 },
+      { "type": "Buff", "value": 1 }
+    ],
+    "aloneMoves": [
+      { "type": "Attack", "value": 12, "attack": 2 },
+      { "type": "Attack", "value": 5, "hits": 2 }
+    ]
+  },
+  {
+    "id": "OldMage",
+    "name": "Old Mage",
+    "folder": "old_mage",
+    "attacks": ["attack01", "attack02"],
+    "maxHp": 40,
+    "moves": [
+      { "type": "Debuff", "status": "Burn", "value": 4, "attack": 2 },
+      { "type": "Attack", "value": 9 },
+      { "type": "Debuff", "status": "Weak", "value": 1, "attack": 2 },
+      { "type": "Attack", "value": 9 }
+    ]
+  },
+  {
+    "id": "BloodOrb",
+    "name": "Blood Orb",
+    "folder": "blood_orb",
+    "attacks": ["attack01", "attack02"],
+    "maxHp": 20,
+    "moves": [
+      { "type": "Attack", "value": 6 },
+      { "type": "Drain", "value": 5, "attack": 2 },
+      { "type": "Buff", "value": 1 }
+    ]
+  },
+  {
+    "id": "TridentDemon",
+    "name": "Trident Demon",
+    "folder": "trident_demon",
+    "attacks": ["attack01", "attack02"],
+    "maxHp": 56,
+    "moves": [
+      { "type": "Pierce", "value": 7 },
+      { "type": "Attack", "value": 7, "hits": 2, "attack": 2 },
+      { "type": "Buff", "value": 2 },
+      { "type": "Attack", "value": 7, "hits": 2, "attack": 2 }
+    ]
+  },
+  {
+    "id": "WhipDemoness",
+    "name": "Whip Demoness",
+    "folder": "whip_demoness",
+    "attacks": ["attack01", "attack02"],
+    "maxHp": 50,
+    "moves": [
+      { "type": "Debuff", "status": "Weak", "value": 2, "attack": 2 },
+      { "type": "Attack", "value": 11 },
+      { "type": "Debuff", "status": "Vulnerable", "value": 2, "attack": 2 },
+      { "type": "Attack", "value": 6, "hits": 2 }
+    ]
+  },
+  {
+    "id": "HammerDemon",
+    "name": "Hammer Demon",
+    "folder": "hammer_demon",
+    "attacks": ["attack01", "attack03"],
+    "maxHp": 130,
+    "moves": [
+      { "type": "Charge" },
+      { "type": "Attack", "value": 28, "attack": 2 },
+      { "type": "Debuff", "status": "Burn", "value": 5, "attack": 2 },
+      { "type": "Attack", "value": 15 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "HellKnight",
+    "name": "Hell Knight",
+    "folder": "hell_knight",
+    "attacks": ["attack01", "attack02", "attack03"],
+    "maxHp": 225,
+    "moves": [
+      { "type": "Attack", "value": 16 },
+      { "type": "Pierce", "value": 10, "attack": 2 },
+      { "type": "Defend", "value": 14 },
+      { "type": "Buff", "value": 2 },
+      { "type": "Charge" },
+      { "type": "Attack", "value": 28, "attack": 3 }
+    ],
+    "rageMoves": [
+      { "type": "Attack", "value": 9, "hits": 2, "attack": 2 },
+      { "type": "Debuff", "status": "Burn", "value": 5, "attack": 3 },
+      { "type": "Pierce", "value": 13, "attack": 2 },
+      { "type": "Buff", "value": 1 },
+      { "type": "Attack", "value": 18, "attack": 3 }
     ]
   }
 ]

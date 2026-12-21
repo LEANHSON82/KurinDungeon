@@ -124,7 +124,7 @@ static float GetLunge(const ActorView &actor)
 
 static void DrawActor(const ActorView &actor, const CharacterSprites &sprites, Vector2 feet, bool flip)
 {
-    const SpriteSheet &sheet = GetAnimation(sprites, actor.animation);
+    const SpriteSheet &sheet = GetAnimation(sprites, actor.animation, actor.attack);
     int frame = GetActorFrame(actor, sheet);
     feet.x += flip ? -GetLunge(actor) : GetLunge(actor);
     DrawSprite(sheet, frame, feet, flip, WHITE);
@@ -144,7 +144,7 @@ static void DrawTargetArrow(const BattleScreenState &state, const Battle &battle
         return;
     }
     float bob = std::sin(static_cast<float>(GetTime()) * arrowBobSpeed) * arrowBobHeight;
-    DrawIcon(assets.targetArrow, {feet.x, feet.y - arrowAboveFeet - GetHeadLift(GetActorSprites(battle, assets, actor)) + bob}, arrowScale, WHITE);
+    DrawIcon(assets.targetArrow, {feet.x, feet.y - arrowAboveFeet - GetActorSprites(battle, assets, actor).headLift + bob}, arrowScale, WHITE);
 }
 
 static void DrawActors(const BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -272,7 +272,7 @@ static void DrawEnemyInfo(const BattleScreenState &state, const Battle &battle, 
 
     if (battle.IsEnemyAlive(index))
     {
-        float lift = GetHeadLift(GetActorSprites(battle, assets, index));
+        float lift = GetActorSprites(battle, assets, index).headLift;
         DrawIntent(battle, assets, view.intent, index, {feet.x, feet.y - intentAboveFeet - lift});
     }
 }
@@ -419,7 +419,7 @@ static void DrawHeroSpeech(const BattleScreenState &state, const Battle &battle,
         return;
     }
     Vector2 feet = GetActorFeet(playerActor, battle.GetEnemySlots());
-    float headY = feet.y - heroSpeechAbove - GetHeadLift(GetActorSprites(battle, assets, playerActor));
+    float headY = feet.y - heroSpeechAbove - GetActorSprites(battle, assets, playerActor).headLift;
     DrawSpeech(assets, state.heroLine.c_str(), {feet.x + heroSpeechRight, headY}, false);
 }
 

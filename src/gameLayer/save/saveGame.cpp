@@ -5,7 +5,7 @@
 #include <raylib.h>
 #include "run/runRules.h"
 
-const int saveVersion = 6;
+const int saveVersion = 7;
 
 static std::string GetSaveFolder()
 {

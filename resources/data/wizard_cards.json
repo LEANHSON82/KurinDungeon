@@ -45,7 +45,7 @@
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 10 },
-      { "type": "ApplyStatus", "status": "Burn", "value": 3 }
+      { "type": "ApplyStatus", "status": "Burn", "value": 4 }
     ]
   },
   {
@@ -83,7 +83,7 @@
     "target": "SingleEnemy",
     "effects": [
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 2 },
-      { "type": "ApplyStatus", "status": "Burn", "value": 2 }
+      { "type": "ApplyStatus", "status": "Burn", "value": 3 }
     ]
   },
   {
@@ -95,8 +95,8 @@
     "cost": 2,
     "target": "AllEnemies",
     "effects": [
-      { "type": "Damage", "value": 5 },
-      { "type": "ApplyStatus", "status": "Burn", "value": 3 }
+      { "type": "Damage", "value": 6 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 4 }
     ]
   },
   {
@@ -274,7 +274,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Block", "value": 5 },
+      { "type": "Block", "value": 6 },
       { "type": "ApplyStatus", "status": "Burn", "value": 2 }
     ]
   },
@@ -287,7 +287,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "ApplyStatus", "status": "Burn", "value": 3 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 4 },
       { "type": "SpreadBurn" }
     ]
   },

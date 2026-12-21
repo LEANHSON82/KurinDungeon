@@ -1,6 +1,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <vector>
 #include <raylib.h>
 #include "bot.h"
 #include "cards/cardDatabase.h"
@@ -9,16 +10,16 @@
 #include "map/dungeonMap.h"
 
 const int defaultRuns = 500;
-const int floorCount = (mapFloors + 1) * towerCount;
 
 static void ReportCharacter(CharacterId character, int runs, bool hard)
 {
     BotOptions options;
     options.hard = hard;
     int wins = 0;
-    int deaths[floorCount] = {};
-    int hpTotal[floorCount] = {};
-    int hpSamples[floorCount] = {};
+    int floorCount = GetFloorsBelow(towerCount);
+    std::vector<int> deaths(floorCount);
+    std::vector<int> hpTotal(floorCount);
+    std::vector<int> hpSamples(floorCount);
 
     for (int seed = 1; seed <= runs; seed++)
     {
