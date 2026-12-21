@@ -62,6 +62,33 @@ TEST(FirstFloorIsCombatAndLastFloorIsRest)
     }
 }
 
+TEST(EveryTowerHasAShopButNotTwoInARow)
+{
+    for (int tower = 0; tower < towerCount; tower++)
+    {
+        for (std::uint32_t seed = 1; seed <= 50; seed++)
+        {
+            DungeonMap map = DungeonMap::Generate(seed, tower);
+            int shops = 0;
+            for (int id = 0; id < map.GetRoomCount(); id++)
+            {
+                const Room &room = map.GetRoom(id);
+                if (room.type != RoomType::Shop)
+                {
+                    continue;
+                }
+                shops++;
+                CHECK(room.enemies.empty());
+                for (int next : room.next)
+                {
+                    CHECK(map.GetRoom(next).type != RoomType::Shop);
+                }
+            }
+            CHECK(shops > 0);
+        }
+    }
+}
+
 TEST(OnlyLinkedUnclearedRoomsCanBeVisited)
 {
     DungeonMap map = DungeonMap::Generate(9);

@@ -29,8 +29,8 @@ public:
     static constexpr int bigBlock = 10;
     static constexpr int anchorBlock = 8;
     static constexpr int batteryEnergy = 1;
-    static constexpr int hardEnemyHpPercent = 128;
-    static constexpr int hardBossHpPercent = 141;
+    static constexpr int hardEnemyHpPercent = 118;
+    static constexpr int hardBossHpPercent = 118;
     static constexpr int hardBossStrength = 1;
 
     Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, const std::vector<RelicId> &relicIds, std::uint32_t seed,

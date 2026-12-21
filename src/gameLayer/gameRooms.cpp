@@ -73,6 +73,16 @@ void Game::StartBattle(const Room &room)
     battleView.scene = GetRoomScene(assets, room, run.tower);
 }
 
+void Game::StartEventBattle()
+{
+    battle = std::make_unique<Battle>(run.player, run.eventEnemies, run.relics, static_cast<std::uint32_t>(run.rng()), BattleRule::None, run.hard);
+    battleView = BattleScreenState{};
+    PrepareBattleView(battleView, *battle);
+    battleView.scene = GetEventScene(assets, run.event);
+    PlayGameSound(assets.audio, SoundId::Encounter);
+    ChangeScreen(GameScreen::Battle);
+}
+
 void Game::UpdateBattle(float deltaTime)
 {
     if (!battle)
@@ -168,6 +178,11 @@ void Game::UpdateShop(float deltaTime)
     {
         OpenCardPick(CardPickMode::Remove, GameScreen::Shop);
     }
+    else if (action == ScreenAction::ShopRerolled)
+    {
+        RerollShop(run);
+        PlayGameSound(assets.audio, SoundId::Coin);
+    }
     else if (action == ScreenAction::ShopLeft)
     {
         FinishRoom();
@@ -184,6 +199,22 @@ void Game::UpdateEvent()
     }
     else if (action == ScreenAction::EventLeft)
     {
+        LeaveEvent();
+    }
+}
+
+void Game::LeaveEvent()
+{
+    if (!run.eventEnemies.empty())
+    {
+        StartEventBattle();
+    }
+    else if (!run.rewardChoices.empty())
+    {
+        ChangeScreen(GameScreen::Reward);
+    }
+    else
+    {
         FinishRoom();
     }
 }
@@ -192,7 +223,7 @@ void Game::ChooseEventOption(int choiceIndex)
 {
     std::size_t relicsBefore = run.relics.size();
     std::size_t cardsBefore = run.player.masterDeck.size();
-    ApplyEventChoice(run, choiceIndex);
+    eventView.lucky = ApplyEventChoice(run, choiceIndex);
     eventView.chosen = choiceIndex;
     eventView.gotRelic = run.relics.size() > relicsBefore;
     eventView.gotCard = run.player.masterDeck.size() > cardsBefore;

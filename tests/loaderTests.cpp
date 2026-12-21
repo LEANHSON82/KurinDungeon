@@ -7,6 +7,7 @@
 #include "data/cardLoader.h"
 #include "data/enemyLoader.h"
 #include "data/enumNames.h"
+#include "data/eventLoader.h"
 #include "data/shotLoader.h"
 #include "data/towerLoader.h"
 
@@ -23,6 +24,11 @@ static void LoadEnemyFile(const std::string &path)
 static void LoadTowerFile(const std::string &path)
 {
     ReadTowers(path);
+}
+
+static void LoadEventFile(const std::string &path)
+{
+    ReadEvents(path);
 }
 
 static void LoadShotFile(const std::string &path)
@@ -112,4 +118,25 @@ TEST(WrongTowerTextIsRejected)
     CHECK(Contains(GetLoadError("[]", LoadTowerFile), "expected 3 towers"));
     CHECK(Contains(GetLoadError("[{\"tower\": 1, \"floors\": 7, \"bosses\": [\"Dragon\"]}]", LoadTowerFile), "unknown boss \"Dragon\""));
     CHECK(Contains(GetLoadError("[{\"tower\": 1, \"floors\": 2, \"bosses\": [\"Warden\"]}]", LoadTowerFile), "floors must be at least"));
+}
+
+static std::string MakeEventText(const std::string &choice, const std::string &extra)
+{
+    const std::string talk = "{\"heroLine\": \"a\", \"heroMood\": \"Normal\", \"npcLine\": \"b\", \"npcMood\": \"Normal\"}";
+    return "[{\"id\": \"Ambush\", \"name\": \"Ambush\", \"text\": \"t\", \"npc\": \"Deserter\", \"talk\": " + talk +
+           ", \"choices\": [{\"label\": \"c\", \"talk\": " + talk + ", " + choice + "}]" + extra + "}]";
+}
+
+TEST(WrongEventTextIsRejected)
+{
+    const std::string groups = ", \"enemies\": [[\"Deserter\"], [\"Deserter\"], [\"Deserter\"]]";
+    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [{\"type\": \"Fight\"}]", ""), LoadEventFile), "enemies must be given"));
+    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": []", groups), LoadEventFile), "enemies must be given"));
+    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [{\"type\": \"Fight\"}]", ", \"enemies\": [[\"Deserter\"]]"), LoadEventFile), "one group for each tower"));
+    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [{\"type\": \"Fight\", \"value\": 2}]", groups), LoadEventFile), "value is not used"));
+    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [{\"type\": \"LoseGold\"}]", ""), LoadEventFile), "value"));
+    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": []", ", \"towers\": [4]"), LoadEventFile), "towers must be between"));
+    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [], \"chance\": 100, \"winOutcomes\": [{\"type\": \"GainRelic\"}], \"loseTalk\": {}", ""), LoadEventFile), "chance must be below 100"));
+    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [], \"chance\": 50, \"winOutcomes\": [{\"type\": \"Fight\"}], \"loseTalk\": {\"heroLine\": \"a\", \"heroMood\": \"Normal\", \"npcLine\": \"b\", \"npcMood\": \"Normal\"}", groups), LoadEventFile), "cannot be a fight"));
+    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [], \"chance\": 50", ""), LoadEventFile), "winOutcomes"));
 }

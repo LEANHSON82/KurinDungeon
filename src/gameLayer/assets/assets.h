@@ -134,6 +134,12 @@ struct Assets
     Texture2D scrollProp{};
     Texture2D waterProp{};
     Texture2D swordProp{};
+    Texture2D anvilProp{};
+    Texture2D lilyProp{};
+    Texture2D diceProp{};
+    Texture2D bannerProp{};
+    Texture2D contractProp{};
+    Texture2D candleProp{};
     Texture2D targetArrow{};
     Texture2D cursor{};
 

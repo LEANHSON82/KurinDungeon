@@ -1,11 +1,35 @@
 #include "eventLoader.h"
 #include "enumNames.h"
 #include "jsonReader.h"
+#include "map/dungeonMap.h"
 
-const std::set<std::string> eventFields{"id", "name", "text", "npc", "talk", "choices"};
-const std::set<std::string> choiceFields{"label", "talk", "outcomes"};
+const std::set<std::string> eventFields{"id", "name", "text", "npc", "talk", "choices", "towers", "enemies"};
+const std::set<std::string> choiceFields{"label", "talk", "outcomes", "chance", "winOutcomes", "loseTalk"};
 const std::set<std::string> talkFields{"heroLine", "heroMood", "npcLine", "npcMood"};
 const std::set<std::string> outcomeFields{"type", "value"};
+
+static bool NeedsValue(OutcomeType type)
+{
+    switch (type)
+    {
+    case OutcomeType::GainRelic:
+    case OutcomeType::GainCard:
+    case OutcomeType::GainRareCard:
+    case OutcomeType::ChooseCard:
+    case OutcomeType::Fight:
+        return false;
+    case OutcomeType::LoseHp:
+    case OutcomeType::Heal:
+    case OutcomeType::GainGold:
+    case OutcomeType::GainMaxHp:
+    case OutcomeType::LoseGold:
+    case OutcomeType::LoseMaxHp:
+    case OutcomeType::UpgradeCard:
+    case OutcomeType::RemoveCard:
+        break;
+    }
+    return true;
+}
 
 static Outcome ReadOutcome(const Json &data)
 {
@@ -13,11 +37,37 @@ static Outcome ReadOutcome(const Json &data)
 
     Outcome outcome;
     outcome.type = ReadName(data, "type", outcomeTypeNames);
-    if (outcome.type != OutcomeType::GainRelic && outcome.type != OutcomeType::GainCard)
+    if (NeedsValue(outcome.type))
     {
         outcome.value = ReadPositiveNumber(data, "value");
     }
+    else if (data.contains("value"))
+    {
+        throw std::runtime_error("value is not used by this outcome");
+    }
     return outcome;
+}
+
+static std::vector<Outcome> ReadOutcomes(const Json &list)
+{
+    std::vector<Outcome> outcomes;
+    for (const Json &outcome : list)
+    {
+        outcomes.push_back(ReadOutcome(outcome));
+    }
+    return outcomes;
+}
+
+static bool HasFight(const std::vector<Outcome> &outcomes)
+{
+    for (const Outcome &outcome : outcomes)
+    {
+        if (outcome.type == OutcomeType::Fight)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 static Talk ReadTalk(const Json &data)
@@ -39,9 +89,21 @@ static EventChoice ReadChoice(const Json &data)
     EventChoice choice;
     choice.label = data.at("label").get<std::string>();
     choice.talk = ReadTalk(data.at("talk"));
-    for (const Json &outcome : data.at("outcomes"))
+    choice.outcomes = ReadOutcomes(data.at("outcomes"));
+    bool gamble = data.contains("chance") || data.contains("winOutcomes") || data.contains("loseTalk");
+    if (gamble)
     {
-        choice.outcomes.push_back(ReadOutcome(outcome));
+        choice.chance = ReadPositiveNumber(data, "chance");
+        if (choice.chance >= 100)
+        {
+            throw std::runtime_error("chance must be below 100");
+        }
+        choice.winOutcomes = ReadOutcomes(data.at("winOutcomes"));
+        choice.loseTalk = ReadTalk(data.at("loseTalk"));
+        if (choice.winOutcomes.empty() || HasFight(choice.winOutcomes))
+        {
+            throw std::runtime_error("winOutcomes must give something and cannot be a fight");
+        }
     }
     return choice;
 }
@@ -63,6 +125,41 @@ static Event ReadEvent(const Json &data)
     if (event.choices.empty())
     {
         throw std::runtime_error("choices is empty");
+    }
+    if (data.contains("towers"))
+    {
+        event.towers = data.at("towers").get<std::vector<int>>();
+        if (event.towers.empty())
+        {
+            throw std::runtime_error("towers list is empty");
+        }
+        for (int tower : event.towers)
+        {
+            if (tower < 1 || tower > towerCount)
+            {
+                throw std::runtime_error("towers must be between 1 and " + std::to_string(towerCount));
+            }
+        }
+    }
+    bool fight = false;
+    for (const EventChoice &choice : event.choices)
+    {
+        fight = fight || HasFight(choice.outcomes);
+    }
+    if (fight != data.contains("enemies"))
+    {
+        throw std::runtime_error("enemies must be given exactly when a choice has a Fight");
+    }
+    if (fight)
+    {
+        for (const Json &group : data.at("enemies"))
+        {
+            event.enemies.push_back(ReadNameList(group, "enemies", enemyIdNames));
+        }
+        if (static_cast<int>(event.enemies.size()) != towerCount)
+        {
+            throw std::runtime_error("enemies needs one group for each tower");
+        }
     }
     return event;
 }

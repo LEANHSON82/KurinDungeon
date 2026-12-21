@@ -22,6 +22,12 @@ enum class NpcId
     Spring,
     Chest,
     Veteran,
+    Smith,
+    PoolSpirit,
+    Gambler,
+    Deserter,
+    Imp,
+    Librarian,
     Count,
 };
 

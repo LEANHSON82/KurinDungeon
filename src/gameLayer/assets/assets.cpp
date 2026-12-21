@@ -257,6 +257,12 @@ void LoadAssets(Assets &assets)
     assets.npcFaces[static_cast<int>(NpcId::Spring)] = LoadGameTexture(assets, "images/ui/kurin/face_spring.png");
     assets.npcFaces[static_cast<int>(NpcId::Chest)] = LoadGameTexture(assets, "images/ui/kurin/face_chest.png");
     assets.npcFaces[static_cast<int>(NpcId::Veteran)] = LoadGameTexture(assets, "images/ui/kurin/face_veteran.png");
+    assets.npcFaces[static_cast<int>(NpcId::Smith)] = LoadGameTexture(assets, "images/ui/kurin/face_smith.png");
+    assets.npcFaces[static_cast<int>(NpcId::PoolSpirit)] = LoadGameTexture(assets, "images/ui/kurin/face_pool_spirit.png");
+    assets.npcFaces[static_cast<int>(NpcId::Gambler)] = LoadGameTexture(assets, "images/ui/kurin/face_gambler.png");
+    assets.npcFaces[static_cast<int>(NpcId::Deserter)] = LoadGameTexture(assets, "images/ui/kurin/face_deserter.png");
+    assets.npcFaces[static_cast<int>(NpcId::Imp)] = LoadGameTexture(assets, "images/ui/kurin/face_imp.png");
+    assets.npcFaces[static_cast<int>(NpcId::Librarian)] = LoadGameTexture(assets, "images/ui/kurin/face_librarian.png");
 
     assets.campfireProp = LoadGameTexture(assets, "images/props/campfire.png");
     assets.chestProp = LoadGameTexture(assets, "images/props/chest.png");
@@ -264,6 +270,12 @@ void LoadAssets(Assets &assets)
     assets.scrollProp = LoadGameTexture(assets, "images/props/old_books.png");
     assets.waterProp = LoadGameTexture(assets, "images/props/spring.png");
     assets.swordProp = LoadGameTexture(assets, "images/props/old_sword.png");
+    assets.anvilProp = LoadGameTexture(assets, "images/props/anvil.png");
+    assets.lilyProp = LoadGameTexture(assets, "images/props/lily_pool.png");
+    assets.diceProp = LoadGameTexture(assets, "images/props/dice.png");
+    assets.bannerProp = LoadGameTexture(assets, "images/props/torn_banner.png");
+    assets.contractProp = LoadGameTexture(assets, "images/props/contract.png");
+    assets.candleProp = LoadGameTexture(assets, "images/props/candle_books.png");
 
     assets.battlePlants = LoadGameTexture(assets, "images/ui/kurin/undergrowth_battle.png");
     assets.screenPlants = LoadGameTexture(assets, "images/ui/kurin/undergrowth_screen.png");

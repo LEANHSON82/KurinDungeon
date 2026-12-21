@@ -53,6 +53,7 @@ DungeonMap DungeonMap::GenerateOnce(std::uint32_t seed, int tower)
 
     map.AddBoss(grid, rng, tower);
     map.AssignRooms(rng, tower);
+    map.AddMissingShop(rng);
     return map;
 }
 
@@ -164,11 +165,11 @@ void DungeonMap::AddBoss(const std::vector<std::vector<int>> &grid, std::mt19937
     rooms[boss].enemies = {bosses[pickBoss(rng)]};
 }
 
-bool DungeonMap::HasRestParent(int roomId) const
+bool DungeonMap::HasParentOfType(int roomId, RoomType type) const
 {
     for (int id = 0; id < GetRoomCount(); id++)
     {
-        if (rooms[id].type == RoomType::Rest && HasEdge(id, roomId))
+        if (rooms[id].type == type && HasEdge(id, roomId))
         {
             return true;
         }
@@ -271,8 +272,9 @@ RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, int tower) cons
     int total = 0;
     for (int i = 0; i < roomKindCount; i++)
     {
-        bool restAfterRest = types[i] == RoomType::Rest && HasRestParent(roomId);
-        if (CanHaveRoom(types[i], room.floor, floorCount) && !restAfterRest)
+        bool restAfterRest = types[i] == RoomType::Rest && HasParentOfType(roomId, RoomType::Rest);
+        bool shopAfterShop = types[i] == RoomType::Shop && HasParentOfType(roomId, RoomType::Shop);
+        if (CanHaveRoom(types[i], room.floor, floorCount) && !restAfterRest && !shopAfterShop)
         {
             allowed.push_back(types[i]);
             allowedWeights.push_back(weights[i]);
@@ -322,6 +324,31 @@ void DungeonMap::AssignRooms(std::mt19937 &rng, int tower)
             }
         }
     }
+}
+
+void DungeonMap::AddMissingShop(std::mt19937 &rng)
+{
+    std::vector<int> choices;
+    for (int id = 0; id < GetRoomCount(); id++)
+    {
+        const Room &room = rooms[id];
+        if (room.type == RoomType::Shop)
+        {
+            return;
+        }
+        if ((room.type == RoomType::Combat || room.type == RoomType::Event) && CanHaveRoom(RoomType::Shop, room.floor, floorCount))
+        {
+            choices.push_back(id);
+        }
+    }
+    if (choices.empty())
+    {
+        return;
+    }
+    std::uniform_int_distribution<int> pick(0, static_cast<int>(choices.size()) - 1);
+    Room &room = rooms[choices[pick(rng)]];
+    room.type = RoomType::Shop;
+    room.enemies.clear();
 }
 
 int DungeonMap::FindBoss() const
@@ -419,6 +446,7 @@ bool DungeonMap::CanReach(int fromRoom, int toRoom) const
 
 bool DungeonMap::RoomRulesHold() const
 {
+    int shops = 0;
     for (int id = 0; id < GetRoomCount(); id++)
     {
         const Room &room = rooms[id];
@@ -426,7 +454,12 @@ bool DungeonMap::RoomRulesHold() const
         {
             return false;
         }
-        if (room.type == RoomType::Rest && room.floor < floorCount - 1 && HasRestParent(id))
+        if (room.type == RoomType::Shop && HasParentOfType(id, RoomType::Shop))
+        {
+            return false;
+        }
+        shops += room.type == RoomType::Shop ? 1 : 0;
+        if (room.type == RoomType::Rest && room.floor < floorCount - 1 && HasParentOfType(id, RoomType::Rest))
         {
             return false;
         }
@@ -436,7 +469,7 @@ bool DungeonMap::RoomRulesHold() const
             return false;
         }
     }
-    return true;
+    return shops > 0;
 }
 
 bool DungeonMap::Validate() const

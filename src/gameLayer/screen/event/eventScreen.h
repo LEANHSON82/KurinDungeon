@@ -9,6 +9,7 @@ struct EventScreenState
     int chosen = -1;
     bool gotRelic = false;
     bool gotCard = false;
+    bool lucky = true;
 };
 
 ScreenAction UpdateEventScreen(const EventScreenState &state, const RunState &run, int &chosenIndex);

@@ -74,13 +74,18 @@ ScreenAction UpdateShopScreen(ShopScreenState &state, const RunState &run, int &
 {
     const ShopStock &shop = run.shop;
     state.thanksTime = std::max(0.0f, state.thanksTime - deltaTime);
-    if (IsKeyPressed(KEY_ENTER) || IsClicked(GetShortAnswerButton(1, 2)))
+    if (IsKeyPressed(KEY_ENTER) || IsClicked(GetShortAnswerButton(2, 3)))
     {
         return ScreenAction::ShopLeft;
     }
-    if (CanBuyRemoval(run) && (IsKeyPressed(KEY_R) || IsClicked(GetShortAnswerButton(0, 2))))
+    if (CanBuyRemoval(run) && (IsKeyPressed(KEY_R) || IsClicked(GetShortAnswerButton(1, 3))))
     {
         return ScreenAction::RemovalChosen;
+    }
+    if (CanRerollShop(run) && (IsKeyPressed(KEY_N) || IsClicked(GetShortAnswerButton(0, 3))))
+    {
+        state.thanksTime = 0.0f;
+        return ScreenAction::ShopRerolled;
     }
 
     for (int i = 0; i < GetItemCount(shop); i++)
@@ -184,11 +189,19 @@ static Talk GetShopTalk(const ShopScreenState &state, const RunState &run)
     {
         return {"I will take it!", Mood::Happy, "Thank you so much!", Mood::Happy};
     }
-    if (IsHovered(GetShortAnswerButton(1, 2)))
+    if (IsHovered(GetShortAnswerButton(2, 3)))
     {
         return {"Goodbye!", Mood::Happy, "Come back soon!", Mood::Happy};
     }
-    if (IsHovered(GetShortAnswerButton(0, 2)))
+    if (IsHovered(GetShortAnswerButton(0, 3)))
+    {
+        if (!CanRerollShop(run))
+        {
+            return {"I cannot afford it...", Mood::Sad, "No discounts, sorry!", Mood::Sad};
+        }
+        return {"Show me something else.", Mood::Normal, "Fresh stock, coming up!", Mood::Happy};
+    }
+    if (IsHovered(GetShortAnswerButton(1, 3)))
     {
         if (shop.cardRemoved)
         {
@@ -234,14 +247,23 @@ void DrawShopScreen(const ShopScreenState &state, const RunState &run, const Ass
     }
     DrawItemInfo(shop, GetHoveredItem(shop), assets);
     DrawTalk(assets, run.player, NpcId::Shopkeeper, GetShopTalk(state, run));
-    const char *removeLabel = TextFormat(Tr("Remove a card: %d gold"), removePrice);
-    if (CanBuyRemoval(run))
+    const char *rerollLabel = TextFormat(Tr("New cards: %d gold"), GetRerollPrice(run));
+    if (CanRerollShop(run))
     {
-        DrawButton(assets, GetShortAnswerButton(0, 2), removeLabel, false);
+        DrawButton(assets, GetShortAnswerButton(0, 3), rerollLabel, false);
     }
     else
     {
-        DrawLockedButton(assets, GetShortAnswerButton(0, 2), removeLabel);
+        DrawLockedButton(assets, GetShortAnswerButton(0, 3), rerollLabel);
     }
-    DrawButton(assets, GetShortAnswerButton(1, 2), "Leave", true);
+    const char *removeLabel = TextFormat(Tr("Remove a card: %d gold"), removePrice);
+    if (CanBuyRemoval(run))
+    {
+        DrawButton(assets, GetShortAnswerButton(1, 3), removeLabel, false);
+    }
+    else
+    {
+        DrawLockedButton(assets, GetShortAnswerButton(1, 3), removeLabel);
+    }
+    DrawButton(assets, GetShortAnswerButton(2, 3), "Leave", true);
 }

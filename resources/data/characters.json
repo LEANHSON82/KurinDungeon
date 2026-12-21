@@ -3,7 +3,7 @@
     "id": "Knight",
     "name": "Knight",
     "cardOwner": "Knight",
-    "maxHp": 82,
+    "maxHp": 81,
     "starterRelic": "FieldBandage",
     "startingDeck": [
       "Strike", "Strike", "Strike", "Strike", "Strike",
@@ -28,7 +28,7 @@
     "id": "Wizard",
     "name": "Wizard",
     "cardOwner": "Wizard",
-    "maxHp": 82,
+    "maxHp": 85,
     "starterRelic": "MagicStaff",
     "shot": "Fireball",
     "startingDeck": [

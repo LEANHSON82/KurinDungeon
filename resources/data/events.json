@@ -12,7 +12,7 @@
     },
     "choices": [
       {
-        "label": "Offer blood: lose 8 HP, gain a relic",
+        "label": "Offer blood: lose 12 HP, gain a relic",
         "talk": {
           "heroLine": "Ouch! That really hurts!",
           "heroMood": "Hit",
@@ -20,7 +20,7 @@
           "npcMood": "Happy"
         },
         "outcomes": [
-          { "type": "LoseHp", "value": 8 },
+          { "type": "LoseHp", "value": 12 },
           { "type": "GainRelic" }
         ]
       },
@@ -99,7 +99,7 @@
         ]
       },
       {
-        "label": "Sell it later: gain 25 gold",
+        "label": "Sell it later: gain 40 gold",
         "talk": {
           "heroLine": "This will sell well.",
           "heroMood": "Happy",
@@ -107,7 +107,7 @@
           "npcMood": "Sad"
         },
         "outcomes": [
-          { "type": "GainGold", "value": 25 }
+          { "type": "GainGold", "value": 40 }
         ]
       }
     ]
@@ -222,6 +222,377 @@
         },
         "outcomes": [
           { "type": "Heal", "value": 8 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "WanderingSmith",
+    "name": "Wandering Smith",
+    "text": "A smith pulls a cart with an anvil on it. Her hammer is still warm.",
+    "npc": "Smith",
+    "talk": {
+      "heroLine": "Is that a real anvil?",
+      "heroMood": "Normal",
+      "npcLine": "Need a sharper blade?",
+      "npcMood": "Happy"
+    },
+    "choices": [
+      {
+        "label": "Pay 50 gold: upgrade 2 random cards",
+        "talk": {
+          "heroLine": "They shine like new!",
+          "heroMood": "Happy",
+          "npcLine": "Clang, clang, done!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          {
+            "type": "LoseGold",
+            "value": 50
+          },
+          {
+            "type": "UpgradeCard",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "label": "Let her try: upgrade 1 random card, lose 6 HP",
+        "talk": {
+          "heroLine": "Ow! My fingers!",
+          "heroMood": "Hit",
+          "npcLine": "Sorry! Still learning.",
+          "npcMood": "Panic"
+        },
+        "outcomes": [
+          {
+            "type": "LoseHp",
+            "value": 6
+          },
+          {
+            "type": "UpgradeCard",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "talk": {
+          "heroLine": "Maybe next time.",
+          "heroMood": "Normal",
+          "npcLine": "Come back with gold!",
+          "npcMood": "Normal"
+        },
+        "outcomes": []
+      }
+    ]
+  },
+  {
+    "id": "ForgettingPool",
+    "name": "Forgetting Pool",
+    "text": "The water is so still it shows your memories instead of your face.",
+    "npc": "PoolSpirit",
+    "talk": {
+      "heroLine": "Who are you?",
+      "heroMood": "Normal",
+      "npcLine": "Give me a memory... and travel lighter.",
+      "npcMood": "Normal"
+    },
+    "choices": [
+      {
+        "label": "Look into the pool: forget 1 starter card, lose 5 HP",
+        "talk": {
+          "heroLine": "My head feels lighter.",
+          "heroMood": "Tired",
+          "npcLine": "A small memory. I will keep it safe.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          {
+            "type": "LoseHp",
+            "value": 5
+          },
+          {
+            "type": "RemoveCard",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "label": "Drink the water: heal 10 HP",
+        "talk": {
+          "heroLine": "So cool and fresh!",
+          "heroMood": "Happy",
+          "npcLine": "Drink, but do not look.",
+          "npcMood": "Normal"
+        },
+        "outcomes": [
+          {
+            "type": "Heal",
+            "value": 10
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "Crossroads",
+    "name": "Crossroads",
+    "text": "A fox girl sits at the crossroads, rolling two dice on an old drum.",
+    "npc": "Gambler",
+    "talk": {
+      "heroLine": "What is the game?",
+      "heroMood": "Normal",
+      "npcLine": "Double or nothing, traveler!",
+      "npcMood": "Happy"
+    },
+    "choices": [
+      {
+        "label": "Bet 30 gold: half the time win 80 gold",
+        "chance": 50,
+        "talk": {
+          "heroLine": "I won! Pay up!",
+          "heroMood": "Happy",
+          "npcLine": "Hmph... lucky roll.",
+          "npcMood": "Sad"
+        },
+        "loseTalk": {
+          "heroLine": "No! My gold!",
+          "heroMood": "Sad",
+          "npcLine": "Thank you for playing~",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          {
+            "type": "LoseGold",
+            "value": 30
+          }
+        ],
+        "winOutcomes": [
+          {
+            "type": "GainGold",
+            "value": 80
+          }
+        ]
+      },
+      {
+        "label": "Bet 6 HP: half the time win a relic",
+        "chance": 50,
+        "talk": {
+          "heroLine": "Ha! The prize is mine!",
+          "heroMood": "Happy",
+          "npcLine": "You really are lucky.",
+          "npcMood": "Sad"
+        },
+        "loseTalk": {
+          "heroLine": "That hurt for nothing...",
+          "heroMood": "Hit",
+          "npcLine": "The dice are cruel today.",
+          "npcMood": "Normal"
+        },
+        "outcomes": [
+          {
+            "type": "LoseHp",
+            "value": 6
+          }
+        ],
+        "winOutcomes": [
+          {
+            "type": "GainRelic"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "talk": {
+          "heroLine": "I don't gamble.",
+          "heroMood": "Normal",
+          "npcLine": "Your loss, traveler.",
+          "npcMood": "Sad"
+        },
+        "outcomes": []
+      }
+    ]
+  },
+  {
+    "id": "Ambush",
+    "name": "Ambush",
+    "text": "A soldier with a torn badge blocks the road, sword already drawn.",
+    "npc": "Deserter",
+    "towers": [
+      1,
+      2
+    ],
+    "enemies": [
+      [
+        "Deserter"
+      ],
+      [
+        "Deserter",
+        "Soldier"
+      ],
+      [
+        "Deserter",
+        "Soldier"
+      ]
+    ],
+    "talk": {
+      "heroLine": "Let me pass.",
+      "heroMood": "Normal",
+      "npcLine": "Your gold or your life!",
+      "npcMood": "Normal"
+    },
+    "choices": [
+      {
+        "label": "Fight: win an elite reward",
+        "talk": {
+          "heroLine": "Then draw your sword!",
+          "heroMood": "Normal",
+          "npcLine": "You asked for it!",
+          "npcMood": "Talking"
+        },
+        "outcomes": [
+          {
+            "type": "Fight"
+          }
+        ]
+      },
+      {
+        "label": "Pay 30 gold to pass",
+        "talk": {
+          "heroLine": "Take it and go.",
+          "heroMood": "Sad",
+          "npcLine": "Smart choice.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          {
+            "type": "LoseGold",
+            "value": 30
+          }
+        ]
+      },
+      {
+        "label": "Run away: lose 5 HP",
+        "talk": {
+          "heroLine": "Ouch! Run!",
+          "heroMood": "Hit",
+          "npcLine": "Hey! Come back here!",
+          "npcMood": "Panic"
+        },
+        "outcomes": [
+          {
+            "type": "LoseHp",
+            "value": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "DemonContract",
+    "name": "Demon Contract",
+    "text": "A little imp waves a long contract. The ink smells like smoke.",
+    "npc": "Imp",
+    "towers": [
+      2,
+      3
+    ],
+    "talk": {
+      "heroLine": "What does it say?",
+      "heroMood": "Normal",
+      "npcLine": "Just sign here, and here, and here!",
+      "npcMood": "Happy"
+    },
+    "choices": [
+      {
+        "label": "Sign for a card: lose 6 max HP, gain a rare card",
+        "talk": {
+          "heroLine": "I feel... weaker, but stronger.",
+          "heroMood": "Tired",
+          "npcLine": "Pleasure doing business!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          {
+            "type": "LoseMaxHp",
+            "value": 6
+          },
+          {
+            "type": "GainRareCard"
+          }
+        ]
+      },
+      {
+        "label": "Sign for power: lose 6 max HP, gain a relic",
+        "talk": {
+          "heroLine": "What did I just sign?",
+          "heroMood": "Panic",
+          "npcLine": "Too late to read it now!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          {
+            "type": "LoseMaxHp",
+            "value": 6
+          },
+          {
+            "type": "GainRelic"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "talk": {
+          "heroLine": "I don't trust you.",
+          "heroMood": "Normal",
+          "npcLine": "Boo! You're no fun.",
+          "npcMood": "Sad"
+        },
+        "outcomes": []
+      }
+    ]
+  },
+  {
+    "id": "RuinedLibrary",
+    "name": "Ruined Library",
+    "text": "Old shelves lean in the dark. A girl with a little owl reads by candlelight.",
+    "npc": "Librarian",
+    "talk": {
+      "heroLine": "Can I read too?",
+      "heroMood": "Normal",
+      "npcLine": "Quietly, please.",
+      "npcMood": "Normal"
+    },
+    "choices": [
+      {
+        "label": "Read a book: choose 1 of 3 cards",
+        "talk": {
+          "heroLine": "This one looks useful!",
+          "heroMood": "Happy",
+          "npcLine": "Good choice. Return it someday.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          {
+            "type": "ChooseCard"
+          }
+        ]
+      },
+      {
+        "label": "Rest in a corner: heal 10 HP",
+        "talk": {
+          "heroLine": "Zzz...",
+          "heroMood": "Tired",
+          "npcLine": "Hoo... sleep well.",
+          "npcMood": "Normal"
+        },
+        "outcomes": [
+          {
+            "type": "Heal",
+            "value": 10
+          }
         ]
       }
     ]

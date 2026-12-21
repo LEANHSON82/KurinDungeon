@@ -40,6 +40,8 @@ private:
     void StartRun(CharacterId character, bool hard);
     void ContinueRun();
     void StartBattle(const Room &room);
+    void StartEventBattle();
+    void LeaveEvent();
     void UpdateBattle(float deltaTime);
     void EnterRoom(int roomId);
     void OnBattleOver(BattleResult result);

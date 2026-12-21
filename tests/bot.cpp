@@ -372,15 +372,9 @@ static void VisitShrine(RunState &run)
     }
 }
 
-static void VisitShop(RunState &run)
+static void BuyShopCards(RunState &run)
 {
-    int cardCountInShop = static_cast<int>(run.shop.cards.size());
-    BuyItem(run, cardCountInShop);
-    if (CanBuyRemoval(run))
-    {
-        BuyRemoval(run, ChooseDeckCard(run, false));
-    }
-    for (int i = 0; i < cardCountInShop; i++)
+    for (int i = 0; i < static_cast<int>(run.shop.cards.size()); i++)
     {
         if (static_cast<int>(run.player.masterDeck.size()) < maxDeckSize)
         {
@@ -389,16 +383,20 @@ static void VisitShop(RunState &run)
     }
 }
 
-static void VisitEvent(RunState &run)
+static void VisitShop(RunState &run)
 {
-    const Event &event = GetEvent(run.event);
-    int choice = 0;
-    bool firstCostsHp = !event.choices[0].outcomes.empty() && event.choices[0].outcomes[0].type == OutcomeType::LoseHp;
-    if (firstCostsHp && GetHpPercent(run) < lowHpPercent)
+    int cardCountInShop = static_cast<int>(run.shop.cards.size());
+    BuyItem(run, cardCountInShop);
+    if (CanBuyRemoval(run))
     {
-        choice = 1;
+        BuyRemoval(run, ChooseDeckCard(run, false));
     }
-    ApplyEventChoice(run, choice);
+    BuyShopCards(run);
+    if (run.gold >= GetRerollPrice(run) + removePrice && static_cast<int>(run.player.masterDeck.size()) < maxDeckSize)
+    {
+        RerollShop(run);
+        BuyShopCards(run);
+    }
 }
 
 static bool FightRoom(RunState &run, RunReport &report, bool randomRewards)
@@ -415,6 +413,62 @@ static bool FightRoom(RunState &run, RunReport &report, bool randomRewards)
     {
         GiveBattleRewards(run);
         AddRewardCard(run, ChooseRewardCard(run, randomRewards));
+    }
+    return true;
+}
+
+static bool IsRiskyChoice(const EventChoice &choice)
+{
+    for (const Outcome &outcome : choice.outcomes)
+    {
+        if (outcome.type == OutcomeType::LoseHp || outcome.type == OutcomeType::Fight)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+static int PickEventChoice(const RunState &run)
+{
+    const Event &event = GetEvent(run.event);
+    bool hurt = GetHpPercent(run) < lowHpPercent;
+    int fallback = -1;
+    for (int i = 0; i < static_cast<int>(event.choices.size()); i++)
+    {
+        if (!CanChooseEvent(run, i))
+        {
+            continue;
+        }
+        if (!hurt || !IsRiskyChoice(event.choices[i]))
+        {
+            return i;
+        }
+        if (fallback == -1)
+        {
+            fallback = i;
+        }
+    }
+    return fallback;
+}
+
+static bool VisitEvent(RunState &run, RunReport &report, bool randomRewards)
+{
+    ApplyEventChoice(run, PickEventChoice(run));
+    if (!run.eventEnemies.empty())
+    {
+        Battle battle(run.player, run.eventEnemies, run.relics, static_cast<std::uint32_t>(run.rng()), BattleRule::None, run.hard);
+        if (!PlayBattle(battle))
+        {
+            return false;
+        }
+        report.battlesWon++;
+        GiveBattleRewards(run);
+    }
+    if (!run.rewardChoices.empty())
+    {
+        AddRewardCard(run, ChooseRewardCard(run, randomRewards));
+        run.rewardChoices.clear();
     }
     return true;
 }
@@ -442,8 +496,7 @@ static bool VisitRoom(RunState &run, RunReport &report, bool randomRewards)
         VisitShop(run);
         break;
     case RoomType::Event:
-        VisitEvent(run);
-        break;
+        return VisitEvent(run, report, randomRewards);
     case RoomType::Treasure:
         OpenTreasure(run);
         break;

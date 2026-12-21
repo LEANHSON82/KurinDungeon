@@ -7,4 +7,5 @@
 void LoadEvents(const std::string &folder);
 const Event &GetEvent(EventId id);
 
-EventId RollEvent(std::mt19937 &rng, std::vector<EventId> &seen);
+bool CanMeetEvent(EventId id, int tower);
+EventId RollEvent(std::mt19937 &rng, std::vector<EventId> &seen, int tower);

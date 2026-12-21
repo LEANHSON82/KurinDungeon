@@ -56,7 +56,7 @@ void RollRoomContents(RunState &run)
         StockShop(run);
         break;
     case RoomType::Event:
-        run.event = RollEvent(run.rng, run.seenEvents);
+        run.event = RollEvent(run.rng, run.seenEvents, run.tower);
         break;
     case RoomType::Treasure:
     case RoomType::Shrine:
@@ -103,7 +103,8 @@ void GiveBattleRewards(RunState &run)
 {
     ApplyBattleWonRelics(run);
     RoomType type = run.map.GetRoom(run.currentRoom).type;
-    bool elite = type == RoomType::Elite || type == RoomType::Boss || type == RoomType::Arena;
+    bool elite = type == RoomType::Elite || type == RoomType::Boss || type == RoomType::Arena || !run.eventEnemies.empty();
+    run.eventEnemies.clear();
     std::uniform_int_distribution<int> rollGold(elite ? minEliteGold : minCombatGold, elite ? maxEliteGold : maxCombatGold);
     run.rewardGold = rollGold(run.rng);
     if (type == RoomType::Arena)
@@ -170,8 +171,56 @@ static void GainRandomRelic(RunState &run)
     run.gold += noRelicGold;
 }
 
+static std::vector<int> FindDeckCards(const RunState &run, bool starterOnly)
+{
+    std::vector<int> found;
+    for (int i = 0; i < static_cast<int>(run.player.masterDeck.size()); i++)
+    {
+        const DeckCard &card = run.player.masterDeck[i];
+        bool wanted = starterOnly ? GetCard(card.id).rarity == CardRarity::Starter : !card.upgraded;
+        if (wanted)
+        {
+            found.push_back(i);
+        }
+    }
+    return found;
+}
+
+static int PickRandom(RunState &run, const std::vector<int> &list)
+{
+    std::uniform_int_distribution<int> pick(0, static_cast<int>(list.size()) - 1);
+    return list[pick(run.rng)];
+}
+
+static void UpgradeRandomCards(RunState &run, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        std::vector<int> cards = FindDeckCards(run, false);
+        if (cards.empty())
+        {
+            return;
+        }
+        run.player.masterDeck[PickRandom(run, cards)].upgraded = true;
+    }
+}
+
+static void RemoveStarterCards(RunState &run, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        std::vector<int> cards = FindDeckCards(run, true);
+        if (cards.empty() || !CanRemoveDeckCard(run))
+        {
+            return;
+        }
+        run.player.masterDeck.erase(run.player.masterDeck.begin() + PickRandom(run, cards));
+    }
+}
+
 static void ApplyOutcome(RunState &run, const Outcome &outcome)
 {
+    CardOwner owner = GetCharacter(run.player.character).cardOwner;
     switch (outcome.type)
     {
     case OutcomeType::LoseHp:
@@ -187,7 +236,7 @@ static void ApplyOutcome(RunState &run, const Outcome &outcome)
         GainRandomRelic(run);
         break;
     case OutcomeType::GainCard:
-        for (CardId card : RollRewards(run.rng, 1, GetCharacter(run.player.character).cardOwner))
+        for (CardId card : RollRewards(run.rng, 1, owner))
         {
             run.player.masterDeck.push_back({card, false});
         }
@@ -196,7 +245,58 @@ static void ApplyOutcome(RunState &run, const Outcome &outcome)
         run.player.maxHp += outcome.value;
         run.player.hp += outcome.value;
         break;
+    case OutcomeType::LoseGold:
+        run.gold = std::max(0, run.gold - outcome.value);
+        break;
+    case OutcomeType::LoseMaxHp:
+        run.player.maxHp = std::max(1, run.player.maxHp - outcome.value);
+        run.player.hp = std::min(run.player.hp, run.player.maxHp);
+        break;
+    case OutcomeType::UpgradeCard:
+        UpgradeRandomCards(run, outcome.value);
+        break;
+    case OutcomeType::RemoveCard:
+        RemoveStarterCards(run, outcome.value);
+        break;
+    case OutcomeType::GainRareCard:
+        run.player.masterDeck.push_back({RollRareCard(run.rng, owner), false});
+        break;
+    case OutcomeType::ChooseCard:
+        run.rewardChoices = RollRewards(run.rng, rewardChoiceCount, owner);
+        run.rewardGold = 0;
+        run.hasRewardRelic = false;
+        break;
+    case OutcomeType::Fight:
+        run.eventEnemies = GetEvent(run.event).enemies[run.tower];
+        break;
     }
+}
+
+static bool CanTakeOutcome(const RunState &run, const Outcome &outcome)
+{
+    switch (outcome.type)
+    {
+    case OutcomeType::LoseHp:
+        return run.player.hp > outcome.value;
+    case OutcomeType::LoseGold:
+        return run.gold >= outcome.value;
+    case OutcomeType::LoseMaxHp:
+        return run.player.maxHp > outcome.value + minMaxHpLeft;
+    case OutcomeType::UpgradeCard:
+        return !FindDeckCards(run, false).empty();
+    case OutcomeType::RemoveCard:
+        return !FindDeckCards(run, true).empty() && CanRemoveDeckCard(run);
+    case OutcomeType::Heal:
+    case OutcomeType::GainGold:
+    case OutcomeType::GainRelic:
+    case OutcomeType::GainCard:
+    case OutcomeType::GainMaxHp:
+    case OutcomeType::GainRareCard:
+    case OutcomeType::ChooseCard:
+    case OutcomeType::Fight:
+        break;
+    }
+    return true;
 }
 
 bool CanChooseEvent(const RunState &run, int choiceIndex)
@@ -209,7 +309,7 @@ bool CanChooseEvent(const RunState &run, int choiceIndex)
 
     for (const Outcome &outcome : event.choices[choiceIndex].outcomes)
     {
-        if (outcome.type == OutcomeType::LoseHp && run.player.hp <= outcome.value)
+        if (!CanTakeOutcome(run, outcome))
         {
             return false;
         }
@@ -217,18 +317,33 @@ bool CanChooseEvent(const RunState &run, int choiceIndex)
     return true;
 }
 
-void ApplyEventChoice(RunState &run, int choiceIndex)
+bool ApplyEventChoice(RunState &run, int choiceIndex)
 {
     if (!CanChooseEvent(run, choiceIndex))
     {
-        return;
+        return false;
     }
 
-    const Event &event = GetEvent(run.event);
-    for (const Outcome &outcome : event.choices[choiceIndex].outcomes)
+    const EventChoice &choice = GetEvent(run.event).choices[choiceIndex];
+    for (const Outcome &outcome : choice.outcomes)
     {
         ApplyOutcome(run, outcome);
     }
+    if (choice.chance == 0)
+    {
+        return true;
+    }
+
+    std::uniform_int_distribution<int> roll(1, 100);
+    bool lucky = roll(run.rng) <= choice.chance;
+    if (lucky)
+    {
+        for (const Outcome &outcome : choice.winOutcomes)
+        {
+            ApplyOutcome(run, outcome);
+        }
+    }
+    return lucky;
 }
 
 void OpenTreasure(RunState &run)
@@ -302,6 +417,28 @@ static bool RemoveDeckCard(RunState &run, int deckIndex)
     }
     run.player.masterDeck.erase(run.player.masterDeck.begin() + deckIndex);
     return true;
+}
+
+int GetRerollPrice(const RunState &run)
+{
+    return rerollPrice + run.shop.rerolls * rerollPriceStep;
+}
+
+bool CanRerollShop(const RunState &run)
+{
+    return run.gold >= GetRerollPrice(run);
+}
+
+void RerollShop(RunState &run)
+{
+    if (!CanRerollShop(run))
+    {
+        return;
+    }
+    run.gold -= GetRerollPrice(run);
+    run.shop.rerolls++;
+    run.shop.cards = RollRewards(run.rng, shopCardCount, GetCharacter(run.player.character).cardOwner);
+    run.shop.cardSold.assign(run.shop.cards.size(), false);
 }
 
 bool CanBuyRemoval(const RunState &run)

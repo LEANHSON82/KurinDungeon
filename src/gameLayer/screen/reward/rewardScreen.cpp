@@ -57,6 +57,10 @@ ScreenAction UpdateRewardScreen(const std::vector<CardId> &choices, int &chosenI
 
 static void DrawLoot(int gold, bool hasRelic, RelicId id, const Assets &assets)
 {
+    if (gold == 0)
+    {
+        return;
+    }
     DrawGoldAmount(assets, TextFormat("+%d", gold), {hasRelic ? goldX : screenWidth / 2.0f, lootY});
     if (!hasRelic)
     {

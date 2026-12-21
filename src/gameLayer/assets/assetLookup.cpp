@@ -210,6 +210,18 @@ const Scene &GetEventScene(const Assets &assets, EventId id)
         return assets.cave;
     case EventId::OldVeteran:
         return assets.autumnForest;
+    case EventId::WanderingSmith:
+        return assets.desert;
+    case EventId::ForgettingPool:
+        return assets.lagoon;
+    case EventId::Crossroads:
+        return assets.duskField;
+    case EventId::Ambush:
+        return assets.autumnForest;
+    case EventId::DemonContract:
+        return assets.hell;
+    case EventId::RuinedLibrary:
+        return assets.cave;
     case EventId::Count:
         break;
     }
@@ -232,6 +244,18 @@ Texture2D GetEventProp(const Assets &assets, EventId id)
         return assets.chestProp;
     case EventId::OldVeteran:
         return assets.swordProp;
+    case EventId::WanderingSmith:
+        return assets.anvilProp;
+    case EventId::ForgettingPool:
+        return assets.lilyProp;
+    case EventId::Crossroads:
+        return assets.diceProp;
+    case EventId::Ambush:
+        return assets.bannerProp;
+    case EventId::DemonContract:
+        return assets.contractProp;
+    case EventId::RuinedLibrary:
+        return assets.candleProp;
     case EventId::Count:
         break;
     }

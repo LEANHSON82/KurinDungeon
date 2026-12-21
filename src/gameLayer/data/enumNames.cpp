@@ -297,6 +297,12 @@ const std::map<std::string, EventId> eventIdNames{
     {"HiddenSpring", EventId::HiddenSpring},
     {"CursedChest", EventId::CursedChest},
     {"OldVeteran", EventId::OldVeteran},
+    {"WanderingSmith", EventId::WanderingSmith},
+    {"ForgettingPool", EventId::ForgettingPool},
+    {"Crossroads", EventId::Crossroads},
+    {"Ambush", EventId::Ambush},
+    {"DemonContract", EventId::DemonContract},
+    {"RuinedLibrary", EventId::RuinedLibrary},
 };
 
 const std::map<std::string, OutcomeType> outcomeTypeNames{
@@ -306,6 +312,13 @@ const std::map<std::string, OutcomeType> outcomeTypeNames{
     {"GainRelic", OutcomeType::GainRelic},
     {"GainCard", OutcomeType::GainCard},
     {"GainMaxHp", OutcomeType::GainMaxHp},
+    {"LoseGold", OutcomeType::LoseGold},
+    {"LoseMaxHp", OutcomeType::LoseMaxHp},
+    {"UpgradeCard", OutcomeType::UpgradeCard},
+    {"RemoveCard", OutcomeType::RemoveCard},
+    {"GainRareCard", OutcomeType::GainRareCard},
+    {"ChooseCard", OutcomeType::ChooseCard},
+    {"Fight", OutcomeType::Fight},
 };
 
 const std::map<std::string, NpcId> npcIdNames{
@@ -316,6 +329,12 @@ const std::map<std::string, NpcId> npcIdNames{
     {"Spring", NpcId::Spring},
     {"Chest", NpcId::Chest},
     {"Veteran", NpcId::Veteran},
+    {"Smith", NpcId::Smith},
+    {"PoolSpirit", NpcId::PoolSpirit},
+    {"Gambler", NpcId::Gambler},
+    {"Deserter", NpcId::Deserter},
+    {"Imp", NpcId::Imp},
+    {"Librarian", NpcId::Librarian},
 };
 
 const std::map<std::string, Mood> moodNames{

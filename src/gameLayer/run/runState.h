@@ -9,17 +9,20 @@
 #include "player.h"
 
 const int startingGold = 99;
-const int minCombatGold = 10;
-const int maxCombatGold = 20;
+const int minCombatGold = 8;
+const int maxCombatGold = 15;
 const int minEliteGold = 25;
 const int maxEliteGold = 35;
-const int relicPrice = 150;
+const int relicPrice = 175;
 const int removePrice = 75;
 const int shopCardCount = 4;
+const int rerollPrice = 25;
+const int rerollPriceStep = 15;
 const int noRelicGold = 50;
 const int arenaBonusGold = 40;
 const int shrineHpCost = 10;
 const int minDeckSize = 5;
+const int minMaxHpLeft = 20;
 const std::uint32_t towerSeedStep = 7919;
 
 struct ShopStock
@@ -30,6 +33,7 @@ struct ShopStock
     RelicId relic = RelicId::OakShield;
     bool relicSold = false;
     bool cardRemoved = false;
+    int rerolls = 0;
 };
 
 struct RunState
@@ -50,6 +54,7 @@ struct RunState
     ShopStock shop;
     EventId event = EventId::OldShrine;
     std::vector<EventId> seenEvents;
+    std::vector<EnemyId> eventEnemies;
 
     std::uint32_t seed = 0;
     std::mt19937 rng;

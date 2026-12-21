@@ -88,6 +88,6 @@ void DrawEventScreen(const EventScreenState &state, const RunState &run, const A
     const EventChoice &choice = event.choices[state.chosen];
     DrawStageText(assets, choice.label.c_str());
     DrawGift(state, run, assets);
-    DrawTalk(assets, run.player, event.npc, choice.talk);
+    DrawTalk(assets, run.player, event.npc, state.lucky ? choice.talk : choice.loseTalk);
     DrawButton(assets, GetShortAnswerButton(0, 1), "Continue", true);
 }

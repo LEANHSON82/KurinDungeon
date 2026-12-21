@@ -173,6 +173,13 @@ std::vector<CardId> RollRewards(std::mt19937 &rng, int count, CardOwner owner)
     return choices;
 }
 
+CardId RollRareCard(std::mt19937 &rng, CardOwner owner)
+{
+    std::vector<CardId> pool = GetCardsOfRarity(CardRarity::Rare, owner, {}, 0, 1);
+    std::uniform_int_distribution<int> pick(0, static_cast<int>(pool.size()) - 1);
+    return pool[pick(rng)];
+}
+
 int GetCardPrice(CardId id)
 {
     switch (GetCard(id).rarity)

@@ -66,9 +66,10 @@ private:
     int PickNextColumn(const std::vector<std::vector<int>> &grid, std::mt19937 &rng, int fromFloor, int column) const;
     void AddPath(std::vector<std::vector<int>> &grid, std::mt19937 &rng, int firstColumn);
     void AddBoss(const std::vector<std::vector<int>> &grid, std::mt19937 &rng, int tower);
-    bool HasRestParent(int roomId) const;
+    bool HasParentOfType(int roomId, RoomType type) const;
     RoomType RollRoomType(std::mt19937 &rng, int roomId, int tower) const;
     void AssignRooms(std::mt19937 &rng, int tower);
+    void AddMissingShop(std::mt19937 &rng);
 
     int FindBoss() const;
     bool EveryRoomIsLinked(int bossRoom) const;

@@ -122,7 +122,7 @@ TEST(EventChoicesChangeTheRun)
 
     run.event = EventId::OldShrine;
     ApplyEventChoice(run, 0);
-    CHECK_EQUAL(run.player.hp, startHp - 3);
+    CHECK_EQUAL(run.player.hp, startHp - 7);
     CHECK_EQUAL(run.relics.size(), 2u);
 }
 
@@ -330,12 +330,142 @@ TEST(EventsDoNotRepeatUntilAllWereSeen)
     std::mt19937 rng(3);
     std::vector<EventId> seen;
     std::vector<EventId> rolled;
-    for (int i = 0; i < eventCount; i++)
+    for (int i = 0; i < eventCount - 1; i++)
     {
-        EventId event = RollEvent(rng, seen);
+        EventId event = RollEvent(rng, seen, 0);
         CHECK(std::find(rolled.begin(), rolled.end(), event) == rolled.end());
+        CHECK(event != EventId::DemonContract);
         rolled.push_back(event);
     }
-    RollEvent(rng, seen);
+    RollEvent(rng, seen, 0);
     CHECK_EQUAL(seen.size(), 1u);
+}
+
+TEST(SomeEventsOnlyShowInSomeTowers)
+{
+    CHECK(CanMeetEvent(EventId::OldShrine, 0));
+    CHECK(CanMeetEvent(EventId::Ambush, 0));
+    CHECK(!CanMeetEvent(EventId::Ambush, 2));
+    CHECK(!CanMeetEvent(EventId::DemonContract, 0));
+    CHECK(CanMeetEvent(EventId::DemonContract, 2));
+    std::mt19937 rng(5);
+    std::vector<EventId> seen;
+    for (int i = 0; i < 100; i++)
+    {
+        CHECK(RollEvent(rng, seen, 2) != EventId::Ambush);
+    }
+}
+
+static int CountUpgraded(const RunState &run)
+{
+    int count = 0;
+    for (const DeckCard &card : run.player.masterDeck)
+    {
+        count += card.upgraded ? 1 : 0;
+    }
+    return count;
+}
+
+TEST(NewEventOutcomesChangeTheRun)
+{
+    RunState run;
+    StartNewRun(run, CharacterId::Knight, 100);
+    int startHp = run.player.hp;
+    run.event = EventId::WanderingSmith;
+    CHECK(ApplyEventChoice(run, 0));
+    CHECK_EQUAL(run.gold, startingGold - 50);
+    CHECK_EQUAL(CountUpgraded(run), 2);
+    ApplyEventChoice(run, 1);
+    CHECK_EQUAL(run.player.hp, startHp - 6);
+    CHECK_EQUAL(CountUpgraded(run), 3);
+
+    size_t deckSize = run.player.masterDeck.size();
+    run.event = EventId::ForgettingPool;
+    ApplyEventChoice(run, 0);
+    CHECK_EQUAL(run.player.masterDeck.size(), deckSize - 1);
+    CHECK_EQUAL(run.player.hp, startHp - 11);
+
+    int maxHp = run.player.maxHp;
+    run.event = EventId::DemonContract;
+    ApplyEventChoice(run, 0);
+    CHECK_EQUAL(run.player.maxHp, maxHp - 6);
+    CHECK_EQUAL(run.player.masterDeck.size(), deckSize);
+    CHECK(GetCard(run.player.masterDeck.back()).rarity == CardRarity::Rare);
+
+    int gold = run.gold;
+    run.event = EventId::RuinedLibrary;
+    ApplyEventChoice(run, 0);
+    CHECK_EQUAL(run.rewardChoices.size(), 3u);
+    CHECK_EQUAL(run.gold, gold);
+    AddRewardCard(run, 0);
+    CHECK_EQUAL(run.player.masterDeck.size(), deckSize + 1);
+}
+
+TEST(NewEventCostsCanLockAChoice)
+{
+    RunState run;
+    StartNewRun(run, CharacterId::Knight, 100);
+    run.event = EventId::WanderingSmith;
+    run.gold = 49;
+    CHECK(!CanChooseEvent(run, 0));
+    run.gold = 50;
+    CHECK(CanChooseEvent(run, 0));
+
+    run.event = EventId::DemonContract;
+    run.player.maxHp = minMaxHpLeft + 6;
+    CHECK(!CanChooseEvent(run, 0));
+    CHECK(CanChooseEvent(run, 2));
+    run.player.maxHp = minMaxHpLeft + 7;
+    CHECK(CanChooseEvent(run, 0));
+}
+
+TEST(GamblesSometimesWin)
+{
+    RunState run;
+    StartNewRun(run, CharacterId::Knight, 100);
+    run.event = EventId::Crossroads;
+    int wins = 0;
+    for (int i = 0; i < 200; i++)
+    {
+        run.gold = 30;
+        bool lucky = ApplyEventChoice(run, 0);
+        CHECK_EQUAL(run.gold, lucky ? 80 : 0);
+        wins += lucky ? 1 : 0;
+    }
+    CHECK(wins > 60 && wins < 140);
+}
+
+TEST(AmbushStartsAFightWithAnEliteReward)
+{
+    RunState run;
+    StartNewRun(run, CharacterId::Knight, 100);
+    run.event = EventId::Ambush;
+    run.tower = 1;
+    ApplyEventChoice(run, 0);
+    CHECK_EQUAL(run.eventEnemies.size(), 2u);
+    CHECK(run.eventEnemies[0] == EnemyId::Deserter);
+    int gold = run.gold;
+    GiveBattleRewards(run);
+    CHECK(run.eventEnemies.empty());
+    CHECK(run.gold - gold >= minEliteGold);
+}
+
+TEST(ShopRerollCostsMoreEachTime)
+{
+    RunState run;
+    StartNewRun(run, CharacterId::Knight, 100);
+    run.shop.cards = {CardId::ArcaneBolt};
+    run.shop.cardSold = {true};
+    run.gold = rerollPrice + rerollPrice + rerollPriceStep;
+    CHECK_EQUAL(GetRerollPrice(run), rerollPrice);
+    RerollShop(run);
+    CHECK_EQUAL(run.gold, rerollPrice + rerollPriceStep);
+    CHECK_EQUAL(static_cast<int>(run.shop.cards.size()), shopCardCount);
+    CHECK(!run.shop.cardSold[0]);
+    CHECK_EQUAL(GetRerollPrice(run), rerollPrice + rerollPriceStep);
+    RerollShop(run);
+    CHECK_EQUAL(run.gold, 0);
+    CHECK(!CanRerollShop(run));
+    RerollShop(run);
+    CHECK_EQUAL(run.shop.rerolls, 2);
 }
