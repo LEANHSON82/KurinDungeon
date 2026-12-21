@@ -18,7 +18,7 @@ const float statusWeight = 3.5f;
 const float hpLossWeight = 1.5f;
 const float blockedDamageWeight = 0.5f;
 const float summonerWeight = 1.6f;
-const float guardAimBonus = 0.5f;
+const float costWeight = 0.25f;
 
 static int GetIncomingDamage(const Battle &battle)
 {
@@ -26,10 +26,14 @@ static int GetIncomingDamage(const Battle &battle)
     const std::vector<Enemy> &enemies = battle.GetEnemies();
     for (int i = 0; i < static_cast<int>(enemies.size()); i++)
     {
-        IntentType type = enemies[i].intent.type;
-        if (battle.IsEnemyAlive(i) && IsAttack(type) && type != IntentType::Pierce)
+        for (int slot = 0; slot < CountSkills(enemies[i]) && battle.IsEnemyAlive(i); slot++)
         {
-            damage += battle.ModifyDamage(i, playerActor, enemies[i].intent.value) * enemies[i].intent.hits;
+            const Intent &skill = GetSkill(enemies[i], slot);
+            bool hits = IsAttack(skill.type) || HasAttackDice(skill.type);
+            if (hits && skill.type != IntentType::Pierce)
+            {
+                damage += battle.ModifyDamage(i, playerActor, GetDieBase(skill)) * skill.hits;
+            }
         }
     }
     return std::max(0, damage - battle.GetPlayerBlock() - battle.GetPlannedBlock());
@@ -75,18 +79,20 @@ static int GetHitDamage(const Battle &battle, const Effect &effect, int enemyInd
     }
 }
 
-static float ScoreDamage(const Battle &battle, const Card &card, int enemyIndex)
+static float ScoreDamage(const Battle &battle, const Card &card, int enemyIndex, int slot)
 {
     const Enemy &enemy = battle.GetEnemies()[enemyIndex];
+    const Intent &skill = GetSkill(enemy, std::max(0, slot));
     float total = 0.0f;
     float saved = 0.0f;
     int hpLoss = 0;
     int block = battle.GetPlayerBlock() + battle.GetPlannedBlock();
-    bool clash = card.kind == CardKind::Attack && battle.CanClash(enemyIndex);
-    float diceLeft = clash ? static_cast<float>(enemy.intent.hits - battle.GetOpposedDice(enemyIndex)) : 0.0f;
+    bool clash = card.kind == CardKind::Attack && battle.CanClash(enemyIndex, slot);
+    bool guards = HasGuardDie(skill.type);
+    float diceLeft = clash ? static_cast<float>(skill.hits) : 0.0f;
     float hpLeft = static_cast<float>(std::max(0, enemy.hp + enemy.block - battle.GetPlannedDamage(enemyIndex)));
-    DiceRange theirs = clash ? battle.GetEnemyDice(enemyIndex) : DiceRange{};
-    int theirDamage = clash ? battle.ModifyDamage(enemyIndex, playerActor, enemy.intent.value) : 0;
+    DiceRange theirs = clash ? battle.GetEnemyDice(enemyIndex, slot) : DiceRange{};
+    int theirDamage = clash && !guards ? battle.ModifyDamage(enemyIndex, playerActor, GetDieBase(skill)) : 0;
     for (const Effect &effect : card.effects)
     {
         if (effect.type == EffectType::Block)
@@ -103,6 +109,12 @@ static float ScoreDamage(const Battle &battle, const Card &card, int enemyIndex)
             continue;
         }
         float met = std::min(1.0f, diceLeft);
+        if (guards)
+        {
+            total += damage - met * std::min(damage, skill.die);
+            diceLeft -= met;
+            continue;
+        }
         float win = GetWinPercent(GetDiceRange(damage), theirs) / 100.0f;
         total += damage * (1.0f - met + met * win);
         saved += met * win * theirDamage;
@@ -170,23 +182,25 @@ static int CountEnemiesAlive(const Battle &battle)
     return count;
 }
 
-static float ScoreCard(const Battle &battle, int handIndex, int target)
+static float ScoreCard(const Battle &battle, int handIndex, int target, int slot)
 {
     const Card &card = GetCard(battle.GetDeck().GetHand()[handIndex]);
     int incoming = GetIncomingDamage(battle);
+    if (card.target == Target::Self && battle.CanClash(target, slot))
+    {
+        const Intent &skill = GetSkill(battle.GetEnemies()[target], slot);
+        int hit = HasAttackDice(skill.type) ? battle.ModifyDamage(target, playerActor, GetDieBase(skill)) : 0;
+        incoming = std::min(incoming, hit);
+    }
     float score = 0.0f;
     for (const Effect &effect : card.effects)
     {
         score += ScoreSelfEffect(battle, effect, card.target, incoming);
     }
 
-    if (CountBlockDice(card) > 0 && battle.CanClash(target) && battle.GetOpposedDice(target) < battle.GetEnemies()[target].intent.hits)
-    {
-        score += guardAimBonus;
-    }
     for (int enemyIndex : GetCardTargets(battle, card, target))
     {
-        score += ScoreDamage(battle, card, enemyIndex);
+        score += ScoreDamage(battle, card, enemyIndex, card.target == Target::AllEnemies ? battle.GetFreeSlot(enemyIndex) : slot);
         for (const Effect &effect : card.effects)
         {
             if (effect.type == EffectType::ApplyStatus)
@@ -208,31 +222,37 @@ static float ScoreCard(const Battle &battle, int handIndex, int target)
         int energy = battle.GetEnergy();
         return score * energy / (energy + 1.0f);
     }
-    return score / (card.cost + 1.0f);
+    return score / (card.cost * costWeight + 1.0f);
 }
 
 static bool PlayBestCard(Battle &battle)
 {
     int bestCard = -1;
     int bestTarget = -1;
+    int bestSlot = 0;
     float bestScore = 0.0f;
     int handCount = static_cast<int>(battle.GetDeck().GetHand().size());
     int enemyCount = static_cast<int>(battle.GetEnemies().size());
 
     for (int card = 0; card < handCount; card++)
     {
-        for (int target = 0; target < enemyCount; target++)
+        for (int target = -1; target < enemyCount; target++)
         {
-            if (!battle.CanPlayCard(card, target))
+            int slots = target == -1 ? 1 : CountSkills(battle.GetEnemies()[target]);
+            for (int slot = 0; slot < slots; slot++)
             {
-                continue;
-            }
-            float score = ScoreCard(battle, card, target);
-            if (score > bestScore)
-            {
-                bestScore = score;
-                bestCard = card;
-                bestTarget = target;
+                if (!battle.CanPlayCard(card, target, slot))
+                {
+                    continue;
+                }
+                float score = ScoreCard(battle, card, target, slot);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestCard = card;
+                    bestTarget = target;
+                    bestSlot = slot;
+                }
             }
         }
     }
@@ -241,49 +261,7 @@ static bool PlayBestCard(Battle &battle)
     {
         return false;
     }
-    return battle.PlayCard(bestCard, bestTarget);
-}
-
-static int FindInHand(const Battle &battle, DeckCard card)
-{
-    const std::vector<DeckCard> &hand = battle.GetDeck().GetHand();
-    for (int i = 0; i < static_cast<int>(hand.size()); i++)
-    {
-        if (hand[i] == card)
-        {
-            return i;
-        }
-    }
-    return -1;
-}
-
-static void PutGuardsFirst(Battle &battle)
-{
-    if (battle.IsOver())
-    {
-        return;
-    }
-    std::vector<PlannedCard> plan;
-    for (int i = static_cast<int>(battle.GetPlan().size()) - 1; i >= 0; i--)
-    {
-        PlannedCard planned = battle.GetPlan()[i];
-        if (battle.TakeBack(i))
-        {
-            plan.insert(plan.begin(), planned);
-        }
-    }
-    for (int pass = 0; pass < 2; pass++)
-    {
-        for (const PlannedCard &planned : plan)
-        {
-            const Card &card = GetCard(planned.card);
-            bool guard = CountBlockDice(card) > 0 && CountHitDice(card) == 0;
-            if (guard == (pass == 0))
-            {
-                battle.PlayCard(FindInHand(battle, planned.card), planned.target);
-            }
-        }
-    }
+    return battle.PlayCard(bestCard, bestTarget, bestSlot);
 }
 
 bool PlayBattle(Battle &battle)
@@ -295,7 +273,6 @@ bool PlayBattle(Battle &battle)
         {
             played++;
         }
-        PutGuardsFirst(battle);
         battle.EndPlayerTurn();
         battle.TakeEvents();
     }

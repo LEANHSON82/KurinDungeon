@@ -859,7 +859,6 @@ TEST(EnemyKilledByPoisonDoesNotAttack)
     Battle battle(player, {EnemyId::Bat}, {}, 1);
     battle.SetClashes(false);
     CHECK(battle.PlayCard(0, 0));
-    CHECK(battle.PlayCard(0, 0));
     battle.EndPlayerTurn();
     CHECK(battle.GetResult() == BattleResult::InProgress);
     int hpBefore = player.hp;
@@ -960,7 +959,7 @@ TEST(SplitChildrenDoNotActOnTheTurnTheyAppear)
     }
     CHECK(battle.GetEnemies()[0].id == EnemyId::SmallSlime);
     CHECK(battle.GetEnemies()[0].intent.type == IntentType::Attack);
-    CHECK_EQUAL(battle.GetEnemies()[0].intent.value, 3);
+    CHECK_EQUAL(battle.GetEnemies()[0].intent.value, GetEnemyDefinition(EnemyId::SmallSlime).moves[0].value);
 }
 
 TEST(TwoSlimesSplitIntoFourSmallSlimes)

@@ -79,6 +79,7 @@ struct Intent
     ShotId shot = ShotId::None;
     int picture = 0;
     std::string name;
+    int die = 0;
 };
 
 struct EnemyDefinition
@@ -91,6 +92,7 @@ struct EnemyDefinition
     std::string appear;
     bool canBlock = false;
     int maxHp = 0;
+    int skills = 1;
     std::vector<Intent> moves;
     std::vector<Intent> rageMoves;
     std::vector<Intent> aloneMoves;

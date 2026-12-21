@@ -24,6 +24,7 @@ struct PlannedCard
     int paid = 0;
     int repeats = 1;
     bool locked = false;
+    std::vector<int> slots;
 };
 
 class Battle
@@ -32,6 +33,7 @@ public:
     static constexpr int startingEnergy = 3;
     static constexpr int handSize = 5;
     static constexpr int maxEnemies = 3;
+    static constexpr int skillsPerTurn = 3;
 
     static constexpr int strongEnemyStrength = 3;
     static constexpr int radianceBlock = 10;
@@ -46,16 +48,20 @@ public:
     Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, const std::vector<RelicId> &relicIds, std::uint32_t seed,
            BattleRule battleRule = BattleRule::None, bool hardMode = false);
 
-    bool CanPlayCard(int handIndex, int targetIndex) const;
-    bool PlayCard(int handIndex, int targetIndex);
+    bool CanPlayCard(int handIndex, int targetIndex, int slot = 0) const;
+    bool PlayCard(int handIndex, int targetIndex, int slot = 0);
     bool TakeBack(int planIndex);
     void EndPlayerTurn();
-    void SetClashes(bool on) { clashes = on; }
+    void SetClashes(bool on);
 
     int ModifyDamage(int source, int target, int base) const;
-    bool CanClash(int enemyIndex) const;
+    bool CanClash(int enemyIndex, int slot = 0) const;
+    bool HasDuel(int enemyIndex, int slot = 0) const;
+    int GetFreeSlot(int enemyIndex) const;
+    bool TakesSkill(const Card &card) const;
+    bool IsFree(const Card &card, int enemyIndex, int slot = 0) const;
     DiceRange GetPlayerDice(int enemyIndex, int base) const;
-    DiceRange GetEnemyDice(int enemyIndex) const;
+    DiceRange GetEnemyDice(int enemyIndex, int slot = 0) const;
     const Statuses &GetStatuses(int actor) const;
 
     const PlayerState &GetPlayer() const { return player; }
@@ -67,7 +73,7 @@ public:
     int GetPlayerBlock() const { return playerBlock; }
     const std::vector<int> &GetGuardDice() const { return guardDice; }
     const std::vector<PlannedCard> &GetPlan() const { return plan; }
-    int GetOpposedDice(int enemyIndex) const;
+    int GetOpposedDice(int enemyIndex, int slot = 0) const;
     int GetPlannedDamage(int enemyIndex) const;
     int GetPlannedBlock() const;
     int GetPlannedStatus(int enemyIndex, StatusType type) const;
@@ -96,7 +102,7 @@ private:
     void OnPlayerHurt();
     void OnEnemyKilled(int enemyIndex);
     void ExecuteEnemyTurn();
-    void PerformIntent(int enemyIndex);
+    void PerformIntent(int enemyIndex, int slot);
     void TakeDamageOverTime(int actor);
     void TickStatuses(Statuses &statuses, const Statuses &hadAtStart);
     int PayForCard(const Card &card);
@@ -109,13 +115,15 @@ private:
     int DealRoll(int source, int target, int amount, bool pierce = false);
     int HitPlayer(int enemyIndex, int amount, bool pierce = false);
     void HitEnemy(int enemyIndex, int amount);
-    bool WinClash(int enemyIndex, int mine);
-    void LandEnemyDie(int enemyIndex, int roll);
-    void GuardDie(int enemyIndex, int amount);
+    bool WinClash(int enemyIndex, int slot, int mine);
+    void LandEnemyDie(int enemyIndex, int slot, int roll);
+    void GuardDie(int enemyIndex, int slot, int amount);
     void ResolvePlan();
     int GetFirstEnemyAlive() const;
     bool UseFlowEffects(const Card &card, int repeats);
-    void ResolveCard(DeckCard played, int targetIndex, int repeats);
+    void ResolveCard(DeckCard played, int targetIndex, int repeats, const std::vector<int> &slots);
+    int GetDuelSlot(int enemyIndex) const;
+    int BreakGuard(int enemyIndex, int slot, int mine);
     void RollBlock(int amount);
     int GuardHit(int enemyIndex, int roll);
     int RollDie(DiceRange range);
@@ -160,6 +168,7 @@ private:
     bool enemyTurn = false;
     bool playingAttack = false;
     bool playingCard = false;
+    std::vector<int> duelSlots;
     bool clashes = true;
     bool hard = false;
     std::mt19937 rng;

@@ -8,6 +8,13 @@
 
 const int noActor = -2;
 
+enum class ClashMode
+{
+    Both,
+    HeroAttacks,
+    EnemyAttacks,
+};
+
 struct ActorView
 {
     AnimationType animation = AnimationType::Idle;
@@ -19,7 +26,9 @@ struct ActorView
     HealthBar bar;
     Statuses status;
     Intent intent;
-    int brokenDice = 0;
+    std::vector<Intent> skills;
+    std::vector<int> broken;
+    int active = 0;
 };
 
 struct FlyingShot
@@ -57,6 +66,7 @@ struct BattleScreenState
     Scene scene;
     int selectedCard = -1;
     int target = 0;
+    int targetSlot = 0;
 
     std::vector<BattleEvent> pending;
     float eventTimer = 0.0f;
@@ -74,16 +84,16 @@ struct BattleScreenState
     float shakeTime = 0.0f;
     int diceTurn = 0;
     int clashEnemy = noActor;
+    int activeEnemy = noActor;
     float clashTime = 0.0f;
     float clashPull = 0.0f;
     int clashMine = 0;
     int clashTheirs = 0;
     bool clashLanded = false;
+    bool clashStruck = false;
+    ClashMode clashMode = ClashMode::Both;
     std::vector<PlannedCard> shownPlan;
     int activePlan = 0;
-    float guardTime = 0.0f;
-    int guardMine = 0;
-    int guardTheirs = 0;
     std::string heroLine;
     float lineTime = 0.0f;
     Mood heroMood = Mood::Normal;

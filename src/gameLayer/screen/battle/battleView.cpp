@@ -70,12 +70,8 @@ const float heroSpeechAbove = 130.0f;
 const float pileValueY = 44.0f;
 
 const float tooltipBottomY = 340.0f;
-const float tooltipCenterX = 600.0f;
+const float tooltipCenterX = 250.0f;
 
-const float arrowAboveFeet = 270.0f;
-const float arrowScale = 8.0f;
-const float arrowBobSpeed = 6.0f;
-const float arrowBobHeight = 8.0f;
 
 const float hintY = 120.0f;
 const float turnLabelY = 48.0f;
@@ -99,20 +95,6 @@ static const Card *GetSelectedCard(const BattleScreenState &state, const Battle 
         return nullptr;
     }
     return &GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
-}
-
-static bool IsCardTarget(const BattleScreenState &state, const Battle &battle, const Card &card, int actor)
-{
-    switch (card.target)
-    {
-    case Target::SingleEnemy:
-        return actor == state.target && battle.IsEnemyAlive(actor);
-    case Target::AllEnemies:
-        return actor != playerActor && battle.IsEnemyAlive(actor);
-    case Target::Self:
-        return actor == playerActor;
-    }
-    return false;
 }
 
 static float GetLunge(const ActorView &actor)
@@ -142,30 +124,17 @@ static void DrawActor(const ActorView &actor, const CharacterSprites &sprites, V
     }
 }
 
-static void DrawTargetArrow(const BattleScreenState &state, const Battle &battle, const Assets &assets, int actor, Vector2 feet)
-{
-    const Card *card = GetSelectedCard(state, battle);
-    if (card == nullptr || !IsCardTarget(state, battle, *card, actor))
-    {
-        return;
-    }
-    float bob = std::sin(static_cast<float>(GetTime()) * arrowBobSpeed) * arrowBobHeight;
-    DrawIcon(assets.targetArrow, {feet.x, feet.y - arrowAboveFeet - GetActorSprites(battle, assets, actor).headLift + bob}, arrowScale, WHITE);
-}
-
 static void DrawActors(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     int slots = battle.GetEnemySlots();
     Vector2 heroFeet = GetActorFeet(playerActor, slots);
     heroFeet.x += GetClashShift(state, battle, playerActor);
     DrawActor(state.player, GetActorSprites(battle, assets, playerActor), heroFeet, false);
-    DrawTargetArrow(state, battle, assets, playerActor, heroFeet);
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
     {
         Vector2 feet = GetActorFeet(i, slots);
         feet.x += GetClashShift(state, battle, i);
         DrawActor(state.enemies[i], GetActorSprites(battle, assets, i), feet, true);
-        DrawTargetArrow(state, battle, assets, i, feet);
     }
     DrawShots(state, battle, assets);
 }
@@ -238,10 +207,7 @@ static void DrawEnemyInfo(const BattleScreenState &state, const Battle &battle, 
     DrawBlockBadge(assets, {center.x - barWidth / 2.0f + blockInset, center.y}, view.block);
     DrawStatuses(assets, view.status, GetStatusPoint(feet));
 
-    if (battle.IsEnemyAlive(index))
-    {
-        DrawEnemyIntent(state, battle, assets, index);
-    }
+    DrawEnemyIntent(state, battle, assets, index);
 }
 
 static void DrawFloatingTexts(const BattleScreenState &state, const Assets &assets)
@@ -281,13 +247,13 @@ static void DrawHint(const BattleScreenState &state, const Battle &battle, const
     switch (card->target)
     {
     case Target::SingleEnemy:
-        hint = "Click an enemy";
+        hint = battle.CanPlayCard(state.selectedCard, state.target, state.targetSlot) ? "Click an enemy skill to use this card against it" : "That skill already has a card against it";
         break;
     case Target::AllEnemies:
-        hint = "Click any enemy";
+        hint = battle.CanPlayCard(state.selectedCard, -1) ? "Click any enemy: takes one free skill of each" : "Every enemy needs a free skill";
         break;
     case Target::Self:
-        hint = NeedsEnemy(*card) ? "Click the enemy to guard against" : "";
+        hint = battle.CanPlayCard(state.selectedCard, state.target, state.targetSlot) ? "Click the enemy skill you want to guard against" : "That skill already has a card against it";
         break;
     }
     DrawTextOutlined(assets.font, hint, {screenWidth / 2.0f, hintY}, bigText, goldColor);
@@ -369,7 +335,7 @@ static void DrawSkillCard(const BattleScreenState &state, const Battle &battle, 
     }
     DeckCard id = battle.GetDeck().GetHand()[index];
     Rectangle rect = GetCardBox(state.hand[index].position);
-    bool playable = battle.CanPlayCard(index, state.target);
+    bool playable = CanPlaySomewhere(battle, index);
     if (index == state.refusedCard && state.refuseTime > 0.0f)
     {
         rect.x += std::sin(state.refuseTime * refuseSpeed) * refuseShake;
@@ -498,49 +464,59 @@ static void DrawHud(const BattleScreenState &state, const Battle &battle, const 
     DrawHeroSpeech(state, battle, assets);
 }
 
-static std::string DescribeIntent(const Battle &battle, int index)
+static std::string DescribeGuard(DiceRange dice, bool broken)
+{
+    if (broken)
+    {
+        return "";
+    }
+    return std::string(TextFormat(Tr("Guard die %d-%d"), dice.low, dice.high)) + ". ";
+}
+
+static std::string DescribeIntent(const Battle &battle, int index, int slot)
 {
     const Enemy &enemy = battle.GetEnemies()[index];
-    const Intent &intent = enemy.intent;
-    if (IsAttack(intent.type) && intent.hits <= 0)
-    {
-        return Tr("Next: nothing, you broke its attack");
-    }
+    const Intent &intent = GetSkill(enemy, slot);
+    DiceRange dice = intent.type == IntentType::Explode ? DiceRange{} : battle.GetEnemyDice(index, slot);
+    bool broken = intent.hits <= 0;
     switch (intent.type)
     {
     case IntentType::Attack:
-    {
-        DiceRange dice = battle.GetEnemyDice(index);
+        if (broken)
+        {
+            return Tr("Next: nothing, you broke its attack");
+        }
         if (intent.hits > 1)
         {
             return TextFormat(Tr("Next: attacks %d times for %d-%d damage"), intent.hits, dice.low, dice.high);
         }
         return TextFormat(Tr("Next: attacks for %d-%d damage"), dice.low, dice.high);
-    }
     case IntentType::Pierce:
-    {
-        DiceRange dice = battle.GetEnemyDice(index);
-        return TextFormat(Tr("Next: attacks for %d-%d damage, ignoring your Block"), dice.low, dice.high);
-    }
+        return broken ? Tr("Next: nothing, you broke its attack") : TextFormat(Tr("Next: attacks for %d-%d damage, ignoring your Block"), dice.low, dice.high);
     case IntentType::Drain:
-    {
-        DiceRange dice = battle.GetEnemyDice(index);
-        return TextFormat(Tr("Next: attacks for %d-%d damage and heals by the HP you lose"), dice.low, dice.high);
-    }
-    case IntentType::Defend:
-        return TextFormat(Tr("Next: gains %d Block"), intent.value);
-    case IntentType::DefendAll:
-        return TextFormat(Tr("Next: gives %d Block to every enemy"), intent.value);
-    case IntentType::HealAll:
-        return TextFormat(Tr("Next: heals every enemy %d HP"), intent.value);
+        return broken ? Tr("Next: nothing, you broke its attack") : TextFormat(Tr("Next: attacks for %d-%d damage and heals by the HP you lose"), dice.low, dice.high);
     case IntentType::Buff:
-        return TextFormat(Tr("Next: gains %d Strength"), intent.value);
+        if (broken)
+        {
+            return TextFormat(Tr("Next: gains %d Strength"), intent.value);
+        }
+        return TextFormat(Tr("Next: attacks for %d-%d damage. On use: gains %d Strength"), dice.low, dice.high, intent.value);
     case IntentType::Debuff:
-        return TextFormat(Tr("Next: gives you %d %s"), intent.value, Tr(GetStatusDefinition(intent.status).name));
+        if (broken)
+        {
+            return Tr("Next: nothing, you broke its attack");
+        }
+        return TextFormat(Tr("Next: attacks for %d-%d damage. On hit: you get %d %s"), dice.low, dice.high, intent.value, Tr(GetStatusDefinition(intent.status).name));
+    case IntentType::Defend:
+        return DescribeGuard(dice, broken) + TextFormat(Tr("On use: gains %d Block"), intent.value);
+    case IntentType::DefendAll:
+        return DescribeGuard(dice, broken) + TextFormat(Tr("On use: gives %d Block to every enemy"), intent.value);
+    case IntentType::HealAll:
+        return DescribeGuard(dice, broken) + TextFormat(Tr("On use: heals every enemy %d HP"), intent.value);
     case IntentType::Charge:
-        return Tr("Next: gets ready, a very big attack comes after");
+        return DescribeGuard(dice, broken) + Tr("A very big attack comes after");
     case IntentType::Summon:
-        return TextFormat(Tr("Next: summons %d %s"), intent.value, Tr(GetEnemyDefinition(GetEnemyDefinition(enemy.id).summon).name.c_str()));
+        return DescribeGuard(dice, broken) + TextFormat(Tr("On use: summons %d %s"), intent.value, Tr(GetEnemyDefinition(GetEnemyDefinition(enemy.id).summon).name.c_str()));
     case IntentType::Explode:
         return TextFormat(Tr("Next: explodes for %d damage, then dies"), battle.ModifyDamage(index, playerActor, intent.value));
     }
@@ -627,6 +603,10 @@ static void DrawActorTooltip(const BattleScreenState &state, const Battle &battl
 
     std::vector<std::string> lines;
     int shownEnemy = -1;
+    int shownSkill = 0;
+    int hoverEnemy = -1;
+    int hoverSkill = -1;
+    GetSkillUnderMouse(state, battle, assets, hoverEnemy, hoverSkill);
     int enemyCount = battle.GetEnemySlots();
     for (int i = 0; i < static_cast<int>(battle.GetEnemies().size()); i++)
     {
@@ -634,11 +614,18 @@ static void DrawActorTooltip(const BattleScreenState &state, const Battle &battl
         {
             const Enemy &enemy = battle.GetEnemies()[i];
             shownEnemy = i;
-            lines = {Tr(GetEnemyDefinition(enemy.id).name.c_str()), TextFormat(Tr("Skill: %s"), Tr(enemy.intent.name.c_str())), DescribeIntent(battle, i)};
-            if (battle.CanClash(i))
+            lines = {Tr(GetEnemyDefinition(enemy.id).name.c_str())};
+            shownSkill = hoverEnemy == i ? hoverSkill : 0;
+            for (int slot = 0; slot < CountSkills(enemy); slot++)
             {
-                lines.push_back(Tr("Attack it to clash: the higher roll wins"));
+                if (hoverEnemy == i && hoverSkill != slot)
+                {
+                    continue;
+                }
+                lines.push_back(TextFormat(Tr("Skill %d: %s"), slot + 1, Tr(GetSkill(enemy, slot).name.c_str())));
+                lines.push_back(DescribeIntent(battle, i, slot));
             }
+            lines.push_back(Tr("Each skill takes one of your cards"));
             AddTraitLines(lines, enemy);
             AddStatusLines(lines, enemy.status, enemy.block);
         }
@@ -665,11 +652,12 @@ static void DrawActorTooltip(const BattleScreenState &state, const Battle &battl
     }
     const Enemy &enemy = battle.GetEnemies()[shownEnemy];
     const std::vector<Texture2D> &pictures = assets.skills[static_cast<int>(enemy.id)];
-    if (enemy.intent.picture < static_cast<int>(pictures.size()))
+    const Intent &skill = GetSkill(enemy, std::min(shownSkill, CountSkills(enemy) - 1));
+    if (skill.picture < static_cast<int>(pictures.size()))
     {
-        const Texture2D &picture = pictures[enemy.intent.picture];
+        const Texture2D &picture = pictures[skill.picture];
         Vector2 center{box.x - infoPictureGap - picture.width * infoPictureScale / 2.0f, box.y + picture.height * infoPictureScale / 2.0f + infoPictureScale * 2.0f};
-        DrawSkillPicture(picture, center, infoPictureScale, enemy.intent.type, WHITE);
+        DrawSkillPicture(picture, center, infoPictureScale, skill.type, WHITE);
     }
 }
 
@@ -704,7 +692,6 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
     DrawHud(state, battle, assets);
     DrawPlan(state, battle, assets);
     DrawClash(state, battle, assets);
-    DrawGuard(state, battle, assets);
     DrawHandTooltip(state, battle, assets);
     DrawClashForecast(state, battle, assets);
     DrawHint(state, battle, assets);

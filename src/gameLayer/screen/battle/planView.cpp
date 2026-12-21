@@ -12,9 +12,7 @@
 const float dockScale = 3.0f;
 const float dockStep = 84.0f;
 const float dockRoom = 168.0f;
-const float dockAboveFeet = 274.0f;
 const float heroDockAboveFeet = 250.0f;
-const float dockEdge = 3.0f;
 const float dockActiveLift = 18.0f;
 const float dockNumberSize = 30.0f;
 const float dockNumberX = 10.0f;
@@ -22,14 +20,33 @@ const float dockNumberY = 10.0f;
 const float dockDieScale = 2.0f;
 const float dockDieStep = 34.0f;
 const int dockDiceShown = 2;
-const float linkWidth = 4.0f;
-const float linkShade = 0.85f;
-const float linkEnd = 12.0f;
+const float linkLength = 3.0f;
+const float slotShade = 0.55f;
 const Color lockedTint{150, 154, 170, 255};
+const Color slotColor{92, 96, 120, 255};
 
-bool NeedsEnemy(const Card &card)
+bool NeedsSkill(const Battle &battle, const Card &card)
 {
-    return card.target == Target::SingleEnemy || (card.target == Target::Self && CountBlockDice(card) > 0);
+    return battle.TakesSkill(card) && card.target != Target::AllEnemies;
+}
+
+bool CanPlaySomewhere(const Battle &battle, int handIndex)
+{
+    if (battle.CanPlayCard(handIndex, -1))
+    {
+        return true;
+    }
+    for (int i = 0; i < static_cast<int>(battle.GetEnemies().size()); i++)
+    {
+        for (int slot = 0; slot < CountSkills(battle.GetEnemies()[i]); slot++)
+        {
+            if (battle.CanPlayCard(handIndex, i, slot))
+            {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 const std::vector<PlannedCard> &GetShownPlan(const BattleScreenState &state, const Battle &battle)
@@ -42,23 +59,30 @@ static bool IsResolving(const BattleScreenState &state)
     return !state.shownPlan.empty();
 }
 
-static int GetDockOwner(const Battle &battle, const PlannedCard &planned)
+static std::vector<Rectangle> GetSkillDocks(const BattleScreenState &state, const Battle &battle, const Assets &assets, const PlannedCard &planned)
 {
-    bool valid = planned.target >= 0 && planned.target < static_cast<int>(battle.GetEnemies().size());
-    return NeedsEnemy(GetCard(planned.card)) && valid ? planned.target : playerActor;
+    std::vector<Rectangle> docks;
+    for (int enemy = 0; enemy < static_cast<int>(planned.slots.size()); enemy++)
+    {
+        int slot = planned.slots[enemy];
+        if (slot >= 0 && slot < CountShownSkills(state, enemy))
+        {
+            docks.push_back(GetSkillDockRect(state, battle, assets, enemy, slot));
+        }
+    }
+    return docks;
 }
 
-Rectangle GetDockRect(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
+static Rectangle GetHeroDock(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
 {
     const std::vector<PlannedCard> &plan = GetShownPlan(state, battle);
-    int owner = GetDockOwner(battle, plan[index]);
-    int slot = 0;
+    int place = 0;
     int count = 0;
     for (int i = 0; i < static_cast<int>(plan.size()); i++)
     {
-        if (GetDockOwner(battle, plan[i]) == owner)
+        if (GetSkillDocks(state, battle, assets, plan[i]).empty())
         {
-            slot += i < index ? 1 : 0;
+            place += i < index ? 1 : 0;
             count++;
         }
     }
@@ -66,11 +90,26 @@ Rectangle GetDockRect(const BattleScreenState &state, const Battle &battle, cons
     const Texture2D &picture = assets.cardPictures[static_cast<int>(plan[index].card.id)];
     float width = picture.width * dockScale;
     float height = picture.height * dockScale;
-    Vector2 feet = GetActorFeet(owner, battle.GetEnemySlots());
-    float lift = GetActorSprites(battle, assets, owner).headLift;
-    float x = feet.x + (slot - (count - 1) / 2.0f) * step;
-    float y = feet.y - (owner == playerActor ? heroDockAboveFeet : dockAboveFeet) - lift;
+    Vector2 feet = GetActorFeet(playerActor, battle.GetEnemySlots());
+    float lift = GetActorSprites(battle, assets, playerActor).headLift;
+    float x = feet.x + (place - (count - 1) / 2.0f) * step;
+    float y = feet.y - heroDockAboveFeet - lift;
     return {x - width / 2.0f, y - height / 2.0f, width, height};
+}
+
+std::vector<Rectangle> GetDockRects(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
+{
+    std::vector<Rectangle> docks = GetSkillDocks(state, battle, assets, GetShownPlan(state, battle)[index]);
+    if (docks.empty())
+    {
+        docks.push_back(GetHeroDock(state, battle, assets, index));
+    }
+    return docks;
+}
+
+Rectangle GetDockRect(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
+{
+    return GetDockRects(state, battle, assets, index)[0];
 }
 
 int GetPlanUnderMouse(const BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -81,9 +120,12 @@ int GetPlanUnderMouse(const BattleScreenState &state, const Battle &battle, cons
     }
     for (int i = static_cast<int>(battle.GetPlan().size()) - 1; i >= 0; i--)
     {
-        if (IsHovered(GetDockRect(state, battle, assets, i)))
+        for (const Rectangle &dock : GetDockRects(state, battle, assets, i))
         {
-            return i;
+            if (IsHovered(dock))
+            {
+                return i;
+            }
         }
     }
     return -1;
@@ -108,54 +150,26 @@ static Rectangle Grow(Rectangle rect, float by)
     return {rect.x - by, rect.y - by, rect.width + by * 2.0f, rect.height + by * 2.0f};
 }
 
-static void DrawLink(Vector2 from, Vector2 to, Color color)
+static bool IsOnSkill(const BattleScreenState &state, const Battle &battle, const Assets &assets, const PlannedCard &planned)
 {
-    DrawLineEx(from, to, linkWidth * 2.0f, Fade(inkColor, linkShade));
-    DrawLineEx(from, to, linkWidth, color);
-    DrawRectangleRec({to.x - linkEnd / 2.0f, to.y - linkEnd / 2.0f, linkEnd, linkEnd}, color);
+    return !GetSkillDocks(state, battle, assets, planned).empty();
 }
 
-static void DrawLinks(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hovered)
-{
-    int enemyCount = static_cast<int>(battle.GetEnemies().size());
-    std::vector<int> used(enemyCount, 0);
-    const std::vector<PlannedCard> &plan = battle.GetPlan();
-    for (int i = 0; i < static_cast<int>(plan.size()); i++)
-    {
-        const Card &card = GetCard(plan[i].card);
-        Rectangle dock = GetDockRect(state, battle, assets, i);
-        Vector2 from{dock.x + dock.width / 2.0f, dock.y + dock.height};
-        for (int enemy = 0; enemy < enemyCount; enemy++)
-        {
-            if (!battle.CanClash(enemy))
-            {
-                continue;
-            }
-            bool aimed = plan[i].target == enemy || card.target == Target::AllEnemies;
-            int hits = aimed && card.kind == CardKind::Attack ? CountHitDice(card) * plan[i].repeats : 0;
-            int blocks = plan[i].target == enemy ? CountBlockDice(card) * plan[i].repeats : 0;
-            int free = battle.GetEnemies()[enemy].intent.hits - used[enemy];
-            int dice = std::min(free, hits + blocks);
-            for (int die = 0; die < dice; die++)
-            {
-                Color color = i == hovered ? goldColor : (die < hits ? redColor : tealColor);
-                DrawLink(from, GetIntentDiePoint(state, battle, assets, enemy, used[enemy]), color);
-                used[enemy]++;
-            }
-        }
-    }
-}
-
-static void DrawDocked(const Assets &assets, const PlannedCard &planned, Rectangle rect, int index, bool hot)
+static void DrawDocked(const Assets &assets, const PlannedCard &planned, Rectangle rect, int index, bool hot, bool badges)
 {
     const Card &card = GetCard(planned.card);
-    DrawRectangleRec(Grow(rect, dockEdge * 2.0f), inkColor);
-    DrawRectangleRec(Grow(rect, dockEdge), hot ? goldColor : GetKindColor(card.kind));
+    const Texture2D &picture = assets.cardPictures[static_cast<int>(planned.card.id)];
+    float scale = rect.width / picture.width;
+    DrawRectangleRec(Grow(rect, scale * 2.0f), inkColor);
+    DrawRectangleRec(Grow(rect, scale), hot ? goldColor : GetKindColor(card.kind));
     DrawRectangleRec(rect, inkColor);
     Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
-    DrawIcon(assets.cardPictures[static_cast<int>(planned.card.id)], center, dockScale, planned.locked ? lockedTint : WHITE);
+    DrawIcon(picture, center, scale, planned.locked ? lockedTint : WHITE);
     DrawTextOutlined(assets.font, TextFormat("%d", index + 1), {rect.x + dockNumberX, rect.y + dockNumberY}, dockNumberSize, hot ? goldColor : textColor);
-
+    if (!badges)
+    {
+        return;
+    }
     int hits = std::min(dockDiceShown, CountHitDice(card));
     int blocks = std::min(dockDiceShown - hits, CountBlockDice(card));
     float x = center.x - (hits + blocks - 1) * dockDieStep / 2.0f;
@@ -166,24 +180,85 @@ static void DrawDocked(const Assets &assets, const PlannedCard &planned, Rectang
     }
 }
 
+static void DrawLink(Rectangle dock, float scale, Color color)
+{
+    float y = dock.y + dock.height / 2.0f;
+    float x = dock.x + dock.width + scale * 2.0f;
+    DrawRectangleRec({x, y - scale * 2.0f, linkLength * scale, scale * 4.0f}, inkColor);
+    DrawRectangleRec({x, y - scale, linkLength * scale, scale * 2.0f}, color);
+}
+
+static bool IsOpenFor(const BattleScreenState &state, const Battle &battle, int enemy, int slot)
+{
+    if (state.selectedCard == -1)
+    {
+        return false;
+    }
+    const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
+    if (card.target == Target::AllEnemies)
+    {
+        return battle.CanPlayCard(state.selectedCard, -1) && battle.GetFreeSlot(enemy) == slot;
+    }
+    return battle.CanPlayCard(state.selectedCard, enemy, slot);
+}
+
+static bool IsAimedAt(const BattleScreenState &state, const Battle &battle, int enemy, int slot)
+{
+    const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
+    return card.target == Target::AllEnemies || (enemy == state.target && slot == state.targetSlot);
+}
+
+static void DrawEmptySlots(const BattleScreenState &state, const Battle &battle, const Assets &assets)
+{
+    float scale = GetSkillScale(battle);
+    for (int enemy = 0; enemy < static_cast<int>(battle.GetEnemies().size()); enemy++)
+    {
+        int count = battle.IsEnemyAlive(enemy) ? CountShownSkills(state, enemy) : 0;
+        for (int slot = 0; slot < count; slot++)
+        {
+            if (battle.HasDuel(enemy, slot))
+            {
+                continue;
+            }
+            Rectangle rect = GetSkillDockRect(state, battle, assets, enemy, slot);
+            bool open = IsOpenFor(state, battle, enemy, slot);
+            Color edge = slotColor;
+            if (open)
+            {
+                edge = IsAimedAt(state, battle, enemy, slot) ? goldColor : peachColor;
+            }
+            DrawRectangleRec(Grow(rect, scale * 2.0f), Fade(inkColor, slotShade));
+            DrawRectangleLinesEx(Grow(rect, scale), scale, edge);
+            DrawLink(rect, scale, edge);
+        }
+    }
+}
+
 void DrawPlan(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     const std::vector<PlannedCard> &plan = GetShownPlan(state, battle);
-    if (plan.empty() || state.finished)
+    if (state.finished)
     {
         return;
     }
     bool resolving = IsResolving(state);
-    int hovered = GetPlanUnderMouse(state, battle, assets);
-    if (!resolving)
+    if (!resolving && !IsPlayingBack(state))
     {
-        DrawLinks(state, battle, assets, hovered);
+        DrawEmptySlots(state, battle, assets);
     }
+    int hovered = GetPlanUnderMouse(state, battle, assets);
     for (int i = resolving ? state.activePlan : 0; i < static_cast<int>(plan.size()); i++)
     {
-        Rectangle rect = GetDockRect(state, battle, assets, i);
         bool active = resolving && i == state.activePlan;
-        rect.y -= active ? dockActiveLift : 0.0f;
-        DrawDocked(assets, plan[i], rect, i, active || i == hovered);
+        bool onSkill = IsOnSkill(state, battle, assets, plan[i]);
+        for (Rectangle rect : GetDockRects(state, battle, assets, i))
+        {
+            if (onSkill)
+            {
+                DrawLink(rect, GetSkillScale(battle), active || i == hovered ? goldColor : GetKindColor(GetCard(plan[i].card).kind));
+            }
+            rect.y -= active && !onSkill ? dockActiveLift : 0.0f;
+            DrawDocked(assets, plan[i], rect, i, active || i == hovered, !onSkill);
+        }
     }
 }

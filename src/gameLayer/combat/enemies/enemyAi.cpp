@@ -82,6 +82,7 @@ static const std::vector<Intent> &GetMoves(const Enemy &enemy)
 void ChooseNextIntent(Enemy &enemy, const std::vector<Enemy> &group)
 {
     const EnemyDefinition &definition = GetEnemyDefinition(enemy.id);
+    enemy.more.clear();
 
     if (!enemy.raging && !definition.rageMoves.empty() && IsBelowHalfHp(enemy))
     {
@@ -105,4 +106,24 @@ void ChooseNextIntent(Enemy &enemy, const std::vector<Enemy> &group)
     const std::vector<Intent> &moves = GetMoves(enemy);
     enemy.intent = moves[enemy.step % moves.size()];
     enemy.step++;
+}
+
+void ChooseSkills(Enemy &enemy, const std::vector<Enemy> &group, int count)
+{
+    ChooseNextIntent(enemy, group);
+    if (enemy.helped)
+    {
+        return;
+    }
+    const std::vector<Intent> &moves = GetMoves(enemy);
+    while (CountSkills(enemy) < count)
+    {
+        IntentType last = GetSkill(enemy, CountSkills(enemy) - 1).type;
+        if (last == IntentType::Charge || last == IntentType::Explode)
+        {
+            return;
+        }
+        enemy.more.push_back(moves[enemy.step % moves.size()]);
+        enemy.step++;
+    }
 }

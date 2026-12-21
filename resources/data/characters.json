@@ -3,7 +3,7 @@
     "id": "Knight",
     "name": "Knight",
     "cardOwner": "Knight",
-    "maxHp": 98,
+    "maxHp": 102,
     "starterRelic": "FieldBandage",
     "startingDeck": [
       "Strike", "Strike", "Strike", "Strike", "Strike",
@@ -15,7 +15,7 @@
     "id": "Archer",
     "name": "Archer",
     "cardOwner": "Archer",
-    "maxHp": 106,
+    "maxHp": 94,
     "starterRelic": "ScoutBoots",
     "shot": "Arrow",
     "startingDeck": [
@@ -28,7 +28,7 @@
     "id": "Wizard",
     "name": "Wizard",
     "cardOwner": "Wizard",
-    "maxHp": 84,
+    "maxHp": 70,
     "starterRelic": "MagicStaff",
     "shot": "Fireball",
     "startingDeck": [

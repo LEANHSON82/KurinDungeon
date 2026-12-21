@@ -102,7 +102,7 @@ static void DrawTurnPage(const Assets &assets)
 static void DrawEnemyPage(const Assets &assets)
 {
     DrawEnemyPicture(assets);
-    DrawLine(assets, 0, assets.walkedStep, "The picture above each enemy shows what it will do after you end your turn:", pictureIndent);
+    DrawLine(assets, 0, assets.walkedStep, "The pictures above each enemy are the skills it will use after you end your turn:", pictureIndent);
     DrawLine(assets, 1, assets.swordIcon, "It attacks for that much damage. 4x2 means two hits of 4.", pictureIndent);
     DrawLine(assets, 2, assets.shieldIcon, "It gains that much Block.", pictureIndent);
     DrawLine(assets, 3, assets.strengthIcon, "It gains Strength and hits harder from now on.", pictureIndent);
@@ -127,8 +127,8 @@ static void DrawClashPage(const Assets &assets)
     DrawClashPicture(assets);
     DrawLine(assets, 0, assets.swordIcon, "Every hit rolls a die. The roll is the damage it deals.", pictureIndent);
     DrawLine(assets, 1, assets.dieHero, "Play cards to plan your turn. Nothing happens until you end the turn.", pictureIndent);
-    DrawLine(assets, 2, assets.slashIcon, "A card aimed at an attacking enemy clashes with one of its dice. The higher roll hits the loser.", pictureIndent);
-    DrawLine(assets, 3, assets.dieEnemy, "Block cards guard against one enemy die and take their roll off that hit.", pictureIndent);
+    DrawLine(assets, 2, assets.slashIcon, "Click a card, then an enemy skill. Each skill takes one card: the higher roll wins.", pictureIndent);
+    DrawLine(assets, 3, assets.dieEnemy, "Guard cards also need a skill. Cards that only boost you are free. Skills left alone hit you.", pictureIndent);
     DrawLine(assets, 4, assets.walkedStep, "Select a card to see your chance before you attack.", pictureIndent);
     DrawLine(assets, 5, assets.strengthIcon, "Strength, Weak and Vulnerable change the dice too.", pictureIndent);
     DrawLine(assets, 6, assets.shieldIcon, "Click a card on the field to take it back.", pictureIndent);

@@ -45,6 +45,41 @@ static void StartAnimation(ActorView &actor, AnimationType type)
     actor.time = 0.0f;
 }
 
+static void ShowSkills(ActorView &view, const Enemy &enemy, bool fresh)
+{
+    view.skills.clear();
+    for (int slot = 0; slot < CountSkills(enemy); slot++)
+    {
+        view.skills.push_back(GetSkill(enemy, slot));
+    }
+    if (fresh || view.broken.size() != view.skills.size())
+    {
+        view.broken.assign(view.skills.size(), 0);
+    }
+    view.intent = enemy.intent;
+    view.active = 0;
+}
+
+static void UseSkill(ActorView &view, int slot)
+{
+    if (slot >= 0 && slot < static_cast<int>(view.skills.size()))
+    {
+        view.active = slot;
+        view.intent = view.skills[slot];
+    }
+}
+
+static void SpendDice(ActorView &view, int slot, int hitsLeft)
+{
+    if (slot < 0 || slot >= static_cast<int>(view.skills.size()))
+    {
+        return;
+    }
+    view.broken[slot] += view.skills[slot].hits - hitsLeft;
+    view.skills[slot].hits = hitsLeft;
+    UseSkill(view, slot);
+}
+
 static void StartAttack(BattleScreenState &state, int actor)
 {
     ActorView &view = GetActor(state, actor);
@@ -227,11 +262,7 @@ static void CatchUpWithBattle(BattleScreenState &state, const Battle &battle)
         state.enemies[i].hp = battle.GetEnemies()[i].hp;
         state.enemies[i].block = battle.GetEnemies()[i].block;
         state.enemies[i].status = battle.GetEnemies()[i].status;
-        state.enemies[i].intent = battle.GetEnemies()[i].intent;
-        if (battle.GetTurn() != state.diceTurn)
-        {
-            state.enemies[i].brokenDice = 0;
-        }
+        ShowSkills(state.enemies[i], battle.GetEnemies()[i], battle.GetTurn() != state.diceTurn);
     }
     state.diceTurn = battle.GetTurn();
 }
@@ -245,7 +276,7 @@ void PrepareBattleView(BattleScreenState &state, const Battle &battle)
     {
         state.enemies[i].hp = battle.GetEnemies()[i].maxHp;
         ResetHealthBar(state.enemies[i].bar, state.enemies[i].hp);
-        state.enemies[i].intent = battle.GetEnemies()[i].intent;
+        ShowSkills(state.enemies[i], battle.GetEnemies()[i], true);
     }
     ShowResources(state, battle);
 }
@@ -336,24 +367,33 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         state.clashMine = event.value;
         state.clashTheirs = event.otherRoll;
         state.clashLanded = false;
-        StartAttack(state, playerActor);
-        StartAttack(state, event.target);
+        state.clashStruck = false;
+        state.clashMode = event.guarded ? ClashMode::HeroAttacks : ClashMode::Both;
+        SpendDice(GetActor(state, event.target), event.slot, event.hitsLeft);
         AddText(state, battle, assets, event.target, Tr(GetActor(state, event.target).intent.name.c_str()), peachColor);
-        GetActor(state, event.target).brokenDice += GetActor(state, event.target).intent.hits - event.hitsLeft;
-        GetActor(state, event.target).intent.hits = event.hitsLeft;
         PlayGameSound(assets.audio, SoundId::CardPick);
         break;
     case BattleEventType::Guard:
-        state.guardTime = guardLength;
-        state.guardMine = event.value;
-        state.guardTheirs = event.otherRoll;
+        state.clashEnemy = event.source;
+        state.clashTime = 0.0f;
+        state.clashMine = event.value;
+        state.clashTheirs = event.otherRoll;
+        state.clashLanded = false;
+        state.clashStruck = false;
+        state.clashMode = ClashMode::EnemyAttacks;
         if (event.hitsLeft >= 0)
         {
-            GetActor(state, event.source).brokenDice += GetActor(state, event.source).intent.hits - event.hitsLeft;
-            GetActor(state, event.source).intent.hits = event.hitsLeft;
+            SpendDice(GetActor(state, event.source), event.slot, event.hitsLeft);
         }
-        StartAnimation(state.player, AnimationType::Block);
-        PlayGameSound(assets.audio, event.value >= event.otherRoll ? SoundId::Block : SoundId::SwordBlocked);
+        AddText(state, battle, assets, event.source, Tr(GetActor(state, event.source).intent.name.c_str()), peachColor);
+        PlayGameSound(assets.audio, SoundId::CardPick);
+        break;
+    case BattleEventType::SkillStart:
+        UseSkill(GetActor(state, event.source), event.value);
+        if (!IsAttack(GetActor(state, event.source).intent.type) || GetActor(state, event.source).intent.hits > 0)
+        {
+            AddText(state, battle, assets, event.source, Tr(GetActor(state, event.source).intent.name.c_str()), peachColor);
+        }
         break;
     case BattleEventType::CardStart:
         state.activePlan = event.value;
@@ -380,7 +420,24 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
     ShowEventResult(state, event);
 }
 
-static void UpdateClash(BattleScreenState &state, const Assets &assets, float deltaTime)
+static void StrikeAfterClash(BattleScreenState &state, const Battle &battle, const Assets &assets)
+{
+    state.clashStruck = true;
+    if (state.clashMode == ClashMode::Both && state.clashMine == state.clashTheirs)
+    {
+        PlayGameSound(assets.audio, SoundId::SwordBlocked);
+        return;
+    }
+    int winner = state.clashMine > state.clashTheirs ? playerActor : state.clashEnemy;
+    if (state.clashMode != ClashMode::Both)
+    {
+        winner = state.clashMode == ClashMode::HeroAttacks ? playerActor : state.clashEnemy;
+    }
+    StartAttack(state, winner);
+    PlayGameSound(assets.audio, GetAttackSounds(battle, winner).swing);
+}
+
+static void UpdateClash(BattleScreenState &state, const Battle &battle, const Assets &assets, float deltaTime)
 {
     if (!IsClashing(state))
     {
@@ -389,13 +446,19 @@ static void UpdateClash(BattleScreenState &state, const Assets &assets, float de
     state.clashTime += deltaTime;
     bool holding = state.clashTime < clashLength;
     state.clashPull = MoveToward(state.clashPull, holding ? 1.0f : 0.0f, clashPullSpeed * deltaTime);
-    if (state.clashTime >= clashImpact && !state.clashLanded)
+    if (state.clashTime >= clashStrike && !state.clashStruck)
+    {
+        StrikeAfterClash(state, battle, assets);
+    }
+    if (state.clashTime >= clashHit && !state.clashLanded)
     {
         state.clashLanded = true;
-        state.shakeTime = shakeDuration;
-        if (state.clashMine <= state.clashTheirs)
+        state.shakeTime = state.clashMine == state.clashTheirs ? 0.0f : shakeDuration;
+        if (state.clashMode != ClashMode::Both)
         {
-            PlayGameSound(assets.audio, SoundId::SwordBlocked);
+            bool held = state.clashMode == ClashMode::EnemyAttacks ? state.clashMine >= state.clashTheirs : state.clashMine <= state.clashTheirs;
+            StartAnimation(state.clashMode == ClashMode::EnemyAttacks ? state.player : state.enemies[state.clashEnemy], AnimationType::Block);
+            PlayGameSound(assets.audio, held ? SoundId::Block : SoundId::SwordBlocked);
         }
     }
     if (!holding && state.clashPull <= 0.0f)
@@ -454,10 +517,6 @@ static void PlayNextEvent(BattleScreenState &state, const Battle &battle, const 
     if (NeedsWindup(state, battle, event))
     {
         StartAttack(state, event.source);
-        if (event.source != playerActor)
-        {
-            AddText(state, battle, assets, event.source, Tr(GetActor(state, event.source).intent.name.c_str()), peachColor);
-        }
         if (!shoots)
         {
             PlaySwingSound(battle, assets, event.source);
@@ -490,16 +549,25 @@ static void PlayNextEvent(BattleScreenState &state, const Battle &battle, const 
     state.eventTimer = GetGapAfter(state, battle, event);
     if (event.type == BattleEventType::Clash)
     {
-        state.lastAttacker = event.source;
+        state.lastAttacker = event.guarded || event.value > event.otherRoll ? playerActor : event.target;
         state.lastVictim = noActor;
-        state.eventTimer = event.value > event.otherRoll ? clashImpact : clashLength;
+        state.eventTimer = clashHit;
     }
     if (event.type == BattleEventType::Guard)
     {
-        state.eventTimer = guardLength;
+        state.lastAttacker = event.source;
+        state.lastVictim = noActor;
+        state.eventTimer = clashHit;
+    }
+    if (event.type == BattleEventType::SkillStart)
+    {
+        state.lastAttacker = noActor;
+        state.lastVictim = noActor;
+        state.activeEnemy = event.source;
     }
     if (event.type == BattleEventType::CardStart)
     {
+        state.activeEnemy = noActor;
         state.eventTimer = event.value < static_cast<int>(state.shownPlan.size()) ? cardBeat : 0.0f;
     }
 }
@@ -517,8 +585,7 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
         AdvanceActor(state.enemies[i], GetActorSprites(battle, assets, i), deltaTime);
     }
     UpdateShots(state, assets, deltaTime);
-    UpdateClash(state, assets, deltaTime);
-    state.guardTime = std::max(0.0f, state.guardTime - deltaTime);
+    UpdateClash(state, battle, assets, deltaTime);
 
     for (FloatingText &text : state.texts)
     {
@@ -550,6 +617,7 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
         state.lastAttacker = noActor;
         state.lastVictim = noActor;
         state.shownPlan.clear();
+        state.activeEnemy = noActor;
         CatchUpWithBattle(state, battle);
     }
     UpdateHealthBar(state.player.bar, state.player.hp, deltaTime);

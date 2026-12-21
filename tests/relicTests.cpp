@@ -115,12 +115,12 @@ TEST(NightCloakBlocksWhenYouHaveNone)
     battle.SetClashes(false);
     int attack = battle.GetEnemies()[0].intent.value;
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80 - (attack - 5));
+    CHECK_EQUAL(player.hp, 80 - std::max(0, attack - 5));
     PlayFirstCard(battle, -1, 1);
     int before = player.hp;
     attack = battle.GetEnemies()[0].intent.value;
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, before - (attack - 5));
+    CHECK_EQUAL(player.hp, before - std::max(0, attack - 5));
 }
 
 TEST(MagicBatteryKeepsOneEnergy)
@@ -179,9 +179,9 @@ TEST(VenomJarMovesPoisonToAnotherEnemy)
     std::vector<EnemyId> enemies{EnemyId::SmallSlime, EnemyId::Brute};
     Battle battle(player, enemies, {RelicId::VenomJar}, 1);
     battle.SetClashes(false);
-    PlayFirstCard(battle, 0, 3);
+    PlayFirstCard(battle, 0, 2);
     CHECK_EQUAL(battle.GetEnemies()[0].hp, 0);
-    CHECK_EQUAL(battle.GetEnemies()[1].status.poison, 6);
+    CHECK_EQUAL(battle.GetEnemies()[1].status.poison, 3);
 }
 
 TEST(LightQuiverDoublesOnlyTheFirstAttack)

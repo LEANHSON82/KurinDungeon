@@ -16,6 +16,7 @@ enum class BattleEventType
     Clash,
     Guard,
     CardStart,
+    SkillStart,
 };
 
 struct BattleEvent
@@ -29,4 +30,6 @@ struct BattleEvent
     int blockAfter = 0;
     int otherRoll = 0;
     int hitsLeft = 0;
+    bool guarded = false;
+    int slot = 0;
 };

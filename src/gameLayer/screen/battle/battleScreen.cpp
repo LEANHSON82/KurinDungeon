@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <raylib.h>
 #include "battleScreen.h"
 #include "battleLayout.h"
@@ -5,6 +6,7 @@
 #include "battlePlayback.h"
 #include "handMotion.h"
 #include "heroTalk.h"
+#include "intentView.h"
 #include "planView.h"
 #include "cards/cardDatabase.h"
 #include "screen/cardView.h"
@@ -48,13 +50,46 @@ static int NextLivingEnemy(const Battle &battle, int from, int step)
     return from;
 }
 
-static void PlaySelectedCard(BattleScreenState &state, Battle &battle, const Assets &assets, int target)
+static void MoveTarget(BattleScreenState &state, const Battle &battle, int step)
+{
+    int slot = state.targetSlot + step;
+    if (slot >= 0 && slot < CountSkills(battle.GetEnemies()[state.target]))
+    {
+        state.targetSlot = slot;
+        return;
+    }
+    state.target = NextLivingEnemy(battle, state.target, step);
+    state.targetSlot = step > 0 ? 0 : CountSkills(battle.GetEnemies()[state.target]) - 1;
+}
+
+static void AimAtFreeSkill(BattleScreenState &state, const Battle &battle, int card)
+{
+    if (battle.CanPlayCard(card, state.target, state.targetSlot))
+    {
+        return;
+    }
+    for (int i = 0; i < static_cast<int>(battle.GetEnemies().size()); i++)
+    {
+        for (int slot = 0; slot < CountSkills(battle.GetEnemies()[i]); slot++)
+        {
+            if (battle.CanPlayCard(card, i, slot))
+            {
+                state.target = i;
+                state.targetSlot = slot;
+                return;
+            }
+        }
+    }
+}
+
+static void PlaySelectedCard(BattleScreenState &state, Battle &battle, const Assets &assets, int target, int slot)
 {
     int index = state.selectedCard;
     DeckCard id = battle.GetDeck().GetHand()[index];
     const Card &card = GetCard(id);
-    if (!battle.PlayCard(index, target))
+    if (!battle.PlayCard(index, target, slot))
     {
+        PlayGameSound(assets.audio, SoundId::Denied);
         return;
     }
     Rectangle dock = GetDockRect(state, battle, assets, static_cast<int>(battle.GetPlan().size()) - 1);
@@ -67,20 +102,21 @@ static void PlaySelectedCard(BattleScreenState &state, Battle &battle, const Ass
 
 static void ClickCard(BattleScreenState &state, Battle &battle, const Assets &assets, int card)
 {
-    if (!battle.CanPlayCard(card, state.target))
+    if (!CanPlaySomewhere(battle, card))
     {
         RefuseCard(state, battle, assets, card);
         return;
     }
     const Card &clicked = GetCard(battle.GetDeck().GetHand()[card]);
-    if (clicked.target != Target::Self || NeedsEnemy(clicked))
+    if (battle.TakesSkill(clicked))
     {
         state.selectedCard = card == state.selectedCard ? -1 : card;
+        AimAtFreeSkill(state, battle, card);
         PlayGameSound(assets.audio, SoundId::CardPick);
         return;
     }
     state.selectedCard = card;
-    PlaySelectedCard(state, battle, assets, -1);
+    PlaySelectedCard(state, battle, assets, -1, 0);
     state.selectedCard = -1;
 }
 
@@ -88,28 +124,23 @@ static void ClickBattlefield(BattleScreenState &state, Battle &battle, const Ass
 {
     const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
     int enemy = GetEnemyUnderMouse(battle);
-
-    switch (card.target)
+    int slot = enemy == -1 ? -1 : battle.GetFreeSlot(enemy);
+    bool onSkill = GetSkillUnderMouse(state, battle, assets, enemy, slot);
+    if (enemy == -1)
     {
-    case Target::SingleEnemy:
-        if (enemy != -1)
-        {
-            PlaySelectedCard(state, battle, assets, enemy);
-        }
-        break;
-    case Target::AllEnemies:
-        if (enemy != -1)
-        {
-            PlaySelectedCard(state, battle, assets, -1);
-        }
-        break;
-    case Target::Self:
-        if (enemy != -1)
-        {
-            PlaySelectedCard(state, battle, assets, enemy);
-        }
-        break;
+        return;
     }
+    if (card.target == Target::AllEnemies)
+    {
+        PlaySelectedCard(state, battle, assets, -1, 0);
+        return;
+    }
+    if (!onSkill && slot == -1)
+    {
+        PlayGameSound(assets.audio, SoundId::Denied);
+        return;
+    }
+    PlaySelectedCard(state, battle, assets, enemy, slot);
 }
 
 static void TakeBackCard(BattleScreenState &state, Battle &battle, const Assets &assets, int row)
@@ -143,19 +174,19 @@ static void ConfirmSelectedCard(BattleScreenState &state, Battle &battle, const 
         return;
     }
     const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
-    PlaySelectedCard(state, battle, assets, NeedsEnemy(card) ? state.target : -1);
+    PlaySelectedCard(state, battle, assets, NeedsSkill(battle, card) ? state.target : -1, state.targetSlot);
 }
 
 static bool UpdateKeyboard(BattleScreenState &state, Battle &battle, const Assets &assets)
 {
     if (IsKeyPressed(KEY_RIGHT))
     {
-        state.target = NextLivingEnemy(battle, state.target, 1);
+        MoveTarget(state, battle, 1);
         return true;
     }
     if (IsKeyPressed(KEY_LEFT))
     {
-        state.target = NextLivingEnemy(battle, state.target, -1);
+        MoveTarget(state, battle, -1);
         return true;
     }
     if (IsKeyPressed(KEY_ENTER))
@@ -185,9 +216,12 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
 {
     Vector2 delta = GetMouseDelta();
     int enemy = GetEnemyUnderMouse(battle);
+    int slot = enemy == -1 ? -1 : battle.GetFreeSlot(enemy);
+    GetSkillUnderMouse(state, battle, assets, enemy, slot);
     if (enemy != -1 && (delta.x != 0.0f || delta.y != 0.0f))
     {
         state.target = enemy;
+        state.targetSlot = std::max(0, slot);
     }
 
     if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
@@ -221,6 +255,11 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
     if (!battle.IsEnemyAlive(state.target))
     {
         state.target = NextLivingEnemy(battle, state.target, 1);
+        state.targetSlot = 0;
+    }
+    if (battle.IsEnemyAlive(state.target) && state.targetSlot >= CountSkills(battle.GetEnemies()[state.target]))
+    {
+        state.targetSlot = 0;
     }
     if (IsPlayingBack(state))
     {

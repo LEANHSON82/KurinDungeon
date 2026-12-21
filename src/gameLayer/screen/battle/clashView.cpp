@@ -34,7 +34,7 @@ const float resultRise = 16.0f;
 const float outcomeDown = 96.0f;
 const float brokenNumberFade = 0.7f;
 
-const float forecastCenterX = 1110.0f;
+const float forecastCenterX = 770.0f;
 const float forecastTop = 144.0f;
 const float forecastWidth = 600.0f;
 const float forecastHeight = 204.0f;
@@ -78,11 +78,24 @@ bool IsClashing(const BattleScreenState &state)
     return state.clashEnemy != noActor;
 }
 
+static bool EnemyShoots(const BattleScreenState &state)
+{
+    return state.enemies[state.clashEnemy].intent.shot != ShotId::None;
+}
+
 static float GetMeetingX(const BattleScreenState &state, const Battle &battle)
 {
     int slots = battle.GetEnemySlots();
     float hero = GetActorFeet(playerActor, slots).x;
     float enemy = GetActorFeet(state.clashEnemy, slots).x;
+    if (state.clashMode == ClashMode::HeroAttacks)
+    {
+        return enemy - meetGap;
+    }
+    if (state.clashMode == ClashMode::EnemyAttacks)
+    {
+        return hero + meetGap;
+    }
     if (IsRanged(battle))
     {
         return enemy - (enemy - hero) * rangedReach - meetGap;
@@ -99,12 +112,14 @@ float GetClashShift(const BattleScreenState &state, const Battle &battle, int ac
     bool hero = actor == playerActor;
     float home = GetActorFeet(actor, battle.GetEnemySlots()).x;
     float goal = GetMeetingX(state, battle) + (hero ? -meetGap : meetGap);
-    if (hero && IsRanged(battle))
+    bool waits = (hero && state.clashMode == ClashMode::EnemyAttacks) || (!hero && state.clashMode == ClashMode::HeroAttacks);
+    bool shoots = hero ? IsRanged(battle) : (state.clashMode == ClashMode::EnemyAttacks && EnemyShoots(state));
+    if (waits || shoots)
     {
         goal = home;
     }
     float push = 0.0f;
-    float sinceHit = state.clashTime - clashImpact;
+    float sinceHit = state.clashTime - clashHit;
     if (sinceHit > 0.0f && sinceHit < knockTime && goal != home)
     {
         push = std::sin(sinceHit / knockTime * PI) * knockBack * (hero ? -1.0f : 1.0f);
@@ -114,7 +129,7 @@ float GetClashShift(const BattleScreenState &state, const Battle &battle, int ac
 
 static int GetShownRoll(const BattleScreenState &state, int roll, int seed)
 {
-    if (state.clashTime >= clashImpact)
+    if (state.clashTime >= clashRoll)
     {
         return roll;
     }
@@ -124,7 +139,7 @@ static int GetShownRoll(const BattleScreenState &state, int roll, int seed)
 
 static void DrawDie(const BattleScreenState &state, const Assets &assets, Texture2D die, Vector2 center, int roll, bool won, Color numberColor)
 {
-    float sinceHit = state.clashTime - clashImpact;
+    float sinceHit = state.clashTime - clashRoll;
     if (sinceHit > 0.0f && !won)
     {
         DrawIcon(assets.dieBroken, center, dieScale, WHITE);
@@ -155,6 +170,35 @@ static void DrawSlash(const Assets &assets, Vector2 center, float age)
     DrawPart(assets.slashIcon, {0.0f, 0.0f, -side, side}, box, tint);
 }
 
+static const char *GetClashTitle(const BattleScreenState &state, bool heroWon)
+{
+    switch (state.clashMode)
+    {
+    case ClashMode::Both:
+        return heroWon ? Tr("Clash won!") : Tr("Clash lost!");
+    case ClashMode::HeroAttacks:
+        return heroWon ? Tr("Guard broken!") : Tr("Blocked!");
+    case ClashMode::EnemyAttacks:
+        return heroWon ? Tr("Blocked!") : Tr("Guard broken!");
+    }
+    return "";
+}
+
+static const char *GetClashOutcome(const BattleScreenState &state, bool heroWon)
+{
+    int gap = state.clashMine - state.clashTheirs;
+    switch (state.clashMode)
+    {
+    case ClashMode::Both:
+        return heroWon ? Tr("Your hit lands") : (gap == 0 ? Tr("Both dice break") : Tr("You take the hit"));
+    case ClashMode::HeroAttacks:
+        return heroWon ? TextFormat(Tr("%d gets through"), gap) : Tr("Its guard stops your hit");
+    case ClashMode::EnemyAttacks:
+        return heroWon ? Tr("Your guard stops the hit") : TextFormat(Tr("%d gets through"), -gap);
+    }
+    return "";
+}
+
 void DrawClash(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     if (!IsClashing(state))
@@ -169,36 +213,39 @@ void DrawClash(const BattleScreenState &state, const Battle &battle, const Asset
     enemy.x += GetClashShift(state, battle, state.clashEnemy);
     float meetingX = GetMeetingX(state, battle);
 
-    if (IsRanged(battle) && state.clashTime < clashImpact)
+    bool heroStrikes = state.clashMode == ClashMode::HeroAttacks || (state.clashMode == ClashMode::Both && state.clashMine > state.clashTheirs);
+    if (IsRanged(battle) && heroStrikes && state.clashTime > clashStrike && state.clashTime < clashHit)
     {
         const SpriteSheet &shot = assets.shots[static_cast<int>(GetCharacter(battle.GetPlayer().character).shot)];
-        float flight = state.clashTime / clashImpact;
+        float flight = (state.clashTime - clashStrike) / (clashHit - clashStrike);
         float from = heroHome + shotStart;
         DrawSprite(shot, 0, {from + (meetingX - from) * flight, hero.y}, false, WHITE);
     }
-    DrawSlash(assets, {meetingX, hero.y - slashAboveFeet}, state.clashTime - clashImpact);
+    DrawSlash(assets, {meetingX, hero.y - slashAboveFeet}, state.clashMode == ClashMode::Both && state.clashMine == state.clashTheirs ? -1.0f : state.clashTime - clashHit);
 
     if (state.clashTime > clashLength)
     {
         return;
     }
-    bool heroWon = state.clashMine > state.clashTheirs;
-    bool landed = state.clashTime >= clashImpact;
+    bool heroWon = state.clashMode == ClashMode::EnemyAttacks ? state.clashMine >= state.clashTheirs : state.clashMine > state.clashTheirs;
+    bool landed = state.clashTime >= clashRoll;
     Vector2 center{meetingX, hero.y - plateAboveFeet};
     DrawBox(assets.speechBox, {center.x - plateWidth / 2.0f, center.y - plateHeight / 2.0f, plateWidth, plateHeight}, WHITE);
-    DrawDie(state, assets, assets.dieHero, {center.x - plateDieGap, center.y}, GetShownRoll(state, state.clashMine, 1), heroWon, inkColor);
-    DrawDie(state, assets, assets.dieEnemy, {center.x + plateDieGap, center.y}, GetShownRoll(state, state.clashTheirs, 2), !heroWon, textColor);
+    Texture2D mine = state.clashMode == ClashMode::EnemyAttacks ? assets.dieBlock : assets.dieHero;
+    Texture2D theirs = state.clashMode == ClashMode::HeroAttacks ? assets.dieBlock : assets.dieEnemy;
+    DrawDie(state, assets, mine, {center.x - plateDieGap, center.y}, GetShownRoll(state, state.clashMine, 1), heroWon, state.clashMode == ClashMode::EnemyAttacks ? textColor : inkColor);
+    DrawDie(state, assets, theirs, {center.x + plateDieGap, center.y}, GetShownRoll(state, state.clashTheirs, 2), !heroWon, textColor);
     if (!landed)
     {
         DrawTextCenter(assets.font, "VS", center, smallText, peachColor);
         return;
     }
-    const char *sign = heroWon ? ">" : (state.clashMine == state.clashTheirs ? "=" : "<");
+    const char *sign = heroWon ? (state.clashMine == state.clashTheirs ? "=" : ">") : (state.clashMine == state.clashTheirs ? "=" : "<");
     Color color = heroWon ? goldColor : redColor;
-    float rise = Ease((state.clashTime - clashImpact) / knockTime) * resultRise;
+    float rise = Ease((state.clashTime - clashRoll) / knockTime) * resultRise;
     DrawTextCenter(assets.font, sign, center, bigText, color);
-    DrawTextOutlined(assets.font, heroWon ? Tr("Clash won!") : Tr("Clash lost!"), {center.x, center.y - resultUp - rise}, bigText, color);
-    DrawTextOutlined(assets.font, heroWon ? Tr("Your hit lands") : (state.clashMine == state.clashTheirs ? Tr("Both dice break") : Tr("You take the hit")), {center.x, center.y + outcomeDown}, smallText, textColor);
+    DrawTextOutlined(assets.font, GetClashTitle(state, heroWon), {center.x, center.y - resultUp - rise}, bigText, color);
+    DrawTextOutlined(assets.font, GetClashOutcome(state, heroWon), {center.x, center.y + outcomeDown}, smallText, textColor);
 }
 
 static int GetHitBase(const Battle &battle, const Effect &effect, int target)
@@ -310,38 +357,6 @@ void DrawCardDice(const BattleScreenState &state, const Battle &battle, const As
     DrawChip(assets, assets.dieBlockPips, center, block, blockDice, tint);
 }
 
-void DrawGuard(const BattleScreenState &state, const Battle &battle, const Assets &assets)
-{
-    if (state.guardTime <= 0.0f)
-    {
-        return;
-    }
-    float age = guardLength - state.guardTime;
-    bool landed = age >= guardImpact;
-    bool held = state.guardMine >= state.guardTheirs;
-    int step = static_cast<int>(age / rollStep);
-    int mine = landed ? state.guardMine : std::max(1, state.guardMine + (step * 7 + 3) % 3 - 1);
-    int theirs = landed ? state.guardTheirs : std::max(1, state.guardTheirs + (step * 5 + 1) % 3 - 1);
-    Vector2 feet = GetActorFeet(playerActor, battle.GetEnemySlots());
-    Vector2 center{feet.x + guardPlateRight, feet.y - plateAboveFeet};
-    DrawBox(assets.speechBox, {center.x - plateWidth / 2.0f, center.y - plateHeight / 2.0f, plateWidth, plateHeight}, WHITE);
-    Vector2 mineCenter{center.x - plateDieGap, center.y};
-    Vector2 theirCenter{center.x + plateDieGap, center.y};
-    DrawIcon(landed && !held ? assets.dieBroken : assets.dieBlock, mineCenter, dieScale, WHITE);
-    DrawTextCenter(assets.font, TextFormat("%d", mine), mineCenter, dieNumberSize, textColor);
-    DrawIcon(landed && held ? assets.dieBroken : assets.dieEnemy, theirCenter, dieScale, WHITE);
-    DrawTextCenter(assets.font, TextFormat("%d", theirs), theirCenter, dieNumberSize, textColor);
-    if (!landed)
-    {
-        DrawTextCenter(assets.font, "VS", center, smallText, peachColor);
-        return;
-    }
-    Color color = held ? tealColor : redColor;
-    DrawTextCenter(assets.font, held ? (state.guardMine == state.guardTheirs ? "=" : ">") : "<", center, bigText, color);
-    const char *result = held ? Tr("Blocked!") : TextFormat(Tr("%d gets through"), state.guardTheirs - state.guardMine);
-    DrawTextOutlined(assets.font, result, {center.x, center.y - resultUp}, bigText, color);
-}
-
 void DrawGuardDice(const Battle &battle, const Assets &assets, Vector2 left)
 {
     for (int base : battle.GetGuardDice())
@@ -376,31 +391,34 @@ static bool GetGuardDice(const Card &card, DiceRange &range, int &dice)
 
 void DrawClashForecast(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    if (state.selectedCard == -1 || !battle.CanClash(state.target))
-    {
-        return;
-    }
-    int hits = battle.GetEnemies()[state.target].intent.hits - battle.GetOpposedDice(state.target);
-    if (hits <= 0)
+    if (state.selectedCard == -1 || !battle.IsEnemyAlive(state.target))
     {
         return;
     }
     const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
+    int slot = card.target == Target::AllEnemies ? battle.GetFreeSlot(state.target) : state.targetSlot;
+    if (!battle.CanClash(state.target, slot) || battle.HasDuel(state.target, slot))
+    {
+        return;
+    }
+    const Intent &skill = GetSkill(battle.GetEnemies()[state.target], slot);
+    int hits = skill.hits;
+    bool guards = HasGuardDie(skill.type);
     DiceRange mine;
     int dice = 0;
     bool attack = card.kind == CardKind::Attack && card.target != Target::Self && GetCardDice(battle, card, state.target, mine, dice);
-    if (!attack && !GetGuardDice(card, mine, dice))
+    if (!attack && (guards || !GetGuardDice(card, mine, dice)))
     {
         return;
     }
 
-    DiceRange theirs = battle.GetEnemyDice(state.target);
+    DiceRange theirs = battle.GetEnemyDice(state.target, slot);
     int odds = attack ? GetWinPercent(mine, theirs) : 100 - GetWinPercent(theirs, mine);
     Rectangle box{forecastCenterX - forecastWidth / 2.0f, forecastTop, forecastWidth, forecastHeight};
     DrawTooltipPanel(assets, box);
     DrawForecastSide(assets, attack ? assets.dieHeroPips : assets.dieBlockPips, forecastCenterX - forecastSide, box.y + forecastDiceY, mine, dice);
     DrawTextCenter(assets.font, "VS", {forecastCenterX, box.y + forecastDiceY}, smallText, peachColor);
-    DrawForecastSide(assets, assets.dieEnemyPips, forecastCenterX + forecastSide, box.y + forecastDiceY, theirs, hits);
+    DrawForecastSide(assets, guards ? assets.dieBlockPips : assets.dieEnemyPips, forecastCenterX + forecastSide, box.y + forecastDiceY, theirs, hits);
 
     Rectangle bar{forecastCenterX - forecastBarWidth / 2.0f, box.y + forecastBarY - forecastBarHeight / 2.0f, forecastBarWidth, forecastBarHeight};
     Rectangle inside{bar.x + forecastBarEdge, bar.y + forecastBarEdge, bar.width - forecastBarEdge * 2.0f, bar.height - forecastBarEdge * 2.0f};
@@ -411,6 +429,11 @@ void DrawClashForecast(const BattleScreenState &state, const Battle &battle, con
     if (!attack)
     {
         DrawTextCenter(assets.font, TextFormat(Tr("Full block: %d%%"), odds), {forecastCenterX, box.y + forecastVerdictY}, smallText, tealColor);
+        return;
+    }
+    if (guards)
+    {
+        DrawTextCenter(assets.font, TextFormat(Tr("Gets through its guard: %d%%"), odds), {forecastCenterX, box.y + forecastVerdictY}, smallText, goldColor);
         return;
     }
     const char *verdict = Tr("Even: %d%% to win");
