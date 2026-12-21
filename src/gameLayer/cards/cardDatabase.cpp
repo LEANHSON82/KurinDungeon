@@ -35,9 +35,20 @@ static int GetStatusUpgrade(StatusType status)
 static Card UpgradeCard(Card card)
 {
     bool improved = false;
+    int dice = 0;
+    for (const Effect &effect : card.effects)
+    {
+        dice += effect.type == EffectType::Damage || effect.type == EffectType::Block ? 1 : 0;
+    }
+    int dieUpgrade = dice > 0 ? (valueUpgrade + dice - 1) / dice : 0;
     for (Effect &effect : card.effects)
     {
-        if (effect.type == EffectType::Damage || effect.type == EffectType::Block || effect.type == EffectType::Heal)
+        if (effect.type == EffectType::Damage || effect.type == EffectType::Block)
+        {
+            effect.value += dieUpgrade;
+            improved = true;
+        }
+        else if (effect.type == EffectType::Heal)
         {
             effect.value += valueUpgrade;
             improved = true;

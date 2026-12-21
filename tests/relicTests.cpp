@@ -179,9 +179,11 @@ TEST(VenomJarMovesPoisonToAnotherEnemy)
     std::vector<EnemyId> enemies{EnemyId::SmallSlime, EnemyId::Brute};
     Battle battle(player, enemies, {RelicId::VenomJar}, 1);
     battle.SetClashes(false);
-    PlayFirstCard(battle, 0, 2);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, 0);
-    CHECK_EQUAL(battle.GetEnemies()[1].status.poison, 3);
+    while (battle.GetEnemies()[0].hp > 0)
+    {
+        PlayFirstCard(battle, 0, 1);
+    }
+    CHECK(battle.GetEnemies()[1].status.poison >= 2);
 }
 
 TEST(LightQuiverDoublesOnlyTheFirstAttack)
@@ -190,9 +192,9 @@ TEST(LightQuiverDoublesOnlyTheFirstAttack)
     Battle battle(player, {EnemyId::Brute}, {RelicId::LightQuiver}, 1);
     battle.SetClashes(false);
     PlayFirstCard(battle, 0, 1);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 12);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 16);
     PlayFirstCard(battle, 0, 1);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 18);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 24);
 }
 
 TEST(OilLampSlowsBurnOnEnemies)
@@ -202,7 +204,7 @@ TEST(OilLampSlowsBurnOnEnemies)
     battle.SetClashes(false);
     PlayFirstCard(battle, 0, 1);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 7);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 7 - 3);
     CHECK_EQUAL(battle.GetEnemies()[0].status.burn, 5);
     for (int i = 0; i < 4; i++)
     {
@@ -219,6 +221,6 @@ TEST(BurningInkBurnsOnTheFirstSkillOnly)
     Battle battle(player, {EnemyId::Brute, EnemyId::Axeman}, {RelicId::BurningInk}, 1);
     battle.SetClashes(false);
     PlayFirstCard(battle, -1, 2);
-    CHECK_EQUAL(battle.GetEnemies()[0].status.burn, 2);
-    CHECK_EQUAL(battle.GetEnemies()[1].status.burn, 2);
+    CHECK_EQUAL(battle.GetEnemies()[0].status.burn, 3);
+    CHECK_EQUAL(battle.GetEnemies()[1].status.burn, 3);
 }

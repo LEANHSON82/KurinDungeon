@@ -310,6 +310,6 @@
     "owner": "Wizard",
     "trigger": "FirstSkill",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 2 }
+    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 3 }
   }
 ]

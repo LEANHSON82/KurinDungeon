@@ -91,11 +91,11 @@ static void DrawEnemyPicture(const Assets &assets)
 static void DrawTurnPage(const Assets &assets)
 {
     DrawTurnPicture(assets);
-    DrawLine(assets, 0, assets.walkedStep, "Each turn you draw 5 cards and get 3 Energy.", pictureIndent);
-    DrawLine(assets, 1, assets.walkedStep, "Click a card to select it, then click an enemy. Cards for yourself play at once.", pictureIndent);
+    DrawLine(assets, 0, assets.walkedStep, "You start with 5 cards. Each turn you draw 2 more and get 3 Energy.", pictureIndent);
+    DrawLine(assets, 1, assets.walkedStep, "Click a card, then an enemy skill. Cards that only boost you play at once.", pictureIndent);
     DrawLine(assets, 2, assets.walkedStep, "Hover over a card to see its Energy cost and what it does.", pictureIndent);
     DrawLine(assets, 3, assets.walkedStep, "Attacks deal damage. Skills protect or help you. Powers last the whole battle.", pictureIndent);
-    DrawLine(assets, 4, assets.walkedStep, "Press End Turn (or E) when you are done. Cards left in hand are discarded.", pictureIndent);
+    DrawLine(assets, 4, assets.walkedStep, "Press End Turn (or E) when you are done. Cards left in hand stay for the next turn.", pictureIndent);
     DrawLine(assets, 5, assets.walkedStep, "Keys: 1-9 select a card, Left/Right change target, Enter play, Esc cancel.", pictureIndent);
 }
 
@@ -103,11 +103,11 @@ static void DrawEnemyPage(const Assets &assets)
 {
     DrawEnemyPicture(assets);
     DrawLine(assets, 0, assets.walkedStep, "The pictures above each enemy are the skills it will use after you end your turn:", pictureIndent);
-    DrawLine(assets, 1, assets.swordIcon, "It attacks for that much damage. 4x2 means two hits of 4.", pictureIndent);
+    DrawLine(assets, 1, assets.swordIcon, "A red die is an attack: it rolls in that range. Two dice mean two hits.", pictureIndent);
     DrawLine(assets, 2, assets.shieldIcon, "It gains that much Block.", pictureIndent);
     DrawLine(assets, 3, assets.strengthIcon, "It gains Strength and hits harder from now on.", pictureIndent);
     DrawLine(assets, 4, assets.weakIcon, "It puts a harmful status on you.", pictureIndent);
-    DrawLine(assets, 5, assets.walkedStep, "Block stops damage. Your Block is removed at the start of your next turn.", pictureIndent);
+    DrawLine(assets, 5, assets.walkedStep, "A blue die on your card is a guard: its roll is taken off the enemy hit. Block from relics stops damage directly.", pictureIndent);
     DrawLine(assets, 6, assets.walkedStep, "Damage on cards and enemy intents already includes Strength, Weak and Vulnerable.", pictureIndent);
 }
 
@@ -125,7 +125,7 @@ static void DrawClashPicture(const Assets &assets)
 static void DrawClashPage(const Assets &assets)
 {
     DrawClashPicture(assets);
-    DrawLine(assets, 0, assets.swordIcon, "Every hit rolls a die. The roll is the damage it deals.", pictureIndent);
+    DrawLine(assets, 0, assets.swordIcon, "A card can have several dice. They are used from left to right. On hit effects need that die to land.", pictureIndent);
     DrawLine(assets, 1, assets.dieHero, "Play cards to plan your turn. Nothing happens until you end the turn.", pictureIndent);
     DrawLine(assets, 2, assets.slashIcon, "Click a card, then an enemy skill. Each skill takes one card: the higher roll wins.", pictureIndent);
     DrawLine(assets, 3, assets.dieEnemy, "Guard cards also need a skill. Cards that only boost you are free. Skills left alone hit you.", pictureIndent);
@@ -136,7 +136,7 @@ static void DrawClashPage(const Assets &assets)
 
 static void DrawStatusPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.strengthIcon, "Strength: every attack deals 1 more damage for each point.");
+    DrawLine(assets, 0, assets.strengthIcon, "Strength: the first die of every attack card rolls 1 higher for each point.");
     DrawLine(assets, 1, assets.weakIcon, "Weak: deals 25% less damage. The number is how many turns are left.");
     DrawLine(assets, 2, assets.vulnerableIcon, "Vulnerable: takes 50% more damage. The number is how many turns are left.");
     DrawLine(assets, 3, assets.poisonIcon, "Poison: loses that much HP each turn, then 1 less. Archer cards add it.");
@@ -162,7 +162,7 @@ static void DrawSpecialRoomPage(const Assets &assets)
     DrawLine(assets, 1, assets.shrineRoom, "Shrine: pay HP or a card to get a relic.");
     DrawLine(assets, 2, assets.arenaRoom, "Arena: an elite battle with a special rule. It gives extra gold.");
     DrawLine(assets, 3, assets.walkedStep, "An upgraded card has a + after its name and is stronger.");
-    DrawLine(assets, 4, assets.walkedStep, "X cards spend all your Energy and repeat once for each point.");
+    DrawLine(assets, 4, assets.walkedStep, "X cards spend up to 3 Energy and repeat once for each point.");
 }
 
 static void DrawRunPage(const Assets &assets)

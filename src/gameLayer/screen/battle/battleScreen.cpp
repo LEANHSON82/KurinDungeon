@@ -277,7 +277,6 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
 
     if (IsKeyPressed(KEY_E) || IsClicked(GetEndTurnButton()))
     {
-        ThrowWholeHand(state, battle);
         state.shownPlan = battle.GetPlan();
         state.activePlan = 0;
         battle.EndPlayerTurn();

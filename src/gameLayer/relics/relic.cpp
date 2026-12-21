@@ -5,7 +5,7 @@ static const char *GetTriggerText(const Relic &relic)
 {
     if (relic.every > 1)
     {
-        return relic.trigger == RelicTrigger::AttackPlayed ? "Every 3 Attacks in a turn: " : "Every 3 Skills in a turn: ";
+        return relic.trigger == RelicTrigger::AttackPlayed ? "Every 3rd Attack you play: " : "Every 3rd Skill you play: ";
     }
     switch (relic.trigger)
     {

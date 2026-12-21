@@ -1,6 +1,7 @@
 #include <algorithm>
 #include "testing.h"
 #include "testHelpers.h"
+#include "cards/cardDatabase.h"
 #include "combat/clash.h"
 #include "combat/enemies/enemyDatabase.h"
 
@@ -75,7 +76,7 @@ TEST(ClashWinnerDealsItsRollToTheLoser)
     int losses = 0;
     for (std::uint32_t seed = 1; seed <= 80; seed++)
     {
-        PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+        PlayerState player = MakePlayer(80, Copies(CardId::Spark, 10));
         Battle battle(player, {EnemyId::Slime}, {}, seed);
         if (!battle.CanClash(0) || battle.GetEnemies()[0].intent.hits != 1)
         {
@@ -133,7 +134,7 @@ TEST(ClashesCanBeSwitchedOff)
     CHECK(!battle.CanClash(0));
     battle.PlayCard(0, 0);
     CHECK(battle.GetPlan().empty());
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyDefinition(EnemyId::Slime).maxHp - 6);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyDefinition(EnemyId::Slime).maxHp - 8);
 }
 
 TEST(GuardDieOnAnAttackTakesItsRollOffTheHit)
@@ -169,7 +170,7 @@ TEST(GuardDieOnAGuardingSkillIsHeldForTheNextHit)
     int guarded = 0;
     for (std::uint32_t seed = 1; seed <= 40; seed++)
     {
-        PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
+        PlayerState player = MakePlayer(80, Copies(CardId::IceShield, 10));
         Battle battle(player, {EnemyId::Skeleton}, {}, seed);
         CHECK(HasGuardDie(battle.GetEnemies()[0].intent.type));
         CHECK_EQUAL(CountSkills(battle.GetEnemies()[0]), 2);
@@ -303,11 +304,20 @@ TEST(GuardCardsNeedAFreeSkillButBuffCardsDoNot)
     CHECK(!battle.HasDuel(0, 0));
 }
 
+TEST(ArenaNoSkillsRuleStillAllowsGuardCards)
+{
+    PlayerState player = MakePlayer(80, {CardId::Strike, CardId::Defend, CardId::Defend, CardId::Bandage, CardId::Bandage});
+    Battle battle(player, {EnemyId::Brute}, {}, 1, BattleRule::NoSkills);
+    CHECK(battle.CanPlayCard(FindCard(battle, CardId::Defend), 0, 0));
+    CHECK(!battle.CanPlayCard(FindCard(battle, CardId::Bandage), -1));
+    CHECK(battle.PlayCard(FindCard(battle, CardId::Defend), 0, 0));
+}
+
 TEST(EnemyGuardDieTakesItsRollOffTheDuelHit)
 {
     for (std::uint32_t seed = 1; seed <= 20; seed++)
     {
-        PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+        PlayerState player = MakePlayer(80, Copies(CardId::Spark, 10));
         Battle battle(player, {EnemyId::Skeleton}, {}, seed);
         CHECK(HasGuardDie(battle.GetEnemies()[0].intent.type));
         int hpBefore = battle.GetEnemies()[0].hp;
@@ -331,4 +341,55 @@ TEST(EveryEnemySkillHasADie)
             CHECK(move.type == IntentType::Explode || HasAttackDice(move.type) || HasGuardDie(move.type));
         }
     }
+}
+
+TEST(HandIsKeptAndTwoCardsAreDrawnEachTurn)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Spark, 20));
+    Battle battle(player, {EnemyId::Brute}, {}, 1);
+    CHECK_EQUAL(battle.GetDeck().GetHand().size(), 5u);
+    CHECK(battle.PlayCard(0, 0, 0));
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetDeck().GetHand().size(), 6u);
+    battle.EndPlayerTurn();
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetDeck().GetHand().size(), static_cast<std::size_t>(Battle::maxHand));
+}
+
+TEST(XCardsRepeatAtMostThreeTimes)
+{
+    PlayerState player = MakePlayer(80, {CardId::Surge, CardId::Volley, CardId::Volley, CardId::Volley, CardId::Volley});
+    Battle battle(player, {EnemyId::Brute}, {}, 1);
+    CHECK(battle.PlayCard(FindCard(battle, CardId::Surge), -1));
+    CHECK_EQUAL(battle.GetEnergy(), 5);
+    CHECK(battle.PlayCard(FindCard(battle, CardId::Volley), 0, 0));
+    CHECK_EQUAL(battle.GetEnergy(), 5 - Battle::maxRepeats);
+    CHECK_EQUAL(battle.GetPlan().back().repeats, Battle::maxRepeats);
+}
+
+TEST(AngryEnemyGainsStrengthOncePerCard)
+{
+    for (std::uint32_t seed = 1; seed <= 10; seed++)
+    {
+        PlayerState player = MakePlayer(80, Copies(CardId::Execute, 10));
+        Battle battle(player, {EnemyId::Brute}, {}, seed);
+        int anger = GetEnemyDefinition(EnemyId::Brute).anger;
+        int buff = 0;
+        for (int slot = 0; slot < CountSkills(battle.GetEnemies()[0]); slot++)
+        {
+            const Intent &skill = GetSkill(battle.GetEnemies()[0], slot);
+            buff += skill.type == IntentType::Buff ? skill.value : 0;
+        }
+        CHECK(battle.PlayCard(0, 0, 0));
+        battle.EndPlayerTurn();
+        CHECK(battle.GetEnemies()[0].status.strength <= anger + buff);
+    }
+}
+
+TEST(StrengthOnlyRaisesTheFirstDieOfACard)
+{
+    Statuses strong;
+    strong.strength = 4;
+    CHECK(DescribeEffects(GetCard(CardId::Execute), strong, Statuses{}).find("x2") != std::string::npos);
+    CHECK(DescribeEffects(GetCard(CardId::Execute)).find("x3") != std::string::npos);
 }

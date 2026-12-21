@@ -8,7 +8,9 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 6 }
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 3 },
+      { "type": "Damage", "value": 3 }
     ]
   },
   {
@@ -20,7 +22,8 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 5 }
+      { "type": "Block", "value": 4 },
+      { "type": "Block", "value": 3 }
     ]
   },
   {
@@ -33,7 +36,9 @@
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
-      { "type": "ApplyStatus", "status": "Poison", "value": 3 }
+      { "type": "ApplyStatus", "status": "Poison", "value": 2 },
+      { "type": "Damage", "value": 2 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 2 }
     ]
   },
   {
@@ -45,7 +50,8 @@
     "cost": 0,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 3 }
+      { "type": "Damage", "value": 3 },
+      { "type": "DrawCards", "value": 1 }
     ]
   },
   {
@@ -57,7 +63,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 5 },
       { "type": "Damage", "value": 4 }
     ]
   },
@@ -70,7 +76,8 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 3 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 }
     ]
   },
@@ -83,7 +90,8 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 3 },
       { "type": "DrawCards", "value": 1 }
     ]
   },
@@ -96,7 +104,8 @@
     "cost": 2,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 15 }
+      { "type": "Damage", "value": 12 },
+      { "type": "Damage", "value": 8 }
     ]
   },
   {
@@ -122,6 +131,7 @@
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 2 },
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 }
     ]
   },
@@ -141,12 +151,13 @@
     "id": "Venom",
     "name": "Venom",
     "art": "venom.png",
-    "kind": "Skill",
+    "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "ApplyStatus", "status": "Poison", "value": 7 }
+      { "type": "ApplyStatus", "status": "Poison", "value": 7 },
+      { "type": "Damage", "value": 3 }
     ]
   },
   {
@@ -261,7 +272,8 @@
     "cost": 0,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "ApplyStatus", "status": "Poison", "value": 2 }
+      { "type": "ApplyStatus", "status": "Poison", "value": 2 },
+      { "type": "DrawCards", "value": 1 }
     ]
   },
   {
@@ -286,7 +298,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "DamagePerAttack", "value": 4 }
+      { "type": "DamagePerAttack", "value": 6 }
     ]
   },
   {
@@ -310,7 +322,8 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 6 },
+      { "type": "Block", "value": 4 },
+      { "type": "Block", "value": 4 },
       { "type": "AddCard", "card": "QuickShot", "value": 1 }
     ]
   }

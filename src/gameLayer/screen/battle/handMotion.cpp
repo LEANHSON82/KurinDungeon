@@ -103,15 +103,6 @@ void ThrowCard(BattleScreenState &state, DeckCard card, int handIndex, Vector2 g
     state.hand.erase(state.hand.begin() + handIndex);
 }
 
-void ThrowWholeHand(BattleScreenState &state, const Battle &battle)
-{
-    const std::vector<DeckCard> &cards = battle.GetDeck().GetHand();
-    for (int i = static_cast<int>(state.hand.size()) - 1; i >= 0; i--)
-    {
-        ThrowCard(state, cards[i], i, GetPilePoint());
-    }
-}
-
 float GetThrowProgress(const FlyingCard &flying)
 {
     return std::min(1.0f, flying.time / throwDuration);

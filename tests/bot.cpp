@@ -2,6 +2,7 @@
 #include "map/towerEnemies.h"
 #include <algorithm>
 #include "cards/cardDatabase.h"
+#include "combat/damage.h"
 #include "combat/enemies/enemyAi.h"
 #include "events/eventDatabase.h"
 #include "run/runRules.h"
@@ -59,21 +60,41 @@ static std::vector<int> GetCardTargets(const Battle &battle, const Card &card, i
     return targets;
 }
 
-static int GetHitDamage(const Battle &battle, const Effect &effect, int enemyIndex, int block)
+static int Modify(const Battle &battle, int enemyIndex, int base, bool first)
+{
+    Statuses source = battle.GetStatuses(playerActor);
+    if (!first)
+    {
+        source.strength = std::min(0, source.strength);
+    }
+    return ModifyDamage(base, source, battle.GetStatuses(enemyIndex));
+}
+
+static int CountPlannedAttacks(const Battle &battle)
+{
+    int count = battle.GetAttacksThisTurn();
+    for (const PlannedCard &planned : battle.GetPlan())
+    {
+        count += GetCard(planned.card).kind == CardKind::Attack ? 1 : 0;
+    }
+    return count;
+}
+
+static int GetHitDamage(const Battle &battle, const Effect &effect, int enemyIndex, int block, bool first)
 {
     const Enemy &enemy = battle.GetEnemies()[enemyIndex];
     switch (effect.type)
     {
     case EffectType::Damage:
-        return battle.ModifyDamage(playerActor, enemyIndex, effect.value);
+        return Modify(battle, enemyIndex, effect.value, first);
     case EffectType::DamageFromBurn:
-        return battle.ModifyDamage(playerActor, enemyIndex, enemy.status.burn + battle.GetPlannedStatus(enemyIndex, StatusType::Burn));
+        return Modify(battle, enemyIndex, enemy.status.burn + battle.GetPlannedStatus(enemyIndex, StatusType::Burn), first);
     case EffectType::DamageFromBlock:
-        return battle.ModifyDamage(playerActor, enemyIndex, block);
+        return Modify(battle, enemyIndex, block, first);
     case EffectType::DamageFromThorns:
-        return battle.ModifyDamage(playerActor, enemyIndex, battle.GetStatuses(playerActor).thorns);
+        return Modify(battle, enemyIndex, battle.GetStatuses(playerActor).thorns, first);
     case EffectType::DamagePerAttack:
-        return battle.ModifyDamage(playerActor, enemyIndex, effect.value * (battle.GetAttacksThisTurn() + 1));
+        return Modify(battle, enemyIndex, effect.value * (CountPlannedAttacks(battle) + 1), first);
     default:
         return 0;
     }
@@ -93,6 +114,7 @@ static float ScoreDamage(const Battle &battle, const Card &card, int enemyIndex,
     float hpLeft = static_cast<float>(std::max(0, enemy.hp + enemy.block - battle.GetPlannedDamage(enemyIndex)));
     DiceRange theirs = clash ? battle.GetEnemyDice(enemyIndex, slot) : DiceRange{};
     int theirDamage = clash && !guards ? battle.ModifyDamage(enemyIndex, playerActor, GetDieBase(skill)) : 0;
+    bool first = true;
     for (const Effect &effect : card.effects)
     {
         if (effect.type == EffectType::Block)
@@ -103,7 +125,8 @@ static float ScoreDamage(const Battle &battle, const Card &card, int enemyIndex,
         {
             hpLoss += enemy.status.poison + battle.GetPlannedStatus(enemyIndex, StatusType::Poison);
         }
-        int damage = GetHitDamage(battle, effect, enemyIndex, block);
+        int damage = GetHitDamage(battle, effect, enemyIndex, block, first);
+        first = first && !IsHit(effect.type);
         if (damage <= 0)
         {
             continue;
@@ -200,20 +223,33 @@ static float ScoreCard(const Battle &battle, int handIndex, int target, int slot
 
     for (int enemyIndex : GetCardTargets(battle, card, target))
     {
-        score += ScoreDamage(battle, card, enemyIndex, card.target == Target::AllEnemies ? battle.GetFreeSlot(enemyIndex) : slot);
+        int enemySlot = card.target == Target::AllEnemies ? battle.GetFreeSlot(enemyIndex) : slot;
+        score += ScoreDamage(battle, card, enemyIndex, enemySlot);
+        bool clash = card.kind == CardKind::Attack && battle.CanClash(enemyIndex, enemySlot);
+        int diceLeft = clash ? GetSkill(battle.GetEnemies()[enemyIndex], enemySlot).hits : 0;
+        DiceRange theirs = clash ? battle.GetEnemyDice(enemyIndex, enemySlot) : DiceRange{};
+        float land = 1.0f;
+        bool first = true;
         for (const Effect &effect : card.effects)
         {
+            int damage = GetHitDamage(battle, effect, enemyIndex, battle.GetPlayerBlock() + battle.GetPlannedBlock(), first);
+            if (IsHit(effect.type))
+            {
+                first = false;
+                land = diceLeft > 0 ? GetWinPercent(GetDiceRange(damage), theirs) / 100.0f : 1.0f;
+                diceLeft--;
+            }
             if (effect.type == EffectType::ApplyStatus)
             {
-                score += effect.value * statusWeight;
+                score += effect.value * statusWeight * land;
             }
             if (effect.type == EffectType::DoublePoison)
             {
-                score += (battle.GetEnemies()[enemyIndex].status.poison + battle.GetPlannedStatus(enemyIndex, StatusType::Poison)) * statusWeight;
+                score += (battle.GetEnemies()[enemyIndex].status.poison + battle.GetPlannedStatus(enemyIndex, StatusType::Poison)) * statusWeight * land;
             }
             if (effect.type == EffectType::SpreadBurn)
             {
-                score += (battle.GetEnemies()[enemyIndex].status.burn + battle.GetPlannedStatus(enemyIndex, StatusType::Burn)) * (CountEnemiesAlive(battle) - 1) * statusWeight;
+                score += (battle.GetEnemies()[enemyIndex].status.burn + battle.GetPlannedStatus(enemyIndex, StatusType::Burn)) * (CountEnemiesAlive(battle) - 1) * statusWeight * land;
             }
         }
     }

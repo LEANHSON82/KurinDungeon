@@ -34,8 +34,8 @@ const float resultRise = 16.0f;
 const float outcomeDown = 96.0f;
 const float brokenNumberFade = 0.7f;
 
-const float forecastCenterX = 770.0f;
-const float forecastTop = 144.0f;
+const float forecastCenterX = 810.0f;
+const float forecastTop = 580.0f;
 const float forecastWidth = 600.0f;
 const float forecastHeight = 204.0f;
 const float forecastDiceY = 46.0f;
@@ -55,6 +55,9 @@ const float chipShade = 0.85f;
 const float chipDieScale = 2.0f;
 const float chipText = 28.0f;
 const float chipGap = 6.0f;
+const float smallDieScale = 1.0f;
+const float pairText = 24.0f;
+const float crowdText = 20.0f;
 const float guardPlateRight = 120.0f;
 const float guardDieScale = 3.0f;
 const float guardDieStep = 64.0f;
@@ -175,6 +178,10 @@ static const char *GetClashTitle(const BattleScreenState &state, bool heroWon)
     switch (state.clashMode)
     {
     case ClashMode::Both:
+        if (state.clashMine == state.clashTheirs)
+        {
+            return Tr("Tie!");
+        }
         return heroWon ? Tr("Clash won!") : Tr("Clash lost!");
     case ClashMode::HeroAttacks:
         return heroWon ? Tr("Guard broken!") : Tr("Blocked!");
@@ -301,60 +308,92 @@ static bool GetCardDice(const Battle &battle, const Card &card, int target, Dice
     return range.high > 0;
 }
 
-static bool GetCardBlockDice(const Card &card, DiceRange &range, int &dice)
+struct DieChip
 {
-    dice = 0;
-    int base = 0;
-    for (const Effect &effect : card.effects)
+    bool block = false;
+    DiceRange range;
+    int count = 1;
+};
+
+static void AddChip(std::vector<DieChip> &chips, bool block, DiceRange range)
+{
+    if (range.high <= 0)
     {
-        if (effect.type == EffectType::Block && effect.value > 0)
-        {
-            dice++;
-            base = base == 0 ? effect.value : base;
-        }
+        return;
     }
-    range = GetDiceRange(base);
-    return dice > 0;
+    if (!chips.empty() && chips.back().block == block && chips.back().range.low == range.low && chips.back().range.high == range.high)
+    {
+        chips.back().count++;
+        return;
+    }
+    chips.push_back({block, range, 1});
 }
 
-static void DrawChip(const Assets &assets, Texture2D die, Vector2 center, DiceRange range, int dice, Color tint)
+static std::vector<DieChip> GetCardChips(const Battle &battle, const Card &card, int target)
 {
-    const char *text = dice > 1 ? TextFormat("%d-%d x%d", range.low, range.high, dice) : TextFormat("%d-%d", range.low, range.high);
-    float dieWidth = die.width * chipDieScale;
-    float textWidth = MeasureTextEx(assets.font, text, chipText, 0.0f).x;
-    float left = center.x - (dieWidth + chipGap + textWidth) / 2.0f;
-    DrawIcon(die, {left + dieWidth / 2.0f, center.y}, chipDieScale, tint);
-    DrawTextCenter(assets.font, text, {left + dieWidth + chipGap + textWidth / 2.0f, center.y}, chipText, tint);
+    Statuses victim;
+    if (card.target == Target::SingleEnemy && battle.IsEnemyAlive(target))
+    {
+        victim = battle.GetStatuses(target);
+    }
+    std::vector<DieChip> chips;
+    Statuses source = battle.GetStatuses(playerActor);
+    for (const Effect &effect : card.effects)
+    {
+        int hit = card.kind == CardKind::Attack ? GetHitBase(battle, effect, target) : 0;
+        if (hit > 0)
+        {
+            AddChip(chips, false, GetDiceRange(ModifyDamage(hit, source, victim)));
+        }
+        if (IsHit(effect.type))
+        {
+            source.strength = std::min(0, source.strength);
+        }
+        if (effect.type == EffectType::Block)
+        {
+            AddChip(chips, true, GetDiceRange(effect.value));
+        }
+    }
+    for (DieChip &chip : chips)
+    {
+        chip.count *= card.cost == costX ? std::max(1, std::min(battle.GetEnergy(), Battle::maxRepeats)) : 1;
+    }
+    return chips;
+}
+
+static void DrawChip(const Assets &assets, const DieChip &chip, Vector2 center, float iconScale, float size, Color tint)
+{
+    Texture2D die = chip.block ? assets.dieBlockPips : assets.dieHeroPips;
+    const char *text = chip.count > 1 ? TextFormat("%d-%d x%d", chip.range.low, chip.range.high, chip.count) : TextFormat("%d-%d", chip.range.low, chip.range.high);
+    float dieWidth = die.width * iconScale;
+    float gap = chipGap * iconScale / chipDieScale;
+    float textWidth = MeasureTextEx(assets.font, text, size, 0.0f).x;
+    float left = center.x - (dieWidth + gap + textWidth) / 2.0f;
+    DrawIcon(die, {left + dieWidth / 2.0f, center.y}, iconScale, tint);
+    DrawTextCenter(assets.font, text, {left + dieWidth + gap + textWidth / 2.0f, center.y}, size, tint);
 }
 
 void DrawCardDice(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Card &card, Rectangle rect, Color tint)
 {
-    DiceRange attack;
-    DiceRange block;
-    int attackDice = 0;
-    int blockDice = 0;
-    bool attacks = GetCardDice(battle, card, state.target, attack, attackDice);
-    bool blocks = GetCardBlockDice(card, block, blockDice);
-    if (!attacks && !blocks)
+    std::vector<DieChip> chips = GetCardChips(battle, card, state.target);
+    if (chips.empty())
     {
         return;
     }
     Rectangle strip{rect.x + chipSide, rect.y + chipTop, rect.width - chipSide * 2.0f, chipHeight};
     DrawRectangleRec(strip, Fade(shadeColor, chipShade));
     float y = strip.y + strip.height / 2.0f;
-    if (attacks && blocks)
+    int count = static_cast<int>(chips.size());
+    if (count == 1)
     {
-        DrawChip(assets, assets.dieHeroPips, {strip.x + strip.width * 0.25f, y}, attack, 1, tint);
-        DrawChip(assets, assets.dieBlockPips, {strip.x + strip.width * 0.75f, y}, block, 1, tint);
+        DrawChip(assets, chips[0], {strip.x + strip.width / 2.0f, y}, chipDieScale, chipText, tint);
         return;
     }
-    Vector2 center{strip.x + strip.width / 2.0f, y};
-    if (attacks)
+    for (int i = 0; i < count; i++)
     {
-        DrawChip(assets, assets.dieHeroPips, center, attack, attackDice, tint);
-        return;
+        float x = strip.x + strip.width * (i + 0.5f) / count;
+        DrawChip(assets, chips[i], {x, y}, smallDieScale, count == 2 ? pairText : crowdText, tint);
     }
-    DrawChip(assets, assets.dieBlockPips, center, block, blockDice, tint);
 }
 
 void DrawGuardDice(const Battle &battle, const Assets &assets, Vector2 left)
@@ -412,6 +451,15 @@ void DrawClashForecast(const BattleScreenState &state, const Battle &battle, con
         return;
     }
 
+    for (const DieChip &chip : GetCardChips(battle, card, state.target))
+    {
+        if (chip.block != attack)
+        {
+            mine = chip.range;
+            dice = chip.count;
+            break;
+        }
+    }
     DiceRange theirs = battle.GetEnemyDice(state.target, slot);
     int odds = attack ? GetWinPercent(mine, theirs) : 100 - GetWinPercent(theirs, mine);
     Rectangle box{forecastCenterX - forecastWidth / 2.0f, forecastTop, forecastWidth, forecastHeight};

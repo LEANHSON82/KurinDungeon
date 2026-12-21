@@ -70,7 +70,7 @@ const float heroSpeechAbove = 130.0f;
 const float pileValueY = 44.0f;
 
 const float tooltipBottomY = 340.0f;
-const float tooltipCenterX = 250.0f;
+const float tooltipCenterX = 540.0f;
 
 
 const float hintY = 120.0f;

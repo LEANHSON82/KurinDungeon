@@ -34,6 +34,9 @@ public:
     static constexpr int handSize = 5;
     static constexpr int maxEnemies = 3;
     static constexpr int skillsPerTurn = 3;
+    static constexpr int drawPerTurn = 2;
+    static constexpr int maxHand = 8;
+    static constexpr int maxRepeats = 3;
 
     static constexpr int strongEnemyStrength = 3;
     static constexpr int radianceBlock = 10;
@@ -41,8 +44,8 @@ public:
     static constexpr int bigBlock = 10;
     static constexpr int anchorBlock = 8;
     static constexpr int batteryEnergy = 1;
-    static constexpr int hardEnemyHpPercent = 118;
-    static constexpr int hardBossHpPercent = 118;
+    static constexpr int hardEnemyHpPercent = 108;
+    static constexpr int hardBossHpPercent = 108;
     static constexpr int hardBossStrength = 1;
 
     Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, const std::vector<RelicId> &relicIds, std::uint32_t seed,
@@ -123,8 +126,13 @@ private:
     bool UseFlowEffects(const Card &card, int repeats);
     void ResolveCard(DeckCard played, int targetIndex, int repeats, const std::vector<int> &slots);
     int GetDuelSlot(int enemyIndex) const;
+    bool HasLanded(int enemyIndex) const;
+    void SetLanded(int enemyIndex, bool hit);
+    bool MarkOnce(std::vector<bool> &marks, int enemyIndex);
+    int GetTurnDraw() const;
     int BreakGuard(int enemyIndex, int slot, int mine);
     void RollBlock(int amount);
+    void HoldBlock(int amount);
     int GuardHit(int enemyIndex, int roll);
     int RollDie(DiceRange range);
     void SpreadBurn(int enemyIndex);
@@ -157,6 +165,7 @@ private:
     std::vector<DeckCard> nextCards;
     int planTarget = -1;
     int guardedThisTurn = 0;
+    int cardBlock = 0;
     int nextDraw = 0;
     int nextEnergy = 0;
     bool resolving = false;
@@ -164,11 +173,17 @@ private:
     int enemySlots = 0;
     int attacksThisTurn = 0;
     int skillsThisTurn = 0;
+    int attacksThisBattle = 0;
+    int skillsThisBattle = 0;
+    int dieIndex = 0;
+    std::vector<bool> angered;
+    std::vector<bool> pricked;
     bool wasHurt = false;
     bool enemyTurn = false;
     bool playingAttack = false;
     bool playingCard = false;
     std::vector<int> duelSlots;
+    std::vector<bool> landed;
     bool clashes = true;
     bool hard = false;
     std::mt19937 rng;

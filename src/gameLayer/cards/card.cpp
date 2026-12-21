@@ -96,9 +96,18 @@ std::string DescribeEffects(const Card &card, const Statuses &source, const Stat
 {
     std::vector<std::string> parts;
     std::vector<int> repeats;
+    bool afterHit = false;
+    Statuses later = source;
+    later.strength = std::min(0, later.strength);
     for (const Effect &effect : card.effects)
     {
-        std::string part = DescribeEffect(effect, card.target, source, victim);
+        std::string part = DescribeEffect(effect, card.target, afterHit ? later : source, victim);
+        bool rider = effect.type == EffectType::ApplyStatus || effect.type == EffectType::DoublePoison || effect.type == EffectType::TriggerPoison || effect.type == EffectType::SpreadBurn;
+        if (afterHit && rider && card.target != Target::Self)
+        {
+            part = Tr("On hit: ") + part;
+        }
+        afterHit = afterHit || IsHit(effect.type);
         if (!parts.empty() && parts.back() == part)
         {
             repeats.back()++;

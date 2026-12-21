@@ -4,7 +4,7 @@
     "name": "Slime",
     "folder": "slime",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 17,
+    "maxHp": 19,
     "skills": 2,
     "splitCount": 2,
     "splitInto": "SmallSlime",
@@ -21,7 +21,7 @@
     "folder": "armored_orc",
     "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
-    "maxHp": 35,
+    "maxHp": 38,
     "skills": 2,
     "moves": [
       { "name": "Shield Wall", "die": 3, "type": "DefendAll", "value": 8 },
@@ -37,7 +37,7 @@
     "name": "Brute",
     "folder": "elite_orc",
     "attacks": ["attack01", "attack02", "attack03"],
-    "maxHp": 53,
+    "maxHp": 57,
     "skills": 2,
     "anger": 1,
     "moves": [
@@ -52,7 +52,7 @@
     "name": "Axeman",
     "folder": "armored_axeman",
     "attacks": ["attack01", "attack02", "attack03"],
-    "maxHp": 46,
+    "maxHp": 50,
     "skills": 2,
     "moves": [
       { "name": "Gather Power", "die": 4, "type": "Charge" },
@@ -67,7 +67,7 @@
     "name": "Warden",
     "folder": "necromancer_boss",
     "attacks": ["attack01", "attack02", "summon"],
-    "maxHp": 66,
+    "maxHp": 72,
     "skills": 3,
     "summon": "Skeleton",
     "moves": [
@@ -92,7 +92,7 @@
     "folder": "bat",
     "idle": "flying",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 12,
+    "maxHp": 13,
     "skills": 2,
     "moves": [
       { "name": "Bite", "type": "Attack", "value": 2, "hits": 2 },
@@ -107,7 +107,7 @@
     "attacks": ["attack01", "attack02"],
     "appear": "summon",
     "canBlock": true,
-    "maxHp": 19,
+    "maxHp": 21,
     "skills": 2,
     "moves": [
       { "name": "Brace", "die": 2, "type": "Defend", "value": 6 },
@@ -121,7 +121,7 @@
     "name": "Werewolf",
     "folder": "werewolf",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 40,
+    "maxHp": 44,
     "skills": 2,
     "moves": [
       { "name": "Claw", "type": "Attack", "value": 4, "hits": 2 },
@@ -139,7 +139,7 @@
     "name": "Orc",
     "folder": "orc",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 28,
+    "maxHp": 31,
     "skills": 2,
     "moves": [
       { "name": "Chop", "type": "Attack", "value": 6 },
@@ -153,7 +153,7 @@
     "folder": "skeleton_archer",
     "attacks": ["attack"],
     "appear": "summon",
-    "maxHp": 17,
+    "maxHp": 19,
     "skills": 2,
     "moves": [
       { "name": "Bone Arrow", "type": "Attack", "value": 3, "hits": 2, "shot": "BoneArrow" },
@@ -168,7 +168,7 @@
     "folder": "armored_skeleton",
     "attacks": ["attack01", "attack02"],
     "appear": "summon",
-    "maxHp": 30,
+    "maxHp": 32,
     "skills": 2,
     "moves": [
       { "name": "Brace", "die": 3, "type": "Defend", "value": 14 },
@@ -184,7 +184,7 @@
     "name": "Deserter",
     "folder": "swordsman",
     "attacks": ["attack01", "attack02", "attack3"],
-    "maxHp": 31,
+    "maxHp": 34,
     "skills": 2,
     "moves": [
       { "name": "Quick Cut", "type": "Attack", "value": 3, "hits": 2 },
@@ -199,7 +199,7 @@
     "folder": "knight",
     "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
-    "maxHp": 37,
+    "maxHp": 40,
     "skills": 2,
     "thorns": 2,
     "moves": [
@@ -216,7 +216,7 @@
     "folder": "orc_rider",
     "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
-    "maxHp": 59,
+    "maxHp": 64,
     "skills": 2,
     "moves": [
       { "name": "Gather Power", "die": 4, "type": "Charge" },
@@ -232,7 +232,7 @@
     "folder": "greatsword_skeleton",
     "attacks": ["attack01", "attack02", "attack03"],
     "appear": "summon",
-    "maxHp": 54,
+    "maxHp": 58,
     "skills": 2,
     "moves": [
       { "name": "Great Slash", "type": "Attack", "value": 5 },
@@ -245,7 +245,7 @@
     "name": "Black Lancer",
     "folder": "lancer",
     "attacks": ["attack01", "attack02", "attack03"],
-    "maxHp": 54,
+    "maxHp": 58,
     "skills": 2,
     "moves": [
       { "name": "Thrust", "type": "Pierce", "value": 4 },
@@ -260,7 +260,7 @@
     "name": "Werebear",
     "folder": "werebear_boss",
     "attacks": ["attack01", "attack02", "attack03"],
-    "maxHp": 110,
+    "maxHp": 119,
     "skills": 3,
     "moves": [
       { "name": "Maul", "type": "Attack", "value": 8 },
@@ -281,7 +281,7 @@
     "name": "Small Slime",
     "folder": "slime",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 5,
+    "maxHp": 6,
     "skills": 1,
     "moves": [
       { "name": "Slam", "type": "Attack", "value": 2 },
@@ -294,7 +294,7 @@
     "name": "Hellbat",
     "folder": "hellbat",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 18,
+    "maxHp": 20,
     "skills": 2,
     "moves": [
       { "name": "Fire Bite", "type": "Attack", "value": 3, "hits": 2 },
@@ -308,7 +308,7 @@
     "name": "Lava Slime",
     "folder": "lava_slime",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 33,
+    "maxHp": 36,
     "skills": 2,
     "moves": [
       { "name": "Lava Slam", "type": "Attack", "value": 6 },
@@ -322,7 +322,7 @@
     "name": "Evil Eye",
     "folder": "evil_eye",
     "attacks": ["attack01", "attack02", "attack03"],
-    "maxHp": 24,
+    "maxHp": 26,
     "skills": 2,
     "moves": [
       { "name": "Expose", "die": 2, "type": "Debuff", "status": "Vulnerable", "value": 2, "attack": 2 },
@@ -337,7 +337,7 @@
     "name": "Imp",
     "folder": "imp",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 30,
+    "maxHp": 32,
     "skills": 2,
     "moves": [
       { "name": "Scratch", "type": "Attack", "value": 4, "hits": 2 },
@@ -350,7 +350,7 @@
     "name": "Hellhound",
     "folder": "hellhound",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 37,
+    "maxHp": 40,
     "skills": 2,
     "moves": [
       { "name": "Bite", "type": "Attack", "value": 3, "hits": 3 },
@@ -364,7 +364,7 @@
     "name": "Demon Archer",
     "folder": "demon_archer",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 27,
+    "maxHp": 29,
     "skills": 2,
     "moves": [
       { "name": "Dark Arrow", "type": "Attack", "value": 4, "hits": 2, "shot": "DemonArrow" },
@@ -378,7 +378,7 @@
     "name": "Blood Fiend",
     "folder": "blood_fiend",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 42,
+    "maxHp": 46,
     "skills": 2,
     "splitCount": 2,
     "splitInto": "BloodOrb",
@@ -394,7 +394,7 @@
     "name": "Ghostfire",
     "folder": "ghostfire",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 16,
+    "maxHp": 17,
     "skills": 1,
     "moves": [
       { "name": "Ignite", "die": 3, "type": "Debuff", "status": "Burn", "value": 3 },
@@ -407,7 +407,7 @@
     "name": "Dark Spearman",
     "folder": "dark_spearman",
     "attacks": ["attack01", "attack02", "attack03"],
-    "maxHp": 41,
+    "maxHp": 44,
     "skills": 2,
     "moves": [
       { "name": "Spear Thrust", "type": "Pierce", "value": 5 },
@@ -422,7 +422,7 @@
     "folder": "hell_guard",
     "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
-    "maxHp": 45,
+    "maxHp": 49,
     "skills": 2,
     "thorns": 2,
     "moves": [
@@ -438,7 +438,7 @@
     "name": "Minotaur",
     "folder": "minotaur",
     "attacks": ["attack01", "attack02", "attack03"],
-    "maxHp": 81,
+    "maxHp": 88,
     "skills": 2,
     "anger": 1,
     "moves": [
@@ -454,7 +454,7 @@
     "name": "Flame Golem",
     "folder": "flame_golem",
     "attacks": ["attack01", "attack02", "attack03"],
-    "maxHp": 90,
+    "maxHp": 98,
     "skills": 2,
     "moves": [
       { "name": "Brace", "die": 4, "type": "Defend", "value": 15 },
@@ -469,7 +469,7 @@
     "name": "Demoness",
     "folder": "demoness",
     "attacks": ["attack01", "attack02", "attack03"],
-    "maxHp": 75,
+    "maxHp": 81,
     "skills": 2,
     "moves": [
       { "name": "Life Drain", "type": "Drain", "value": 7 },
@@ -484,7 +484,7 @@
     "name": "Warlock",
     "folder": "warlock",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 69,
+    "maxHp": 75,
     "skills": 2,
     "summon": "Hellbat",
     "moves": [
@@ -501,7 +501,7 @@
     "name": "Demon Lord",
     "folder": "demon_lord",
     "attacks": ["attack01", "attack02", "attack03"],
-    "maxHp": 132,
+    "maxHp": 143,
     "skills": 3,
     "summon": "Ghostfire",
     "moves": [
@@ -525,7 +525,7 @@
     "name": "Soldier",
     "folder": "soldier",
     "attacks": ["attack01", "attack02", "attack03"],
-    "maxHp": 16,
+    "maxHp": 17,
     "skills": 2,
     "moves": [
       { "name": "Sword Swing", "type": "Attack", "value": 2, "hits": 2 },
@@ -542,7 +542,7 @@
     "name": "Priest",
     "folder": "priest",
     "attacks": ["attack", "heal"],
-    "maxHp": 20,
+    "maxHp": 22,
     "skills": 2,
     "moves": [
       { "name": "Smite", "type": "Attack", "value": 3, "shot": "HolyLight" },
@@ -558,7 +558,7 @@
     "folder": "templar",
     "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
-    "maxHp": 29,
+    "maxHp": 31,
     "skills": 2,
     "moves": [
       { "name": "Shield Wall", "die": 3, "type": "DefendAll", "value": 10 },
@@ -574,7 +574,7 @@
     "name": "Elven Ranger",
     "folder": "elf_ranger",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 22,
+    "maxHp": 23,
     "skills": 2,
     "moves": [
       { "name": "Arrow Shot", "type": "Attack", "value": 2, "hits": 3, "shot": "ElfArrow" },
@@ -592,7 +592,7 @@
     "name": "Old Mage",
     "folder": "old_mage",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 24,
+    "maxHp": 26,
     "skills": 2,
     "moves": [
       { "name": "Ignite", "die": 2, "type": "Debuff", "status": "Burn", "value": 4, "attack": 2, "shot": "Fireball" },
@@ -606,7 +606,7 @@
     "name": "Blood Orb",
     "folder": "blood_orb",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 12,
+    "maxHp": 13,
     "skills": 2,
     "moves": [
       { "name": "Blood Shot", "type": "Attack", "value": 3 },
@@ -619,7 +619,7 @@
     "name": "Trident Demon",
     "folder": "trident_demon",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 34,
+    "maxHp": 36,
     "skills": 2,
     "moves": [
       { "name": "Trident Stab", "type": "Pierce", "value": 4 },
@@ -633,7 +633,7 @@
     "name": "Whip Demoness",
     "folder": "whip_demoness",
     "attacks": ["attack01", "attack02"],
-    "maxHp": 30,
+    "maxHp": 32,
     "skills": 2,
     "moves": [
       { "name": "Intimidate", "die": 2, "type": "Debuff", "status": "Weak", "value": 2, "attack": 2 },
@@ -647,7 +647,7 @@
     "name": "Hammer Demon",
     "folder": "hammer_demon",
     "attacks": ["attack01", "attack03"],
-    "maxHp": 78,
+    "maxHp": 84,
     "skills": 2,
     "moves": [
       { "name": "Gather Power", "die": 5, "type": "Charge" },
@@ -662,7 +662,7 @@
     "name": "Hell Knight",
     "folder": "hell_knight",
     "attacks": ["attack01", "attack02", "attack03"],
-    "maxHp": 135,
+    "maxHp": 146,
     "skills": 3,
     "moves": [
       { "name": "Hell Slash", "type": "Attack", "value": 9 },

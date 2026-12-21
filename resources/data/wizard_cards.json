@@ -8,7 +8,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 7 }
+      { "type": "Damage", "value": 9 }
     ]
   },
   {
@@ -20,19 +20,20 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 5 }
+      { "type": "Block", "value": 7 }
     ]
   },
   {
     "id": "Ignite",
     "name": "Ignite",
     "art": "ignite.png",
-    "kind": "Skill",
+    "kind": "Attack",
     "rarity": "Starter",
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "ApplyStatus", "status": "Burn", "value": 7 }
+      { "type": "ApplyStatus", "status": "Burn", "value": 7 },
+      { "type": "Damage", "value": 3 }
     ]
   },
   {
@@ -44,7 +45,7 @@
     "cost": 2,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 10 },
+      { "type": "Damage", "value": 12 },
       { "type": "ApplyStatus", "status": "Burn", "value": 4 }
     ]
   },
@@ -57,7 +58,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 9 }
+      { "type": "Damage", "value": 12 }
     ]
   },
   {
@@ -69,7 +70,7 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 6 },
+      { "type": "Block", "value": 8 },
       { "type": "DrawCards", "value": 1 }
     ]
   },
@@ -77,13 +78,14 @@
     "id": "Hex",
     "name": "Hex",
     "art": "hex.png",
-    "kind": "Skill",
+    "kind": "Attack",
     "rarity": "Common",
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 2 },
-      { "type": "ApplyStatus", "status": "Burn", "value": 3 }
+      { "type": "ApplyStatus", "status": "Burn", "value": 3 },
+      { "type": "Damage", "value": 3 }
     ]
   },
   {
@@ -95,7 +97,7 @@
     "cost": 2,
     "target": "AllEnemies",
     "effects": [
-      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 8 },
       { "type": "ApplyStatus", "status": "Burn", "value": 4 }
     ]
   },
@@ -108,7 +110,7 @@
     "cost": 2,
     "target": "AllEnemies",
     "effects": [
-      { "type": "Damage", "value": 8 },
+      { "type": "Damage", "value": 10 },
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 }
     ]
   },
@@ -121,7 +123,7 @@
     "cost": 2,
     "target": "AllEnemies",
     "effects": [
-      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 8 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 }
     ]
   },
@@ -186,7 +188,7 @@
     "target": "SingleEnemy",
     "exhaust": true,
     "effects": [
-      { "type": "Damage", "value": 28 }
+      { "type": "Damage", "value": 34 }
     ]
   },
   {
@@ -230,13 +232,14 @@
     "id": "Kindle",
     "name": "Kindle",
     "art": "kindle.png",
-    "kind": "Skill",
+    "kind": "Attack",
     "rarity": "Common",
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "ApplyStatus", "status": "Burn", "value": 3 },
-      { "type": "AddCard", "card": "Ignite", "value": 1 }
+      { "type": "AddCard", "card": "Ignite", "value": 1 },
+      { "type": "Damage", "value": 3 }
     ]
   },
   {
@@ -262,7 +265,8 @@
     "target": "SingleEnemy",
     "exhaust": true,
     "effects": [
-      { "type": "ApplyStatus", "status": "Burn", "value": 3 }
+      { "type": "ApplyStatus", "status": "Burn", "value": 3 },
+      { "type": "DrawCards", "value": 1 }
     ]
   },
   {
@@ -282,13 +286,14 @@
     "id": "Wildfire",
     "name": "Wildfire",
     "art": "wildfire.png",
-    "kind": "Skill",
+    "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "ApplyStatus", "status": "Burn", "value": 4 },
-      { "type": "SpreadBurn" }
+      { "type": "SpreadBurn" },
+      { "type": "Damage", "value": 3 }
     ]
   },
   {
