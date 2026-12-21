@@ -26,15 +26,15 @@ TEST(StrikeCostsEnergyAndDealsDamage)
     Battle battle(player, {EnemyId::Slime}, {}, 1);
     battle.SetClashes(false);
     CHECK(battle.PlayCard(0, 0));
-    CHECK_EQUAL(battle.GetEnergy(), 2);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Slime) - 8);
+    CHECK_EQUAL(battle.GetEnergy(), 3 - GetCard(CardId::Strike).cost);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Slime) - 10);
     CHECK_EQUAL(battle.GetDeck().GetHand().size(), 4u);
     CHECK_EQUAL(battle.GetDeck().GetDiscardPile().size(), 1u);
 }
 
 TEST(CardCannotBePlayedWithoutEnergy)
 {
-    PlayerState player = MakePlayer(80, Copies(CardId::HeavyStrike, 10));
+    PlayerState player = MakePlayer(80, Copies(CardId::Meteor, 10));
     Battle battle(player, {EnemyId::Brute}, {}, 1);
     battle.SetClashes(false);
     CHECK(battle.PlayCard(0, 0));
@@ -59,7 +59,7 @@ TEST(DefendGivesBlockThatIsGoneNextTurn)
     battle.SetClashes(false);
     battle.PlayCard(0, -1);
     battle.PlayCard(0, -1);
-    CHECK_EQUAL(battle.GetPlayerBlock(), 14);
+    CHECK_EQUAL(battle.GetPlayerBlock(), 18);
     battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetPlayerBlock(), 0);
     CHECK_EQUAL(player.hp, 80);
@@ -140,7 +140,7 @@ TEST(WeakEnemyDealsLessDamage)
     battle.PlayCard(0, 0);
     battle.EndPlayerTurn();
     int block = GetCard(CardId::WarningShot).effects[0].value;
-    CHECK_EQUAL(player.hp, 80 - (normal * 3 / 4 - block));
+    CHECK_EQUAL(player.hp, 80 - std::max(0, normal * 3 / 4 - block));
     CHECK_EQUAL(battle.GetEnemies()[0].status.weak, 1);
 }
 
@@ -195,12 +195,14 @@ TEST(DrawAndEnergyCardsWork)
     CHECK_EQUAL(battle.GetDeck().GetHand().size(), 6u);
 }
 
-TEST(OakShieldGivesBlockAtBattleStart)
+TEST(OakShieldStoresAGuardDieAtBattleStart)
 {
     PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
     Battle battle(player, {EnemyId::Slime}, {RelicId::OakShield}, 1);
-    battle.SetClashes(false);
-    CHECK_EQUAL(battle.GetPlayerBlock(), 8);
+    CHECK_EQUAL(battle.GetHeldDice().size(), 1u);
+    CHECK_EQUAL(battle.GetHeldDice()[0].base, 8);
+    CHECK(!battle.GetHeldDice()[0].attack);
+    CHECK_EQUAL(battle.GetPlayerBlock(), 0);
 }
 
 TEST(WolfFangWeakensEveryEnemyAtBattleStart)
@@ -212,14 +214,14 @@ TEST(WolfFangWeakensEveryEnemyAtBattleStart)
     CHECK_EQUAL(battle.GetEnemies()[1].status.weak, 1);
 }
 
-TEST(IronBucklerGivesBlockEveryTurn)
+TEST(IronBucklerStoresAGuardDieEveryTurn)
 {
     PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
     Battle battle(player, {EnemyId::Brute}, {RelicId::IronBuckler}, 1);
-    battle.SetClashes(false);
-    CHECK_EQUAL(battle.GetPlayerBlock(), 2);
+    CHECK_EQUAL(battle.GetHeldDice().size(), 1u);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetPlayerBlock(), 2);
+    CHECK_EQUAL(battle.GetHeldDice().size(), 1u);
+    CHECK_EQUAL(battle.GetHeldDice()[0].base, 3);
 }
 
 TEST(WarDrumGivesBlockForEachAttack)
@@ -229,7 +231,7 @@ TEST(WarDrumGivesBlockForEachAttack)
     battle.SetClashes(false);
     battle.PlayCard(0, 0);
     battle.PlayCard(0, 0);
-    CHECK_EQUAL(battle.GetPlayerBlock(), 2);
+    CHECK_EQUAL(battle.GetPlayerBlock(), 4);
 }
 
 TEST(EnemyFollowsItsOwnMoveListAndRepeatsIt)
@@ -596,7 +598,7 @@ TEST(RadianceHurtsEveryEnemyWhenTheTurnEndsWithEnoughBlock)
         CHECK(battle.PlayCard(0, -1));
     }
     battle.EndPlayerTurn();
-    CHECK_EQUAL(CountEnemyHp(battle), before - 8);
+    CHECK_EQUAL(CountEnemyHp(battle), before - 6);
 }
 
 TEST(RhythmDrawsOnEverySecondAttack)
@@ -810,7 +812,7 @@ TEST(BattleEventsDescribeWhatHappened)
     std::vector<BattleEvent> events = battle.TakeEvents();
     CHECK_EQUAL(events.size(), 2u);
     CHECK(events[0].type == BattleEventType::Damage);
-    CHECK_EQUAL(events[0].value, 5);
+    CHECK_EQUAL(events[0].value, 6);
     CHECK_EQUAL(battle.TakeEvents().size(), 0u);
 }
 
@@ -879,20 +881,35 @@ TEST(ThornsHurtTheAttacker)
     CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Bat) - 3 * hits);
 }
 
-TEST(ShieldCardsHitForTheBlockYouHave)
+TEST(GuardDieThatWinsBoostsTheNextDie)
 {
-    PlayerState bashPlayer = MakePlayer(80, Copies(CardId::ShieldBash, 10));
-    Battle bash(bashPlayer, {EnemyId::Slime}, {}, 1);
-    bash.SetClashes(false);
-    CHECK(bash.PlayCard(0, 0));
-    CHECK_EQUAL(bash.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Slime));
-
-    PlayerState chargePlayer = MakePlayer(80, Copies(CardId::ShieldCharge, 10));
-    Battle charge(chargePlayer, {EnemyId::Slime}, {}, 1);
-    charge.SetClashes(false);
-    CHECK(charge.PlayCard(0, 0));
-    CHECK_EQUAL(charge.GetPlayerBlock(), 11);
-    CHECK_EQUAL(charge.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Slime) - 11);
+    int boosted = 0;
+    for (std::uint32_t seed = 1; seed <= 60; seed++)
+    {
+        PlayerState player = MakePlayer(80, Copies(CardId::ShieldBash, 10));
+        Battle battle(player, {EnemyId::Slime}, {}, seed);
+        if (!HasAttackDice(battle.GetEnemies()[0].intent.type) || battle.GetEnemies()[0].intent.hits != 1)
+        {
+            continue;
+        }
+        int hpBefore = battle.GetEnemies()[0].hp;
+        battle.PlayCard(0, 0, 0);
+        battle.TakeEvents();
+        battle.EndPlayerTurn();
+        bool won = false;
+        for (const BattleEvent &event : battle.TakeEvents())
+        {
+            if (event.type == BattleEventType::Guard && event.hitsLeft == 0)
+            {
+                won = event.value > event.otherRoll;
+            }
+        }
+        int dealt = hpBefore - battle.GetEnemies()[0].hp;
+        DiceRange range = GetDiceRange(won ? 7 : 4);
+        CHECK(dealt >= range.low && dealt <= range.high);
+        boosted += won && dealt > 6 ? 1 : 0;
+    }
+    CHECK(boosted > 0);
 }
 
 TEST(DeadlyPoisonDoublesPoison)
@@ -1039,7 +1056,7 @@ TEST(UpgradedCardIsStronger)
     CHECK(strike.upgraded);
     CHECK_EQUAL(strike.effects[0].value, GetCard(CardId::Strike).effects[0].value + 2);
     CHECK(GetCardName(strike) == "Strike+");
-    CHECK_EQUAL(GetCard(DeckCard{CardId::ShieldBash, true}).cost, 0);
+    CHECK_EQUAL(GetCard(DeckCard{CardId::DeadlyPoison, true}).cost, 0);
     CHECK_EQUAL(GetCard(DeckCard{CardId::Fortress, true}).cost, GetCard(CardId::Fortress).cost - 1);
     CHECK_EQUAL(GetCard(DeckCard{CardId::BattlePlan, true}).effects[0].value, 3);
 }
@@ -1054,7 +1071,7 @@ TEST(UpgradedCardsPlayWithTheirNewValues)
     Battle battle(player, {EnemyId::Brute}, {}, 1);
     battle.SetClashes(false);
     battle.PlayCard(0, 0);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Brute) - 12);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Brute) - 14);
 }
 
 TEST(ArenaNoSkillsRuleBlocksSkillCards)

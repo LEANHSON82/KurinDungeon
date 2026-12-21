@@ -61,7 +61,7 @@ enum class RelicTrigger
     ThirdTurn,
     TurnEndNoBlock,
     DeckShuffled,
-    BigBlock,
+    GuardWon,
     FirstSkill,
     Passive,
 };

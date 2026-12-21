@@ -38,12 +38,27 @@ void Battle::StartPlayerTurn()
 {
     attacksThisTurn = 0;
     skillsThisTurn = 0;
-    energy += startingEnergy + nextEnergy;
+    if (!clashes || turn == 1)
+    {
+        energy += startingEnergy + nextEnergy;
+    }
+    else
+    {
+        energy = refill ? std::max(energy, GetMaxEnergy()) : std::max(energy, std::min(GetMaxEnergy(), energy + lightRegen));
+        energy += nextEnergy;
+    }
+    refill = false;
+    RollSpeeds();
     guardedThisTurn = 0;
+    guardWins = 0;
     if (playerStatus.fortress == 0)
     {
         playerBlock = HasRelic(RelicId::Anchor) ? std::min(playerBlock, anchorBlock) : 0;
-        guardDice.clear();
+        int kept = HasRelic(RelicId::Anchor) ? anchorDice : 0;
+        if (static_cast<int>(heldDice.size()) > kept)
+        {
+            heldDice.resize(kept);
+        }
     }
     DrawCards(GetTurnDraw() + nextDraw);
     for (DeckCard card : nextCards)
@@ -82,6 +97,115 @@ int Battle::PickRandomEnemy()
     }
     std::uniform_int_distribution<int> pick(0, static_cast<int>(alive.size()) - 1);
     return alive[pick(rng)];
+}
+
+int Battle::CountSpeedSlots() const
+{
+    return speedSlots + (emotion >= emotionSlotLevel ? 1 : 0);
+}
+
+void Battle::RollSpeeds()
+{
+    heroSpeeds.clear();
+    for (int i = 0; i < CountSpeedSlots(); i++)
+    {
+        heroSpeeds.push_back(RollDie({speedLow, speedHigh}));
+    }
+    std::sort(heroSpeeds.begin(), heroSpeeds.end(), std::greater<int>());
+}
+
+int Battle::GetMaxEnergy() const
+{
+    return std::min(maxLight, startingEnergy + emotion) + (HasRelic(RelicId::MagicBattery) ? batteryEnergy : 0);
+}
+
+int Battle::GetEmotionNeed() const
+{
+    const int needs[maxEmotion] = {3, 3, 5, 7, 9};
+    return emotion < maxEmotion ? needs[emotion] : 0;
+}
+
+void Battle::Feel(int mine, int theirs)
+{
+    emotionPoints += mine != theirs ? 1 : 0;
+}
+
+void Battle::RaiseEmotion()
+{
+    while (emotion < maxEmotion && emotionPoints >= GetEmotionNeed())
+    {
+        emotionPoints -= GetEmotionNeed();
+        emotion++;
+        refill = true;
+    }
+}
+
+bool Battle::IsHeroSlotFree(int heroSlot) const
+{
+    if (heroSlot < 0 || heroSlot >= static_cast<int>(heroSpeeds.size()))
+    {
+        return false;
+    }
+    for (const PlannedCard &planned : plan)
+    {
+        if (planned.heroSlot == heroSlot)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool Battle::Meets(int heroSlot, int enemyIndex, int slot) const
+{
+    if (!CanClash(enemyIndex, slot) || heroSlot < 0 || heroSlot >= static_cast<int>(heroSpeeds.size()))
+    {
+        return false;
+    }
+    return heroSpeeds[heroSlot] >= GetSkill(enemies[enemyIndex], slot).speed;
+}
+
+bool Battle::WillClash(int enemyIndex, int slot) const
+{
+    for (const PlannedCard &planned : plan)
+    {
+        if (enemyIndex < static_cast<int>(planned.slots.size()) && planned.slots[enemyIndex] == slot)
+        {
+            return Meets(planned.heroSlot, enemyIndex, slot);
+        }
+    }
+    return false;
+}
+
+int Battle::PickHeroSlot(int enemyIndex, int slot) const
+{
+    int count = static_cast<int>(heroSpeeds.size());
+    int slowest = -1;
+    int fastest = -1;
+    for (int i = 0; i < count; i++)
+    {
+        if (IsHeroSlotFree(i))
+        {
+            slowest = i;
+            fastest = fastest == -1 ? i : fastest;
+        }
+    }
+    if (enemyIndex == -1)
+    {
+        return fastest;
+    }
+    if (!CanClash(enemyIndex, slot))
+    {
+        return slowest;
+    }
+    for (int i = count - 1; i >= 0; i--)
+    {
+        if (IsHeroSlotFree(i) && heroSpeeds[i] >= GetSkill(enemies[enemyIndex], slot).speed)
+        {
+            return i;
+        }
+    }
+    return slowest;
 }
 
 int Battle::GetTurnDraw() const
@@ -178,7 +302,8 @@ void Battle::TriggerRelics(RelicTrigger trigger, int count)
 
 void Battle::TriggerRadiance()
 {
-    if (playerStatus.radiance == 0 || playerBlock + guardedThisTurn < radianceBlock)
+    bool ready = clashes ? guardWins > 0 : playerBlock >= radianceBlock;
+    if (playerStatus.radiance == 0 || !ready)
     {
         return;
     }
@@ -257,7 +382,7 @@ Statuses &Battle::EditStatuses(int actor)
     return actor == playerActor ? playerStatus : enemies[actor].status;
 }
 
-bool Battle::CanPlayCard(int handIndex, int targetIndex, int slot) const
+bool Battle::CanPlayCard(int handIndex, int targetIndex, int slot, int heroSlot) const
 {
     if (IsOver() || !deck.IsValidHandIndex(handIndex))
     {
@@ -274,6 +399,10 @@ bool Battle::CanPlayCard(int handIndex, int targetIndex, int slot) const
         return false;
     }
     if (!IsFree(card, targetIndex, slot))
+    {
+        return false;
+    }
+    if (TakesSkill(card) && (heroSlot == -1 ? PickHeroSlot(-1, 0) == -1 : !IsHeroSlotFree(heroSlot)))
     {
         return false;
     }
@@ -313,6 +442,25 @@ void Battle::ApplyEffectToPlayer(const Effect &effect, Target target)
     case EffectType::Block:
         RollBlock(effect.value);
         break;
+    case EffectType::Evade:
+        RollEvade(effect.value);
+        break;
+    case EffectType::Counter:
+        if (clashes)
+        {
+            StoreDie(true, effect.value + rollBonus);
+        }
+        else
+        {
+            GainBlock(playerActor, playerActor, effect.value);
+        }
+        break;
+    case EffectType::BoostNextDie:
+        if (HasLanded(planTarget))
+        {
+            dieBonus += effect.value;
+        }
+        break;
     case EffectType::DrawCards:
         DrawCards(effect.value);
         break;
@@ -345,7 +493,6 @@ void Battle::ApplyEffectToPlayer(const Effect &effect, Target target)
         }
         break;
     case EffectType::GainGold:
-    case EffectType::DamageFromBlock:
     case EffectType::DamageFromBurn:
     case EffectType::DoublePoison:
     case EffectType::DamageFromThorns:
@@ -366,10 +513,6 @@ void Battle::ApplyEffectToEnemy(const Effect &effect, int enemyIndex)
     if (effect.type == EffectType::Damage)
     {
         HitEnemy(enemyIndex, effect.value);
-    }
-    else if (effect.type == EffectType::DamageFromBlock)
-    {
-        HitEnemy(enemyIndex, playerBlock + guardedThisTurn);
     }
     else if (effect.type == EffectType::DamageFromBurn)
     {
@@ -488,12 +631,12 @@ bool Battle::IsFree(const Card &card, int enemyIndex, int slot) const
 
 bool Battle::HasLanded(int enemyIndex) const
 {
-    return enemyIndex >= static_cast<int>(landed.size()) || landed[enemyIndex];
+    return enemyIndex < 0 || enemyIndex >= static_cast<int>(landed.size()) || landed[enemyIndex];
 }
 
 void Battle::SetLanded(int enemyIndex, bool hit)
 {
-    if (enemyIndex < static_cast<int>(landed.size()))
+    if (enemyIndex >= 0 && enemyIndex < static_cast<int>(landed.size()))
     {
         landed[enemyIndex] = hit;
     }
@@ -533,10 +676,6 @@ int Battle::RollDie(DiceRange range)
 void Battle::LandEnemyDie(int enemyIndex, int slot, int roll)
 {
     Intent skill = GetSkill(enemies[enemyIndex], slot);
-    if (skill.type != IntentType::Pierce)
-    {
-        roll = GuardHit(enemyIndex, roll);
-    }
     int dealt = DealRoll(enemyIndex, playerActor, roll, skill.type == IntentType::Pierce);
     if (skill.type == IntentType::Drain)
     {
@@ -558,6 +697,7 @@ int Battle::BreakGuard(int enemyIndex, int slot, int mine)
     events.back().hitsLeft = skill.hits;
     events.back().guarded = true;
     events.back().slot = slot;
+    Feel(mine, guard);
     return std::max(0, mine - guard);
 }
 
@@ -570,6 +710,7 @@ bool Battle::WinClash(int enemyIndex, int slot, int mine)
     events.back().otherRoll = theirs;
     events.back().hitsLeft = skill.hits;
     events.back().slot = slot;
+    Feel(mine, theirs);
     if (theirs > mine)
     {
         LandEnemyDie(enemyIndex, slot, theirs);
@@ -577,71 +718,164 @@ bool Battle::WinClash(int enemyIndex, int slot, int mine)
     return mine > theirs;
 }
 
-void Battle::GuardDie(int enemyIndex, int slot, int amount)
+bool Battle::GuardDie(int enemyIndex, int slot, int amount)
 {
     int theirs = RollDie(GetEnemyDice(enemyIndex, slot));
     int guard = RollDie(GetDiceRange(amount));
     Intent &skill = EditSkill(enemies[enemyIndex], slot);
     skill.hits--;
-    guardedThisTurn += amount;
+    guardedThisTurn++;
     AddEvent(BattleEventType::Guard, enemyIndex, playerActor, guard);
     events.back().otherRoll = theirs;
     events.back().hitsLeft = skill.hits;
     events.back().slot = slot;
+    Feel(guard, theirs);
     LandEnemyDie(enemyIndex, slot, std::max(0, theirs - guard));
+    return guard > theirs;
+}
+
+bool Battle::EvadeDice(int enemyIndex, int slot, int amount)
+{
+    bool won = false;
+    while (!IsOver() && CanClash(enemyIndex, slot))
+    {
+        int theirs = RollDie(GetEnemyDice(enemyIndex, slot));
+        int mine = RollDie(GetDiceRange(amount));
+        Intent &skill = EditSkill(enemies[enemyIndex], slot);
+        skill.hits--;
+        guardedThisTurn++;
+        AddEvent(BattleEventType::Guard, enemyIndex, playerActor, mine);
+        events.back().otherRoll = theirs;
+        events.back().hitsLeft = skill.hits;
+        events.back().slot = slot;
+        events.back().evade = true;
+        Feel(mine, theirs);
+        if (mine > theirs)
+        {
+            won = true;
+            continue;
+        }
+        if (theirs > mine)
+        {
+            LandEnemyDie(enemyIndex, slot, theirs);
+        }
+        break;
+    }
+    return won;
+}
+
+std::vector<int> Battle::GetGuardTargets() const
+{
+    std::vector<int> targets;
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    {
+        if (i == planTarget || (planTarget == -1 && GetDuelSlot(i) != -1))
+        {
+            targets.push_back(i);
+        }
+    }
+    return targets;
+}
+
+void Battle::WinGuard()
+{
+    guardWins++;
+    if (IsOver())
+    {
+        return;
+    }
+    bool wasPlaying = playingCard;
+    playingCard = false;
+    TriggerRelics(RelicTrigger::GuardWon);
+    playingCard = wasPlaying;
 }
 
 void Battle::RollBlock(int amount)
 {
-    bool wasBig = cardBlock >= bigBlock;
-    cardBlock += playingCard ? amount : 0;
-    int slot = GetDuelSlot(planTarget);
-    if (clashes && playingCard && amount > 0 && slot != -1 && HasAttackDice(GetSkill(enemies[planTarget], slot).type))
+    if (!clashes)
     {
-        GuardDie(planTarget, slot, amount);
-    }
-    else
-    {
-        HoldBlock(amount);
-    }
-    if (!wasBig && cardBlock >= bigBlock && !IsOver())
-    {
-        TriggerRelics(RelicTrigger::BigBlock);
-    }
-}
-
-void Battle::HoldBlock(int amount)
-{
-    GainBlock(playerActor, playerActor, amount);
-    if (!clashes || !playingCard || amount <= 0)
-    {
+        GainBlock(playerActor, playerActor, amount);
         return;
     }
-    guardDice.push_back(amount);
-    for (int i = static_cast<int>(events.size()) - 1; i >= 0; i--)
+    if (!playingCard)
     {
-        if (events[i].type == BattleEventType::Block)
+        StoreDie(false, amount);
+        return;
+    }
+    for (int enemyIndex : GetGuardTargets())
+    {
+        int slot = GetDuelSlot(enemyIndex);
+        bool faces = amount > 0 && slot != -1 && HasAttackDice(GetSkill(enemies[enemyIndex], slot).type);
+        bool won = faces && GuardDie(enemyIndex, slot, amount + rollBonus);
+        SetLanded(enemyIndex, won);
+        if (won)
         {
-            events[i].otherRoll = amount;
-            break;
+            WinGuard();
         }
     }
 }
 
-int Battle::GuardHit(int enemyIndex, int roll)
+void Battle::RollEvade(int amount)
 {
-    while (roll > 0 && !guardDice.empty())
+    if (!clashes || !playingCard)
     {
-        int base = guardDice.front();
-        guardDice.erase(guardDice.begin());
-        playerBlock = std::max(0, playerBlock - base);
-        int guard = RollDie(GetDiceRange(base));
+        RollBlock(amount);
+        return;
+    }
+    for (int enemyIndex : GetGuardTargets())
+    {
+        int slot = GetDuelSlot(enemyIndex);
+        bool faces = amount > 0 && slot != -1 && HasAttackDice(GetSkill(enemies[enemyIndex], slot).type);
+        bool won = faces && EvadeDice(enemyIndex, slot, amount + rollBonus);
+        SetLanded(enemyIndex, won);
+        if (won)
+        {
+            WinGuard();
+        }
+    }
+}
+
+void Battle::StoreDie(bool attack, int amount)
+{
+    if (amount <= 0)
+    {
+        return;
+    }
+    heldDice.push_back({attack, amount});
+    AddEvent(BattleEventType::Block, playerActor, playerActor, 0);
+    events.back().otherRoll = amount;
+    events.back().counter = attack;
+}
+
+int Battle::FaceHeldDice(int enemyIndex, int roll)
+{
+    if (roll <= 0 || heldDice.empty() || !IsEnemyAlive(enemyIndex))
+    {
+        return roll;
+    }
+    HeldDie die = heldDice.front();
+    if (!die.attack)
+    {
+        heldDice.erase(heldDice.begin());
+        int guard = RollDie(GetDiceRange(die.base));
         AddEvent(BattleEventType::Guard, enemyIndex, playerActor, guard);
         events.back().otherRoll = roll;
         events.back().hitsLeft = -1;
-        roll = std::max(0, roll - guard);
+        return std::max(0, roll - guard);
     }
-    return roll;
+    int mine = RollDie(GetPlayerDice(enemyIndex, die.base));
+    AddEvent(BattleEventType::Clash, playerActor, enemyIndex, mine);
+    events.back().otherRoll = roll;
+    events.back().hitsLeft = -1;
+    events.back().counter = true;
+    Feel(mine, roll);
+    if (mine <= roll)
+    {
+        heldDice.erase(heldDice.begin());
+        return mine == roll ? 0 : roll;
+    }
+    DealRoll(playerActor, enemyIndex, mine);
+    return 0;
 }
 
 void Battle::HitEnemy(int enemyIndex, int amount)
@@ -654,6 +888,7 @@ void Battle::HitEnemy(int enemyIndex, int amount)
     {
         Statuses later = playerStatus;
         later.strength = std::min(0, later.strength);
+        amount += rollBonus;
         DiceRange range = dieIndex == 0 ? GetPlayerDice(enemyIndex, amount) : GetDiceRange(::ModifyDamage(amount, later, GetStatuses(enemyIndex)));
         int roll = RollDie(range);
         int slot = GetDuelSlot(enemyIndex);
@@ -691,9 +926,9 @@ void Battle::SpreadBurn(int enemyIndex)
     }
 }
 
-bool Battle::PlayCard(int handIndex, int targetIndex, int slot)
+bool Battle::PlayCard(int handIndex, int targetIndex, int slot, int heroSlot)
 {
-    if (!CanPlayCard(handIndex, targetIndex, slot))
+    if (!CanPlayCard(handIndex, targetIndex, slot, heroSlot))
     {
         return false;
     }
@@ -721,8 +956,21 @@ bool Battle::PlayCard(int handIndex, int targetIndex, int slot)
         {
             slots[targetIndex] = slot;
         }
+        if (!TakesSkill(card))
+        {
+            heroSlot = -1;
+        }
+        else if (heroSlot == -1)
+        {
+            heroSlot = PickHeroSlot(targetIndex, slot);
+        }
         bool locked = UseFlowEffects(card, repeats);
-        plan.push_back({played, targetIndex, before - energy, repeats, locked, slots});
+        int place = 0;
+        while (place < static_cast<int>(plan.size()) && plan[place].heroSlot <= heroSlot)
+        {
+            place++;
+        }
+        plan.insert(plan.begin() + place, {played, targetIndex, before - energy, repeats, locked, slots, heroSlot});
         return true;
     }
     ResolveCard(played, targetIndex, repeats, {});
@@ -791,8 +1039,10 @@ void Battle::ResolveCard(DeckCard played, int targetIndex, int repeats, const st
     angered.assign(enemies.size(), false);
     pricked.assign(enemies.size(), false);
     dieIndex = 0;
-    cardBlock = 0;
+    dieBonus = 0;
+    rollBonus = 0;
     ApplyCardEffects(card, GetTargets(card, targetIndex), repeats);
+    rollBonus = 0;
     playingAttack = false;
     playingCard = false;
     duelSlots.clear();
@@ -833,7 +1083,15 @@ void Battle::ResolvePlan()
             continue;
         }
         AddEvent(BattleEventType::CardStart, playerActor, playerActor, i);
-        ResolveCard(card.card, card.target, card.repeats, card.slots);
+        std::vector<int> duels = card.slots;
+        for (int enemy = 0; enemy < static_cast<int>(duels.size()); enemy++)
+        {
+            if (duels[enemy] != -1 && !Meets(card.heroSlot, enemy, duels[enemy]))
+            {
+                duels[enemy] = -1;
+            }
+        }
+        ResolveCard(card.card, card.target, card.repeats, duels);
     }
     if (count > 0 && !IsOver())
     {
@@ -855,7 +1113,7 @@ int Battle::GetOpposedDice(int enemyIndex, int slot) const
     for (const PlannedCard &planned : plan)
     {
         const Card &card = GetCard(planned.card);
-        if (enemyIndex >= static_cast<int>(planned.slots.size()) || planned.slots[enemyIndex] != slot)
+        if (enemyIndex >= static_cast<int>(planned.slots.size()) || planned.slots[enemyIndex] != slot || !Meets(planned.heroSlot, enemyIndex, slot))
         {
             continue;
         }
@@ -910,22 +1168,6 @@ int Battle::GetPlannedStatus(int enemyIndex, StatusType type) const
     return amount;
 }
 
-int Battle::GetPlannedBlock() const
-{
-    int block = 0;
-    for (const PlannedCard &planned : plan)
-    {
-        for (const Effect &effect : GetCard(planned.card).effects)
-        {
-            if (effect.type == EffectType::Block)
-            {
-                block += effect.value * planned.repeats;
-            }
-        }
-    }
-    return block;
-}
-
 int Battle::PayForCard(const Card &card)
 {
     if (card.cost == costX)
@@ -953,6 +1195,9 @@ void Battle::ApplyCardEffects(const Card &card, const std::vector<int> &targets,
             {
                 continue;
             }
+            bool die = IsHit(effect.type) || IsDie(effect.type);
+            rollBonus = die ? dieBonus : 0;
+            dieBonus = die ? 0 : dieBonus;
             ApplyEffectToPlayer(effect, card.target);
             for (int i = 0; i < static_cast<int>(targets.size()); i++)
             {
@@ -1027,7 +1272,10 @@ void Battle::EndPlayerTurn()
     {
         deck.DiscardHand();
     }
-    energy = HasRelic(RelicId::MagicBattery) ? std::min(energy, batteryEnergy) : 0;
+    if (!clashes)
+    {
+        energy = HasRelic(RelicId::MagicBattery) ? std::min(energy, batteryEnergy) : 0;
+    }
     Statuses playerBefore = playerStatus;
     enemyTurn = true;
     ExecuteEnemyTurn();
@@ -1044,6 +1292,7 @@ void Battle::EndPlayerTurn()
         TickStatuses(enemy.status, enemy.status);
     }
     turn++;
+    RaiseEmotion();
     ChooseEnemyIntents();
 
     TakeDamageOverTime(playerActor);
@@ -1097,7 +1346,7 @@ int Battle::HitPlayer(int enemyIndex, int amount, bool pierce)
     int roll = RollDie(GetDiceRange(ModifyDamage(enemyIndex, playerActor, amount)));
     if (!pierce)
     {
-        roll = GuardHit(enemyIndex, roll);
+        roll = FaceHeldDice(enemyIndex, roll);
     }
     return DealRoll(enemyIndex, playerActor, roll, pierce);
 }
@@ -1156,10 +1405,6 @@ void Battle::GainBlock(int source, int target, int amount)
 {
     EditBlock(target) += amount;
     AddEvent(BattleEventType::Block, source, target, amount);
-    if (target == playerActor && amount >= bigBlock && !playingCard)
-    {
-        TriggerRelics(RelicTrigger::BigBlock);
-    }
 }
 
 void Battle::LoseHp(int target, int amount)

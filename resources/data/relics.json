@@ -31,7 +31,7 @@
     "art": "relic_iron_buckler.png",
     "trigger": "TurnStart",
     "target": "Self",
-    "effect": { "type": "Block", "value": 2 }
+    "effect": { "type": "Block", "value": 3 }
   },
   {
     "id": "EmberStone",
@@ -63,7 +63,7 @@
     "art": "relic_war_drum.png",
     "trigger": "AttackPlayed",
     "target": "Self",
-    "effect": { "type": "Block", "value": 1 }
+    "effect": { "type": "Block", "value": 2 }
   },
   {
     "id": "LuckyCoin",
@@ -122,7 +122,7 @@
     "owner": "Knight",
     "trigger": "TurnStart",
     "target": "Self",
-    "effect": { "type": "Block", "value": 3 }
+    "effect": { "type": "Block", "value": 4 }
   },
   {
     "id": "PoisonVial",
@@ -248,7 +248,7 @@
     "art": "relic_magic_battery.png",
     "trigger": "Passive",
     "target": "Self",
-    "text": "Keep 1 unused Energy for the next turn"
+    "text": "Your maximum Energy is 1 higher"
   },
   {
     "id": "OldCompass",
@@ -265,16 +265,16 @@
     "owner": "Knight",
     "trigger": "Passive",
     "target": "Self",
-    "text": "Keep up to 8 Block at the start of your turn"
+    "text": "Keep 1 stored die at the start of your turn"
   },
   {
     "id": "HolyHammer",
     "name": "Holy Hammer",
     "art": "relic_holy_hammer.png",
     "owner": "Knight",
-    "trigger": "BigBlock",
+    "trigger": "GuardWon",
     "target": "SingleEnemy",
-    "effect": { "type": "Damage", "value": 6 }
+    "effect": { "type": "Damage", "value": 4 }
   },
   {
     "id": "VenomJar",

@@ -5,7 +5,7 @@
     "art": "shoot.png",
     "kind": "Attack",
     "rarity": "Starter",
-    "cost": 1,
+    "cost": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
@@ -19,11 +19,10 @@
     "art": "dodge.png",
     "kind": "Skill",
     "rarity": "Starter",
-    "cost": 1,
+    "cost": 0,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 4 },
-      { "type": "Block", "value": 3 }
+      { "type": "Evade", "value": 5 }
     ]
   },
   {
@@ -32,7 +31,7 @@
     "art": "poison_arrow.png",
     "kind": "Attack",
     "rarity": "Starter",
-    "cost": 1,
+    "cost": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
@@ -60,7 +59,7 @@
     "art": "double_shot.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 1,
+    "cost": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 5 },
@@ -73,7 +72,7 @@
     "art": "leg_shot.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 1,
+    "cost": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
@@ -87,11 +86,11 @@
     "art": "hit_and_run.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 1,
+    "cost": 0,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 4 },
-      { "type": "Damage", "value": 3 },
+      { "type": "Damage", "value": 5 },
+      { "type": "Evade", "value": 4 },
       { "type": "DrawCards", "value": 1 }
     ]
   },
@@ -101,7 +100,7 @@
     "art": "snipe.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 2,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 12 },
@@ -114,10 +113,10 @@
     "art": "warning_shot.png",
     "kind": "Skill",
     "rarity": "Common",
-    "cost": 1,
+    "cost": 0,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Block", "value": 3 },
+      { "type": "Evade", "value": 4 },
       { "type": "ApplyStatus", "status": "Weak", "value": 2 }
     ]
   },
@@ -127,7 +126,7 @@
     "art": "piercing_arrow.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 1,
+    "cost": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
@@ -141,7 +140,7 @@
     "art": "toxic_cloud.png",
     "kind": "Skill",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 0,
     "target": "AllEnemies",
     "effects": [
       { "type": "ApplyStatus", "status": "Poison", "value": 4 }
@@ -153,7 +152,7 @@
     "art": "venom.png",
     "kind": "Attack",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "ApplyStatus", "status": "Poison", "value": 7 },
@@ -166,7 +165,7 @@
     "art": "triple_shot.png",
     "kind": "Attack",
     "rarity": "Uncommon",
-    "cost": 2,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 5 },
@@ -180,10 +179,10 @@
     "art": "smoke_bomb.png",
     "kind": "Skill",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 0,
     "target": "AllEnemies",
     "effects": [
-      { "type": "Block", "value": 8 },
+      { "type": "Evade", "value": 6 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 }
     ]
   },
@@ -205,7 +204,7 @@
     "art": "arrow_rain.png",
     "kind": "Attack",
     "rarity": "Rare",
-    "cost": 2,
+    "cost": 1,
     "target": "AllEnemies",
     "effects": [
       { "type": "Damage", "value": 7 },
@@ -218,7 +217,7 @@
     "art": "deadly_poison.png",
     "kind": "Skill",
     "rarity": "Rare",
-    "cost": 1,
+    "cost": 0,
     "target": "SingleEnemy",
     "exhaust": true,
     "effects": [
@@ -282,7 +281,7 @@
     "art": "venom_burst.png",
     "kind": "Skill",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "ApplyStatus", "status": "Poison", "value": 2 },
@@ -295,7 +294,7 @@
     "art": "last_arrow.png",
     "kind": "Attack",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "DamagePerAttack", "value": 6 }
@@ -319,11 +318,10 @@
     "art": "leap_back.png",
     "kind": "Skill",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 0,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 4 },
-      { "type": "Block", "value": 4 },
+      { "type": "Evade", "value": 6 },
       { "type": "AddCard", "card": "QuickShot", "value": 1 }
     ]
   }

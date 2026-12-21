@@ -123,17 +123,16 @@ TEST(NightCloakBlocksWhenYouHaveNone)
     CHECK_EQUAL(player.hp, before - std::max(0, attack - 5));
 }
 
-TEST(MagicBatteryKeepsOneEnergy)
+TEST(MagicBatteryRaisesMaxEnergy)
 {
     PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
     Battle battle(player, {EnemyId::Slime}, {RelicId::MagicBattery}, 1);
-    battle.SetClashes(false);
+    CHECK_EQUAL(battle.GetMaxEnergy(), 4);
     CHECK_EQUAL(battle.GetEnergy(), 3);
     battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetEnergy(), 4);
-    PlayFirstCard(battle, -1, 4);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnergy(), 3);
+    CHECK_EQUAL(battle.GetEnergy(), 4);
 }
 
 TEST(OldCompassGivesEnergyWhenTheDeckIsShuffled)
@@ -158,19 +157,29 @@ TEST(AnchorKeepsUpToEightBlock)
     CHECK_EQUAL(battle.GetPlayerBlock(), 8);
 }
 
-TEST(HolyHammerHitsOnBigBlockOnly)
+TEST(HolyHammerHitsWhenAGuardDieWins)
 {
-    PlayerState player = MakePlayer(80, Copies(CardId::Bulwark, 10));
-    Battle battle(player, {EnemyId::Brute}, {RelicId::HolyHammer}, 1);
-    battle.SetClashes(false);
-    PlayFirstCard(battle, -1, 1);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 6);
-
-    PlayerState other = MakePlayer(80, Copies(CardId::Defend, 10));
-    Battle small(other, {EnemyId::Brute}, {RelicId::HolyHammer}, 1);
-    small.SetClashes(false);
-    PlayFirstCard(small, -1, 2);
-    CHECK_EQUAL(small.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute));
+    int hammered = 0;
+    for (std::uint32_t seed = 1; seed <= 40; seed++)
+    {
+        PlayerState player = MakePlayer(80, Copies(CardId::Taunt, 10));
+        Battle battle(player, {EnemyId::Orc}, {RelicId::HolyHammer}, seed);
+        if (!battle.CanPlayCard(0, 0, 0))
+        {
+            continue;
+        }
+        battle.PlayCard(0, 0, 0);
+        battle.TakeEvents();
+        battle.EndPlayerTurn();
+        int wins = 0;
+        for (const BattleEvent &event : battle.TakeEvents())
+        {
+            wins += event.type == BattleEventType::Guard && event.hitsLeft >= 0 && event.value > event.otherRoll ? 1 : 0;
+        }
+        CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Orc) - 4 * wins);
+        hammered += wins;
+    }
+    CHECK(hammered > 0);
 }
 
 TEST(VenomJarMovesPoisonToAnotherEnemy)
@@ -192,9 +201,9 @@ TEST(LightQuiverDoublesOnlyTheFirstAttack)
     Battle battle(player, {EnemyId::Brute}, {RelicId::LightQuiver}, 1);
     battle.SetClashes(false);
     PlayFirstCard(battle, 0, 1);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 16);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 20);
     PlayFirstCard(battle, 0, 1);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 24);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 30);
 }
 
 TEST(OilLampSlowsBurnOnEnemies)

@@ -32,11 +32,11 @@ static const char *GetTriggerText(const Relic &relic)
     case RelicTrigger::ThirdTurn:
         return "Start of turn 3: ";
     case RelicTrigger::TurnEndNoBlock:
-        return "Ending a turn with no Block: ";
+        return "Ending a turn without using a guard die: ";
     case RelicTrigger::DeckShuffled:
         return "When your deck is shuffled: ";
-    case RelicTrigger::BigBlock:
-        return "Gaining 10 Block or more at once: ";
+    case RelicTrigger::GuardWon:
+        return "When your guard die wins a clash: ";
     case RelicTrigger::FirstSkill:
         return "First Skill each turn: ";
     case RelicTrigger::Passive:
@@ -52,6 +52,10 @@ std::string DescribeRelic(const Relic &relic)
         return Tr(relic.text.c_str());
     }
     std::string text = Tr(GetTriggerText(relic));
+    if (relic.effect.type == EffectType::Block)
+    {
+        text += Tr("store a ");
+    }
     text += DescribeEffect(relic.effect, relic.target, Statuses{}, Statuses{});
     if (relic.target == Target::SingleEnemy)
     {

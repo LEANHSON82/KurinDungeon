@@ -91,7 +91,7 @@ static void DrawEnemyPicture(const Assets &assets)
 static void DrawTurnPage(const Assets &assets)
 {
     DrawTurnPicture(assets);
-    DrawLine(assets, 0, assets.walkedStep, "You start with 5 cards. Each turn you draw 2 more and get 3 Energy.", pictureIndent);
+    DrawLine(assets, 0, assets.walkedStep, "You start with 5 cards and 3 Energy. Each turn you draw 1 card and get 1 Energy back.", pictureIndent);
     DrawLine(assets, 1, assets.walkedStep, "Click a card, then an enemy skill. Cards that only boost you play at once.", pictureIndent);
     DrawLine(assets, 2, assets.walkedStep, "Hover over a card to see its Energy cost and what it does.", pictureIndent);
     DrawLine(assets, 3, assets.walkedStep, "Attacks deal damage. Skills protect or help you. Powers last the whole battle.", pictureIndent);
@@ -107,7 +107,7 @@ static void DrawEnemyPage(const Assets &assets)
     DrawLine(assets, 2, assets.shieldIcon, "It gains that much Block.", pictureIndent);
     DrawLine(assets, 3, assets.strengthIcon, "It gains Strength and hits harder from now on.", pictureIndent);
     DrawLine(assets, 4, assets.weakIcon, "It puts a harmful status on you.", pictureIndent);
-    DrawLine(assets, 5, assets.walkedStep, "A blue die on your card is a guard: its roll is taken off the enemy hit. Block from relics stops damage directly.", pictureIndent);
+    DrawLine(assets, 5, assets.walkedStep, "Blue die: guard, its roll is taken off the enemy hit. Green die: evade, win and it stays for the next hit. Gold die: counter, kept for skills you left alone.", pictureIndent);
     DrawLine(assets, 6, assets.walkedStep, "Damage on cards and enemy intents already includes Strength, Weak and Vulnerable.", pictureIndent);
 }
 
@@ -129,8 +129,8 @@ static void DrawClashPage(const Assets &assets)
     DrawLine(assets, 1, assets.dieHero, "Play cards to plan your turn. Nothing happens until you end the turn.", pictureIndent);
     DrawLine(assets, 2, assets.slashIcon, "Click a card, then an enemy skill. Each skill takes one card: the higher roll wins.", pictureIndent);
     DrawLine(assets, 3, assets.dieEnemy, "Guard cards also need a skill. Cards that only boost you are free. Skills left alone hit you.", pictureIndent);
-    DrawLine(assets, 4, assets.walkedStep, "Select a card to see your chance before you attack.", pictureIndent);
-    DrawLine(assets, 5, assets.strengthIcon, "Strength, Weak and Vulnerable change the dice too.", pictureIndent);
+    DrawLine(assets, 4, assets.walkedStep, "The boxes above you are speed slots: each dice card uses one. If your slot is as fast as the enemy skill or faster, the dice clash. A gold line means they clash.", pictureIndent);
+    DrawLine(assets, 5, assets.strengthIcon, "Too slow to clash: your attack dice hit freely, but that skill still hits you. Clashes raise Emotion: each level gives 1 more max Energy and refills it.", pictureIndent);
     DrawLine(assets, 6, assets.shieldIcon, "Click a card on the field to take it back.", pictureIndent);
 }
 

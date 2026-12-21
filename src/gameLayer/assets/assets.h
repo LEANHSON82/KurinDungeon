@@ -114,6 +114,9 @@ struct Assets
     Texture2D dieHeroPips{};
     Texture2D dieEnemyPips{};
     Texture2D dieBlockPips{};
+    Texture2D dieEvade{};
+    Texture2D dieEvadePips{};
+    Texture2D dieCounterPips{};
     Texture2D dieBroken{};
     Texture2D summonIcon{};
     Texture2D healAllIcon{};

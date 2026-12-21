@@ -41,9 +41,9 @@ const Vector2 heartCenter{64.0f, 944.0f};
 const Vector2 healthCenter{227.0f, 942.0f};
 const float healthWidth = 252.0f;
 const float healthHeight = 48.0f;
-const Vector2 blockCenter{64.0f, 1010.0f};
-const Vector2 blockValueCenter{127.0f, 1008.0f};
-const Vector2 guardDiceLeft{64.0f, 900.0f};
+const Vector2 guardDiceLeft{64.0f, 1010.0f};
+const Vector2 emotionCenter{226.0f, 892.0f};
+const float emotionText = 30.0f;
 const float heroIconScale = 5.0f;
 const float energyX = 229.0f;
 const float energyY = 1010.0f;
@@ -74,6 +74,8 @@ const float tooltipCenterX = 540.0f;
 
 
 const float hintY = 120.0f;
+const float hintUp = 30.0f;
+const float hintDown = 14.0f;
 const float turnLabelY = 48.0f;
 const float ruleLabelY = 104.0f;
 
@@ -236,11 +238,35 @@ static void DrawHint(const BattleScreenState &state, const Battle &battle, const
     }
     if (card == nullptr && !battle.GetPlan().empty() && !IsPlayingBack(state))
     {
-        DrawTextOutlined(assets.font, "End the turn to play out your plan", {screenWidth / 2.0f, hintY}, smallText, peachColor);
+        DrawTextOutlined(assets.font, "Step 3: add more cards, or press End turn to watch", {screenWidth / 2.0f, hintY}, smallText, peachColor);
         return;
     }
     if (card == nullptr)
     {
+        if (!IsPlayingBack(state) && !state.finished)
+        {
+            DrawTextOutlined(assets.font, "Step 1: pick a card from your hand", {screenWidth / 2.0f, hintY}, smallText, peachColor);
+        }
+        return;
+    }
+    if (battle.TakesSkill(*card) && card->target != Target::AllEnemies && battle.CanPlayCard(state.selectedCard, state.target, state.targetSlot))
+    {
+        int heroSlot = GetChosenHeroSlot(state, battle, state.target, state.targetSlot);
+        int mine = battle.GetHeroSpeeds()[heroSlot];
+        int theirs = GetSkill(battle.GetEnemies()[state.target], state.targetSlot).speed;
+        DrawTextOutlined(assets.font, "Step 2: click an enemy skill", {screenWidth / 2.0f, hintY - hintUp}, smallText, goldColor);
+        if (!battle.CanClash(state.target, state.targetSlot))
+        {
+            DrawTextOutlined(assets.font, "This skill has no dice: your card acts freely", {screenWidth / 2.0f, hintY + hintDown}, smallText, textColor);
+        }
+        else if (battle.Meets(heroSlot, state.target, state.targetSlot))
+        {
+            DrawTextOutlined(assets.font, TextFormat(Tr("Your speed %d against %d: you are fast enough, the dice clash"), mine, theirs), {screenWidth / 2.0f, hintY + hintDown}, smallText, goldColor);
+        }
+        else
+        {
+            DrawTextOutlined(assets.font, TextFormat(Tr("Your speed %d against %d: too slow, this skill will still hit you"), mine, theirs), {screenWidth / 2.0f, hintY + hintDown}, smallText, redColor);
+        }
         return;
     }
     const char *hint = "";
@@ -259,9 +285,9 @@ static void DrawHint(const BattleScreenState &state, const Battle &battle, const
     DrawTextOutlined(assets.font, hint, {screenWidth / 2.0f, hintY}, bigText, goldColor);
 }
 
-static void DrawEnergy(const Assets &assets, int energy)
+static void DrawEnergy(const Assets &assets, int energy, int most)
 {
-    int shown = std::max(energy, Battle::startingEnergy);
+    int shown = std::max(energy, most);
     float gap = std::min(energyGap, energyWidth / (shown - 1));
     for (int i = 0; i < shown; i++)
     {
@@ -276,10 +302,10 @@ static void DrawHeroPage(const BattleScreenState &state, const Battle &battle, c
     const PlayerState &player = battle.GetPlayer();
     DrawIcon(assets.heartIcon, heartCenter, heroIconScale, WHITE);
     DrawHealthBar(assets, state.player.bar, healthCenter, healthWidth, healthHeight, player.maxHp);
-    DrawIcon(assets.blockBadge, blockCenter, heroIconScale, WHITE);
-    DrawTextOutlined(assets.font, TextFormat("%d", state.player.block), blockValueCenter, bigText, textColor);
     DrawGuardDice(battle, assets, guardDiceLeft);
-    DrawEnergy(assets, state.energy);
+    DrawEnergy(assets, state.energy, battle.GetMaxEnergy());
+    const char *emotion = battle.GetEmotion() >= Battle::maxEmotion ? TextFormat(Tr("Emotion %d"), battle.GetEmotion()) : TextFormat(Tr("Emotion %d  %d/%d"), battle.GetEmotion(), battle.GetEmotionPoints(), battle.GetEmotionNeed());
+    DrawTextOutlined(assets.font, emotion, emotionCenter, emotionText, peachColor);
 }
 
 static Rectangle GetCardBox(Vector2 position)
@@ -291,8 +317,6 @@ static int GetHiddenDamage(const Battle &battle, const Effect &effect, int burn)
 {
     switch (effect.type)
     {
-    case EffectType::DamageFromBlock:
-        return battle.GetPlayerBlock();
     case EffectType::DamageFromBurn:
         return burn;
     case EffectType::DamageFromThorns:
@@ -637,7 +661,7 @@ static void DrawActorTooltip(const BattleScreenState &state, const Battle &battl
         AddStatusLines(lines, battle.GetStatuses(playerActor), battle.GetPlayerBlock());
         if (lines.size() == 1)
         {
-            lines.push_back(Tr("No Block or statuses right now"));
+            lines.push_back(Tr("No statuses right now"));
         }
     }
 

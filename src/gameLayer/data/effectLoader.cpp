@@ -7,7 +7,6 @@ static bool HasValue(EffectType type)
 {
     switch (type)
     {
-    case EffectType::DamageFromBlock:
     case EffectType::DamageFromBurn:
     case EffectType::DamageFromThorns:
     case EffectType::DoublePoison:

@@ -39,11 +39,11 @@ std::string DescribeEffect(const Effect &effect, Target target, const Statuses &
     {
         if (effect.status == StatusType::Fortress)
         {
-            return Tr("Your Block is kept every turn");
+            return Tr("Stored dice are kept every turn");
         }
         if (effect.status == StatusType::Radiance)
         {
-            return Format(Tr("End turn with 10 Block: all enemies lose %d HP"), effect.value);
+            return Format(Tr("End a turn in which a guard die won: all enemies lose %d HP"), effect.value);
         }
         if (effect.status == StatusType::Rhythm)
         {
@@ -72,8 +72,6 @@ std::string DescribeEffect(const Effect &effect, Target target, const Statuses &
         return Format(Tr("Heal %d HP"), effect.value);
     case EffectType::GainGold:
         return Format(Tr("+%d Gold"), effect.value);
-    case EffectType::DamageFromBlock:
-        return std::string(Tr("Damage = your Block")) + toAll;
     case EffectType::AddCard:
         return Format(Tr("Add %d "), effect.value) + Tr(GetCard(effect.card).name.c_str()) + Tr(" to your hand");
     case EffectType::DamageFromBurn:
@@ -88,6 +86,12 @@ std::string DescribeEffect(const Effect &effect, Target target, const Statuses &
         return std::string(Tr("Lose HP = its Poison")) + toAll;
     case EffectType::SpreadBurn:
         return Tr("Other enemies get its Burn");
+    case EffectType::Evade:
+        return FormatRoll(Tr("Evade %d-%d"), effect.value);
+    case EffectType::Counter:
+        return FormatRoll(Tr("Counter %d-%d"), ModifyDamage(effect.value, source, victim));
+    case EffectType::BoostNextDie:
+        return Format(Tr("next die +%d"), effect.value);
     }
     return "";
 }
@@ -97,15 +101,23 @@ std::string DescribeEffects(const Card &card, const Statuses &source, const Stat
     std::vector<std::string> parts;
     std::vector<int> repeats;
     bool afterHit = false;
+    bool afterGuard = false;
+    bool anyDie = false;
     Statuses later = source;
     later.strength = std::min(0, later.strength);
     for (const Effect &effect : card.effects)
     {
         std::string part = DescribeEffect(effect, card.target, afterHit ? later : source, victim);
         bool rider = effect.type == EffectType::ApplyStatus || effect.type == EffectType::DoublePoison || effect.type == EffectType::TriggerPoison || effect.type == EffectType::SpreadBurn;
-        if (afterHit && rider && card.target != Target::Self)
+        bool conditional = (rider && card.target != Target::Self) || effect.type == EffectType::BoostNextDie;
+        if (anyDie && conditional)
         {
-            part = Tr("On hit: ") + part;
+            part = Tr(afterGuard ? "Clash win: " : "On hit: ") + part;
+        }
+        if (IsHit(effect.type) || IsGuard(effect.type))
+        {
+            anyDie = true;
+            afterGuard = IsGuard(effect.type);
         }
         afterHit = afterHit || IsHit(effect.type);
         if (!parts.empty() && parts.back() == part)
@@ -193,7 +205,6 @@ bool IsHit(EffectType type)
     switch (type)
     {
     case EffectType::Damage:
-    case EffectType::DamageFromBlock:
     case EffectType::DamageFromBurn:
     case EffectType::DamageFromThorns:
     case EffectType::DamagePerAttack:
@@ -218,9 +229,19 @@ int CountBlockDice(const Card &card)
     int dice = 0;
     for (const Effect &effect : card.effects)
     {
-        dice += effect.type == EffectType::Block && effect.value > 0 ? 1 : 0;
+        dice += IsGuard(effect.type) && effect.value > 0 ? 1 : 0;
     }
     return dice;
+}
+
+bool IsGuard(EffectType type)
+{
+    return type == EffectType::Block || type == EffectType::Evade;
+}
+
+bool IsDie(EffectType type)
+{
+    return type == EffectType::Damage || IsGuard(type) || type == EffectType::Counter;
 }
 
 bool HasDice(const Card &card)

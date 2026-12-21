@@ -70,7 +70,7 @@
     "art": "leech_strike.png",
     "kind": "Attack",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 0,
     "target": "SingleEnemy",
     "exhaust": true,
     "effects": [

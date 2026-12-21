@@ -17,6 +17,12 @@ enum class BattleResult
     Lost,
 };
 
+struct HeldDie
+{
+    bool attack = false;
+    int base = 0;
+};
+
 struct PlannedCard
 {
     DeckCard card;
@@ -25,6 +31,7 @@ struct PlannedCard
     int repeats = 1;
     bool locked = false;
     std::vector<int> slots;
+    int heroSlot = -1;
 };
 
 class Battle
@@ -34,15 +41,22 @@ public:
     static constexpr int handSize = 5;
     static constexpr int maxEnemies = 3;
     static constexpr int skillsPerTurn = 3;
-    static constexpr int drawPerTurn = 2;
+    static constexpr int drawPerTurn = 1;
+    static constexpr int speedSlots = 3;
+    static constexpr int emotionSlotLevel = 3;
+    static constexpr int speedLow = 1;
+    static constexpr int speedHigh = 6;
+    static constexpr int lightRegen = 1;
+    static constexpr int maxLight = 6;
+    static constexpr int maxEmotion = 5;
     static constexpr int maxHand = 8;
     static constexpr int maxRepeats = 3;
 
     static constexpr int strongEnemyStrength = 3;
     static constexpr int radianceBlock = 10;
     static constexpr int rhythmAttacks = 2;
-    static constexpr int bigBlock = 10;
     static constexpr int anchorBlock = 8;
+    static constexpr int anchorDice = 1;
     static constexpr int batteryEnergy = 1;
     static constexpr int hardEnemyHpPercent = 108;
     static constexpr int hardBossHpPercent = 108;
@@ -51,8 +65,17 @@ public:
     Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, const std::vector<RelicId> &relicIds, std::uint32_t seed,
            BattleRule battleRule = BattleRule::None, bool hardMode = false);
 
-    bool CanPlayCard(int handIndex, int targetIndex, int slot = 0) const;
-    bool PlayCard(int handIndex, int targetIndex, int slot = 0);
+    bool CanPlayCard(int handIndex, int targetIndex, int slot = 0, int heroSlot = -1) const;
+    bool PlayCard(int handIndex, int targetIndex, int slot = 0, int heroSlot = -1);
+    const std::vector<int> &GetHeroSpeeds() const { return heroSpeeds; }
+    bool IsHeroSlotFree(int heroSlot) const;
+    int PickHeroSlot(int enemyIndex, int slot) const;
+    bool Meets(int heroSlot, int enemyIndex, int slot) const;
+    bool WillClash(int enemyIndex, int slot) const;
+    int GetMaxEnergy() const;
+    int GetEmotion() const { return emotion; }
+    int GetEmotionPoints() const { return emotionPoints; }
+    int GetEmotionNeed() const;
     bool TakeBack(int planIndex);
     void EndPlayerTurn();
     void SetClashes(bool on);
@@ -74,11 +97,10 @@ public:
     const Deck &GetDeck() const { return deck; }
     int GetEnergy() const { return energy; }
     int GetPlayerBlock() const { return playerBlock; }
-    const std::vector<int> &GetGuardDice() const { return guardDice; }
+    const std::vector<HeldDie> &GetHeldDice() const { return heldDice; }
     const std::vector<PlannedCard> &GetPlan() const { return plan; }
     int GetOpposedDice(int enemyIndex, int slot = 0) const;
     int GetPlannedDamage(int enemyIndex) const;
-    int GetPlannedBlock() const;
     int GetPlannedStatus(int enemyIndex, StatusType type) const;
     int GetTurn() const { return turn; }
     int GetAttacksThisTurn() const { return attacksThisTurn; }
@@ -120,7 +142,7 @@ private:
     void HitEnemy(int enemyIndex, int amount);
     bool WinClash(int enemyIndex, int slot, int mine);
     void LandEnemyDie(int enemyIndex, int slot, int roll);
-    void GuardDie(int enemyIndex, int slot, int amount);
+    bool GuardDie(int enemyIndex, int slot, int amount);
     void ResolvePlan();
     int GetFirstEnemyAlive() const;
     bool UseFlowEffects(const Card &card, int repeats);
@@ -132,8 +154,16 @@ private:
     int GetTurnDraw() const;
     int BreakGuard(int enemyIndex, int slot, int mine);
     void RollBlock(int amount);
-    void HoldBlock(int amount);
-    int GuardHit(int enemyIndex, int roll);
+    void RollEvade(int amount);
+    bool EvadeDice(int enemyIndex, int slot, int amount);
+    void StoreDie(bool attack, int amount);
+    int FaceHeldDice(int enemyIndex, int roll);
+    std::vector<int> GetGuardTargets() const;
+    void WinGuard();
+    void Feel(int mine, int theirs);
+    void RaiseEmotion();
+    void RollSpeeds();
+    int CountSpeedSlots() const;
     int RollDie(DiceRange range);
     void SpreadBurn(int enemyIndex);
     void SummonEnemy(int summoner);
@@ -160,12 +190,18 @@ private:
     Deck deck;
     int energy = 0;
     int playerBlock = 0;
-    std::vector<int> guardDice;
+    std::vector<HeldDie> heldDice;
+    std::vector<int> heroSpeeds;
+    int emotion = 0;
+    int emotionPoints = 0;
+    bool refill = false;
     std::vector<PlannedCard> plan;
     std::vector<DeckCard> nextCards;
     int planTarget = -1;
     int guardedThisTurn = 0;
-    int cardBlock = 0;
+    int guardWins = 0;
+    int dieBonus = 0;
+    int rollBonus = 0;
     int nextDraw = 0;
     int nextEnergy = 0;
     bool resolving = false;

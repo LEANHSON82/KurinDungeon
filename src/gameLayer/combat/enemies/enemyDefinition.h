@@ -80,6 +80,7 @@ struct Intent
     int picture = 0;
     std::string name;
     int die = 0;
+    int speed = 0;
 };
 
 struct EnemyDefinition

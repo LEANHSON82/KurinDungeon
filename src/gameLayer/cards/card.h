@@ -134,7 +134,6 @@ enum class EffectType
     ApplyStatus,
     Heal,
     GainGold,
-    DamageFromBlock,
     DamageFromBurn,
     AddCard,
     DoublePoison,
@@ -142,6 +141,9 @@ enum class EffectType
     DamagePerAttack,
     TriggerPoison,
     SpreadBurn,
+    Evade,
+    Counter,
+    BoostNextDie,
 };
 
 struct Effect
@@ -183,5 +185,7 @@ std::string GetCardName(const Card &card);
 std::string GetCostText(const Card &card);
 bool IsHit(EffectType type);
 int CountHitDice(const Card &card);
+bool IsGuard(EffectType type);
+bool IsDie(EffectType type);
 int CountBlockDice(const Card &card);
 bool HasDice(const Card &card);

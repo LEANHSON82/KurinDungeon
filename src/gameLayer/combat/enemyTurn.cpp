@@ -62,6 +62,11 @@ void Battle::ChooseEnemyIntents()
         {
             ChooseSkills(enemies[i], enemies, skills[i]);
         }
+        for (int slot = 0; slot < CountSkills(enemies[i]) && clashes && enemies[i].hp > 0; slot++)
+        {
+            Intent &skill = EditSkill(enemies[i], slot);
+            skill.speed = RollDie({speedLow, speedHigh});
+        }
     }
 }
 
@@ -155,7 +160,7 @@ void Battle::PerformIntent(int enemyIndex, int slot)
     case IntentType::Buff:
         if (clashes && intent.hits > 0)
         {
-            LandEnemyDie(enemyIndex, slot, RollDie(GetEnemyDice(enemyIndex, slot)));
+            LandEnemyDie(enemyIndex, slot, FaceHeldDice(enemyIndex, RollDie(GetEnemyDice(enemyIndex, slot))));
         }
         if (IsEnemyAlive(enemyIndex) && !IsOver())
         {
@@ -169,7 +174,7 @@ void Battle::PerformIntent(int enemyIndex, int slot)
         }
         else if (intent.hits > 0)
         {
-            LandEnemyDie(enemyIndex, slot, RollDie(GetEnemyDice(enemyIndex, slot)));
+            LandEnemyDie(enemyIndex, slot, FaceHeldDice(enemyIndex, RollDie(GetEnemyDice(enemyIndex, slot))));
         }
         break;
     case IntentType::Charge:

@@ -1,4 +1,5 @@
 #include "clashView.h"
+#include "planView.h"
 #include <algorithm>
 #include <cmath>
 #include "battleLayout.h"
@@ -186,6 +187,10 @@ static const char *GetClashTitle(const BattleScreenState &state, bool heroWon)
     case ClashMode::HeroAttacks:
         return heroWon ? Tr("Guard broken!") : Tr("Blocked!");
     case ClashMode::EnemyAttacks:
+        if (state.clashEvade)
+        {
+            return state.clashMine > state.clashTheirs ? Tr("Dodged!") : (heroWon ? Tr("Tie!") : Tr("Caught!"));
+        }
         return heroWon ? Tr("Blocked!") : Tr("Guard broken!");
     }
     return "";
@@ -201,6 +206,10 @@ static const char *GetClashOutcome(const BattleScreenState &state, bool heroWon)
     case ClashMode::HeroAttacks:
         return heroWon ? TextFormat(Tr("%d gets through"), gap) : Tr("Its guard stops your hit");
     case ClashMode::EnemyAttacks:
+        if (state.clashEvade)
+        {
+            return gap > 0 ? Tr("The die stays for the next hit") : (gap == 0 ? Tr("Both dice break") : Tr("You take the hit"));
+        }
         return heroWon ? Tr("Your guard stops the hit") : TextFormat(Tr("%d gets through"), -gap);
     }
     return "";
@@ -238,7 +247,7 @@ void DrawClash(const BattleScreenState &state, const Battle &battle, const Asset
     bool landed = state.clashTime >= clashRoll;
     Vector2 center{meetingX, hero.y - plateAboveFeet};
     DrawBox(assets.speechBox, {center.x - plateWidth / 2.0f, center.y - plateHeight / 2.0f, plateWidth, plateHeight}, WHITE);
-    Texture2D mine = state.clashMode == ClashMode::EnemyAttacks ? assets.dieBlock : assets.dieHero;
+    Texture2D mine = state.clashMode == ClashMode::EnemyAttacks ? (state.clashEvade ? assets.dieEvade : assets.dieBlock) : assets.dieHero;
     Texture2D theirs = state.clashMode == ClashMode::HeroAttacks ? assets.dieBlock : assets.dieEnemy;
     DrawDie(state, assets, mine, {center.x - plateDieGap, center.y}, GetShownRoll(state, state.clashMine, 1), heroWon, state.clashMode == ClashMode::EnemyAttacks ? textColor : inkColor);
     DrawDie(state, assets, theirs, {center.x + plateDieGap, center.y}, GetShownRoll(state, state.clashTheirs, 2), !heroWon, textColor);
@@ -261,8 +270,6 @@ static int GetHitBase(const Battle &battle, const Effect &effect, int target)
     {
     case EffectType::Damage:
         return effect.value;
-    case EffectType::DamageFromBlock:
-        return battle.GetPlayerBlock();
     case EffectType::DamageFromBurn:
         return battle.IsEnemyAlive(target) ? battle.GetStatuses(target).burn : 0;
     case EffectType::DamageFromThorns:
@@ -310,23 +317,38 @@ static bool GetCardDice(const Battle &battle, const Card &card, int target, Dice
 
 struct DieChip
 {
-    bool block = false;
+    EffectType kind = EffectType::Damage;
     DiceRange range;
     int count = 1;
 };
 
-static void AddChip(std::vector<DieChip> &chips, bool block, DiceRange range)
+static void AddChip(std::vector<DieChip> &chips, EffectType kind, DiceRange range)
 {
     if (range.high <= 0)
     {
         return;
     }
-    if (!chips.empty() && chips.back().block == block && chips.back().range.low == range.low && chips.back().range.high == range.high)
+    if (!chips.empty() && chips.back().kind == kind && chips.back().range.low == range.low && chips.back().range.high == range.high)
     {
         chips.back().count++;
         return;
     }
-    chips.push_back({block, range, 1});
+    chips.push_back({kind, range, 1});
+}
+
+static Texture2D GetDieIcon(const Assets &assets, EffectType kind)
+{
+    switch (kind)
+    {
+    case EffectType::Block:
+        return assets.dieBlockPips;
+    case EffectType::Evade:
+        return assets.dieEvadePips;
+    case EffectType::Counter:
+        return assets.dieCounterPips;
+    default:
+        return assets.dieHeroPips;
+    }
 }
 
 static std::vector<DieChip> GetCardChips(const Battle &battle, const Card &card, int target)
@@ -343,15 +365,19 @@ static std::vector<DieChip> GetCardChips(const Battle &battle, const Card &card,
         int hit = card.kind == CardKind::Attack ? GetHitBase(battle, effect, target) : 0;
         if (hit > 0)
         {
-            AddChip(chips, false, GetDiceRange(ModifyDamage(hit, source, victim)));
+            AddChip(chips, EffectType::Damage, GetDiceRange(ModifyDamage(hit, source, victim)));
         }
         if (IsHit(effect.type))
         {
             source.strength = std::min(0, source.strength);
         }
-        if (effect.type == EffectType::Block)
+        if (IsGuard(effect.type))
         {
-            AddChip(chips, true, GetDiceRange(effect.value));
+            AddChip(chips, effect.type, GetDiceRange(effect.value));
+        }
+        if (effect.type == EffectType::Counter)
+        {
+            AddChip(chips, effect.type, GetDiceRange(ModifyDamage(effect.value, battle.GetStatuses(playerActor), Statuses{})));
         }
     }
     for (DieChip &chip : chips)
@@ -363,7 +389,7 @@ static std::vector<DieChip> GetCardChips(const Battle &battle, const Card &card,
 
 static void DrawChip(const Assets &assets, const DieChip &chip, Vector2 center, float iconScale, float size, Color tint)
 {
-    Texture2D die = chip.block ? assets.dieBlockPips : assets.dieHeroPips;
+    Texture2D die = GetDieIcon(assets, chip.kind);
     const char *text = chip.count > 1 ? TextFormat("%d-%d x%d", chip.range.low, chip.range.high, chip.count) : TextFormat("%d-%d", chip.range.low, chip.range.high);
     float dieWidth = die.width * iconScale;
     float gap = chipGap * iconScale / chipDieScale;
@@ -398,10 +424,10 @@ void DrawCardDice(const BattleScreenState &state, const Battle &battle, const As
 
 void DrawGuardDice(const Battle &battle, const Assets &assets, Vector2 left)
 {
-    for (int base : battle.GetGuardDice())
+    for (const HeldDie &held : battle.GetHeldDice())
     {
-        DiceRange range = GetDiceRange(base);
-        DrawIcon(assets.dieBlockPips, left, guardDieScale, WHITE);
+        DiceRange range = GetDiceRange(held.attack ? ModifyDamage(held.base, battle.GetStatuses(playerActor), Statuses{}) : held.base);
+        DrawIcon(held.attack ? assets.dieCounterPips : assets.dieBlockPips, left, guardDieScale, WHITE);
         DrawTextOutlined(assets.font, TextFormat("%d-%d", range.low, range.high), {left.x, left.y - guardRangeUp}, chipText, textColor);
         left.x += guardDieStep;
     }
@@ -419,7 +445,7 @@ static bool GetGuardDice(const Card &card, DiceRange &range, int &dice)
     dice = CountBlockDice(card);
     for (const Effect &effect : card.effects)
     {
-        if (effect.type == EffectType::Block && effect.value > 0)
+        if (IsGuard(effect.type) && effect.value > 0)
         {
             range = GetDiceRange(effect.value);
             return true;
@@ -440,6 +466,16 @@ void DrawClashForecast(const BattleScreenState &state, const Battle &battle, con
     {
         return;
     }
+    int heroSlot = GetChosenHeroSlot(state, battle, card.target == Target::AllEnemies ? -1 : state.target, slot);
+    if (battle.TakesSkill(card) && !battle.Meets(heroSlot, state.target, slot))
+    {
+        Rectangle panel{forecastCenterX - forecastWidth / 2.0f, forecastTop, forecastWidth, forecastHeight};
+        DrawTooltipPanel(assets, panel);
+        DrawTextCenter(assets.font, Tr("One-sided: too slow to clash"), {forecastCenterX, panel.y + forecastDiceY}, smallText, peachColor);
+        DrawTextCenter(assets.font, Tr("Your attack dice hit freely"), {forecastCenterX, panel.y + forecastBarY}, smallText, textColor);
+        DrawTextCenter(assets.font, Tr("This skill still hits you"), {forecastCenterX, panel.y + forecastVerdictY}, smallText, redColor);
+        return;
+    }
     const Intent &skill = GetSkill(battle.GetEnemies()[state.target], slot);
     int hits = skill.hits;
     bool guards = HasGuardDie(skill.type);
@@ -451,20 +487,27 @@ void DrawClashForecast(const BattleScreenState &state, const Battle &battle, con
         return;
     }
 
+    EffectType kind = attack ? EffectType::Damage : EffectType::Block;
     for (const DieChip &chip : GetCardChips(battle, card, state.target))
     {
-        if (chip.block != attack)
+        if (chip.kind != EffectType::Counter)
         {
             mine = chip.range;
             dice = chip.count;
+            kind = chip.kind;
             break;
         }
     }
+    attack = kind == EffectType::Damage;
+    if (!attack && guards)
+    {
+        return;
+    }
     DiceRange theirs = battle.GetEnemyDice(state.target, slot);
-    int odds = attack ? GetWinPercent(mine, theirs) : 100 - GetWinPercent(theirs, mine);
+    int odds = attack || kind == EffectType::Evade ? GetWinPercent(mine, theirs) : 100 - GetWinPercent(theirs, mine);
     Rectangle box{forecastCenterX - forecastWidth / 2.0f, forecastTop, forecastWidth, forecastHeight};
     DrawTooltipPanel(assets, box);
-    DrawForecastSide(assets, attack ? assets.dieHeroPips : assets.dieBlockPips, forecastCenterX - forecastSide, box.y + forecastDiceY, mine, dice);
+    DrawForecastSide(assets, GetDieIcon(assets, kind), forecastCenterX - forecastSide, box.y + forecastDiceY, mine, dice);
     DrawTextCenter(assets.font, "VS", {forecastCenterX, box.y + forecastDiceY}, smallText, peachColor);
     DrawForecastSide(assets, guards ? assets.dieBlockPips : assets.dieEnemyPips, forecastCenterX + forecastSide, box.y + forecastDiceY, theirs, hits);
 
@@ -476,7 +519,7 @@ void DrawClashForecast(const BattleScreenState &state, const Battle &battle, con
 
     if (!attack)
     {
-        DrawTextCenter(assets.font, TextFormat(Tr("Full block: %d%%"), odds), {forecastCenterX, box.y + forecastVerdictY}, smallText, tealColor);
+        DrawTextCenter(assets.font, TextFormat(Tr(kind == EffectType::Evade ? "Dodge: %d%%" : "Full block: %d%%"), odds), {forecastCenterX, box.y + forecastVerdictY}, smallText, tealColor);
         return;
     }
     if (guards)

@@ -246,6 +246,9 @@ void LoadAssets(Assets &assets)
     assets.dieHeroPips = LoadGameTexture(assets, "images/ui/kurin/die_hero_pips.png");
     assets.dieEnemyPips = LoadGameTexture(assets, "images/ui/kurin/die_enemy_pips.png");
     assets.dieBlockPips = LoadGameTexture(assets, "images/ui/kurin/die_block_pips.png");
+    assets.dieEvade = LoadGameTexture(assets, "images/ui/kurin/die_evade.png");
+    assets.dieEvadePips = LoadGameTexture(assets, "images/ui/kurin/die_evade_pips.png");
+    assets.dieCounterPips = LoadGameTexture(assets, "images/ui/kurin/die_counter_pips.png");
     assets.dieBroken = LoadGameTexture(assets, "images/ui/kurin/die_broken.png");
     assets.summonIcon = LoadGameTexture(assets, "images/icons/base/137_skull_big.png");
     assets.healAllIcon = LoadGameTexture(assets, "images/icons/base/167_heal.png");

@@ -304,7 +304,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         if (event.otherRoll > 0)
         {
             DiceRange dice = GetDiceRange(event.otherRoll);
-            AddText(state, battle, assets, event.target, TextFormat(Tr("Guard die %d-%d"), dice.low, dice.high), tealColor);
+            AddText(state, battle, assets, event.target, TextFormat(Tr(event.counter ? "Counter die %d-%d" : "Guard die %d-%d"), dice.low, dice.high), event.counter ? goldColor : tealColor);
         }
         else
         {
@@ -369,7 +369,11 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         state.clashLanded = false;
         state.clashStruck = false;
         state.clashMode = event.guarded ? ClashMode::HeroAttacks : ClashMode::Both;
-        SpendDice(GetActor(state, event.target), event.slot, event.hitsLeft);
+        state.clashEvade = false;
+        if (event.hitsLeft >= 0)
+        {
+            SpendDice(GetActor(state, event.target), event.slot, event.hitsLeft);
+        }
         AddText(state, battle, assets, event.target, Tr(GetActor(state, event.target).intent.name.c_str()), peachColor);
         PlayGameSound(assets.audio, SoundId::CardPick);
         break;
@@ -381,6 +385,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         state.clashLanded = false;
         state.clashStruck = false;
         state.clashMode = ClashMode::EnemyAttacks;
+        state.clashEvade = event.evade;
         if (event.hitsLeft >= 0)
         {
             SpendDice(GetActor(state, event.source), event.slot, event.hitsLeft);
