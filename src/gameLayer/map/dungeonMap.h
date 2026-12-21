@@ -8,7 +8,7 @@
 const int mapFloors = 7;
 const int mapColumns = 4;
 const int mapPaths = 3;
-const int towerCount = 2;
+const int towerCount = 3;
 
 enum class RoomType
 {

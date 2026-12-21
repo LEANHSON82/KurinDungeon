@@ -225,5 +225,188 @@
       { "type": "Debuff", "status": "Weak", "value": 1 },
       { "type": "Attack", "value": 4 }
     ]
+  },
+  {
+    "id": "Hellbat",
+    "name": "Hellbat",
+    "maxHp": 30,
+    "moves": [
+      { "type": "Attack", "value": 5, "hits": 2 },
+      { "type": "Debuff", "status": "Burn", "value": 2 },
+      { "type": "Drain", "value": 7 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "LavaSlime",
+    "name": "Lava Slime",
+    "maxHp": 55,
+    "moves": [
+      { "type": "Attack", "value": 10 },
+      { "type": "Debuff", "status": "Burn", "value": 4 },
+      { "type": "Attack", "value": 10 },
+      { "type": "Defend", "value": 8 }
+    ]
+  },
+  {
+    "id": "EvilEye",
+    "name": "Evil Eye",
+    "maxHp": 40,
+    "moves": [
+      { "type": "Debuff", "status": "Vulnerable", "value": 2 },
+      { "type": "Pierce", "value": 8 },
+      { "type": "Debuff", "status": "Weak", "value": 2 },
+      { "type": "Pierce", "value": 8 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "Imp",
+    "name": "Imp",
+    "maxHp": 50,
+    "moves": [
+      { "type": "Attack", "value": 7, "hits": 2 },
+      { "type": "Buff", "value": 2 },
+      { "type": "Attack", "value": 13 }
+    ]
+  },
+  {
+    "id": "Hellhound",
+    "name": "Hellhound",
+    "maxHp": 62,
+    "moves": [
+      { "type": "Attack", "value": 6, "hits": 3 },
+      { "type": "Buff", "value": 2 },
+      { "type": "Attack", "value": 6, "hits": 3 },
+      { "type": "Debuff", "status": "Burn", "value": 3 }
+    ]
+  },
+  {
+    "id": "DemonArcher",
+    "name": "Demon Archer",
+    "maxHp": 45,
+    "moves": [
+      { "type": "Attack", "value": 7, "hits": 2 },
+      { "type": "Debuff", "status": "Burn", "value": 5 },
+      { "type": "Attack", "value": 7, "hits": 2 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "BloodFiend",
+    "name": "Blood Fiend",
+    "maxHp": 70,
+    "moves": [
+      { "type": "Drain", "value": 11 },
+      { "type": "Attack", "value": 14 },
+      { "type": "Buff", "value": 2 },
+      { "type": "Drain", "value": 11 }
+    ]
+  },
+  {
+    "id": "Ghostfire",
+    "name": "Ghostfire",
+    "maxHp": 26,
+    "moves": [
+      { "type": "Debuff", "status": "Burn", "value": 3 },
+      { "type": "Charge" },
+      { "type": "Explode", "value": 22 }
+    ]
+  },
+  {
+    "id": "DarkSpearman",
+    "name": "Dark Spearman",
+    "maxHp": 68,
+    "moves": [
+      { "type": "Pierce", "value": 9 },
+      { "type": "Attack", "value": 15 },
+      { "type": "Defend", "value": 10 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "HellGuard",
+    "name": "Hell Guard",
+    "maxHp": 75,
+    "thorns": 2,
+    "moves": [
+      { "type": "DefendAll", "value": 10 },
+      { "type": "Attack", "value": 13 },
+      { "type": "Debuff", "status": "Weak", "value": 2 },
+      { "type": "Attack", "value": 13 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "Minotaur",
+    "name": "Minotaur",
+    "maxHp": 135,
+    "anger": 1,
+    "moves": [
+      { "type": "Charge" },
+      { "type": "Attack", "value": 28 },
+      { "type": "Attack", "value": 15 },
+      { "type": "Debuff", "status": "Vulnerable", "value": 2 },
+      { "type": "Buff", "value": 3 }
+    ]
+  },
+  {
+    "id": "FlameGolem",
+    "name": "Flame Golem",
+    "maxHp": 150,
+    "moves": [
+      { "type": "Defend", "value": 15 },
+      { "type": "Attack", "value": 16 },
+      { "type": "Debuff", "status": "Burn", "value": 6 },
+      { "type": "Attack", "value": 16 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "Demoness",
+    "name": "Demoness",
+    "maxHp": 125,
+    "moves": [
+      { "type": "Drain", "value": 12 },
+      { "type": "Attack", "value": 8, "hits": 2 },
+      { "type": "Debuff", "status": "Weak", "value": 2 },
+      { "type": "Pierce", "value": 10 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "Warlock",
+    "name": "Warlock",
+    "maxHp": 115,
+    "summon": "Hellbat",
+    "moves": [
+      { "type": "Summon", "value": 1 },
+      { "type": "Debuff", "status": "Burn", "value": 5 },
+      { "type": "Attack", "value": 14 },
+      { "type": "Defend", "value": 12 },
+      { "type": "Summon", "value": 1 },
+      { "type": "Buff", "value": 2 }
+    ]
+  },
+  {
+    "id": "DemonLord",
+    "name": "Demon Lord",
+    "maxHp": 220,
+    "summon": "Ghostfire",
+    "moves": [
+      { "type": "Attack", "value": 16 },
+      { "type": "Debuff", "status": "Burn", "value": 4 },
+      { "type": "Attack", "value": 8, "hits": 2 },
+      { "type": "Defend", "value": 15 },
+      { "type": "Buff", "value": 2 },
+      { "type": "Charge" },
+      { "type": "Attack", "value": 28 }
+    ],
+    "rageMoves": [
+      { "type": "Summon", "value": 1 },
+      { "type": "Attack", "value": 6, "hits": 3 },
+      { "type": "Buff", "value": 1 },
+      { "type": "Attack", "value": 18 }
+    ]
   }
 ]

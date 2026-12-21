@@ -259,6 +259,7 @@ RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, int tower) cons
     const int towerWeights[towerCount][roomKindCount] = {
         {41, 18, 12, 12, 5, 11, 5, 4, 3},
         {37, 16, 12, 12, 5, 11, 6, 5, 7},
+        {37, 16, 12, 12, 5, 11, 6, 5, 7},
     };
     const int *weights = towerWeights[tower];
     std::vector<RoomType> allowed;

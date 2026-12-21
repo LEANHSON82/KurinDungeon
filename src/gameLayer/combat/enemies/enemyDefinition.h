@@ -23,6 +23,21 @@ enum class EnemyId
     BlackLancer,
     Werebear,
     SmallSlime,
+    Hellbat,
+    LavaSlime,
+    EvilEye,
+    Imp,
+    Hellhound,
+    DemonArcher,
+    BloodFiend,
+    Ghostfire,
+    DarkSpearman,
+    HellGuard,
+    Minotaur,
+    FlameGolem,
+    Demoness,
+    Warlock,
+    DemonLord,
     Count,
 };
 
@@ -40,6 +55,7 @@ enum class IntentType
     Debuff,
     Charge,
     Summon,
+    Explode,
 };
 
 struct Intent

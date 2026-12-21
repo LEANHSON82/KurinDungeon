@@ -54,6 +54,7 @@ public:
     int GetEnemySlots() const { return enemySlots; }
     BattleRule GetRule() const { return rule; }
     BattleResult GetResult() const { return result; }
+    bool IsOver() const { return result != BattleResult::InProgress; }
 
     std::vector<BattleEvent> TakeEvents();
 
@@ -75,7 +76,10 @@ private:
     void PerformIntent(int enemyIndex);
     void TakeDamageOverTime(int actor);
     void TickStatuses(Statuses &statuses, const Statuses &hadAtStart);
+    int PayForCard(const Card &card);
     std::vector<int> GetTargets(const Card &card, int targetIndex) const;
+    void ApplyCardEffects(const Card &card, const std::vector<int> &targets, int repeats);
+    void TriggerCardRelics(const Card &card);
     void ApplyEffectToPlayer(const Effect &effect, Target target);
     void ApplyEffectToEnemy(const Effect &effect, int enemyIndex);
     int DealDamage(int source, int target, int amount, bool pierce = false);

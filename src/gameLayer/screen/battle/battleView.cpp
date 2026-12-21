@@ -60,15 +60,13 @@ const float lungeTime = 0.35f;
 const float knockDistance = 24.0f;
 const float knockTime = 0.25f;
 const float flashTime = 0.12f;
-const float faceShake = 8.0f;
-const float faceShakeSpeed = 60.0f;
-const float heroSpeechY = 722.0f;
-const float heroSpeechGap = -36.0f;
+const float heroSpeechRight = 60.0f;
+const float heroSpeechAbove = 130.0f;
 
 const float pileValueY = 44.0f;
 
-const float tooltipGap = 36.0f;
-const float tooltipCenterX = 820.0f;
+const float tooltipBottomY = 400.0f;
+const float tooltipCenterX = 600.0f;
 
 const float arrowAboveFeet = 270.0f;
 const float arrowScale = 8.0f;
@@ -197,6 +195,8 @@ static Texture2D GetIntentIcon(const Assets &assets, const Intent &intent)
         return assets.chargeIcon;
     case IntentType::Summon:
         return assets.summonIcon;
+    case IntentType::Explode:
+        return GetStatusIcon(assets, StatusType::Burn);
     }
     return assets.swordIcon;
 }
@@ -324,32 +324,9 @@ static void DrawEnergy(const Assets &assets, int energy)
     }
 }
 
-static Mood GetHeroMood(const BattleScreenState &state, const Battle &battle)
-{
-    if (state.player.dead)
-    {
-        return Mood::Fallen;
-    }
-    if (state.moodTime > 0.0f)
-    {
-        return state.heroMood;
-    }
-    if (battle.GetResult() == BattleResult::Won && !IsPlayingBack(state))
-    {
-        return Mood::Happy;
-    }
-    return GetMoodFromHp(battle.GetPlayer());
-}
-
 static void DrawHeroPage(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     const PlayerState &player = battle.GetPlayer();
-    Rectangle face = GetHeroFaceWindow();
-    if (state.shakeTime > 0.0f)
-    {
-        face.x += std::sin(state.shakeTime * faceShakeSpeed) * faceShake;
-    }
-    DrawFace(assets.heroFaces[static_cast<int>(player.character)], GetHeroMood(state, battle), face);
     DrawIcon(assets.heartIcon, heartCenter, heroIconScale, WHITE);
     DrawHealthBar(assets, state.player.bar, healthCenter, healthWidth, healthHeight, player.maxHp);
     DrawIcon(assets.blockBadge, blockCenter, heroIconScale, WHITE);
@@ -403,6 +380,7 @@ static void DrawSkillCard(const BattleScreenState &state, const Battle &battle, 
         DrawSelection(assets, rect);
     }
     DrawCardFace(assets, id, rect, playable ? WHITE : unplayableTint, playable ? textColor : peachColor);
+    DrawCostBadge(assets, {rect.x, rect.y}, GetCard(id));
 }
 
 static void DrawFlyingCards(const BattleScreenState &state, const Assets &assets)
@@ -417,14 +395,15 @@ static void DrawFlyingCards(const BattleScreenState &state, const Assets &assets
     }
 }
 
-static void DrawHeroSpeech(const BattleScreenState &state, const Assets &assets)
+static void DrawHeroSpeech(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     if (state.lineTime <= 0.0f || state.player.dead)
     {
         return;
     }
-    Rectangle face = GetHeroFaceWindow();
-    DrawSpeech(assets, state.heroLine.c_str(), {face.x + face.width + heroSpeechGap, heroSpeechY}, false);
+    Vector2 feet = GetActorFeet(playerActor, battle.GetEnemySlots());
+    float headY = feet.y - heroSpeechAbove - GetHeadLift(GetActorSprites(battle, assets, playerActor));
+    DrawSpeech(assets, state.heroLine.c_str(), {feet.x + heroSpeechRight, headY}, false);
 }
 
 static void DrawHand(const BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -496,7 +475,7 @@ static void DrawHandTooltip(const BattleScreenState &state, const Battle &battle
     }
 
     DeckCard id = battle.GetDeck().GetHand()[shown];
-    DrawCardTooltip(assets, id, {tooltipCenterX, hudTop - tooltipGap}, DescribeInBattle(state, battle, GetCard(id)));
+    DrawCardTooltip(assets, id, {tooltipCenterX, tooltipBottomY}, DescribeInBattle(state, battle, GetCard(id)));
 }
 
 static void DrawHud(const BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -508,7 +487,7 @@ static void DrawHud(const BattleScreenState &state, const Battle &battle, const 
     DrawHand(state, battle, assets);
     DrawFlyingCards(state, assets);
     DrawTurnPage(state, assets);
-    DrawHeroSpeech(state, assets);
+    DrawHeroSpeech(state, battle, assets);
 }
 
 static std::string DescribeIntent(const Battle &battle, int index)
@@ -544,6 +523,8 @@ static std::string DescribeIntent(const Battle &battle, int index)
         return Tr("Next: gets ready, a very big attack comes after");
     case IntentType::Summon:
         return TextFormat(Tr("Next: summons %d %s"), intent.value, Tr(GetEnemyDefinition(GetEnemyDefinition(enemy.id).summon).name.c_str()));
+    case IntentType::Explode:
+        return TextFormat(Tr("Next: explodes for %d damage, then dies"), battle.ModifyDamage(index, playerActor, intent.value));
     }
     return "";
 }

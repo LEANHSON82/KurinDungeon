@@ -57,6 +57,36 @@ const CharacterSprites &GetEnemySprites(const Assets &assets, EnemyId id)
         return assets.blackLancer;
     case EnemyId::Werebear:
         return assets.werebear;
+    case EnemyId::Hellbat:
+        return assets.hellbat;
+    case EnemyId::LavaSlime:
+        return assets.lavaSlime;
+    case EnemyId::EvilEye:
+        return assets.evilEye;
+    case EnemyId::Imp:
+        return assets.imp;
+    case EnemyId::Hellhound:
+        return assets.hellhound;
+    case EnemyId::DemonArcher:
+        return assets.demonArcher;
+    case EnemyId::BloodFiend:
+        return assets.bloodFiend;
+    case EnemyId::Ghostfire:
+        return assets.ghostfire;
+    case EnemyId::DarkSpearman:
+        return assets.darkSpearman;
+    case EnemyId::HellGuard:
+        return assets.hellGuard;
+    case EnemyId::Minotaur:
+        return assets.minotaur;
+    case EnemyId::FlameGolem:
+        return assets.flameGolem;
+    case EnemyId::Demoness:
+        return assets.demoness;
+    case EnemyId::Warlock:
+        return assets.warlock;
+    case EnemyId::DemonLord:
+        return assets.demonLord;
     case EnemyId::Count:
         break;
     }
@@ -172,8 +202,25 @@ static const Scene &GetSecondTowerScene(const Assets &assets, const Room &room)
     return assets.desert;
 }
 
+const Scene &GetMapScene(const Assets &assets, int tower)
+{
+    switch (tower)
+    {
+    case 0:
+        return assets.cave;
+    case 1:
+        return assets.duskField;
+    default:
+        return assets.hell;
+    }
+}
+
 const Scene &GetRoomScene(const Assets &assets, const Room &room, int tower)
 {
+    if (tower > 1 && IsFightRoom(room.type))
+    {
+        return assets.hell;
+    }
     if (tower > 0 && IsFightRoom(room.type))
     {
         return GetSecondTowerScene(assets, room);

@@ -63,7 +63,7 @@ TEST(HealingFlaskHealsAfterAWonBattle)
     MoveToRoomOfType(run, RoomType::Combat);
     run.player.hp = 40;
     GiveBattleRewards(run);
-    CHECK_EQUAL(run.player.hp, 45);
+    CHECK_EQUAL(run.player.hp, 43);
 }
 
 TEST(TakingARewardAddsOneCardToTheDeck)
@@ -300,8 +300,11 @@ TEST(BeatingTheFirstBossOpensTheSecondTower)
     CHECK(!IsLastTower(run));
     EnterNextTower(run);
     CHECK_EQUAL(run.tower, 1);
-    CHECK(IsLastTower(run));
+    CHECK(!IsLastTower(run));
     CHECK_EQUAL(run.player.hp, run.player.maxHp);
+    EnterNextTower(run);
+    CHECK_EQUAL(run.tower, 2);
+    CHECK(IsLastTower(run));
     CHECK_EQUAL(run.currentRoom, run.map.GetStartRoom());
     CHECK(run.map.Validate());
 }

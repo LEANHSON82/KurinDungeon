@@ -40,5 +40,30 @@
       ["GreatswordSkeleton"],
       ["BlackLancer"]
     ]
+  },
+  {
+    "tower": 3,
+    "boss": "DemonLord",
+    "earlyGroups": [
+      ["Hellbat", "Hellbat"],
+      ["LavaSlime"],
+      ["Imp"],
+      ["EvilEye", "Hellbat"]
+    ],
+    "lateGroups": [
+      ["Hellhound", "Hellbat"],
+      ["DemonArcher", "Imp"],
+      ["BloodFiend"],
+      ["Ghostfire", "DarkSpearman"],
+      ["HellGuard", "DemonArcher"],
+      ["LavaSlime", "Ghostfire"],
+      ["EvilEye", "Imp"]
+    ],
+    "eliteGroups": [
+      ["Minotaur"],
+      ["FlameGolem"],
+      ["Demoness"],
+      ["Warlock"]
+    ]
   }
 ]

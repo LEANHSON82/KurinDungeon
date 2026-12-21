@@ -29,6 +29,7 @@ struct SpriteSheet
     Texture2D texture{};
     Texture2D shadow{};
     int frameCount = 0;
+    float scale = 6.0f;
 };
 
 struct Scene
@@ -69,8 +70,12 @@ struct Assets
     Scene desert;
     Scene cave;
     Scene lagoon;
+    Scene hell;
     Scene heroForest;
-    Scene menuForest;
+    Texture2D menuSky{};
+    Texture2D menuCastle{};
+    Texture2D menuCloud{};
+    Texture2D menuGround{};
 
     CharacterSprites knight;
     CharacterSprites archer;
@@ -92,6 +97,21 @@ struct Assets
     CharacterSprites greatswordSkeleton;
     CharacterSprites blackLancer;
     CharacterSprites werebear;
+    CharacterSprites hellbat;
+    CharacterSprites lavaSlime;
+    CharacterSprites evilEye;
+    CharacterSprites imp;
+    CharacterSprites hellhound;
+    CharacterSprites demonArcher;
+    CharacterSprites bloodFiend;
+    CharacterSprites ghostfire;
+    CharacterSprites darkSpearman;
+    CharacterSprites hellGuard;
+    CharacterSprites minotaur;
+    CharacterSprites flameGolem;
+    CharacterSprites demoness;
+    CharacterSprites warlock;
+    CharacterSprites demonLord;
 
     Texture2D heartIcon{};
     Texture2D shieldIcon{};
@@ -197,3 +217,4 @@ Texture2D GetRoomIcon(const Assets &assets, RoomType type);
 const Scene &GetEventScene(const Assets &assets, EventId id);
 Texture2D GetEventProp(const Assets &assets, EventId id);
 const Scene &GetRoomScene(const Assets &assets, const Room &room, int tower);
+const Scene &GetMapScene(const Assets &assets, int tower);

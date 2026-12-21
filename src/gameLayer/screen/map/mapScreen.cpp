@@ -365,7 +365,7 @@ void DrawMapScreen(const RunState &run, const Assets &assets)
     int pointed = GetRoomAtMouse(map, positions);
     float wave = std::sin(static_cast<float>(GetTime()) * 5.0f);
 
-    DrawSceneBackdrop(assets, run.tower == 0 ? assets.cave : assets.duskField, 130);
+    DrawSceneBackdrop(assets, GetMapScene(assets, run.tower), 130);
     DrawRibbon(assets, TextFormat(Tr(run.hard ? "Tower %d / %d - Hard" : "Tower %d / %d"), run.tower + 1, towerCount), {screenWidth / 2.0f, towerLabelY});
     DrawPaths(map, currentRoom, positions, assets);
     for (int id = 0; id < map.GetRoomCount(); id++)

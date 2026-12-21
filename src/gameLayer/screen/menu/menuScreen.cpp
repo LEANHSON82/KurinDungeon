@@ -1,22 +1,32 @@
+#include <cmath>
 #include <raylib.h>
+#include <vector>
 #include "menuScreen.h"
 #include "gameConfig.h"
+#include "language/language.h"
+#include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float firstButtonY = 575.0f;
-const float menuCenterX = 470.0f;
-const float menuLogoY = 260.0f;
-const float menuTextY = 440.0f;
-const float menuLogoWidth = 800.0f;
-const float menuLogoHeight = 400.0f;
-const float buttonGap = 98.0f;
-const float menuButtonWidth = 360.0f;
+const float menuLeft = 132.0f;
+const float menuLogoWidth = 720.0f;
+const float menuLogoHeight = 192.0f;
+const float menuLogoY = 190.0f;
+const float menuTextY = 330.0f;
+const float firstButtonY = 630.0f;
+const float buttonGap = 84.0f;
+const float menuButtonWidth = 480.0f;
+const float arrowWidth = 54.0f;
+const float menuScale = 5.0f;
+const float castleMove = 2.0f;
+const float cloudMove = 8.0f;
+const float castleSpeed = 1.5f;
+const float cloudSpeed = 0.4f;
 
 static Rectangle GetMenuButton(int row)
 {
-    return {menuCenterX - menuButtonWidth / 2.0f, firstButtonY + row * buttonGap, menuButtonWidth, buttonHeight};
+    return {menuLeft, firstButtonY + row * buttonGap, menuButtonWidth, buttonHeight};
 }
 
 ScreenAction UpdateMenuScreen(bool hasSave)
@@ -45,18 +55,66 @@ ScreenAction UpdateMenuScreen(bool hasSave)
     return ScreenAction::None;
 }
 
+static void DrawMenuLayer(Texture2D layer, float moveX, float moveY)
+{
+    Vector2 center{screenWidth / 2.0f + std::round(moveX) * menuScale, screenHeight / 2.0f + std::round(moveY) * menuScale};
+    DrawIcon(layer, center, menuScale, WHITE);
+}
+
+static void DrawMenuText(const Assets &assets, const char *text, float left, float centerY, Color color)
+{
+    float width = MeasureTextEx(assets.font, Tr(text), bigText, 0.0f).x;
+    DrawTextOutlined(assets.font, text, {left + width / 2.0f, centerY}, bigText, color);
+}
+
+static void DrawMenuButton(const Assets &assets, int row, const char *label, bool selected)
+{
+    Rectangle button = GetMenuButton(row);
+    UpdateHover(assets, button);
+    float centerY = button.y + button.height / 2.0f;
+    if (selected)
+    {
+        DrawMenuText(assets, ">", button.x, centerY, goldColor);
+        DrawMenuText(assets, label, button.x + arrowWidth, centerY, goldColor);
+    }
+    else
+    {
+        DrawMenuText(assets, label, button.x, centerY, textColor);
+    }
+}
+
+void DrawMenuBackdrop(const Assets &assets)
+{
+    float time = static_cast<float>(GetTime());
+    DrawMenuLayer(assets.menuSky, 0.0f, 0.0f);
+    DrawMenuLayer(assets.menuCastle, 0.0f, std::sin(time * castleSpeed) * castleMove);
+    DrawMenuLayer(assets.menuCloud, std::sin(time * cloudSpeed) * cloudMove, 0.0f);
+    DrawMenuLayer(assets.menuGround, 0.0f, 0.0f);
+}
+
 void DrawMenuScreen(bool hasSave, const Assets &assets)
 {
-    DrawSceneBackdrop(assets, assets.menuForest, 0);
-    DrawLogo(assets, {menuCenterX, menuLogoY}, menuLogoWidth, menuLogoHeight, 1.0f);
-    DrawTextOutlined(assets.font, "A dungeon deckbuilder", {menuCenterX, menuTextY}, bigText, peachColor);
-    int first = hasSave ? 1 : 0;
+    std::vector<const char *> labels{"Play", "How to play", "Settings", "Exit"};
     if (hasSave)
     {
-        DrawButton(assets, GetMenuButton(0), "Continue", true);
+        labels = {"Continue", "New game", "How to play", "Settings", "Exit"};
     }
-    DrawButton(assets, GetMenuButton(first), hasSave ? "New game" : "Play", !hasSave);
-    DrawButton(assets, GetMenuButton(first + 1), "How to play", false);
-    DrawButton(assets, GetMenuButton(first + 2), "Settings", false);
-    DrawButton(assets, GetMenuButton(first + 3), "Exit", false);
+    int count = static_cast<int>(labels.size());
+
+    int selected = 0;
+    for (int row = 0; row < count; row++)
+    {
+        if (IsHovered(GetMenuButton(row)))
+        {
+            selected = row;
+        }
+    }
+
+    DrawMenuBackdrop(assets);
+    DrawLogo(assets, {menuLeft + menuLogoWidth / 2.0f, menuLogoY}, menuLogoWidth, menuLogoHeight, 1.0f);
+    DrawMenuText(assets, "A dungeon deckbuilder", menuLeft, menuTextY, textColor);
+    for (int row = 0; row < count; row++)
+    {
+        DrawMenuButton(assets, row, labels[row], row == selected);
+    }
 }

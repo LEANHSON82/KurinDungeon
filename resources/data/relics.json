@@ -6,7 +6,7 @@
     "starter": true,
     "trigger": "BattleWon",
     "target": "Self",
-    "effect": { "type": "Heal", "value": 5 }
+    "effect": { "type": "Heal", "value": 3 }
   },
   {
     "id": "MagicStaff",

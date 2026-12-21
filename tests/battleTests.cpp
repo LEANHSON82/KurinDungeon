@@ -359,6 +359,22 @@ TEST(EnemyBurnHurtsYouAtTheStartOfYourTurn)
     CHECK_EQUAL(battle.GetStatuses(playerActor).burn, intent.value / 2);
 }
 
+TEST(GhostfireExplodesAndDies)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
+    Battle battle(player, {EnemyId::Ghostfire, EnemyId::Imp}, {}, 1);
+    while (battle.GetEnemies()[0].intent.type != IntentType::Explode)
+    {
+        battle.EndPlayerTurn();
+    }
+    int hpBefore = player.hp;
+    int damage = battle.GetEnemies()[0].intent.value;
+    battle.EndPlayerTurn();
+    CHECK(player.hp <= hpBefore - damage);
+    CHECK(!battle.IsEnemyAlive(0));
+    CHECK(battle.IsEnemyAlive(1));
+}
+
 TEST(NecromancerSummonsSkeletonsThatWaitOneTurn)
 {
     PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));

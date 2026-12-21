@@ -103,12 +103,22 @@ static AttackSounds GetAttackSounds(const Battle &battle, int actor)
     case EnemyId::Bat:
     case EnemyId::Werewolf:
     case EnemyId::Werebear:
+    case EnemyId::Hellbat:
+    case EnemyId::Hellhound:
+    case EnemyId::BloodFiend:
         return clawSounds;
     case EnemyId::Slime:
     case EnemyId::SmallSlime:
+    case EnemyId::LavaSlime:
         return slimeSounds;
     case EnemyId::SkeletonArcher:
+    case EnemyId::DemonArcher:
         return bowSounds;
+    case EnemyId::EvilEye:
+    case EnemyId::Ghostfire:
+    case EnemyId::FlameGolem:
+    case EnemyId::Warlock:
+        return fireSounds;
     default:
         return swordSounds;
     }

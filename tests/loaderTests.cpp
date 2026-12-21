@@ -93,6 +93,6 @@ TEST(WrongEnemyTextIsRejected)
 
 TEST(WrongTowerTextIsRejected)
 {
-    CHECK(Contains(GetLoadError("[]", LoadTowerFile), "expected 2 towers"));
+    CHECK(Contains(GetLoadError("[]", LoadTowerFile), "expected 3 towers"));
     CHECK(Contains(GetLoadError("[{\"tower\": 1, \"boss\": \"Dragon\"}]", LoadTowerFile), "unknown boss \"Dragon\""));
 }

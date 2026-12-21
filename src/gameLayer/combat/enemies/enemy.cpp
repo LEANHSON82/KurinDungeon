@@ -14,7 +14,7 @@ Enemy CreateEnemy(EnemyId id)
 
 bool IsAttack(IntentType type)
 {
-    return type == IntentType::Attack || type == IntentType::Pierce || type == IntentType::Drain;
+    return type == IntentType::Attack || type == IntentType::Pierce || type == IntentType::Drain || type == IntentType::Explode;
 }
 
 const char *GetIntentName(IntentType type)
@@ -41,6 +41,8 @@ const char *GetIntentName(IntentType type)
         return "Charge";
     case IntentType::Summon:
         return "Summon";
+    case IntentType::Explode:
+        return "Explode";
     }
     return "Unknown";
 }

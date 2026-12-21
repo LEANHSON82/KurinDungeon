@@ -3,12 +3,12 @@
     "id": "Knight",
     "name": "Knight",
     "cardOwner": "Knight",
-    "maxHp": 86,
+    "maxHp": 82,
     "starterRelic": "FieldBandage",
     "startingDeck": [
       "Strike", "Strike", "Strike", "Strike", "Strike",
-      "Defend", "Defend", "Defend", "Defend",
-      "ShieldBash"
+      "Defend", "Defend", "Defend",
+      "GuardedStrike", "ShieldBash"
     ]
   },
   {

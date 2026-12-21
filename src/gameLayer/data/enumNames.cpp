@@ -146,6 +146,21 @@ const std::map<std::string, EnemyId> enemyIdNames{
     {"BlackLancer", EnemyId::BlackLancer},
     {"Werebear", EnemyId::Werebear},
     {"SmallSlime", EnemyId::SmallSlime},
+    {"Hellbat", EnemyId::Hellbat},
+    {"LavaSlime", EnemyId::LavaSlime},
+    {"EvilEye", EnemyId::EvilEye},
+    {"Imp", EnemyId::Imp},
+    {"Hellhound", EnemyId::Hellhound},
+    {"DemonArcher", EnemyId::DemonArcher},
+    {"BloodFiend", EnemyId::BloodFiend},
+    {"Ghostfire", EnemyId::Ghostfire},
+    {"DarkSpearman", EnemyId::DarkSpearman},
+    {"HellGuard", EnemyId::HellGuard},
+    {"Minotaur", EnemyId::Minotaur},
+    {"FlameGolem", EnemyId::FlameGolem},
+    {"Demoness", EnemyId::Demoness},
+    {"Warlock", EnemyId::Warlock},
+    {"DemonLord", EnemyId::DemonLord},
 };
 
 const std::map<std::string, IntentType> intentTypeNames{
@@ -159,6 +174,7 @@ const std::map<std::string, IntentType> intentTypeNames{
     {"Debuff", IntentType::Debuff},
     {"Charge", IntentType::Charge},
     {"Summon", IntentType::Summon},
+    {"Explode", IntentType::Explode},
 };
 
 const std::map<std::string, RelicId> relicIdNames{

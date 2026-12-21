@@ -126,7 +126,7 @@ static void DrawMapPage(const Assets &assets)
     DrawLine(assets, 3, assets.shopRoom, "Shop: spend gold on cards and a relic.");
     DrawLine(assets, 4, assets.eventRoom, "Event: make a choice for a reward or a price.");
     DrawLine(assets, 5, assets.treasureRoom, "Treasure: a free relic.");
-    DrawLine(assets, 6, assets.bossRoom, "Boss: the last room of a tower. Beat both towers to win the run.");
+    DrawLine(assets, 6, assets.bossRoom, "Boss: the last room of a tower. Beat all three towers to win the run.");
 }
 
 static void DrawSpecialRoomPage(const Assets &assets)

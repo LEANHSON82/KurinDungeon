@@ -4,6 +4,7 @@
 
 const float horizonDrop = 360.0f;
 const float shoreDrop = 42.0f;
+const float heroScale = 5.0f;
 
 const char *ResourcePath(const char *file)
 {
@@ -70,6 +71,16 @@ static CharacterSprites LoadBlockingCharacter(Assets &assets, const char *charac
     return sprites;
 }
 
+static CharacterSprites MakeHeroSize(CharacterSprites sprites)
+{
+    sprites.idle.scale = heroScale;
+    sprites.attack.scale = heroScale;
+    sprites.block.scale = heroScale;
+    sprites.hurt.scale = heroScale;
+    sprites.death.scale = heroScale;
+    return sprites;
+}
+
 static std::vector<int> GetFontCodepoints()
 {
     const int extraLetters[] = {0x102, 0x103, 0x110, 0x111, 0x128, 0x129, 0x168, 0x169, 0x1A0, 0x1A1, 0x1AF, 0x1B0};
@@ -126,13 +137,17 @@ void LoadAssets(Assets &assets)
     assets.desert = LoadScene(assets, "desert");
     assets.cave = LoadScene(assets, "cave", horizonDrop);
     assets.lagoon = LoadScene(assets, "lagoon");
+    assets.hell = LoadScene(assets, "hell");
     assets.lagoon.propDrop = shoreDrop;
     assets.heroForest = LoadFlatScene(assets, "hero_forest");
-    assets.menuForest = LoadFlatScene(assets, "menu_forest");
+    assets.menuSky = LoadGameTexture(assets, "images/backgrounds/menu_sky.png");
+    assets.menuCastle = LoadGameTexture(assets, "images/backgrounds/menu_castle.png");
+    assets.menuCloud = LoadGameTexture(assets, "images/backgrounds/menu_cloud.png");
+    assets.menuGround = LoadGameTexture(assets, "images/backgrounds/menu_ground.png");
 
-    assets.knight = LoadBlockingCharacter(assets, "kurin_knight");
-    assets.archer = LoadCharacter(assets, "kurin_archer");
-    assets.wizard = LoadCharacter(assets, "kurin_wizard");
+    assets.knight = MakeHeroSize(LoadBlockingCharacter(assets, "kurin_knight"));
+    assets.archer = MakeHeroSize(LoadCharacter(assets, "kurin_archer"));
+    assets.wizard = MakeHeroSize(LoadCharacter(assets, "kurin_wizard"));
     assets.slime = LoadCharacter(assets, "slime");
     assets.armoredOrc = LoadBlockingCharacter(assets, "armored_orc");
     assets.eliteOrc = LoadCharacter(assets, "elite_orc");
@@ -150,6 +165,21 @@ void LoadAssets(Assets &assets)
     assets.greatswordSkeleton = LoadCharacter(assets, "greatsword_skeleton");
     assets.blackLancer = LoadCharacter(assets, "lancer");
     assets.werebear = LoadCharacter(assets, "werebear_boss");
+    assets.hellbat = LoadCharacter(assets, "hellbat");
+    assets.lavaSlime = LoadCharacter(assets, "lava_slime");
+    assets.evilEye = LoadCharacter(assets, "evil_eye");
+    assets.imp = LoadCharacter(assets, "imp");
+    assets.hellhound = LoadCharacter(assets, "hellhound");
+    assets.demonArcher = LoadCharacter(assets, "demon_archer");
+    assets.bloodFiend = LoadCharacter(assets, "blood_fiend");
+    assets.ghostfire = LoadCharacter(assets, "ghostfire");
+    assets.darkSpearman = LoadCharacter(assets, "dark_spearman");
+    assets.hellGuard = LoadBlockingCharacter(assets, "hell_guard");
+    assets.minotaur = LoadCharacter(assets, "minotaur");
+    assets.flameGolem = LoadCharacter(assets, "flame_golem");
+    assets.demoness = LoadCharacter(assets, "demoness");
+    assets.warlock = LoadCharacter(assets, "warlock");
+    assets.demonLord = LoadCharacter(assets, "demon_lord");
 
     assets.heartIcon = LoadGameTexture(assets, "images/ui/mini_icons/Icon_03.png");
     assets.shieldIcon = LoadGameTexture(assets, "images/ui/mini_icons/Icon_10.png");

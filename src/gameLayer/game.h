@@ -53,6 +53,8 @@ private:
     void FinishRoom();
     void DrawCursor() const;
     bool IsInRun() const;
+    const Room &GetCurrentRoom() const { return run.map.GetRoom(run.currentRoom); }
+    bool UpdateRunButtons();
     bool UpdatePause();
     void UpdateOverlay();
     bool OpenPile();

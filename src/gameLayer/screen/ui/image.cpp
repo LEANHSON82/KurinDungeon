@@ -51,8 +51,8 @@ static void DrawFrame(Texture2D texture, int frame, Vector2 feet, float scale, b
 
 void DrawSprite(const SpriteSheet &sheet, int frame, Vector2 feet, bool flip, Color tint)
 {
-    DrawFrame(sheet.shadow, frame, feet, worldScale, flip, shadowTint);
-    DrawFrame(sheet.texture, frame, feet, worldScale, flip, tint);
+    DrawFrame(sheet.shadow, frame, feet, sheet.scale, flip, shadowTint);
+    DrawFrame(sheet.texture, frame, feet, sheet.scale, flip, tint);
 }
 
 static void DrawTiled(Texture2D texture, Rectangle fromImage, Rectangle toScreen, Color tint)
