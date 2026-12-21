@@ -11,11 +11,11 @@ const float enemyCenterX = 1440.0f;
 const float enemyGap = 240.0f;
 const float crowdCenterX = 1260.0f;
 const float crowdGap = 200.0f;
-const Rectangle heroArea{0.0f, hudTop, 770.0f, 300.0f};
-const Rectangle handArea{776.0f, 800.0f, 808.0f, 252.0f};
+const Rectangle heroArea{0.0f, hudTop, 400.0f, 300.0f};
+const Rectangle handArea{416.0f, 800.0f, 1152.0f, 252.0f};
 const Rectangle pileArea{1620.0f, 962.0f, 264.0f, 90.0f};
 const Rectangle endTurnButton{1598.0f, 692.0f, 308.0f, 258.0f};
-const float cardPitch = 160.0f;
+const float cardPitch = 184.0f;
 const float handCurve = 24.0f;
 
 Vector2 GetActorFeet(int actor, int enemyCount)

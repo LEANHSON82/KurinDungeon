@@ -20,77 +20,7 @@ const CharacterSprites &GetHeroSprites(const Assets &assets, CharacterId id)
 
 const CharacterSprites &GetEnemySprites(const Assets &assets, EnemyId id)
 {
-    switch (id)
-    {
-    case EnemyId::Slime:
-    case EnemyId::SmallSlime:
-        return assets.slime;
-    case EnemyId::Guardian:
-        return assets.armoredOrc;
-    case EnemyId::Brute:
-        return assets.eliteOrc;
-    case EnemyId::Axeman:
-        return assets.armoredAxeman;
-    case EnemyId::Warden:
-        return assets.necromancer;
-    case EnemyId::Bat:
-        return assets.bat;
-    case EnemyId::Skeleton:
-        return assets.skeleton;
-    case EnemyId::Werewolf:
-        return assets.werewolf;
-    case EnemyId::Orc:
-        return assets.orc;
-    case EnemyId::SkeletonArcher:
-        return assets.skeletonArcher;
-    case EnemyId::ArmoredSkeleton:
-        return assets.armoredSkeleton;
-    case EnemyId::Deserter:
-        return assets.deserter;
-    case EnemyId::Mercenary:
-        return assets.mercenary;
-    case EnemyId::OrcRider:
-        return assets.orcRider;
-    case EnemyId::GreatswordSkeleton:
-        return assets.greatswordSkeleton;
-    case EnemyId::BlackLancer:
-        return assets.blackLancer;
-    case EnemyId::Werebear:
-        return assets.werebear;
-    case EnemyId::Hellbat:
-        return assets.hellbat;
-    case EnemyId::LavaSlime:
-        return assets.lavaSlime;
-    case EnemyId::EvilEye:
-        return assets.evilEye;
-    case EnemyId::Imp:
-        return assets.imp;
-    case EnemyId::Hellhound:
-        return assets.hellhound;
-    case EnemyId::DemonArcher:
-        return assets.demonArcher;
-    case EnemyId::BloodFiend:
-        return assets.bloodFiend;
-    case EnemyId::Ghostfire:
-        return assets.ghostfire;
-    case EnemyId::DarkSpearman:
-        return assets.darkSpearman;
-    case EnemyId::HellGuard:
-        return assets.hellGuard;
-    case EnemyId::Minotaur:
-        return assets.minotaur;
-    case EnemyId::FlameGolem:
-        return assets.flameGolem;
-    case EnemyId::Demoness:
-        return assets.demoness;
-    case EnemyId::Warlock:
-        return assets.warlock;
-    case EnemyId::DemonLord:
-        return assets.demonLord;
-    case EnemyId::Count:
-        break;
-    }
-    return assets.slime;
+    return assets.enemies[static_cast<int>(id)];
 }
 
 const SpriteSheet &GetAnimation(const CharacterSprites &sprites, AnimationType type)
@@ -140,6 +70,10 @@ Texture2D GetStatusIcon(const Assets &assets, StatusType type)
         return assets.rhythmIcon;
     case StatusType::Cinders:
         return assets.cindersIcon;
+    case StatusType::ToxicTips:
+        return assets.toxicTipsIcon;
+    case StatusType::Smolder:
+        return assets.smolderIcon;
     case StatusType::Count:
         break;
     }

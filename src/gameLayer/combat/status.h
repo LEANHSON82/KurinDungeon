@@ -12,6 +12,8 @@ enum class StatusType
     Radiance,
     Rhythm,
     Cinders,
+    ToxicTips,
+    Smolder,
     Count,
 };
 
@@ -29,6 +31,8 @@ struct Statuses
     int radiance = 0;
     int rhythm = 0;
     int cinders = 0;
+    int toxicTips = 0;
+    int smolder = 0;
 };
 
 struct StatusDefinition

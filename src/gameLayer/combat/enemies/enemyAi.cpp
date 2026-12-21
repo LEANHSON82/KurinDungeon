@@ -45,7 +45,41 @@ int GetNextOpening(EnemyId id, int step)
     return step;
 }
 
-void ChooseNextIntent(Enemy &enemy)
+static bool HasAlly(const Enemy &enemy, const std::vector<Enemy> &group)
+{
+    for (const Enemy &other : group)
+    {
+        if (&other != &enemy && other.hp > 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool HasHurtAlly(const Enemy &enemy, const std::vector<Enemy> &group)
+{
+    for (const Enemy &other : group)
+    {
+        if (&other != &enemy && other.hp > 0 && IsBelowHalfHp(other))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+static const std::vector<Intent> &GetMoves(const Enemy &enemy)
+{
+    const EnemyDefinition &definition = GetEnemyDefinition(enemy.id);
+    if (enemy.raging)
+    {
+        return definition.rageMoves;
+    }
+    return enemy.alone ? definition.aloneMoves : definition.moves;
+}
+
+void ChooseNextIntent(Enemy &enemy, const std::vector<Enemy> &group)
 {
     const EnemyDefinition &definition = GetEnemyDefinition(enemy.id);
 
@@ -55,7 +89,20 @@ void ChooseNextIntent(Enemy &enemy)
         enemy.step = 0;
     }
 
-    const std::vector<Intent> &moves = enemy.raging ? definition.rageMoves : definition.moves;
+    if (!enemy.alone && !definition.aloneMoves.empty() && !HasAlly(enemy, group))
+    {
+        enemy.alone = true;
+        enemy.step = 0;
+    }
+
+    enemy.helped = definition.canHelp && !enemy.helped && HasHurtAlly(enemy, group);
+    if (enemy.helped)
+    {
+        enemy.intent = definition.helpMove;
+        return;
+    }
+
+    const std::vector<Intent> &moves = GetMoves(enemy);
     enemy.intent = moves[enemy.step % moves.size()];
     enemy.step++;
 }

@@ -38,6 +38,9 @@ enum class EnemyId
     Demoness,
     Warlock,
     DemonLord,
+    Soldier,
+    Priest,
+    Templar,
     Count,
 };
 
@@ -70,9 +73,16 @@ struct EnemyDefinition
 {
     EnemyId id = EnemyId::Slime;
     std::string name;
+    std::string folder;
+    std::string idle;
+    std::string attack;
+    bool canBlock = false;
     int maxHp = 0;
     std::vector<Intent> moves;
     std::vector<Intent> rageMoves;
+    std::vector<Intent> aloneMoves;
+    bool canHelp = false;
+    Intent helpMove;
     int thorns = 0;
     int anger = 0;
     EnemyId summon = EnemyId::Skeleton;

@@ -2,7 +2,8 @@
 #include "enumNames.h"
 #include "jsonReader.h"
 
-const std::set<std::string> enemyFields{"id", "name", "maxHp", "thorns", "anger", "summon", "splitCount", "splitInto", "moves", "rageMoves"};
+const std::set<std::string> enemyFields{"id", "name", "folder", "idle", "attack", "canBlock", "maxHp", "thorns", "anger", "summon",
+                                        "splitCount", "splitInto", "moves", "rageMoves", "aloneMoves", "helpMove"};
 const std::set<std::string> moveFields{"type", "status", "value", "hits"};
 
 static Intent ReadMove(const Json &data)
@@ -53,6 +54,15 @@ static EnemyDefinition ReadEnemy(const Json &data)
     {
         enemy.rageMoves = ReadMoves(data.at("rageMoves"));
     }
+    if (data.contains("aloneMoves"))
+    {
+        enemy.aloneMoves = ReadMoves(data.at("aloneMoves"));
+    }
+    if (data.contains("helpMove"))
+    {
+        enemy.canHelp = true;
+        enemy.helpMove = ReadMove(data.at("helpMove"));
+    }
     if (data.contains("thorns"))
     {
         enemy.thorns = ReadNumber(data, "thorns");
@@ -70,6 +80,10 @@ static EnemyDefinition ReadEnemy(const Json &data)
         enemy.splitCount = ReadPositiveNumber(data, "splitCount");
         enemy.splitInto = ReadName(data, "splitInto", enemyIdNames);
     }
+    enemy.folder = data.at("folder").get<std::string>();
+    enemy.idle = data.value("idle", "idle");
+    enemy.attack = data.value("attack", "attack01");
+    enemy.canBlock = data.value("canBlock", false);
     return enemy;
 }
 

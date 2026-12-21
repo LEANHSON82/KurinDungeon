@@ -127,7 +127,8 @@ TEST(WeakEnemyDealsLessDamage)
     int normal = battle.GetEnemies()[0].intent.value;
     battle.PlayCard(0, 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80 - normal * 3 / 4);
+    int block = GetCard(CardId::WarningShot).effects[0].value;
+    CHECK_EQUAL(player.hp, 80 - (normal * 3 / 4 - block));
     CHECK_EQUAL(battle.GetEnemies()[0].status.weak, 1);
 }
 
@@ -236,6 +237,53 @@ TEST(BossSwitchesToRageMovesBelowHalfHp)
     CHECK_EQUAL(boss.intent.hits, definition.rageMoves[0].hits);
     ChooseNextIntent(boss);
     CHECK(boss.intent.type == definition.rageMoves[1].type);
+}
+
+TEST(SoldierUsesOtherMovesOnceItIsAlone)
+{
+    const EnemyDefinition &definition = GetEnemyDefinition(EnemyId::Soldier);
+    std::vector<Enemy> group{CreateEnemy(EnemyId::Soldier), CreateEnemy(EnemyId::Bat)};
+    ChooseNextIntent(group[0], group);
+    CHECK(!group[0].alone);
+    CHECK(group[0].intent.type == definition.moves[0].type);
+    group[1].hp = 0;
+    ChooseNextIntent(group[0], group);
+    CHECK(group[0].alone);
+    CHECK(group[0].intent.type == definition.aloneMoves[0].type);
+    ChooseNextIntent(group[0], group);
+    CHECK(group[0].intent.type == definition.aloneMoves[1].type);
+}
+
+TEST(PriestHealsOnlyWhenAnAllyIsHurtAndNeverTwiceInARow)
+{
+    const EnemyDefinition &definition = GetEnemyDefinition(EnemyId::Priest);
+    std::vector<Enemy> group{CreateEnemy(EnemyId::Priest), CreateEnemy(EnemyId::Skeleton)};
+    group[0].hp = 1;
+    ChooseNextIntent(group[0], group);
+    CHECK(group[0].intent.type == definition.moves[0].type);
+    group[1].hp = group[1].maxHp / 2;
+    ChooseNextIntent(group[0], group);
+    CHECK(group[0].intent.type == IntentType::HealAll);
+    ChooseNextIntent(group[0], group);
+    CHECK(group[0].intent.type == definition.moves[1].type);
+    ChooseNextIntent(group[0], group);
+    CHECK(group[0].intent.type == IntentType::HealAll);
+    group[1].hp = 0;
+    ChooseNextIntent(group[0], group);
+    ChooseNextIntent(group[0], group);
+    CHECK(group[0].intent.type != IntentType::HealAll);
+}
+
+TEST(TemplarKeepsItsShownMoveWhenItsAllyDies)
+{
+    PlayerState player = MakePlayer(200, Copies(CardId::Meteor, 10));
+    Battle battle(player, {EnemyId::Templar, EnemyId::Bat}, {}, 1);
+    CHECK(battle.GetEnemies()[0].intent.type == IntentType::DefendAll);
+    CHECK(battle.PlayCard(0, 1));
+    CHECK(!battle.IsEnemyAlive(1));
+    CHECK(battle.GetEnemies()[0].intent.type == IntentType::DefendAll);
+    battle.EndPlayerTurn();
+    CHECK(battle.GetEnemies()[0].intent.type == IntentType::Pierce);
 }
 
 TEST(ChargingEnemyWaitsThenHitsHard)
@@ -539,6 +587,101 @@ TEST(CindersHurtAnEnemyForEachExhaustedCard)
     CHECK_EQUAL(CountEnemyHp(battle), before - damage * 2);
 }
 
+static void PlayFromHand(Battle &battle, CardId id, int target)
+{
+    const std::vector<DeckCard> &hand = battle.GetDeck().GetHand();
+    for (int i = 0; i < static_cast<int>(hand.size()); i++)
+    {
+        if (hand[i].id == id)
+        {
+            CHECK(battle.PlayCard(i, target));
+            return;
+        }
+    }
+    CHECK(false);
+}
+
+TEST(ThornStrikeHitsAgainWithYourThorns)
+{
+    PlayerState player = MakePlayer(80, {CardId::ThornStrike, CardId::ThornStrike, CardId::SpikedArmor, CardId::Defend, CardId::Defend});
+    Battle battle(player, {EnemyId::Orc}, {}, 1);
+    int damage = GetCard(CardId::ThornStrike).effects[0].value;
+    int thorns = GetCard(CardId::SpikedArmor).effects[0].value;
+    int hp = battle.GetEnemies()[0].hp;
+    PlayFromHand(battle, CardId::ThornStrike, 0);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - damage);
+    PlayFromHand(battle, CardId::SpikedArmor, -1);
+    PlayFromHand(battle, CardId::ThornStrike, 0);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - damage * 2 - thorns);
+}
+
+TEST(LastArrowGrowsWithEveryAttackThisTurn)
+{
+    PlayerState player = MakePlayer(80, {CardId::LastArrow, CardId::QuickShot, CardId::QuickShot, CardId::Dodge, CardId::Dodge});
+    Battle battle(player, {EnemyId::Orc}, {}, 1);
+    PlayFromHand(battle, CardId::Dodge, -1);
+    PlayFromHand(battle, CardId::QuickShot, 0);
+    PlayFromHand(battle, CardId::QuickShot, 0);
+    int hp = battle.GetEnemies()[0].hp;
+    PlayFromHand(battle, CardId::LastArrow, 0);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - GetCard(CardId::LastArrow).effects[0].value * 3);
+}
+
+TEST(VenomBurstIgnoresBlockAndKeepsThePoison)
+{
+    PlayerState player = MakePlayer(80, {CardId::VenomBurst, CardId::Venom, CardId::Dodge, CardId::Dodge, CardId::Dodge});
+    Battle battle(player, {EnemyId::Orc}, {}, 1);
+    int poison = GetCard(CardId::Venom).effects[0].value + GetCard(CardId::VenomBurst).effects[0].value;
+    int hp = battle.GetEnemies()[0].hp;
+    PlayFromHand(battle, CardId::Venom, 0);
+    PlayFromHand(battle, CardId::VenomBurst, 0);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - poison);
+    CHECK_EQUAL(battle.GetStatuses(0).poison, poison);
+}
+
+TEST(ToxicTipsAddPoisonForEveryHit)
+{
+    PlayerState player = MakePlayer(80, {CardId::ToxicTips, CardId::DoubleShot, CardId::Dodge, CardId::Dodge, CardId::Dodge});
+    Battle battle(player, {EnemyId::Orc}, {}, 1);
+    PlayFromHand(battle, CardId::ToxicTips, -1);
+    PlayFromHand(battle, CardId::DoubleShot, 0);
+    CHECK_EQUAL(battle.GetStatuses(0).poison, 2);
+}
+
+TEST(WildfireSpreadsBurnToTheOtherEnemies)
+{
+    PlayerState player = MakePlayer(80, {CardId::Wildfire, CardId::Ignite, CardId::IceShield, CardId::IceShield, CardId::IceShield});
+    Battle battle(player, {EnemyId::Orc, EnemyId::Orc}, {}, 1);
+    int burn = GetCard(CardId::Ignite).effects[0].value + GetCard(CardId::Wildfire).effects[0].value;
+    PlayFromHand(battle, CardId::Ignite, 0);
+    PlayFromHand(battle, CardId::Wildfire, 0);
+    CHECK_EQUAL(battle.GetStatuses(0).burn, burn);
+    CHECK_EQUAL(battle.GetStatuses(1).burn, burn);
+}
+
+TEST(SmolderBurnsEveryEnemyAtTheStartOfEachTurn)
+{
+    PlayerState player = MakePlayer(80, {CardId::Smolder, CardId::IceShield, CardId::IceShield, CardId::IceShield, CardId::IceShield});
+    Battle battle(player, {EnemyId::Orc, EnemyId::Orc}, {}, 1);
+    PlayFromHand(battle, CardId::Smolder, -1);
+    CHECK_EQUAL(battle.GetStatuses(0).burn, 0);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetStatuses(0).burn, GetCard(CardId::Smolder).effects[0].value);
+    CHECK_EQUAL(battle.GetStatuses(1).burn, GetCard(CardId::Smolder).effects[0].value);
+}
+
+TEST(BattlePlansCannotDrawEachOtherForever)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::BattlePlan, 6));
+    Battle battle(player, {EnemyId::Orc}, {}, 1);
+    int played = 0;
+    while (played < 20 && battle.PlayCard(0, -1))
+    {
+        played++;
+    }
+    CHECK_EQUAL(played, 6);
+}
+
 TEST(HardModeMakesEnemiesTougher)
 {
     PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
@@ -791,7 +934,7 @@ TEST(XCostCardRepeatsOnceForEachEnergy)
     Battle battle(player, {EnemyId::Brute}, {}, 1);
     CHECK(battle.PlayCard(0, -1));
     CHECK_EQUAL(battle.GetEnergy(), 0);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Brute) - 5 * Battle::startingEnergy);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Brute) - GetCard(CardId::GroundSlam).effects[0].value * Battle::startingEnergy);
     CHECK(battle.CanPlayCard(0, -1));
 }
 

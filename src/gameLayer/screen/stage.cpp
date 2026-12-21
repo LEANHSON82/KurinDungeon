@@ -23,7 +23,7 @@ const float stageTextHeight = 84.0f;
 const float stageTextPadding = 60.0f;
 
 const float faceWindowMargin = -24.0f;
-const float faceWindowTop = 676.0f;
+const float faceWindowTop = 656.0f;
 const float faceWidth = 105.0f;
 const float faceHeight = 106.0f;
 const int tiredPercent = 60;
@@ -35,7 +35,7 @@ const float answerGap = 12.0f;
 const float answerCenterY = 938.0f;
 
 const float giftStoneY = 590.0f;
-const float namePlateY = 1050.0f;
+const float namePlateY = 690.0f;
 const float speechY = 700.0f;
 const float speechGap = -36.0f;
 

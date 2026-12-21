@@ -71,6 +71,19 @@ const std::map<std::string, CardId> cardIdNames{
     {"HolyRadiance", CardId::HolyRadiance},
     {"BattleRhythm", CardId::BattleRhythm},
     {"BurningPages", CardId::BurningPages},
+    {"ThornStrike", CardId::ThornStrike},
+    {"SpikeTrap", CardId::SpikeTrap},
+    {"BrambleWall", CardId::BrambleWall},
+    {"PoisonDart", CardId::PoisonDart},
+    {"VenomBurst", CardId::VenomBurst},
+    {"LastArrow", CardId::LastArrow},
+    {"ToxicTips", CardId::ToxicTips},
+    {"LeapBack", CardId::LeapBack},
+    {"PaperCharm", CardId::PaperCharm},
+    {"HeatShield", CardId::HeatShield},
+    {"Wildfire", CardId::Wildfire},
+    {"Smolder", CardId::Smolder},
+    {"Scribe", CardId::Scribe},
 };
 
 const std::map<std::string, CardOwner> cardOwnerNames{
@@ -112,6 +125,10 @@ const std::map<std::string, EffectType> effectTypeNames{
     {"DamageFromBurn", EffectType::DamageFromBurn},
     {"AddCard", EffectType::AddCard},
     {"DoublePoison", EffectType::DoublePoison},
+    {"DamageFromThorns", EffectType::DamageFromThorns},
+    {"DamagePerAttack", EffectType::DamagePerAttack},
+    {"TriggerPoison", EffectType::TriggerPoison},
+    {"SpreadBurn", EffectType::SpreadBurn},
 };
 
 const std::map<std::string, StatusType> statusNames{
@@ -125,6 +142,8 @@ const std::map<std::string, StatusType> statusNames{
     {"Radiance", StatusType::Radiance},
     {"Rhythm", StatusType::Rhythm},
     {"Cinders", StatusType::Cinders},
+    {"ToxicTips", StatusType::ToxicTips},
+    {"Smolder", StatusType::Smolder},
 };
 
 const std::map<std::string, EnemyId> enemyIdNames{
@@ -161,6 +180,9 @@ const std::map<std::string, EnemyId> enemyIdNames{
     {"Demoness", EnemyId::Demoness},
     {"Warlock", EnemyId::Warlock},
     {"DemonLord", EnemyId::DemonLord},
+    {"Soldier", EnemyId::Soldier},
+    {"Priest", EnemyId::Priest},
+    {"Templar", EnemyId::Templar},
 };
 
 const std::map<std::string, IntentType> intentTypeNames{

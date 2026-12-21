@@ -14,6 +14,13 @@ struct RunReport
     std::vector<RoomType> roomsVisited;
 };
 
+struct BotOptions
+{
+    bool hard = false;
+    bool randomRewards = false;
+    std::vector<CardId> extraCards;
+};
+
 bool PlayBattle(Battle &battle);
 RunReport PlayRun(CharacterId character, std::uint32_t seed);
-RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run, bool hard = false);
+RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run, const BotOptions &options = {});

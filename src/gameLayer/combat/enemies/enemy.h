@@ -11,6 +11,8 @@ struct Enemy
     Statuses status;
     int step = 0;
     bool raging = false;
+    bool alone = false;
+    bool helped = false;
     Intent intent;
 };
 

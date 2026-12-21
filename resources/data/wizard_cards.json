@@ -147,7 +147,8 @@
     "cost": 1,
     "target": "AllEnemies",
     "effects": [
-      { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 }
+      { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 3 }
     ]
   },
   {
@@ -249,6 +250,69 @@
     "effects": [
       { "type": "ApplyStatus", "status": "Cinders", "value": 3 },
       { "type": "AddCard", "card": "Surge", "value": 1 }
+    ]
+  },
+  {
+    "id": "PaperCharm",
+    "name": "Paper Charm",
+    "art": "paper_charm.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 0,
+    "target": "SingleEnemy",
+    "exhaust": true,
+    "effects": [
+      { "type": "ApplyStatus", "status": "Burn", "value": 3 }
+    ]
+  },
+  {
+    "id": "HeatShield",
+    "name": "Heat Shield",
+    "art": "heat_shield.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Block", "value": 5 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 2 }
+    ]
+  },
+  {
+    "id": "Wildfire",
+    "name": "Wildfire",
+    "art": "wildfire.png",
+    "kind": "Skill",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Burn", "value": 3 },
+      { "type": "SpreadBurn" }
+    ]
+  },
+  {
+    "id": "Smolder",
+    "name": "Smolder",
+    "art": "smolder.png",
+    "kind": "Power",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "ApplyStatus", "status": "Smolder", "value": 2 }
+    ]
+  },
+  {
+    "id": "Scribe",
+    "name": "Scribe",
+    "art": "scribe.png",
+    "kind": "Skill",
+    "rarity": "Uncommon",
+    "cost": 1,
+    "target": "Self",
+    "effects": [
+      { "type": "AddCard", "card": "PaperCharm", "value": 2 }
     ]
   }
 ]

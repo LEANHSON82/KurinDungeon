@@ -44,6 +44,14 @@ std::string DescribeEffect(const Effect &effect, Target target, const Statuses &
         {
             return Format(Tr("Each Exhausted card: a random enemy loses %d HP"), effect.value);
         }
+        if (effect.status == StatusType::ToxicTips)
+        {
+            return Format(Tr("Each of your hits adds %d Poison"), effect.value);
+        }
+        if (effect.status == StatusType::Smolder)
+        {
+            return Format(Tr("Start of turn: all enemies get %d Burn"), effect.value);
+        }
         std::string name = Tr(GetStatusDefinition(effect.status).name);
         if (target == Target::Self)
         {
@@ -63,6 +71,14 @@ std::string DescribeEffect(const Effect &effect, Target target, const Statuses &
         return Tr("Damage = its Burn");
     case EffectType::DoublePoison:
         return Tr("Double the Poison");
+    case EffectType::DamageFromThorns:
+        return std::string(Tr("Damage = your Thorns")) + toAll;
+    case EffectType::DamagePerAttack:
+        return Format(Tr("Damage %d for each Attack this turn"), effect.value) + toAll;
+    case EffectType::TriggerPoison:
+        return std::string(Tr("Lose HP = its Poison")) + toAll;
+    case EffectType::SpreadBurn:
+        return Tr("Other enemies get its Burn");
     }
     return "";
 }

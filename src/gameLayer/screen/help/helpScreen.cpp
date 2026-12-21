@@ -79,7 +79,7 @@ static void DrawEnemyPicture(const Assets &assets)
     Vector2 feet{board.x + pictureX, board.y + enemyFeetY};
     HealthBar bar;
     ResetHealthBar(bar, 20);
-    DrawSprite(assets.skeleton.idle, GetLoopFrame(assets.skeleton.idle, static_cast<float>(GetTime())), feet, true, WHITE);
+    DrawSprite(GetEnemySprites(assets, EnemyId::Skeleton).idle, GetLoopFrame(GetEnemySprites(assets, EnemyId::Skeleton).idle, static_cast<float>(GetTime())), feet, true, WHITE);
     DrawHealthBar(assets, bar, {feet.x, feet.y + enemyBarY}, enemyBarWidth, enemyBarHeight, 36);
     DrawIntentIcon(assets, assets.swordIcon, "4x2", {feet.x, feet.y - intentAboveFeet});
 }

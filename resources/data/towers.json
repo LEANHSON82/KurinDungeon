@@ -5,14 +5,17 @@
     "earlyGroups": [
       ["Slime"],
       ["Bat", "Bat"],
-      ["Skeleton"]
+      ["Skeleton"],
+      ["Soldier", "Bat"]
     ],
     "lateGroups": [
       ["Slime", "Slime"],
       ["Guardian", "Bat"],
       ["Skeleton", "Bat"],
       ["Werewolf"],
-      ["Bat", "Bat", "Bat"]
+      ["Bat", "Bat", "Bat"],
+      ["Priest", "Skeleton"],
+      ["Soldier", "Priest"]
     ],
     "eliteGroups": [
       ["Brute"],
@@ -33,7 +36,9 @@
       ["Mercenary"],
       ["ArmoredSkeleton", "SkeletonArcher"],
       ["Deserter", "Orc"],
-      ["SkeletonArcher", "SkeletonArcher", "SkeletonArcher"]
+      ["SkeletonArcher", "SkeletonArcher", "SkeletonArcher"],
+      ["Templar", "SkeletonArcher"],
+      ["Templar", "Priest"]
     ],
     "eliteGroups": [
       ["OrcRider"],

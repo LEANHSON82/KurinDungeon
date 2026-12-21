@@ -34,14 +34,14 @@ const float infoBelowFeet = 46.0f;
 const float statusBelowFeet = 108.0f;
 const float intentAboveFeet = 160.0f;
 
-const Vector2 heartCenter{437.0f, 944.0f};
-const Vector2 healthCenter{600.0f, 942.0f};
+const Vector2 heartCenter{64.0f, 944.0f};
+const Vector2 healthCenter{227.0f, 942.0f};
 const float healthWidth = 252.0f;
 const float healthHeight = 48.0f;
-const Vector2 blockCenter{427.0f, 1010.0f};
-const Vector2 blockValueCenter{500.0f, 1008.0f};
+const Vector2 blockCenter{64.0f, 1010.0f};
+const Vector2 blockValueCenter{127.0f, 1008.0f};
 const float heroIconScale = 5.0f;
-const float energyX = 602.0f;
+const float energyX = 229.0f;
 const float energyY = 1010.0f;
 const float energyGap = 66.0f;
 const float energyWidth = 150.0f;
@@ -339,6 +339,23 @@ static Rectangle GetCardBox(Vector2 position)
     return {position.x, position.y, cardWidth, cardHeight};
 }
 
+static int GetHiddenDamage(const Battle &battle, const Effect &effect, int burn)
+{
+    switch (effect.type)
+    {
+    case EffectType::DamageFromBlock:
+        return battle.GetPlayerBlock();
+    case EffectType::DamageFromBurn:
+        return burn;
+    case EffectType::DamageFromThorns:
+        return battle.GetStatuses(playerActor).thorns;
+    case EffectType::DamagePerAttack:
+        return effect.value * (battle.GetAttacksThisTurn() + 1);
+    default:
+        return 0;
+    }
+}
+
 static std::string DescribeInBattle(const BattleScreenState &state, const Battle &battle, const Card &card)
 {
     Statuses victim;
@@ -352,9 +369,9 @@ static std::string DescribeInBattle(const BattleScreenState &state, const Battle
     std::string text = DescribeEffects(card, battle.GetStatuses(playerActor), victim);
     for (const Effect &effect : card.effects)
     {
-        if (effect.type == EffectType::DamageFromBlock || effect.type == EffectType::DamageFromBurn)
+        int base = GetHiddenDamage(battle, effect, burn);
+        if (base > 0)
         {
-            int base = effect.type == EffectType::DamageFromBlock ? battle.GetPlayerBlock() : burn;
             text += " (" + std::to_string(ModifyDamage(base, battle.GetStatuses(playerActor), victim)) + ")";
         }
     }
@@ -547,6 +564,18 @@ static void AddTraitLines(std::vector<std::string> &lines, const Enemy &enemy)
     else if (!definition.rageMoves.empty())
     {
         lines.push_back(Tr("Becomes enraged at half HP"));
+    }
+    if (enemy.alone)
+    {
+        lines.push_back(Tr("Alone: it now uses other moves"));
+    }
+    else if (!definition.aloneMoves.empty())
+    {
+        lines.push_back(Tr("Uses other moves once it is alone"));
+    }
+    if (definition.canHelp)
+    {
+        lines.push_back(Tr("Heals everyone when an ally drops to half HP"));
     }
 }
 

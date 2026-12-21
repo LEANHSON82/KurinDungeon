@@ -37,7 +37,7 @@ void Battle::ChooseEnemyIntents()
     {
         if (enemy.hp > 0)
         {
-            ChooseNextIntent(enemy);
+            ChooseNextIntent(enemy, enemies);
         }
     }
 }
@@ -205,7 +205,7 @@ int Battle::PlaceEnemy(int preferredSlot, EnemyId id)
     Enemy placed = MakeEnemy(id);
     if (!enemyTurn)
     {
-        ChooseNextIntent(placed);
+        ChooseNextIntent(placed, enemies);
     }
     if (enemies[preferredSlot].hp == 0)
     {

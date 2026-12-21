@@ -45,6 +45,7 @@ void Battle::StartPlayerTurn()
     }
     DrawCards(handSize);
     TriggerRelics(RelicTrigger::TurnStart);
+    TriggerSmolder();
     if (turn == 3)
     {
         TriggerRelics(RelicTrigger::ThirdTurn);
@@ -172,6 +173,21 @@ void Battle::TriggerCinders()
     CheckResult();
 }
 
+void Battle::TriggerSmolder()
+{
+    if (playerStatus.smolder == 0)
+    {
+        return;
+    }
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    {
+        if (IsEnemyAlive(i))
+        {
+            ApplyStatus(playerActor, i, StatusType::Burn, playerStatus.smolder);
+        }
+    }
+}
+
 bool Battle::IsEnemyAlive(int index) const
 {
     return index >= 0 && index < static_cast<int>(enemies.size()) && enemies[index].hp > 0;
@@ -286,6 +302,10 @@ void Battle::ApplyEffectToPlayer(const Effect &effect, Target target)
     case EffectType::DamageFromBlock:
     case EffectType::DamageFromBurn:
     case EffectType::DoublePoison:
+    case EffectType::DamageFromThorns:
+    case EffectType::DamagePerAttack:
+    case EffectType::TriggerPoison:
+    case EffectType::SpreadBurn:
         break;
     }
 }
@@ -299,15 +319,31 @@ void Battle::ApplyEffectToEnemy(const Effect &effect, int enemyIndex)
 
     if (effect.type == EffectType::Damage)
     {
-        DealDamage(playerActor, enemyIndex, effect.value);
+        HitEnemy(enemyIndex, effect.value);
     }
     else if (effect.type == EffectType::DamageFromBlock)
     {
-        DealDamage(playerActor, enemyIndex, playerBlock);
+        HitEnemy(enemyIndex, playerBlock);
     }
     else if (effect.type == EffectType::DamageFromBurn)
     {
-        DealDamage(playerActor, enemyIndex, enemies[enemyIndex].status.burn);
+        HitEnemy(enemyIndex, enemies[enemyIndex].status.burn);
+    }
+    else if (effect.type == EffectType::DamageFromThorns && playerStatus.thorns > 0)
+    {
+        HitEnemy(enemyIndex, playerStatus.thorns);
+    }
+    else if (effect.type == EffectType::DamagePerAttack)
+    {
+        HitEnemy(enemyIndex, effect.value * attacksThisTurn);
+    }
+    else if (effect.type == EffectType::TriggerPoison)
+    {
+        LoseHp(enemyIndex, enemies[enemyIndex].status.poison);
+    }
+    else if (effect.type == EffectType::SpreadBurn)
+    {
+        SpreadBurn(enemyIndex);
     }
     else if (effect.type == EffectType::DoublePoison)
     {
@@ -316,6 +352,27 @@ void Battle::ApplyEffectToEnemy(const Effect &effect, int enemyIndex)
     else if (effect.type == EffectType::ApplyStatus)
     {
         ApplyStatus(playerActor, enemyIndex, effect.status, effect.value);
+    }
+}
+
+void Battle::HitEnemy(int enemyIndex, int amount)
+{
+    DealDamage(playerActor, enemyIndex, amount);
+    if (playerStatus.toxicTips > 0 && IsEnemyAlive(enemyIndex))
+    {
+        ApplyStatus(playerActor, enemyIndex, StatusType::Poison, playerStatus.toxicTips);
+    }
+}
+
+void Battle::SpreadBurn(int enemyIndex)
+{
+    int burn = enemies[enemyIndex].status.burn;
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    {
+        if (i != enemyIndex && burn > 0 && IsEnemyAlive(i))
+        {
+            ApplyStatus(playerActor, i, StatusType::Burn, burn);
+        }
     }
 }
 

@@ -8,6 +8,7 @@ const int rareWeight = 10;
 const int valueUpgrade = 3;
 const int statusUpgrade = 1;
 const int statusUpgradeBig = 2;
+const int perAttackUpgrade = 2;
 const int rewardChoiceGroups = 3;
 
 static std::vector<Card> cards;
@@ -24,7 +25,7 @@ static int GetStatusUpgrade(StatusType status)
     {
         return statusUpgradeBig;
     }
-    if (status == StatusType::Fortress || status == StatusType::Rhythm)
+    if (status == StatusType::Fortress || status == StatusType::Rhythm || status == StatusType::ToxicTips)
     {
         return 0;
     }
@@ -44,6 +45,11 @@ static Card UpgradeCard(Card card)
         else if (effect.type == EffectType::ApplyStatus && GetStatusUpgrade(effect.status) > 0)
         {
             effect.value += GetStatusUpgrade(effect.status);
+            improved = true;
+        }
+        else if (effect.type == EffectType::DamagePerAttack)
+        {
+            effect.value += perAttackUpgrade;
             improved = true;
         }
     }

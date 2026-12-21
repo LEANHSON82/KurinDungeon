@@ -6,6 +6,7 @@
 #include "run/runRules.h"
 
 const int maxBattleTurns = 200;
+const int maxCardsPerTurn = 100;
 const int maxDeckSize = 22;
 const int lowHpPercent = 50;
 const float killBonus = 12.0f;
@@ -56,6 +57,7 @@ static float ScoreDamage(const Battle &battle, const Card &card, int enemyIndex)
 {
     const Enemy &enemy = battle.GetEnemies()[enemyIndex];
     int total = 0;
+    int hpLoss = 0;
     int block = battle.GetPlayerBlock();
     for (const Effect &effect : card.effects)
     {
@@ -75,12 +77,24 @@ static float ScoreDamage(const Battle &battle, const Card &card, int enemyIndex)
         {
             total += battle.ModifyDamage(playerActor, enemyIndex, block);
         }
+        if (effect.type == EffectType::DamageFromThorns)
+        {
+            total += battle.ModifyDamage(playerActor, enemyIndex, battle.GetStatuses(playerActor).thorns);
+        }
+        if (effect.type == EffectType::DamagePerAttack)
+        {
+            total += battle.ModifyDamage(playerActor, enemyIndex, effect.value * (battle.GetAttacksThisTurn() + 1));
+        }
+        if (effect.type == EffectType::TriggerPoison)
+        {
+            hpLoss += enemy.status.poison;
+        }
     }
 
     int blocked = std::min(total, enemy.block);
-    int dealt = std::min(total - blocked, enemy.hp);
+    int dealt = std::min(total - blocked + hpLoss, enemy.hp);
     float score = dealt + blocked * blockedDamageWeight;
-    if (total > 0 && dealt >= enemy.hp)
+    if (total + hpLoss > 0 && dealt >= enemy.hp)
     {
         score += killBonus;
     }
@@ -119,9 +133,23 @@ static float ScoreSelfEffect(const Battle &battle, const Effect &effect, Target 
     case EffectType::DamageFromBlock:
     case EffectType::DamageFromBurn:
     case EffectType::DoublePoison:
+    case EffectType::DamageFromThorns:
+    case EffectType::DamagePerAttack:
+    case EffectType::TriggerPoison:
+    case EffectType::SpreadBurn:
         break;
     }
     return 0.0f;
+}
+
+static int CountEnemiesAlive(const Battle &battle)
+{
+    int count = 0;
+    for (int i = 0; i < static_cast<int>(battle.GetEnemies().size()); i++)
+    {
+        count += battle.IsEnemyAlive(i) ? 1 : 0;
+    }
+    return count;
 }
 
 static float ScoreCard(const Battle &battle, int handIndex, int target)
@@ -146,6 +174,10 @@ static float ScoreCard(const Battle &battle, int handIndex, int target)
             if (effect.type == EffectType::DoublePoison)
             {
                 score += battle.GetEnemies()[enemyIndex].status.poison * statusWeight;
+            }
+            if (effect.type == EffectType::SpreadBurn)
+            {
+                score += battle.GetEnemies()[enemyIndex].status.burn * (CountEnemiesAlive(battle) - 1) * statusWeight;
             }
         }
     }
@@ -194,8 +226,10 @@ bool PlayBattle(Battle &battle)
 {
     while (battle.GetResult() == BattleResult::InProgress && battle.GetTurn() < maxBattleTurns)
     {
-        while (PlayBestCard(battle))
+        int played = 0;
+        while (played < maxCardsPerTurn && PlayBestCard(battle))
         {
+            played++;
         }
         battle.EndPlayerTurn();
         battle.TakeEvents();
@@ -255,11 +289,17 @@ static int ChooseNextRoom(const RunState &run)
     return best;
 }
 
-static int ChooseRewardCard(const RunState &run)
+static int ChooseRewardCard(RunState &run, bool randomRewards)
 {
     if (static_cast<int>(run.player.masterDeck.size()) >= maxDeckSize)
     {
         return -1;
+    }
+
+    if (randomRewards && !run.rewardChoices.empty())
+    {
+        std::uniform_int_distribution<int> pick(0, static_cast<int>(run.rewardChoices.size()) - 1);
+        return pick(run.rng);
     }
 
     int best = -1;
@@ -360,7 +400,7 @@ static void VisitEvent(RunState &run)
     ApplyEventChoice(run, choice);
 }
 
-static bool FightRoom(RunState &run, RunReport &report)
+static bool FightRoom(RunState &run, RunReport &report, bool randomRewards)
 {
     const Room &room = run.map.GetRoom(run.currentRoom);
     Battle battle(run.player, room.enemies, run.relics, static_cast<std::uint32_t>(run.rng()), room.rule, run.hard);
@@ -373,12 +413,12 @@ static bool FightRoom(RunState &run, RunReport &report)
     if (room.type != RoomType::Boss || !IsLastTower(run))
     {
         GiveBattleRewards(run);
-        AddRewardCard(run, ChooseRewardCard(run));
+        AddRewardCard(run, ChooseRewardCard(run, randomRewards));
     }
     return true;
 }
 
-static bool VisitRoom(RunState &run, RunReport &report)
+static bool VisitRoom(RunState &run, RunReport &report, bool randomRewards)
 {
     RollRoomContents(run);
     switch (run.map.GetRoom(run.currentRoom).type)
@@ -387,7 +427,7 @@ static bool VisitRoom(RunState &run, RunReport &report)
     case RoomType::Elite:
     case RoomType::Arena:
     case RoomType::Boss:
-        return FightRoom(run, report);
+        return FightRoom(run, report, randomRewards);
     case RoomType::Rest:
         VisitRest(run);
         break;
@@ -412,10 +452,14 @@ static bool VisitRoom(RunState &run, RunReport &report)
     return true;
 }
 
-RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run, bool hard)
+RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run, const BotOptions &options)
 {
     RunReport report;
-    StartNewRun(run, character, seed, hard);
+    StartNewRun(run, character, seed, options.hard);
+    for (CardId card : options.extraCards)
+    {
+        run.player.masterDeck.push_back({card, false});
+    }
 
     while (true)
     {
@@ -428,7 +472,7 @@ RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run, bool
         run.currentRoom = next;
         report.lastFloor = run.tower * (mapFloors + 1) + run.map.GetRoom(next).floor;
         report.roomsVisited.push_back(run.map.GetRoom(next).type);
-        if (!VisitRoom(run, report))
+        if (!VisitRoom(run, report, options.randomRewards))
         {
             return report;
         }

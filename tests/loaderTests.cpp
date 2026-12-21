@@ -84,7 +84,7 @@ TEST(WrongCardTextNamesTheCardAndTheMistake)
 
 TEST(WrongEnemyTextIsRejected)
 {
-    const std::string slime = "{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 5, \"moves\": [{\"type\": \"Attack\", \"value\": 1}]}";
+    const std::string slime = "{\"id\": \"Slime\", \"name\": \"Slime\", \"folder\": \"slime\", \"maxHp\": 5, \"moves\": [{\"type\": \"Attack\", \"value\": 1}]}";
     CHECK(Contains(GetLoadError("[" + slime + "]", LoadEnemyFile), "no data for"));
     CHECK(Contains(GetLoadError("[" + slime + ", " + slime + "]", LoadEnemyFile), "already taken"));
     CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 0, \"moves\": []}]", LoadEnemyFile), "maxHp must be more than 0"));

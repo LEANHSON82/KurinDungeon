@@ -5,7 +5,18 @@ const std::set<std::string> effectFields{"type", "status", "card", "value"};
 
 static bool HasValue(EffectType type)
 {
-    return type != EffectType::DamageFromBlock && type != EffectType::DamageFromBurn && type != EffectType::DoublePoison;
+    switch (type)
+    {
+    case EffectType::DamageFromBlock:
+    case EffectType::DamageFromBurn:
+    case EffectType::DamageFromThorns:
+    case EffectType::DoublePoison:
+    case EffectType::TriggerPoison:
+    case EffectType::SpreadBurn:
+        return false;
+    default:
+        return true;
+    }
 }
 
 Effect ReadEffect(const Json &data)

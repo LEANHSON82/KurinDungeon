@@ -118,6 +118,7 @@ static AttackSounds GetAttackSounds(const Battle &battle, int actor)
     case EnemyId::Ghostfire:
     case EnemyId::FlameGolem:
     case EnemyId::Warlock:
+    case EnemyId::Priest:
         return fireSounds;
     default:
         return swordSounds;

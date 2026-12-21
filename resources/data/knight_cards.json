@@ -44,7 +44,7 @@
     "cost": 2,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 12 }
+      { "type": "Damage", "value": 14 }
     ]
   },
   {
@@ -182,6 +182,7 @@
     "cost": 1,
     "target": "AllEnemies",
     "effects": [
+      { "type": "Block", "value": 4 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 }
     ]
   },
@@ -256,7 +257,7 @@
     "cost": "X",
     "target": "AllEnemies",
     "effects": [
-      { "type": "Damage", "value": 5 }
+      { "type": "Damage", "value": 6 }
     ]
   },
   {
@@ -269,6 +270,46 @@
     "target": "Self",
     "effects": [
       { "type": "ApplyStatus", "status": "Radiance", "value": 4 }
+    ]
+  },
+  {
+    "id": "ThornStrike",
+    "name": "Thorn Strike",
+    "art": "thorn_strike.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "DamageFromThorns" }
+    ]
+  },
+  {
+    "id": "SpikeTrap",
+    "name": "Spike Trap",
+    "art": "spike_trap.png",
+    "kind": "Skill",
+    "rarity": "Common",
+    "cost": 1,
+    "target": "Self",
+    "exhaust": true,
+    "effects": [
+      { "type": "ApplyStatus", "status": "Thorns", "value": 3 },
+      { "type": "DrawCards", "value": 1 }
+    ]
+  },
+  {
+    "id": "BrambleWall",
+    "name": "Bramble Wall",
+    "art": "bramble_wall.png",
+    "kind": "Skill",
+    "rarity": "Uncommon",
+    "cost": 2,
+    "target": "Self",
+    "effects": [
+      { "type": "Block", "value": 11 },
+      { "type": "ApplyStatus", "status": "Thorns", "value": 2 }
     ]
   }
 ]

@@ -51,6 +51,7 @@ public:
     int GetEnergy() const { return energy; }
     int GetPlayerBlock() const { return playerBlock; }
     int GetTurn() const { return turn; }
+    int GetAttacksThisTurn() const { return attacksThisTurn; }
     int GetEnemySlots() const { return enemySlots; }
     BattleRule GetRule() const { return rule; }
     BattleResult GetResult() const { return result; }
@@ -63,6 +64,7 @@ private:
     void TriggerRadiance();
     void TriggerRhythm();
     void TriggerCinders();
+    void TriggerSmolder();
     void StartPlayerTurn();
     void ChooseEnemyIntents();
     bool HasRelic(RelicId id) const;
@@ -83,6 +85,8 @@ private:
     void ApplyEffectToPlayer(const Effect &effect, Target target);
     void ApplyEffectToEnemy(const Effect &effect, int enemyIndex);
     int DealDamage(int source, int target, int amount, bool pierce = false);
+    void HitEnemy(int enemyIndex, int amount);
+    void SpreadBurn(int enemyIndex);
     void SummonEnemy(int summoner);
     void KillSummonedEnemies(int summoner);
     void SplitEnemy(int enemyIndex);

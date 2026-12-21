@@ -13,6 +13,8 @@ const StatusDefinition &GetStatusDefinition(StatusType type)
         {"Radiance", "end your turn with 10 Block: every enemy loses that much HP", false, false},
         {"Rhythm", "every 2nd Attack in a turn draws that many cards", false, false},
         {"Cinders", "each Exhausted card makes a random enemy lose that much HP", false, false},
+        {"Toxic Tips", "each of your hits adds that much Poison", false, false},
+        {"Smolder", "at the start of your turn every enemy gets that much Burn", false, false},
     };
     return statuses[static_cast<int>(type)];
 }
@@ -41,6 +43,10 @@ int GetStatus(const Statuses &statuses, StatusType type)
         return statuses.rhythm;
     case StatusType::Cinders:
         return statuses.cinders;
+    case StatusType::ToxicTips:
+        return statuses.toxicTips;
+    case StatusType::Smolder:
+        return statuses.smolder;
     case StatusType::Count:
         break;
     }
@@ -80,6 +86,12 @@ void AddStatus(Statuses &statuses, StatusType type, int amount)
         break;
     case StatusType::Cinders:
         statuses.cinders += amount;
+        break;
+    case StatusType::ToxicTips:
+        statuses.toxicTips += amount;
+        break;
+    case StatusType::Smolder:
+        statuses.smolder += amount;
         break;
     case StatusType::Count:
         break;

@@ -75,6 +75,19 @@ enum class CardId
     HolyRadiance,
     BattleRhythm,
     BurningPages,
+    ThornStrike,
+    SpikeTrap,
+    BrambleWall,
+    PoisonDart,
+    VenomBurst,
+    LastArrow,
+    ToxicTips,
+    LeapBack,
+    PaperCharm,
+    HeatShield,
+    Wildfire,
+    Smolder,
+    Scribe,
     Count,
 };
 
@@ -125,6 +138,10 @@ enum class EffectType
     DamageFromBurn,
     AddCard,
     DoublePoison,
+    DamageFromThorns,
+    DamagePerAttack,
+    TriggerPoison,
+    SpreadBurn,
 };
 
 struct Effect

@@ -1,5 +1,6 @@
 #include "assets.h"
 #include "cards/cardDatabase.h"
+#include "combat/enemies/enemyDatabase.h"
 #include "relics/relicDatabase.h"
 
 const float horizonDrop = 360.0f;
@@ -68,6 +69,16 @@ static CharacterSprites LoadBlockingCharacter(Assets &assets, const char *charac
 {
     CharacterSprites sprites = LoadCharacter(assets, character);
     sprites.block = LoadSheet(assets, character, "block");
+    return sprites;
+}
+
+static CharacterSprites LoadEnemy(Assets &assets, const EnemyDefinition &enemy)
+{
+    CharacterSprites sprites = LoadCharacter(assets, enemy.folder.c_str(), enemy.idle.c_str(), enemy.attack.c_str());
+    if (enemy.canBlock)
+    {
+        sprites.block = LoadSheet(assets, enemy.folder.c_str(), "block");
+    }
     return sprites;
 }
 
@@ -148,38 +159,10 @@ void LoadAssets(Assets &assets)
     assets.knight = MakeHeroSize(LoadBlockingCharacter(assets, "kurin_knight"));
     assets.archer = MakeHeroSize(LoadCharacter(assets, "kurin_archer"));
     assets.wizard = MakeHeroSize(LoadCharacter(assets, "kurin_wizard"));
-    assets.slime = LoadCharacter(assets, "slime");
-    assets.armoredOrc = LoadBlockingCharacter(assets, "armored_orc");
-    assets.eliteOrc = LoadCharacter(assets, "elite_orc");
-    assets.armoredAxeman = LoadCharacter(assets, "armored_axeman");
-    assets.necromancer = LoadCharacter(assets, "necromancer_boss");
-    assets.bat = LoadCharacter(assets, "bat", "flying");
-    assets.skeleton = LoadBlockingCharacter(assets, "skeleton");
-    assets.werewolf = LoadCharacter(assets, "werewolf");
-    assets.orc = LoadCharacter(assets, "orc");
-    assets.skeletonArcher = LoadCharacter(assets, "skeleton_archer", "idle", "attack");
-    assets.armoredSkeleton = LoadCharacter(assets, "armored_skeleton");
-    assets.deserter = LoadCharacter(assets, "swordsman");
-    assets.mercenary = LoadBlockingCharacter(assets, "knight");
-    assets.orcRider = LoadBlockingCharacter(assets, "orc_rider");
-    assets.greatswordSkeleton = LoadCharacter(assets, "greatsword_skeleton");
-    assets.blackLancer = LoadCharacter(assets, "lancer");
-    assets.werebear = LoadCharacter(assets, "werebear_boss");
-    assets.hellbat = LoadCharacter(assets, "hellbat");
-    assets.lavaSlime = LoadCharacter(assets, "lava_slime");
-    assets.evilEye = LoadCharacter(assets, "evil_eye");
-    assets.imp = LoadCharacter(assets, "imp");
-    assets.hellhound = LoadCharacter(assets, "hellhound");
-    assets.demonArcher = LoadCharacter(assets, "demon_archer");
-    assets.bloodFiend = LoadCharacter(assets, "blood_fiend");
-    assets.ghostfire = LoadCharacter(assets, "ghostfire");
-    assets.darkSpearman = LoadCharacter(assets, "dark_spearman");
-    assets.hellGuard = LoadBlockingCharacter(assets, "hell_guard");
-    assets.minotaur = LoadCharacter(assets, "minotaur");
-    assets.flameGolem = LoadCharacter(assets, "flame_golem");
-    assets.demoness = LoadCharacter(assets, "demoness");
-    assets.warlock = LoadCharacter(assets, "warlock");
-    assets.demonLord = LoadCharacter(assets, "demon_lord");
+    for (int i = 0; i < enemyTypeCount; i++)
+    {
+        assets.enemies[i] = LoadEnemy(assets, GetEnemyDefinition(static_cast<EnemyId>(i)));
+    }
 
     assets.heartIcon = LoadGameTexture(assets, "images/ui/mini_icons/Icon_03.png");
     assets.shieldIcon = LoadGameTexture(assets, "images/ui/mini_icons/Icon_10.png");
@@ -194,6 +177,8 @@ void LoadAssets(Assets &assets)
     assets.radianceIcon = LoadGameTexture(assets, "images/ui/kurin/status_radiance.png");
     assets.rhythmIcon = LoadGameTexture(assets, "images/ui/kurin/status_rhythm.png");
     assets.cindersIcon = LoadGameTexture(assets, "images/ui/kurin/status_cinders.png");
+    assets.toxicTipsIcon = LoadGameTexture(assets, "images/ui/kurin/status_toxic_tips.png");
+    assets.smolderIcon = LoadGameTexture(assets, "images/ui/kurin/status_smolder.png");
     assets.pierceIcon = LoadGameTexture(assets, "images/icons/base/158_impale.png");
     assets.drainIcon = LoadGameTexture(assets, "images/icons/base/169_bleeding.png");
     assets.defendAllIcon = LoadGameTexture(assets, "images/icons/base/159_defense_buff.png");
