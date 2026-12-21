@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include "cards/card.h"
+#include "combat/shots/shot.h"
 #include "relics/relic.h"
 
 enum class CharacterId
@@ -22,4 +23,5 @@ struct CharacterDefinition
     int maxHp = 0;
     std::vector<CardId> startingDeck;
     RelicId starterRelic = RelicId::FieldBandage;
+    ShotId shot = ShotId::None;
 };

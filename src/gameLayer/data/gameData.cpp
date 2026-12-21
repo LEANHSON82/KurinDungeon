@@ -5,6 +5,7 @@
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
+#include "combat/shots/shotDatabase.h"
 #include "events/eventDatabase.h"
 #include "map/towerEnemies.h"
 #include "relics/relicDatabase.h"
@@ -16,6 +17,7 @@ bool LoadGameData()
     {
         LoadCards(folder);
         LoadRelics(folder);
+        LoadShots(folder);
         LoadEnemies(folder);
         LoadTowers(folder);
         LoadEvents(folder);

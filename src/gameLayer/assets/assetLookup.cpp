@@ -30,6 +30,9 @@ const SpriteSheet &GetAnimation(const CharacterSprites &sprites, AnimationType t
     {
     case AnimationType::Idle:
         break;
+    case AnimationType::Walk:
+        sheet = &sprites.walk;
+        break;
     case AnimationType::Attack:
         sheet = attack < static_cast<int>(sprites.attacks.size()) ? &sprites.attacks[attack] : &sprites.attacks[0];
         break;

@@ -21,6 +21,14 @@ struct ActorView
     Intent intent;
 };
 
+struct FlyingShot
+{
+    ShotId id = ShotId::None;
+    int shooter = playerActor;
+    int target = playerActor;
+    float time = 0.0f;
+};
+
 struct FloatingText
 {
     std::string text;
@@ -50,8 +58,10 @@ struct BattleScreenState
     int target = 0;
 
     std::vector<BattleEvent> pending;
+    float entranceTime = 0.0f;
     float eventTimer = 0.0f;
     bool attackStarted = false;
+    bool shotFired = false;
     int lastAttacker = noActor;
     int lastVictim = noActor;
     bool finished = false;
@@ -73,6 +83,7 @@ struct BattleScreenState
     float tiredTime = 0.0f;
     ActorView player;
     std::vector<ActorView> enemies;
+    std::vector<FlyingShot> shots;
     std::vector<FloatingText> texts;
 };
 

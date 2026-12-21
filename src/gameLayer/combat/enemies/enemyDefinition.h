@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include "combat/shots/shot.h"
 #include "combat/status.h"
 
 enum class EnemyId
@@ -75,6 +76,7 @@ struct Intent
     int hits = 1;
     StatusType status = StatusType::Weak;
     int attack = 1;
+    ShotId shot = ShotId::None;
 };
 
 struct EnemyDefinition
@@ -83,6 +85,7 @@ struct EnemyDefinition
     std::string name;
     std::string folder;
     std::string idle;
+    std::string walk;
     std::vector<std::string> attacks;
     std::string appear;
     bool canBlock = false;

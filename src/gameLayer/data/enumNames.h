@@ -5,6 +5,7 @@
 #include "characters/character.h"
 #include "characters/talk.h"
 #include "combat/enemies/enemyDefinition.h"
+#include "combat/shots/shot.h"
 #include "events/event.h"
 #include "relics/relic.h"
 
@@ -17,6 +18,8 @@ extern const std::map<std::string, EffectType> effectTypeNames;
 extern const std::map<std::string, StatusType> statusNames;
 extern const std::map<std::string, EnemyId> enemyIdNames;
 extern const std::map<std::string, IntentType> intentTypeNames;
+extern const std::map<std::string, ShotId> shotIdNames;
+extern const std::map<std::string, ShotPath> shotPathNames;
 extern const std::map<std::string, RelicId> relicIdNames;
 extern const std::map<std::string, RelicTrigger> relicTriggerNames;
 extern const std::map<std::string, EventId> eventIdNames;

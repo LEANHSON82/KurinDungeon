@@ -6,6 +6,7 @@
 #include "characters/character.h"
 #include "characters/talk.h"
 #include "combat/enemies/enemy.h"
+#include "combat/shots/shot.h"
 #include "combat/status.h"
 #include "events/event.h"
 #include "map/dungeonMap.h"
@@ -18,6 +19,7 @@ const float feetPart = 0.57f;
 enum class AnimationType
 {
     Idle,
+    Walk,
     Attack,
     Block,
     Hurt,
@@ -52,6 +54,7 @@ struct BoxImage
 struct CharacterSprites
 {
     SpriteSheet idle;
+    SpriteSheet walk;
     std::vector<SpriteSheet> attacks;
     SpriteSheet block;
     SpriteSheet hurt;
@@ -84,6 +87,7 @@ struct Assets
     CharacterSprites archer;
     CharacterSprites wizard;
     CharacterSprites enemies[enemyTypeCount];
+    SpriteSheet shots[shotCount];
 
     Texture2D heartIcon{};
     Texture2D shieldIcon{};

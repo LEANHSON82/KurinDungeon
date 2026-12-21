@@ -2,7 +2,7 @@
 #include "enumNames.h"
 #include "jsonReader.h"
 
-const std::set<std::string> characterFields{"id", "name", "cardOwner", "maxHp", "starterRelic", "startingDeck"};
+const std::set<std::string> characterFields{"id", "name", "cardOwner", "maxHp", "starterRelic", "startingDeck", "shot"};
 
 static CharacterDefinition ReadCharacter(const Json &data)
 {
@@ -15,6 +15,10 @@ static CharacterDefinition ReadCharacter(const Json &data)
     character.maxHp = ReadPositiveNumber(data, "maxHp");
     character.starterRelic = ReadName(data, "starterRelic", relicIdNames);
     character.startingDeck = ReadNameList(data.at("startingDeck"), "card", cardIdNames);
+    if (data.contains("shot"))
+    {
+        character.shot = ReadName(data, "shot", shotIdNames);
+    }
     return character;
 }
 

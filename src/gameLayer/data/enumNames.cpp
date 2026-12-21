@@ -206,6 +206,31 @@ const std::map<std::string, IntentType> intentTypeNames{
     {"Explode", IntentType::Explode},
 };
 
+const std::map<std::string, ShotId> shotIdNames{
+    {"Arrow", ShotId::Arrow},
+    {"BoneArrow", ShotId::BoneArrow},
+    {"DemonArrow", ShotId::DemonArrow},
+    {"ElfArrow", ShotId::ElfArrow},
+    {"Cannonball", ShotId::Cannonball},
+    {"Fireball", ShotId::Fireball},
+    {"Ice", ShotId::Ice},
+    {"HolyLight", ShotId::HolyLight},
+    {"HealingLight", ShotId::HealingLight},
+    {"GhostRain", ShotId::GhostRain},
+    {"SummonCircle", ShotId::SummonCircle},
+    {"Hellfire", ShotId::Hellfire},
+    {"HellPillar", ShotId::HellPillar},
+    {"Spikes", ShotId::Spikes},
+    {"EyeBeam", ShotId::EyeBeam},
+    {"FireBeam", ShotId::FireBeam},
+};
+
+const std::map<std::string, ShotPath> shotPathNames{
+    {"Fly", ShotPath::Fly},
+    {"Strike", ShotPath::Strike},
+    {"Beam", ShotPath::Beam},
+};
+
 const std::map<std::string, RelicId> relicIdNames{
     {"FieldBandage", RelicId::FieldBandage},
     {"MagicStaff", RelicId::MagicStaff},

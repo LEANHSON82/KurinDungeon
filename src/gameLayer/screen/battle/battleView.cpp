@@ -7,6 +7,7 @@
 #include "battleLayout.h"
 #include "battlePlayback.h"
 #include "handMotion.h"
+#include "shotMotion.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "combat/damage.h"
@@ -151,14 +152,17 @@ static void DrawActors(const BattleScreenState &state, const Battle &battle, con
 {
     int slots = battle.GetEnemySlots();
     Vector2 heroFeet = GetActorFeet(playerActor, slots);
+    heroFeet.x += GetEntranceShift(state, playerActor, slots);
     DrawActor(state.player, GetActorSprites(battle, assets, playerActor), heroFeet, false);
     DrawTargetArrow(state, battle, assets, playerActor, heroFeet);
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
     {
         Vector2 feet = GetActorFeet(i, slots);
+        feet.x += GetEntranceShift(state, i, slots);
         DrawActor(state.enemies[i], GetActorSprites(battle, assets, i), feet, true);
         DrawTargetArrow(state, battle, assets, i, feet);
     }
+    DrawShots(state, battle, assets);
 }
 
 static void DrawBlockBadge(const Assets &assets, Vector2 center, int block)
@@ -236,7 +240,7 @@ static void DrawStatuses(const Assets &assets, const Statuses &statuses, Vector2
 
 static void DrawPlayerInfo(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    if (state.player.dead)
+    if (state.player.dead || IsEntering(state))
     {
         return;
     }
@@ -257,7 +261,7 @@ static void DrawIntent(const Battle &battle, const Assets &assets, const Intent 
 
 static void DrawEnemyInfo(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
 {
-    if (state.enemies[index].dead)
+    if (state.enemies[index].dead || IsEntering(state))
     {
         return;
     }
@@ -618,7 +622,7 @@ static void DrawInfoPanel(const Assets &assets, const std::vector<std::string> &
 
 static void DrawActorTooltip(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    if (state.selectedCard != -1 || GetCardUnderMouse(static_cast<int>(state.hand.size())) != -1)
+    if (IsEntering(state) || state.selectedCard != -1 || GetCardUnderMouse(static_cast<int>(state.hand.size())) != -1)
     {
         return;
     }
@@ -669,7 +673,7 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
     }
     DrawFloatingTexts(state, assets);
 
-    if (battle.GetResult() != BattleResult::InProgress && !IsPlayingBack(state))
+    if (state.finished)
     {
         bool won = battle.GetResult() == BattleResult::Won;
         DrawScreenShade(120);

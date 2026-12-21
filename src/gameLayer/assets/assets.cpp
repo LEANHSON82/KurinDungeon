@@ -2,6 +2,7 @@
 #include "assets.h"
 #include "cards/cardDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
+#include "combat/shots/shotDatabase.h"
 #include "relics/relicDatabase.h"
 
 const float horizonDrop = 360.0f;
@@ -57,10 +58,11 @@ static SpriteSheet LoadSheet(Assets &assets, const char *character, const char *
     return sheet;
 }
 
-static CharacterSprites LoadCharacter(Assets &assets, const char *character, const std::string &idle = "idle", const std::vector<std::string> &attacks = {"attack01"})
+static CharacterSprites LoadCharacter(Assets &assets, const char *character, const std::string &idle = "idle", const std::string &walk = "walk", const std::vector<std::string> &attacks = {"attack01"})
 {
     CharacterSprites sprites;
     sprites.idle = LoadSheet(assets, character, idle.c_str());
+    sprites.walk = LoadSheet(assets, character, walk.c_str());
     for (const std::string &attack : attacks)
     {
         sprites.attacks.push_back(LoadSheet(assets, character, attack.c_str()));
@@ -89,7 +91,7 @@ static float MeasureHeadLift(const EnemyDefinition &enemy, float scale)
 
 static CharacterSprites LoadEnemy(Assets &assets, const EnemyDefinition &enemy)
 {
-    CharacterSprites sprites = LoadCharacter(assets, enemy.folder.c_str(), enemy.idle, enemy.attacks);
+    CharacterSprites sprites = LoadCharacter(assets, enemy.folder.c_str(), enemy.idle, enemy.walk, enemy.attacks);
     sprites.headLift = MeasureHeadLift(enemy, sprites.idle.scale);
     if (enemy.canBlock)
     {
@@ -102,9 +104,18 @@ static CharacterSprites LoadEnemy(Assets &assets, const EnemyDefinition &enemy)
     return sprites;
 }
 
+static SpriteSheet LoadShotSheet(Assets &assets, const Shot &shot)
+{
+    SpriteSheet sheet;
+    sheet.texture = LoadGameTexture(assets, shot.picture.c_str());
+    sheet.frameCount = sheet.texture.height > 0 ? sheet.texture.width / sheet.texture.height : 0;
+    return sheet;
+}
+
 static CharacterSprites MakeHeroSize(CharacterSprites sprites)
 {
     sprites.idle.scale = heroScale;
+    sprites.walk.scale = heroScale;
     for (SpriteSheet &attack : sprites.attacks)
     {
         attack.scale = heroScale;
@@ -185,6 +196,10 @@ void LoadAssets(Assets &assets)
     for (int i = 0; i < enemyTypeCount; i++)
     {
         assets.enemies[i] = LoadEnemy(assets, GetEnemyDefinition(static_cast<EnemyId>(i)));
+    }
+    for (int i = 0; i < shotCount; i++)
+    {
+        assets.shots[i] = LoadShotSheet(assets, GetShot(static_cast<ShotId>(i)));
     }
 
     assets.heartIcon = LoadGameTexture(assets, "images/ui/mini_icons/Icon_03.png");

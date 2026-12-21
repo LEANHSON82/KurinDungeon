@@ -17,6 +17,7 @@
     "cardOwner": "Archer",
     "maxHp": 82,
     "starterRelic": "ScoutBoots",
+    "shot": "Arrow",
     "startingDeck": [
       "Shoot", "Shoot", "Shoot", "Shoot",
       "Dodge", "Dodge", "Dodge", "Dodge",
@@ -29,6 +30,7 @@
     "cardOwner": "Wizard",
     "maxHp": 82,
     "starterRelic": "MagicStaff",
+    "shot": "Fireball",
     "startingDeck": [
       "Spark", "Spark", "Spark", "Spark",
       "IceShield", "IceShield", "IceShield", "IceShield",

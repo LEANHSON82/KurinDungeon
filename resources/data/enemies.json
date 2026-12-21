@@ -66,17 +66,17 @@
     "maxHp": 110,
     "summon": "Skeleton",
     "moves": [
-      { "type": "Summon", "value": 1, "attack": 3 },
-      { "type": "Debuff", "status": "Weak", "value": 2, "attack": 2 },
+      { "type": "Summon", "value": 1, "attack": 3, "shot": "SummonCircle" },
+      { "type": "Debuff", "status": "Weak", "value": 2, "attack": 2, "shot": "GhostRain" },
       { "type": "Attack", "value": 10 },
       { "type": "Defend", "value": 10 },
-      { "type": "Attack", "value": 12, "attack": 2 },
+      { "type": "Attack", "value": 12, "attack": 2, "shot": "GhostRain" },
       { "type": "Buff", "value": 2 }
     ],
     "rageMoves": [
       { "type": "Drain", "value": 8, "attack": 1 },
-      { "type": "Attack", "value": 12, "attack": 2 },
-      { "type": "Summon", "value": 1, "attack": 3 },
+      { "type": "Attack", "value": 12, "attack": 2, "shot": "GhostRain" },
+      { "type": "Summon", "value": 1, "attack": 3, "shot": "SummonCircle" },
       { "type": "Drain", "value": 8 },
       { "type": "Buff", "value": 2 }
     ]
@@ -85,6 +85,7 @@
     "id": "Bat",
     "name": "Bat",
     "folder": "bat",
+    "walk": "flying",
     "idle": "flying",
     "attacks": ["attack01", "attack02"],
     "maxHp": 20,
@@ -146,9 +147,9 @@
     "appear": "summon",
     "maxHp": 29,
     "moves": [
-      { "type": "Attack", "value": 5, "hits": 2 },
-      { "type": "Debuff", "status": "Burn", "value": 4 },
-      { "type": "Attack", "value": 5, "hits": 2 },
+      { "type": "Attack", "value": 5, "hits": 2, "shot": "BoneArrow" },
+      { "type": "Debuff", "status": "Burn", "value": 4, "shot": "BoneArrow" },
+      { "type": "Attack", "value": 5, "hits": 2, "shot": "BoneArrow" },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -275,6 +276,7 @@
     "id": "Hellbat",
     "name": "Hellbat",
     "folder": "hellbat",
+    "walk": "idle",
     "attacks": ["attack01", "attack02"],
     "maxHp": 30,
     "moves": [
@@ -292,7 +294,7 @@
     "maxHp": 55,
     "moves": [
       { "type": "Attack", "value": 10 },
-      { "type": "Debuff", "status": "Burn", "value": 4, "attack": 2 },
+      { "type": "Debuff", "status": "Burn", "value": 4, "attack": 2, "shot": "Spikes" },
       { "type": "Attack", "value": 10 },
       { "type": "Defend", "value": 8 }
     ]
@@ -305,9 +307,9 @@
     "maxHp": 40,
     "moves": [
       { "type": "Debuff", "status": "Vulnerable", "value": 2, "attack": 2 },
-      { "type": "Pierce", "value": 8, "attack": 3 },
+      { "type": "Pierce", "value": 8, "attack": 3, "shot": "EyeBeam" },
       { "type": "Debuff", "status": "Weak", "value": 2 },
-      { "type": "Pierce", "value": 8, "attack": 3 },
+      { "type": "Pierce", "value": 8, "attack": 3, "shot": "EyeBeam" },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -343,9 +345,9 @@
     "attacks": ["attack01", "attack02"],
     "maxHp": 45,
     "moves": [
-      { "type": "Attack", "value": 7, "hits": 2 },
+      { "type": "Attack", "value": 7, "hits": 2, "shot": "DemonArrow" },
       { "type": "Debuff", "status": "Burn", "value": 5, "attack": 2 },
-      { "type": "Attack", "value": 7, "hits": 2 },
+      { "type": "Attack", "value": 7, "hits": 2, "shot": "DemonArrow" },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -368,12 +370,13 @@
     "id": "Ghostfire",
     "name": "Ghostfire",
     "folder": "ghostfire",
+    "walk": "idle",
     "attacks": ["attack01", "attack02"],
     "maxHp": 26,
     "moves": [
       { "type": "Debuff", "status": "Burn", "value": 3 },
       { "type": "Charge" },
-      { "type": "Explode", "value": 22, "attack": 2 }
+      { "type": "Explode", "value": 22, "attack": 2, "shot": "FireBeam" }
     ]
   },
   {
@@ -400,7 +403,7 @@
     "moves": [
       { "type": "DefendAll", "value": 10 },
       { "type": "Attack", "value": 13 },
-      { "type": "Debuff", "status": "Weak", "value": 2, "attack": 3 },
+      { "type": "Debuff", "status": "Weak", "value": 2, "attack": 3, "shot": "Cannonball" },
       { "type": "Attack", "value": 13, "attack": 2 },
       { "type": "Buff", "value": 2 }
     ]
@@ -456,11 +459,11 @@
     "maxHp": 115,
     "summon": "Hellbat",
     "moves": [
-      { "type": "Summon", "value": 1, "attack": 2 },
-      { "type": "Debuff", "status": "Burn", "value": 5, "attack": 2 },
+      { "type": "Summon", "value": 1, "attack": 2, "shot": "Hellfire" },
+      { "type": "Debuff", "status": "Burn", "value": 5, "attack": 2, "shot": "Hellfire" },
       { "type": "Attack", "value": 14 },
       { "type": "Defend", "value": 12 },
-      { "type": "Summon", "value": 1, "attack": 2 },
+      { "type": "Summon", "value": 1, "attack": 2, "shot": "Hellfire" },
       { "type": "Buff", "value": 2 }
     ]
   },
@@ -510,12 +513,12 @@
     "attacks": ["attack", "heal"],
     "maxHp": 34,
     "moves": [
-      { "type": "Attack", "value": 6 },
-      { "type": "Debuff", "status": "Vulnerable", "value": 1 },
-      { "type": "Attack", "value": 6 },
+      { "type": "Attack", "value": 6, "shot": "HolyLight" },
+      { "type": "Debuff", "status": "Vulnerable", "value": 1, "shot": "HolyLight" },
+      { "type": "Attack", "value": 6, "shot": "HolyLight" },
       { "type": "Buff", "value": 1 }
     ],
-    "helpMove": { "type": "HealAll", "value": 10, "attack": 2 }
+    "helpMove": { "type": "HealAll", "value": 10, "attack": 2, "shot": "HealingLight" }
   },
   {
     "id": "Templar",
@@ -540,14 +543,14 @@
     "attacks": ["attack01", "attack02"],
     "maxHp": 36,
     "moves": [
-      { "type": "Attack", "value": 4, "hits": 3 },
-      { "type": "Debuff", "status": "Vulnerable", "value": 1, "attack": 2 },
-      { "type": "Attack", "value": 4, "hits": 3 },
+      { "type": "Attack", "value": 4, "hits": 3, "shot": "ElfArrow" },
+      { "type": "Debuff", "status": "Vulnerable", "value": 1, "attack": 2, "shot": "ElfArrow" },
+      { "type": "Attack", "value": 4, "hits": 3, "shot": "ElfArrow" },
       { "type": "Buff", "value": 1 }
     ],
     "aloneMoves": [
-      { "type": "Attack", "value": 12, "attack": 2 },
-      { "type": "Attack", "value": 5, "hits": 2 }
+      { "type": "Attack", "value": 12, "attack": 2, "shot": "ElfArrow" },
+      { "type": "Attack", "value": 5, "hits": 2, "shot": "ElfArrow" }
     ]
   },
   {
@@ -557,16 +560,17 @@
     "attacks": ["attack01", "attack02"],
     "maxHp": 40,
     "moves": [
-      { "type": "Debuff", "status": "Burn", "value": 4, "attack": 2 },
-      { "type": "Attack", "value": 9 },
-      { "type": "Debuff", "status": "Weak", "value": 1, "attack": 2 },
-      { "type": "Attack", "value": 9 }
+      { "type": "Debuff", "status": "Burn", "value": 4, "attack": 2, "shot": "Fireball" },
+      { "type": "Attack", "value": 9, "shot": "Ice" },
+      { "type": "Debuff", "status": "Weak", "value": 1, "attack": 2, "shot": "Fireball" },
+      { "type": "Attack", "value": 9, "shot": "Ice" }
     ]
   },
   {
     "id": "BloodOrb",
     "name": "Blood Orb",
     "folder": "blood_orb",
+    "walk": "idle",
     "attacks": ["attack01", "attack02"],
     "maxHp": 20,
     "moves": [
@@ -627,14 +631,14 @@
       { "type": "Defend", "value": 14 },
       { "type": "Buff", "value": 2 },
       { "type": "Charge" },
-      { "type": "Attack", "value": 28, "attack": 3 }
+      { "type": "Attack", "value": 28, "attack": 3, "shot": "HellPillar" }
     ],
     "rageMoves": [
       { "type": "Attack", "value": 9, "hits": 2, "attack": 2 },
-      { "type": "Debuff", "status": "Burn", "value": 5, "attack": 3 },
+      { "type": "Debuff", "status": "Burn", "value": 5, "attack": 3, "shot": "HellPillar" },
       { "type": "Pierce", "value": 13, "attack": 2 },
       { "type": "Buff", "value": 1 },
-      { "type": "Attack", "value": 18, "attack": 3 }
+      { "type": "Attack", "value": 18, "attack": 3, "shot": "HellPillar" }
     ]
   }
 ]
