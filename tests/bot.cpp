@@ -31,7 +31,7 @@ static int GetIncomingDamage(const Battle &battle)
         {
             const Intent &skill = GetSkill(enemies[i], slot);
             bool hits = IsAttack(skill.type) || HasAttackDice(skill.type);
-            if (hits && skill.type != IntentType::Pierce && !battle.HasDuel(i, slot))
+            if (hits && skill.type != IntentType::Pierce && !battle.WillClash(i, slot))
             {
                 damage += battle.ModifyDamage(i, playerActor, GetDieBase(skill)) * skill.hits;
             }
@@ -108,10 +108,10 @@ static int CountEnemiesAlive(const Battle &battle)
     return count;
 }
 
-static float ScoreDice(const Battle &battle, const Card &card, int enemyIndex, int slot)
+static float ScoreDice(const Battle &battle, const Card &card, int enemyIndex, int slot, int heroSlot)
 {
     const Enemy &enemy = battle.GetEnemies()[enemyIndex];
-    bool meets = battle.Meets(battle.PickHeroSlot(card.target == Target::AllEnemies ? -1 : enemyIndex, slot), enemyIndex, slot);
+    bool meets = battle.CanTakeClash(heroSlot, enemyIndex, slot);
     const Intent &skill = GetSkill(enemy, std::max(0, slot));
     bool guards = HasGuardDie(skill.type);
     bool strikes = meets && HasAttackDice(skill.type);
@@ -253,7 +253,7 @@ static float ScoreSelfEffect(const Battle &battle, const Effect &effect, Target 
     return 0.0f;
 }
 
-static float ScoreCard(const Battle &battle, int handIndex, int target, int slot)
+static float ScoreCard(const Battle &battle, int handIndex, int target, int slot, int heroSlot)
 {
     const Card &card = GetCard(battle.GetDeck().GetHand()[handIndex]);
     float score = 0.0f;
@@ -264,8 +264,8 @@ static float ScoreCard(const Battle &battle, int handIndex, int target, int slot
 
     for (int enemyIndex : GetCardTargets(battle, card, target))
     {
-        int enemySlot = card.target == Target::AllEnemies ? battle.GetFreeSlot(enemyIndex) : slot;
-        score += ScoreDice(battle, card, enemyIndex, enemySlot);
+        int enemySlot = card.target == Target::AllEnemies ? battle.GetAimedSkill(heroSlot, enemyIndex) : slot;
+        score += ScoreDice(battle, card, enemyIndex, enemySlot, heroSlot);
     }
     if (card.cost == costX)
     {
@@ -280,28 +280,35 @@ static bool PlayBestCard(Battle &battle)
     int bestCard = -1;
     int bestTarget = -1;
     int bestSlot = 0;
+    int bestHeroSlot = -1;
     float bestScore = 0.0f;
     int handCount = static_cast<int>(battle.GetDeck().GetHand().size());
     int enemyCount = static_cast<int>(battle.GetEnemies().size());
+    int heroSlots = static_cast<int>(battle.GetHeroSpeeds().size());
 
     for (int card = 0; card < handCount; card++)
     {
+        bool takes = battle.TakesSkill(GetCard(battle.GetDeck().GetHand()[card]));
         for (int target = -1; target < enemyCount; target++)
         {
             int slots = target == -1 ? 1 : CountSkills(battle.GetEnemies()[target]);
             for (int slot = 0; slot < slots; slot++)
             {
-                if (!battle.CanPlayCard(card, target, slot))
+                for (int heroSlot = takes ? heroSlots - 1 : -1; heroSlot >= (takes ? 0 : -1); heroSlot--)
                 {
-                    continue;
-                }
-                float score = ScoreCard(battle, card, target, slot);
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    bestCard = card;
-                    bestTarget = target;
-                    bestSlot = slot;
+                    if (!battle.CanPlayCard(card, target, slot, heroSlot))
+                    {
+                        continue;
+                    }
+                    float score = ScoreCard(battle, card, target, slot, heroSlot);
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        bestCard = card;
+                        bestTarget = target;
+                        bestSlot = slot;
+                        bestHeroSlot = heroSlot;
+                    }
                 }
             }
         }
@@ -311,7 +318,7 @@ static bool PlayBestCard(Battle &battle)
     {
         return false;
     }
-    return battle.PlayCard(bestCard, bestTarget, bestSlot);
+    return battle.PlayCard(bestCard, bestTarget, bestSlot, bestHeroSlot);
 }
 
 bool PlayBattle(Battle &battle)

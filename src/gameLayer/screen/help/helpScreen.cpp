@@ -91,7 +91,7 @@ static void DrawEnemyPicture(const Assets &assets)
 static void DrawTurnPage(const Assets &assets)
 {
     DrawTurnPicture(assets);
-    DrawLine(assets, 0, assets.walkedStep, "You start with 5 cards and 3 Energy. Each turn you draw 1 card and get 1 Energy back.", pictureIndent);
+    DrawLine(assets, 0, assets.walkedStep, "You start with 5 cards and 3 Energy. Each turn you draw 2 cards and get 2 Energy back. Unused Energy is kept.", pictureIndent);
     DrawLine(assets, 1, assets.walkedStep, "Click a card, then an enemy skill. Cards that only boost you play at once.", pictureIndent);
     DrawLine(assets, 2, assets.walkedStep, "Hover over a card to see its Energy cost and what it does.", pictureIndent);
     DrawLine(assets, 3, assets.walkedStep, "Attacks deal damage. Skills protect or help you. Powers last the whole battle.", pictureIndent);
@@ -127,11 +127,11 @@ static void DrawClashPage(const Assets &assets)
     DrawClashPicture(assets);
     DrawLine(assets, 0, assets.swordIcon, "A card can have several dice. They are used from left to right. On hit effects need that die to land.", pictureIndent);
     DrawLine(assets, 1, assets.dieHero, "Play cards to plan your turn. Nothing happens until you end the turn.", pictureIndent);
-    DrawLine(assets, 2, assets.slashIcon, "Click a card, then an enemy skill. Each skill takes one card: the higher roll wins.", pictureIndent);
+    DrawLine(assets, 2, assets.slashIcon, "Click a card, then an enemy skill. The dice clash: the higher roll wins.", pictureIndent);
     DrawLine(assets, 3, assets.dieEnemy, "Guard cards also need a skill. Cards that only boost you are free. Skills left alone hit you.", pictureIndent);
-    DrawLine(assets, 4, assets.walkedStep, "The boxes above you are speed slots: each dice card uses one. If your slot is as fast as the enemy skill or faster, the dice clash. A gold line means they clash.", pictureIndent);
-    DrawLine(assets, 5, assets.strengthIcon, "Too slow to clash: your attack dice hit freely, but that skill still hits you. Clashes raise Emotion: each level gives 1 more max Energy and refills it.", pictureIndent);
-    DrawLine(assets, 6, assets.shieldIcon, "Click a card on the field to take it back.", pictureIndent);
+    DrawLine(assets, 4, assets.walkedStep, "The boxes beside you are your speed slots: each dice card sits in one. Every enemy skill points at one of your slots. A card in that slot always clashes with it.", pictureIndent);
+    DrawLine(assets, 5, assets.strengthIcon, "A faster slot can steal a skill aimed elsewhere (gold line). If it is not faster, your card hits freely and the skill still hits you.", pictureIndent);
+    DrawLine(assets, 6, assets.shieldIcon, "The turn runs from the fastest to the slowest. Extra cards on a skill hit freely. Clashes raise Emotion: each level gives 1 more max Energy and refills it.", pictureIndent);
 }
 
 static void DrawStatusPage(const Assets &assets)

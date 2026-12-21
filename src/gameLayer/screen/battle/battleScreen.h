@@ -96,7 +96,8 @@ struct BattleScreenState
     bool clashEvade = false;
     ClashMode clashMode = ClashMode::Both;
     std::vector<PlannedCard> shownPlan;
-    int activePlan = 0;
+    int activePlan = -1;
+    std::vector<bool> shownDone;
     std::string heroLine;
     float lineTime = 0.0f;
     Mood heroMood = Mood::Normal;

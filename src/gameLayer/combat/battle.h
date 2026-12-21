@@ -23,6 +23,15 @@ struct HeldDie
     int base = 0;
 };
 
+struct TurnAct
+{
+    int speed = 0;
+    int card = -1;
+    int enemy = -1;
+    int slot = 0;
+    EnemyId id = EnemyId::Slime;
+};
+
 struct PlannedCard
 {
     DeckCard card;
@@ -41,12 +50,14 @@ public:
     static constexpr int handSize = 5;
     static constexpr int maxEnemies = 3;
     static constexpr int skillsPerTurn = 3;
-    static constexpr int drawPerTurn = 1;
+    static constexpr int drawPerTurn = 2;
     static constexpr int speedSlots = 3;
     static constexpr int emotionSlotLevel = 3;
     static constexpr int speedLow = 1;
     static constexpr int speedHigh = 6;
-    static constexpr int lightRegen = 1;
+    static constexpr int enemySpeedHigh = 5;
+    static constexpr int slowSpeedHigh = 2;
+    static constexpr int lightRegen = 2;
     static constexpr int maxLight = 6;
     static constexpr int maxEmotion = 5;
     static constexpr int maxHand = 8;
@@ -72,6 +83,9 @@ public:
     int PickHeroSlot(int enemyIndex, int slot) const;
     bool Meets(int heroSlot, int enemyIndex, int slot) const;
     bool WillClash(int enemyIndex, int slot) const;
+    int GetClasher(int enemyIndex, int slot) const;
+    bool CanTakeClash(int heroSlot, int enemyIndex, int slot) const;
+    int GetAimedSkill(int heroSlot, int enemyIndex) const;
     int GetMaxEnergy() const;
     int GetEmotion() const { return emotion; }
     int GetEmotionPoints() const { return emotionPoints; }
@@ -143,7 +157,10 @@ private:
     bool WinClash(int enemyIndex, int slot, int mine);
     void LandEnemyDie(int enemyIndex, int slot, int roll);
     bool GuardDie(int enemyIndex, int slot, int amount);
-    void ResolvePlan();
+    void ResolveTurn();
+    void PlayPlanned(const std::vector<PlannedCard> &planned, std::vector<bool> &played, int index);
+    void RunSkill(int enemyIndex, int slot);
+    void FinishEnemies();
     int GetFirstEnemyAlive() const;
     bool UseFlowEffects(const Card &card, int repeats);
     void ResolveCard(DeckCard played, int targetIndex, int repeats, const std::vector<int> &slots);
@@ -184,6 +201,7 @@ private:
 
     PlayerState &player;
     Statuses playerStatus;
+    Statuses enemyGave;
 
     std::vector<Enemy> enemies;
     std::vector<RelicId> relics;

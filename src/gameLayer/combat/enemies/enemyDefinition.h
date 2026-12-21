@@ -81,6 +81,9 @@ struct Intent
     std::string name;
     int die = 0;
     int speed = 0;
+    int slow = 0;
+    int aim = 0;
+    bool done = false;
 };
 
 struct EnemyDefinition
@@ -94,6 +97,8 @@ struct EnemyDefinition
     bool canBlock = false;
     int maxHp = 0;
     int skills = 1;
+    int speedLow = 1;
+    int speedHigh = 5;
     std::vector<Intent> moves;
     std::vector<Intent> rageMoves;
     std::vector<Intent> aloneMoves;

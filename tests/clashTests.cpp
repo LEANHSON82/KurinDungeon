@@ -20,18 +20,23 @@ static bool FindClash(const std::vector<BattleEvent> &events, BattleEvent &found
 
 static int GetHpAfterCards(const std::vector<BattleEvent> &events, int hp)
 {
+    bool started = false;
+    int now = hp;
+    int lost = 0;
     for (const BattleEvent &event : events)
     {
-        if (event.type == BattleEventType::SkillStart)
+        started = started || event.type == BattleEventType::CardStart;
+        if (started && event.type == BattleEventType::SkillStart)
         {
             break;
         }
         if (event.type == BattleEventType::Damage && event.target == playerActor)
         {
-            hp = event.hpAfter;
+            lost += started ? now - event.hpAfter : 0;
+            now = event.hpAfter;
         }
     }
-    return hp;
+    return hp - lost;
 }
 
 TEST(DiceRollFromHalfToOneAndAHalfOfTheDamage)
@@ -299,21 +304,24 @@ static int CountClashes(const std::vector<BattleEvent> &events)
     return count;
 }
 
-TEST(EachEnemySkillTakesOneCard)
+TEST(OnlyOneCardClashesWithASkill)
 {
     PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
     Battle battle(player, {EnemyId::Slime}, {}, 1);
     CHECK_EQUAL(CountSkills(battle.GetEnemies()[0]), 2);
+    int aim = battle.GetEnemies()[0].intent.aim;
     CHECK(!battle.HasDuel(0, 0));
     CHECK(battle.PlayCard(0, 0, 0));
     CHECK(battle.HasDuel(0, 0));
     CHECK(!battle.HasDuel(0, 1));
-    CHECK(!battle.CanPlayCard(0, 0, 0));
-    CHECK(!battle.PlayCard(0, 0, 0));
+    CHECK_EQUAL(battle.GetPlan()[0].heroSlot, aim);
+    CHECK_EQUAL(battle.GetClasher(0, 0), 0);
     CHECK(!battle.CanPlayCard(0, 0, 2));
-    CHECK(battle.PlayCard(0, 0, 1));
-    CHECK(battle.TakeBack(battle.GetPlan()[0].slots[0] == 0 ? 0 : 1));
-    CHECK(!battle.HasDuel(0, 0));
+    CHECK(battle.PlayCard(0, 0, 0));
+    CHECK_EQUAL(battle.GetPlan().size(), 2u);
+    int clasher = battle.GetClasher(0, 0);
+    CHECK(clasher != -1);
+    CHECK(battle.TakeBack(clasher));
     CHECK(battle.PlayCard(0, 0, 0));
     battle.TakeEvents();
     battle.EndPlayerTurn();
@@ -360,18 +368,16 @@ static int FindCard(const Battle &battle, CardId id)
     return -1;
 }
 
-TEST(GuardCardsNeedAFreeSkillButBuffCardsDoNot)
+TEST(GuardCardsNeedASkillButBuffCardsDoNot)
 {
     PlayerState player = MakePlayer(80, {CardId::Strike, CardId::Cleave, CardId::Defend, CardId::Defend, CardId::BattleCry});
     Battle battle(player, {EnemyId::Slime, EnemyId::Slime}, {}, 1);
     CHECK(battle.CanPlayCard(FindCard(battle, CardId::Cleave), -1));
     CHECK(!battle.CanPlayCard(FindCard(battle, CardId::Defend), -1));
     CHECK(battle.PlayCard(FindCard(battle, CardId::Strike), 1, 0));
-    CHECK(!battle.CanPlayCard(FindCard(battle, CardId::Defend), 1, 0));
+    CHECK(battle.CanPlayCard(FindCard(battle, CardId::Defend), 1, 0));
     CHECK(battle.PlayCard(FindCard(battle, CardId::Defend), 1, 1));
-    CHECK(!battle.CanPlayCard(FindCard(battle, CardId::Cleave), -1));
-    CHECK(!battle.CanPlayCard(FindCard(battle, CardId::Defend), 1, 1));
-    CHECK(battle.CanPlayCard(FindCard(battle, CardId::Defend), 0, 0));
+    CHECK(battle.CanPlayCard(FindCard(battle, CardId::Cleave), -1));
     CHECK(battle.CanPlayCard(FindCard(battle, CardId::BattleCry), -1));
     CHECK(battle.PlayCard(FindCard(battle, CardId::BattleCry), -1));
     CHECK(!battle.HasDuel(0, 0));
@@ -420,29 +426,28 @@ TEST(EveryEnemySkillHasADie)
     }
 }
 
-TEST(HandIsKeptAndOneCardIsDrawnEachTurn)
+TEST(HandIsKeptAndTwoCardsAreDrawnEachTurn)
 {
     PlayerState player = MakePlayer(80, Copies(CardId::Spark, 20));
     Battle battle(player, {EnemyId::Brute}, {}, 1);
     CHECK_EQUAL(battle.GetDeck().GetHand().size(), 5u);
     CHECK(battle.PlayCard(0, 0, 0));
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetDeck().GetHand().size(), 5u);
-    for (int i = 0; i < 6; i++)
-    {
-        battle.EndPlayerTurn();
-    }
+    CHECK_EQUAL(battle.GetDeck().GetHand().size(), 6u);
+    battle.EndPlayerTurn();
+    battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetDeck().GetHand().size(), static_cast<std::size_t>(Battle::maxHand));
 }
 
-TEST(EnergyComesBackOnePerTurn)
+TEST(EnergyComesBackTwoPerTurnUpToTheMax)
 {
     PlayerState player = MakePlayer(200, Copies(CardId::BattleCry, 20));
     Battle battle(player, {EnemyId::Brute}, {}, 1);
     CHECK_EQUAL(battle.GetEnergy(), 3);
     CHECK(battle.PlayCard(0, -1));
     CHECK(battle.PlayCard(0, -1));
-    CHECK_EQUAL(battle.GetEnergy(), 1);
+    CHECK(battle.PlayCard(0, -1));
+    CHECK_EQUAL(battle.GetEnergy(), 0);
     battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetEnergy(), 2);
     battle.EndPlayerTurn();
@@ -451,22 +456,36 @@ TEST(EnergyComesBackOnePerTurn)
     CHECK_EQUAL(battle.GetEnergy(), 3);
 }
 
-TEST(SlotSlowerThanASkillCannotClashWithIt)
+TEST(FastestSlotIsNeverSlow)
+{
+    for (std::uint32_t seed = 1; seed <= 40; seed++)
+    {
+        PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+        Battle battle(player, {EnemyId::Orc}, {}, seed);
+        CHECK(battle.GetHeroSpeeds()[0] >= 4);
+        CHECK(battle.GetEnemies()[0].intent.speed <= Battle::enemySpeedHigh);
+    }
+}
+
+TEST(SlotClashesWhenAimedAtOrFaster)
 {
     int oneSided = 0;
-    int met = 0;
-    for (std::uint32_t seed = 1; seed <= 60; seed++)
+    int aimed = 0;
+    int stolen = 0;
+    for (std::uint32_t seed = 1; seed <= 80; seed++)
     {
         PlayerState player = MakePlayer(80, Copies(CardId::Spark, 10));
         Battle battle(player, {EnemyId::Orc}, {}, seed);
         CHECK_EQUAL(battle.GetHeroSpeeds().size(), static_cast<std::size_t>(Battle::speedSlots));
-        const Intent &skill = battle.GetEnemies()[0].intent;
-        int slowest = Battle::speedSlots - 1;
-        bool meets = battle.GetHeroSpeeds()[slowest] >= skill.speed;
-        CHECK_EQUAL(battle.Meets(slowest, 0, 0), meets);
+        const Intent skill = battle.GetEnemies()[0].intent;
+        CHECK(skill.aim >= 0 && skill.aim < Battle::speedSlots);
+        int slot = static_cast<int>(seed % Battle::speedSlots);
+        bool faster = battle.GetHeroSpeeds()[slot] > skill.speed;
+        bool meets = slot == skill.aim || faster;
+        CHECK_EQUAL(battle.Meets(slot, 0, 0), meets);
         int hpBefore = battle.GetEnemies()[0].hp;
-        CHECK(battle.PlayCard(0, 0, 0, slowest));
-        CHECK(!battle.IsHeroSlotFree(slowest));
+        CHECK(battle.PlayCard(0, 0, 0, slot));
+        CHECK(!battle.IsHeroSlotFree(slot));
         CHECK_EQUAL(battle.WillClash(0, 0), meets);
         battle.TakeEvents();
         battle.EndPlayerTurn();
@@ -481,10 +500,56 @@ TEST(SlotSlowerThanASkillCannotClashWithIt)
             CHECK(battle.GetEnemies()[0].hp < hpBefore);
             oneSided++;
         }
-        met += meets ? 1 : 0;
+        aimed += slot == skill.aim && !faster ? 1 : 0;
+        stolen += slot != skill.aim && faster ? 1 : 0;
     }
     CHECK(oneSided > 0);
-    CHECK(met > 0);
+    CHECK(aimed > 0);
+    CHECK(stolen > 0);
+}
+
+TEST(TurnRunsFromTheFastestToTheSlowest)
+{
+    int enemyFirst = 0;
+    int heroFirst = 0;
+    for (std::uint32_t seed = 1; seed <= 60; seed++)
+    {
+        PlayerState player = MakePlayer(80, Copies(CardId::Spark, 10));
+        Battle battle(player, {EnemyId::Orc}, {}, seed);
+        const Intent skill = GetSkill(battle.GetEnemies()[0], 1);
+        int slot = Battle::speedSlots - 1;
+        if (battle.Meets(slot, 0, 0) || !HasAttackDice(skill.type))
+        {
+            continue;
+        }
+        int mine = battle.GetHeroSpeeds()[slot];
+        CHECK(battle.PlayCard(0, 0, 0, slot));
+        battle.TakeEvents();
+        battle.EndPlayerTurn();
+        int cardAt = -1;
+        int skillAt = -1;
+        std::vector<BattleEvent> events = battle.TakeEvents();
+        for (int i = 0; i < static_cast<int>(events.size()); i++)
+        {
+            if (events[i].type == BattleEventType::CardStart && events[i].value == 0 && cardAt == -1)
+            {
+                cardAt = i;
+            }
+            if (events[i].type == BattleEventType::SkillStart && events[i].value == 1 && skillAt == -1)
+            {
+                skillAt = i;
+            }
+        }
+        if (cardAt == -1 || skillAt == -1)
+        {
+            continue;
+        }
+        CHECK_EQUAL(skillAt < cardAt, skill.speed > mine);
+        enemyFirst += skillAt < cardAt ? 1 : 0;
+        heroFirst += skillAt > cardAt ? 1 : 0;
+    }
+    CHECK(enemyFirst > 0);
+    CHECK(heroFirst > 0);
 }
 
 TEST(EmotionLevelRaisesMaxEnergyAndRefillsIt)
@@ -540,4 +605,62 @@ TEST(StrengthOnlyRaisesTheFirstDieOfACard)
     strong.strength = 4;
     CHECK(DescribeEffects(GetCard(CardId::Execute), strong, Statuses{}).find("x2") != std::string::npos);
     CHECK(DescribeEffects(GetCard(CardId::Execute)).find("x3") != std::string::npos);
+}
+
+TEST(ExtraCardOnASkillHitsTheEnemyFreely)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Spark, 10));
+    Battle battle(player, {EnemyId::Orc}, {}, 1);
+    CHECK_EQUAL(CountSkills(battle.GetEnemies()[0]), 2);
+    CHECK(battle.PlayCard(0, 0, 0));
+    CHECK(battle.PlayCard(0, 0, 0));
+    CHECK(battle.PlayCard(0, 0, 0));
+    CHECK_EQUAL(battle.GetPlan().size(), 3u);
+    CHECK(!battle.CanPlayCard(0, 0, 0));
+    int hpBefore = battle.GetEnemies()[0].hp;
+    battle.TakeEvents();
+    battle.EndPlayerTurn();
+    int starts = 0;
+    for (const BattleEvent &event : battle.TakeEvents())
+    {
+        starts += event.type == BattleEventType::CardStart && event.value < 3 ? 1 : 0;
+    }
+    CHECK_EQUAL(starts, 3);
+    CHECK(battle.GetEnemies()[0].hp <= hpBefore - GetDiceRange(9).low);
+}
+
+TEST(OneEnemyNeverAimsTwoSkillsAtTheSameSlot)
+{
+    for (std::uint32_t seed = 1; seed <= 60; seed++)
+    {
+        PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+        Battle battle(player, {EnemyId::Warden}, {}, seed);
+        const Enemy &enemy = battle.GetEnemies()[0];
+        for (int slot = 0; slot < CountSkills(enemy); slot++)
+        {
+            for (int other = 0; other < slot; other++)
+            {
+                CHECK(GetSkill(enemy, slot).aim != GetSkill(enemy, other).aim);
+            }
+        }
+    }
+}
+
+TEST(EnemySpeedStaysInsideItsOwnRange)
+{
+    for (std::uint32_t seed = 1; seed <= 40; seed++)
+    {
+        PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+        Battle battle(player, {EnemyId::Bat, EnemyId::Slime}, {}, seed);
+        for (int i = 0; i < 2; i++)
+        {
+            const EnemyDefinition &definition = GetEnemyDefinition(battle.GetEnemies()[i].id);
+            for (int slot = 0; slot < CountSkills(battle.GetEnemies()[i]); slot++)
+            {
+                int speed = GetSkill(battle.GetEnemies()[i], slot).speed;
+                CHECK(speed >= definition.speedLow && speed <= definition.speedHigh);
+            }
+        }
+        CHECK(GetEnemyDefinition(EnemyId::Bat).speedLow > GetEnemyDefinition(EnemyId::Slime).speedLow);
+    }
 }

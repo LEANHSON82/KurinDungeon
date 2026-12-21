@@ -281,6 +281,15 @@ void PrepareBattleView(BattleScreenState &state, const Battle &battle)
     ShowResources(state, battle);
 }
 
+static void FinishActiveCard(BattleScreenState &state)
+{
+    if (state.activePlan >= 0 && state.activePlan < static_cast<int>(state.shownDone.size()))
+    {
+        state.shownDone[state.activePlan] = true;
+    }
+    state.activePlan = -1;
+}
+
 static void PlayEvent(BattleScreenState &state, const Battle &battle, const Assets &assets, const BattleEvent &event)
 {
     switch (event.type)
@@ -394,6 +403,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         PlayGameSound(assets.audio, SoundId::CardPick);
         break;
     case BattleEventType::SkillStart:
+        FinishActiveCard(state);
         UseSkill(GetActor(state, event.source), event.value);
         if (!IsAttack(GetActor(state, event.source).intent.type) || GetActor(state, event.source).intent.hits > 0)
         {
@@ -401,6 +411,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         }
         break;
     case BattleEventType::CardStart:
+        FinishActiveCard(state);
         state.activePlan = event.value;
         if (event.value < static_cast<int>(state.shownPlan.size()))
         {

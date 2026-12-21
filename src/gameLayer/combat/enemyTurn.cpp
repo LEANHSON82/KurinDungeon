@@ -65,7 +65,18 @@ void Battle::ChooseEnemyIntents()
         for (int slot = 0; slot < CountSkills(enemies[i]) && clashes && enemies[i].hp > 0; slot++)
         {
             Intent &skill = EditSkill(enemies[i], slot);
-            skill.speed = RollDie({speedLow, speedHigh});
+            const EnemyDefinition &definition = GetEnemyDefinition(enemies[i].id);
+            skill.speed = skill.slow > 0 ? RollDie({speedLow, slowSpeedHigh}) : RollDie({definition.speedLow, definition.speedHigh});
+            skill.aim = RollDie({0, CountSpeedSlots() - 1});
+            for (int other = 0; other < slot; other++)
+            {
+                if (GetSkill(enemies[i], other).aim == skill.aim)
+                {
+                    skill.aim = (skill.aim + 1) % CountSpeedSlots();
+                    other = -1;
+                }
+            }
+            skill.done = false;
         }
     }
 }
@@ -116,6 +127,29 @@ void Battle::ExecuteEnemyTurn()
             {
                 return;
             }
+        }
+    }
+}
+
+void Battle::RunSkill(int enemyIndex, int slot)
+{
+    EditSkill(enemies[enemyIndex], slot).done = true;
+    AddEvent(BattleEventType::SkillStart, enemyIndex, enemyIndex, slot);
+    enemyTurn = true;
+    PerformIntent(enemyIndex, slot);
+    enemyTurn = false;
+    CheckResult();
+}
+
+void Battle::FinishEnemies()
+{
+    for (int i = 0; i < static_cast<int>(enemies.size()) && !IsOver(); i++)
+    {
+        enemies[i].block = 0;
+        if (IsEnemyAlive(i))
+        {
+            TakeDamageOverTime(i);
+            CheckResult();
         }
     }
 }

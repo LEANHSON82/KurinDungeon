@@ -87,25 +87,27 @@ static void PlaySelectedCard(BattleScreenState &state, Battle &battle, const Ass
     int index = state.selectedCard;
     DeckCard id = battle.GetDeck().GetHand()[index];
     const Card &card = GetCard(id);
-    std::size_t before = battle.GetPlan().size();
-    int heroSlot = battle.IsHeroSlotFree(state.heroSlot) ? state.heroSlot : -1;
+    int heroSlot = -1;
+    if (battle.TakesSkill(card))
+    {
+        heroSlot = GetChosenHeroSlot(state, battle, card.target == Target::AllEnemies ? -1 : target, slot);
+    }
     if (!battle.PlayCard(index, target, slot, heroSlot))
     {
         PlayGameSound(assets.audio, SoundId::Denied);
         return;
     }
     state.heroSlot = -1;
-    int placed = static_cast<int>(before);
+    int placed = static_cast<int>(battle.GetPlan().size()) - 1;
     for (int i = 0; i < static_cast<int>(battle.GetPlan().size()); i++)
     {
         const PlannedCard &planned = battle.GetPlan()[i];
-        bool same = planned.card == id && planned.target == (battle.TakesSkill(card) && card.target != Target::AllEnemies ? target : -1);
-        if (same && (planned.target == -1 || planned.slots[planned.target] == slot))
+        if (planned.card == id && planned.heroSlot == heroSlot)
         {
             placed = i;
         }
     }
-    Rectangle dock = GetDockRect(state, battle, assets, std::min(placed, static_cast<int>(battle.GetPlan().size()) - 1));
+    Rectangle dock = GetDockRect(state, battle, assets, placed);
     ThrowCard(state, id, index, {dock.x + dock.width / 2.0f - cardWidth / 2.0f, dock.y + dock.height / 2.0f - cardHeight / 2.0f});
     ShowResources(state, battle);
     LogBattle(battle, TextFormat("PlayCard %s", card.name.c_str()));
@@ -137,7 +139,7 @@ static void ClickBattlefield(BattleScreenState &state, Battle &battle, const Ass
 {
     const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
     int enemy = GetEnemyUnderMouse(battle);
-    int slot = enemy == -1 ? -1 : battle.GetFreeSlot(enemy);
+    int slot = 0;
     bool onSkill = GetSkillUnderMouse(state, battle, assets, enemy, slot);
     if (enemy == -1)
     {
@@ -148,10 +150,9 @@ static void ClickBattlefield(BattleScreenState &state, Battle &battle, const Ass
         PlaySelectedCard(state, battle, assets, -1, 0);
         return;
     }
-    if (!onSkill && slot == -1)
+    if (!onSkill)
     {
-        PlayGameSound(assets.audio, SoundId::Denied);
-        return;
+        slot = enemy == state.target ? state.targetSlot : 0;
     }
     PlaySelectedCard(state, battle, assets, enemy, slot);
 }
@@ -242,12 +243,12 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
 {
     Vector2 delta = GetMouseDelta();
     int enemy = GetEnemyUnderMouse(battle);
-    int slot = enemy == -1 ? -1 : battle.GetFreeSlot(enemy);
-    GetSkillUnderMouse(state, battle, assets, enemy, slot);
+    int slot = 0;
+    bool onSkill = GetSkillUnderMouse(state, battle, assets, enemy, slot);
     if (enemy != -1 && (delta.x != 0.0f || delta.y != 0.0f))
     {
+        state.targetSlot = onSkill ? slot : (enemy == state.target ? state.targetSlot : 0);
         state.target = enemy;
-        state.targetSlot = std::max(0, slot);
     }
 
     if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
@@ -255,18 +256,18 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
         return;
     }
 
-    int heroSlot = GetHeroSlotUnderMouse(state, battle, assets);
-    if (heroSlot != -1)
-    {
-        state.heroSlot = heroSlot == state.heroSlot || !battle.IsHeroSlotFree(heroSlot) ? -1 : heroSlot;
-        PlayGameSound(assets.audio, SoundId::CardPick);
-        return;
-    }
-
     int row = GetPlanUnderMouse(state, battle, assets);
     if (row != -1)
     {
         TakeBackCard(state, battle, assets, row);
+        return;
+    }
+
+    int heroSlot = GetHeroSlotUnderMouse(state, battle, assets);
+    if (heroSlot != -1)
+    {
+        state.heroSlot = heroSlot == state.heroSlot ? -1 : heroSlot;
+        PlayGameSound(assets.audio, SoundId::CardPick);
         return;
     }
 
@@ -314,7 +315,8 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
         state.shownPlan = battle.GetPlan();
         state.shownSpeeds = battle.GetHeroSpeeds();
         state.heroSlot = -1;
-        state.activePlan = 0;
+        state.activePlan = -1;
+        state.shownDone.assign(state.shownPlan.size(), false);
         battle.EndPlayerTurn();
         PlayGameSound(assets.audio, SoundId::Click);
         state.selectedCard = -1;

@@ -69,8 +69,8 @@ const float heroSpeechAbove = 130.0f;
 
 const float pileValueY = 44.0f;
 
-const float tooltipBottomY = 340.0f;
-const float tooltipCenterX = 540.0f;
+const float tooltipBottomY = 322.0f;
+const float tooltipCenterX = 390.0f;
 
 
 const float hintY = 120.0f;
@@ -253,19 +253,28 @@ static void DrawHint(const BattleScreenState &state, const Battle &battle, const
     {
         int heroSlot = GetChosenHeroSlot(state, battle, state.target, state.targetSlot);
         int mine = battle.GetHeroSpeeds()[heroSlot];
-        int theirs = GetSkill(battle.GetEnemies()[state.target], state.targetSlot).speed;
-        DrawTextOutlined(assets.font, "Step 2: click an enemy skill", {screenWidth / 2.0f, hintY - hintUp}, smallText, goldColor);
+        const Intent &skill = GetSkill(battle.GetEnemies()[state.target], state.targetSlot);
+        Vector2 place{screenWidth / 2.0f, hintY + hintDown};
+        DrawTextOutlined(assets.font, "Step 2: click an enemy skill (click one of your slots to change slot)", {screenWidth / 2.0f, hintY - hintUp}, smallText, goldColor);
         if (!battle.CanClash(state.target, state.targetSlot))
         {
-            DrawTextOutlined(assets.font, "This skill has no dice: your card acts freely", {screenWidth / 2.0f, hintY + hintDown}, smallText, textColor);
+            DrawTextOutlined(assets.font, "This skill has no dice: your card acts freely", place, smallText, textColor);
         }
-        else if (battle.Meets(heroSlot, state.target, state.targetSlot))
+        else if (!battle.Meets(heroSlot, state.target, state.targetSlot))
         {
-            DrawTextOutlined(assets.font, TextFormat(Tr("Your speed %d against %d: you are fast enough, the dice clash"), mine, theirs), {screenWidth / 2.0f, hintY + hintDown}, smallText, goldColor);
+            DrawTextOutlined(assets.font, TextFormat(Tr("Your slot %d is not faster than %d: your card hits freely, the skill still hits you"), mine, skill.speed), place, smallText, redColor);
+        }
+        else if (!battle.CanTakeClash(heroSlot, state.target, state.targetSlot))
+        {
+            DrawTextOutlined(assets.font, "A faster card of yours already clashes with this skill: this one hits freely", place, smallText, peachColor);
+        }
+        else if (skill.aim == heroSlot)
+        {
+            DrawTextOutlined(assets.font, "This skill aims at this slot: the dice clash", place, smallText, goldColor);
         }
         else
         {
-            DrawTextOutlined(assets.font, TextFormat(Tr("Your speed %d against %d: too slow, this skill will still hit you"), mine, theirs), {screenWidth / 2.0f, hintY + hintDown}, smallText, redColor);
+            DrawTextOutlined(assets.font, TextFormat(Tr("Your slot %d is faster than %d: you steal the clash"), mine, skill.speed), place, smallText, goldColor);
         }
         return;
     }
@@ -273,13 +282,13 @@ static void DrawHint(const BattleScreenState &state, const Battle &battle, const
     switch (card->target)
     {
     case Target::SingleEnemy:
-        hint = battle.CanPlayCard(state.selectedCard, state.target, state.targetSlot) ? "Click an enemy skill to use this card against it" : "That skill already has a card against it";
+        hint = "Click an enemy skill to use this card against it";
         break;
     case Target::AllEnemies:
-        hint = battle.CanPlayCard(state.selectedCard, -1) ? "Click any enemy: takes one free skill of each" : "Every enemy needs a free skill";
+        hint = "Click any enemy: the card faces one skill of each";
         break;
     case Target::Self:
-        hint = battle.CanPlayCard(state.selectedCard, state.target, state.targetSlot) ? "Click the enemy skill you want to guard against" : "That skill already has a card against it";
+        hint = "Click the enemy skill you want to guard against";
         break;
     }
     DrawTextOutlined(assets.font, hint, {screenWidth / 2.0f, hintY}, bigText, goldColor);

@@ -5,7 +5,7 @@
     "art": "strike.png",
     "kind": "Attack",
     "rarity": "Starter",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 6 },
@@ -18,7 +18,7 @@
     "art": "defend.png",
     "kind": "Skill",
     "rarity": "Starter",
-    "cost": 0,
+    "cost": 1,
     "target": "Self",
     "effects": [
       { "type": "Block", "value": 5 },
@@ -31,7 +31,7 @@
     "art": "shield_bash.png",
     "kind": "Attack",
     "rarity": "Starter",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Block", "value": 5 },
@@ -45,7 +45,7 @@
     "art": "heavy_strike.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 1,
+    "cost": 2,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 10 },
@@ -58,7 +58,7 @@
     "art": "cleave.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 0,
+    "cost": 1,
     "target": "AllEnemies",
     "effects": [
       { "type": "Damage", "value": 6 },
@@ -71,7 +71,7 @@
     "art": "guarded_strike.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 6 },
@@ -84,7 +84,7 @@
     "art": "brace.png",
     "kind": "Skill",
     "rarity": "Common",
-    "cost": 0,
+    "cost": 1,
     "target": "Self",
     "effects": [
       { "type": "Block", "value": 5 },
@@ -98,7 +98,7 @@
     "art": "taunt.png",
     "kind": "Skill",
     "rarity": "Common",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Block", "value": 5 },
@@ -112,7 +112,7 @@
     "art": "iron_wall.png",
     "kind": "Skill",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 2,
     "target": "Self",
     "effects": [
       { "type": "Block", "value": 7 },
@@ -126,7 +126,7 @@
     "art": "crushing_blow.png",
     "kind": "Attack",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 2,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 7 },
@@ -140,7 +140,7 @@
     "art": "reckless_blow.png",
     "kind": "Attack",
     "rarity": "Uncommon",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "LoseHp", "value": 3 },
@@ -154,7 +154,7 @@
     "art": "sweep.png",
     "kind": "Attack",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 2,
     "target": "AllEnemies",
     "effects": [
       { "type": "Damage", "value": 9 },
@@ -179,7 +179,7 @@
     "art": "shield_charge.png",
     "kind": "Attack",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 2,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Block", "value": 7 },
@@ -193,7 +193,7 @@
     "art": "menace.png",
     "kind": "Skill",
     "rarity": "Uncommon",
-    "cost": 0,
+    "cost": 1,
     "target": "AllEnemies",
     "effects": [
       { "type": "Block", "value": 5 },
@@ -206,7 +206,7 @@
     "art": "execute.png",
     "kind": "Attack",
     "rarity": "Rare",
-    "cost": 1,
+    "cost": 2,
     "target": "SingleEnemy",
     "exhaust": true,
     "effects": [
@@ -233,7 +233,7 @@
     "art": "bulwark.png",
     "kind": "Skill",
     "rarity": "Rare",
-    "cost": 1,
+    "cost": 2,
     "target": "Self",
     "effects": [
       { "type": "Block", "value": 9 },
@@ -259,7 +259,7 @@
     "art": "barbed_shield.png",
     "kind": "Skill",
     "rarity": "Common",
-    "cost": 0,
+    "cost": 1,
     "target": "Self",
     "effects": [
       { "type": "Block", "value": 5 },
@@ -297,7 +297,7 @@
     "art": "thorn_strike.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 6 },
@@ -324,7 +324,7 @@
     "art": "bramble_wall.png",
     "kind": "Skill",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 2,
     "target": "Self",
     "effects": [
       { "type": "Block", "value": 7 },

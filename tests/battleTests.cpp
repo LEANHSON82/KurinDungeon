@@ -40,7 +40,7 @@ TEST(CardCannotBePlayedWithoutEnergy)
     CHECK(battle.PlayCard(0, 0));
     CHECK(!battle.CanPlayCard(0, 0));
     CHECK(!battle.PlayCard(0, 0));
-    CHECK_EQUAL(battle.GetEnergy(), 1);
+    CHECK_EQUAL(battle.GetEnergy(), 3 - GetCard(CardId::Meteor).cost);
 }
 
 TEST(AttackNeedsALivingTarget)

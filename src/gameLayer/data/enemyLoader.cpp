@@ -3,9 +3,9 @@
 #include "enumNames.h"
 #include "jsonReader.h"
 
-const std::set<std::string> enemyFields{"id", "name", "folder", "idle", "attacks", "appear", "canBlock", "maxHp", "skills", "thorns", "anger", "summon",
+const std::set<std::string> enemyFields{"id", "name", "folder", "idle", "attacks", "appear", "canBlock", "maxHp", "skills", "speedLow", "speedHigh", "thorns", "anger", "summon",
                                         "splitCount", "splitInto", "moves", "rageMoves", "aloneMoves", "helpMove"};
-const std::set<std::string> moveFields{"name", "die", "type", "status", "value", "hits", "attack", "shot"};
+const std::set<std::string> moveFields{"name", "die", "type", "status", "value", "hits", "attack", "shot", "slow"};
 
 static Intent ReadMove(const Json &data)
 {
@@ -37,6 +37,10 @@ static Intent ReadMove(const Json &data)
     if (data.contains("shot"))
     {
         move.shot = ReadName(data, "shot", shotIdNames);
+    }
+    if (data.contains("slow"))
+    {
+        move.slow = ReadPositiveNumber(data, "slow");
     }
     return move;
 }
@@ -99,6 +103,11 @@ static EnemyDefinition ReadEnemy(const Json &data)
     if (data.contains("skills"))
     {
         enemy.skills = ReadPositiveNumber(data, "skills");
+    }
+    if (data.contains("speedLow"))
+    {
+        enemy.speedLow = ReadPositiveNumber(data, "speedLow");
+        enemy.speedHigh = ReadPositiveNumber(data, "speedHigh");
     }
     enemy.moves = ReadMoves(data.at("moves"));
     if (data.contains("rageMoves"))

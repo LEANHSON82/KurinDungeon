@@ -5,7 +5,7 @@
     "art": "spark.png",
     "kind": "Attack",
     "rarity": "Starter",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 9 }
@@ -17,7 +17,7 @@
     "art": "ice_shield.png",
     "kind": "Skill",
     "rarity": "Starter",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Block", "value": 7 },
@@ -30,7 +30,7 @@
     "art": "ignite.png",
     "kind": "Attack",
     "rarity": "Starter",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "ApplyStatus", "status": "Burn", "value": 7 },
@@ -43,7 +43,7 @@
     "art": "fireball.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 1,
+    "cost": 2,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 12 },
@@ -56,7 +56,7 @@
     "art": "arcane_bolt.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 12 }
@@ -68,7 +68,7 @@
     "art": "frost_armor.png",
     "kind": "Skill",
     "rarity": "Common",
-    "cost": 0,
+    "cost": 1,
     "target": "Self",
     "effects": [
       { "type": "Block", "value": 8 },
@@ -81,7 +81,7 @@
     "art": "hex.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 2 },
@@ -95,7 +95,7 @@
     "art": "flame_wave.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 1,
+    "cost": 2,
     "target": "AllEnemies",
     "effects": [
       { "type": "Damage", "value": 8 },
@@ -108,7 +108,7 @@
     "art": "mana_burst.png",
     "kind": "Attack",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 2,
     "target": "AllEnemies",
     "effects": [
       { "type": "Damage", "value": 10 },
@@ -121,7 +121,7 @@
     "art": "blizzard.png",
     "kind": "Attack",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 2,
     "target": "AllEnemies",
     "effects": [
       { "type": "Damage", "value": 8 },
@@ -134,7 +134,7 @@
     "art": "fire_wall.png",
     "kind": "Skill",
     "rarity": "Uncommon",
-    "cost": 1,
+    "cost": 2,
     "target": "AllEnemies",
     "effects": [
       { "type": "ApplyStatus", "status": "Burn", "value": 3 },
@@ -147,7 +147,7 @@
     "art": "curse.png",
     "kind": "Skill",
     "rarity": "Uncommon",
-    "cost": 0,
+    "cost": 1,
     "target": "AllEnemies",
     "effects": [
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 },
@@ -172,7 +172,7 @@
     "art": "inferno.png",
     "kind": "Skill",
     "rarity": "Rare",
-    "cost": 1,
+    "cost": 2,
     "target": "AllEnemies",
     "exhaust": true,
     "effects": [
@@ -185,7 +185,7 @@
     "art": "meteor.png",
     "kind": "Attack",
     "rarity": "Rare",
-    "cost": 2,
+    "cost": 3,
     "target": "SingleEnemy",
     "exhaust": true,
     "effects": [
@@ -198,7 +198,7 @@
     "art": "detonate.png",
     "kind": "Attack",
     "rarity": "Uncommon",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "DamageFromBurn" }
@@ -235,7 +235,7 @@
     "art": "kindle.png",
     "kind": "Attack",
     "rarity": "Common",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "ApplyStatus", "status": "Burn", "value": 3 },
@@ -276,7 +276,7 @@
     "art": "heat_shield.png",
     "kind": "Skill",
     "rarity": "Common",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Block", "value": 6 },
@@ -289,7 +289,7 @@
     "art": "wildfire.png",
     "kind": "Attack",
     "rarity": "Uncommon",
-    "cost": 0,
+    "cost": 1,
     "target": "SingleEnemy",
     "effects": [
       { "type": "ApplyStatus", "status": "Burn", "value": 4 },

@@ -461,17 +461,17 @@ void DrawClashForecast(const BattleScreenState &state, const Battle &battle, con
         return;
     }
     const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
-    int slot = card.target == Target::AllEnemies ? battle.GetFreeSlot(state.target) : state.targetSlot;
-    if (!battle.CanClash(state.target, slot) || battle.HasDuel(state.target, slot))
+    int heroSlot = GetChosenHeroSlot(state, battle, card.target == Target::AllEnemies ? -1 : state.target, state.targetSlot);
+    int slot = card.target == Target::AllEnemies ? battle.GetAimedSkill(heroSlot, state.target) : state.targetSlot;
+    if (!battle.CanClash(state.target, slot))
     {
         return;
     }
-    int heroSlot = GetChosenHeroSlot(state, battle, card.target == Target::AllEnemies ? -1 : state.target, slot);
-    if (battle.TakesSkill(card) && !battle.Meets(heroSlot, state.target, slot))
+    if (battle.TakesSkill(card) && !battle.CanTakeClash(heroSlot, state.target, slot))
     {
         Rectangle panel{forecastCenterX - forecastWidth / 2.0f, forecastTop, forecastWidth, forecastHeight};
         DrawTooltipPanel(assets, panel);
-        DrawTextCenter(assets.font, Tr("One-sided: too slow to clash"), {forecastCenterX, panel.y + forecastDiceY}, smallText, peachColor);
+        DrawTextCenter(assets.font, Tr("One-sided: no clash"), {forecastCenterX, panel.y + forecastDiceY}, smallText, peachColor);
         DrawTextCenter(assets.font, Tr("Your attack dice hit freely"), {forecastCenterX, panel.y + forecastBarY}, smallText, textColor);
         DrawTextCenter(assets.font, Tr("This skill still hits you"), {forecastCenterX, panel.y + forecastVerdictY}, smallText, redColor);
         return;

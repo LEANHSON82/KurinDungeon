@@ -1,5 +1,6 @@
 #include "planView.h"
 #include <algorithm>
+#include <cmath>
 #include "battleLayout.h"
 #include "battlePlayback.h"
 #include "intentView.h"
@@ -14,29 +15,32 @@ const float dockScale = 3.0f;
 const float dockStep = 84.0f;
 const float dockRoom = 168.0f;
 const float heroDockAboveFeet = 320.0f;
-const float speedAboveFeet = 215.0f;
-const float speedBox = 48.0f;
-const float speedStep = 60.0f;
-const float speedEdge = 4.0f;
-const float speedText = 36.0f;
-const float skillSpeedLeft = 26.0f;
-const float speedLabelLeft = 78.0f;
-const float speedLabelText = 28.0f;
-const float wireWidth = 6.0f;
-const float wireEdge = 3.0f;
-const float wireFade = 0.85f;
-const float tagSize = 30.0f;
-const float tagOut = 8.0f;
-const float tagEdge = 3.0f;
-const float tagText = 24.0f;
-const float dockActiveLift = 18.0f;
+const float slotWidth = 72.0f;
+const float slotHeight = 84.0f;
+const float slotStep = 86.0f;
+const float slotEdge = 3.0f;
+const float dieAboveFeet = 142.0f;
+const float dieScale = 3.0f;
+const float dieGap = 8.0f;
+const float dieNumber = 30.0f;
+const float skillDieScale = 2.0f;
+const float skillDieOut = 6.0f;
+const float skillDieNumber = 22.0f;
+const float speedLabelLeft = 64.0f;
+const float speedLabelText = 26.0f;
+const float arcRise = 70.0f;
+const float arcWide = 5.0f;
+const float arcThin = 3.0f;
+const float arcEdge = 2.0f;
+const float arcSpread = 22.0f;
+const float arcHead = 14.0f;
+const float activeLift = 14.0f;
 const float dockNumberSize = 30.0f;
 const float dockNumberX = 10.0f;
 const float dockNumberY = 10.0f;
 const float dockDieScale = 2.0f;
 const float dockDieStep = 34.0f;
 const int dockDiceShown = 2;
-const float linkLength = 3.0f;
 const float slotShade = 0.55f;
 const Color lockedTint{150, 154, 170, 255};
 const Color slotColor{92, 96, 120, 255};
@@ -75,26 +79,50 @@ static bool IsResolving(const BattleScreenState &state)
     return !state.shownPlan.empty();
 }
 
+static bool IsPlanShown(const BattleScreenState &state, int index)
+{
+    return !IsResolving(state) || index >= static_cast<int>(state.shownDone.size()) || !state.shownDone[index];
+}
+
 static const std::vector<int> &GetShownSpeeds(const BattleScreenState &state, const Battle &battle)
 {
     return IsResolving(state) ? state.shownSpeeds : battle.GetHeroSpeeds();
 }
 
-static Rectangle GetHeroSlotRect(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
+static Vector2 GetHeroDiePoint(const BattleScreenState &state, const Battle &battle, int index)
 {
     int count = static_cast<int>(GetShownSpeeds(state, battle).size());
     Vector2 feet = GetActorFeet(playerActor, battle.GetEnemySlots());
-    float lift = GetActorSprites(battle, assets, playerActor).headLift;
-    float x = feet.x + (index - (count - 1) / 2.0f) * speedStep;
-    float y = feet.y - speedAboveFeet - lift;
-    return {x - speedBox / 2.0f, y - speedBox / 2.0f, speedBox, speedBox};
+    return {feet.x + (index - (count - 1) / 2.0f) * slotStep, feet.y - dieAboveFeet};
+}
+
+static Rectangle GetHeroSlotRect(const BattleScreenState &state, const Battle &battle, int index)
+{
+    Vector2 die = GetHeroDiePoint(state, battle, index);
+    float half = 8.0f * dieScale;
+    return {die.x - slotWidth / 2.0f, die.y - half - dieGap - slotHeight, slotWidth, slotHeight};
+}
+
+static Rectangle GetHeroColumnRect(const BattleScreenState &state, const Battle &battle, int index)
+{
+    Rectangle rect = GetHeroSlotRect(state, battle, index);
+    rect.height += dieGap + 16.0f * dieScale;
+    return rect;
+}
+
+static Rectangle GetSkillSpeedRect(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, int slot)
+{
+    Rectangle tile = GetSkillTileRect(state, battle, assets, enemy, slot);
+    float size = 16.0f * skillDieScale;
+    return {tile.x - skillDieOut, tile.y - skillDieOut, size, size};
 }
 
 int GetHeroSlotUnderMouse(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
+    (void)assets;
     for (int i = 0; i < static_cast<int>(battle.GetHeroSpeeds().size()) && !IsResolving(state); i++)
     {
-        if (IsHovered(GetHeroSlotRect(state, battle, assets, i)))
+        if (IsHovered(GetHeroColumnRect(state, battle, i)))
         {
             return i;
         }
@@ -107,24 +135,57 @@ int GetChosenHeroSlot(const BattleScreenState &state, const Battle &battle, int 
     return battle.IsHeroSlotFree(state.heroSlot) ? state.heroSlot : battle.PickHeroSlot(enemy, slot);
 }
 
-static bool IsSlotShownUsed(const BattleScreenState &state, const Battle &battle, int index)
+static int GetPreviewSlot(const BattleScreenState &state, const Battle &battle)
 {
-    for (int i = IsResolving(state) ? state.activePlan : 0; i < static_cast<int>(GetShownPlan(state, battle).size()); i++)
+    if (state.selectedCard == -1 || IsResolving(state))
     {
-        if (GetShownPlan(state, battle)[i].heroSlot == index)
-        {
-            return true;
-        }
+        return -1;
     }
-    return false;
+    const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
+    if (!battle.TakesSkill(card))
+    {
+        return -1;
+    }
+    return GetChosenHeroSlot(state, battle, card.target == Target::AllEnemies ? -1 : state.target, state.targetSlot);
 }
 
-static void DrawWire(Rectangle from, Rectangle to, Color color)
+static Vector2 GetSlotTop(const BattleScreenState &state, const Battle &battle, int heroSlot)
 {
-    Vector2 start{from.x + from.width / 2.0f, from.y + from.height};
-    Vector2 end{to.x, to.y + to.height / 2.0f};
-    DrawLineEx(start, end, wireWidth + wireEdge * 2.0f, Fade(inkColor, wireFade));
-    DrawLineEx(start, end, wireWidth, Fade(color, wireFade));
+    Rectangle rect = GetHeroSlotRect(state, battle, heroSlot);
+    bool empty = battle.IsHeroSlotFree(heroSlot) && heroSlot != GetPreviewSlot(state, battle);
+    return {rect.x + rect.width / 2.0f, empty ? rect.y + rect.height : rect.y};
+}
+
+static Vector2 GetSkillSide(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, int slot)
+{
+    Rectangle tile = GetSkillTileRect(state, battle, assets, enemy, slot);
+    return {tile.x + tile.width / 2.0f, tile.y};
+}
+
+static float GetRise(int heroSlot)
+{
+    return arcRise - heroSlot * arcSpread;
+}
+
+static void DrawArc(Vector2 from, Vector2 to, Color color, float width, float fade, float rise)
+{
+    Vector2 bend{(from.x + to.x) / 2.0f, std::min(from.y, to.y) - rise};
+    DrawSplineSegmentBezierQuadratic(from, bend, to, width + arcEdge * 2.0f, Fade(inkColor, fade));
+    DrawSplineSegmentBezierQuadratic(from, bend, to, width, Fade(color, fade));
+    Vector2 way{to.x - bend.x, to.y - bend.y};
+    float length = std::max(1.0f, std::sqrt(way.x * way.x + way.y * way.y));
+    way = {way.x / length, way.y / length};
+    Vector2 side{-way.y, way.x};
+    Vector2 back{to.x - way.x * arcHead, to.y - way.y * arcHead};
+    Vector2 left{back.x + side.x * arcHead / 2.0f, back.y + side.y * arcHead / 2.0f};
+    Vector2 right{back.x - side.x * arcHead / 2.0f, back.y - side.y * arcHead / 2.0f};
+    DrawTriangle(to, left, right, Fade(color, fade));
+    DrawTriangle(to, right, left, Fade(color, fade));
+}
+
+static void DrawClashArc(Vector2 from, Vector2 to, float rise)
+{
+    DrawArc(from, to, goldColor, arcWide, 1.0f, rise);
 }
 
 static void DrawWires(const BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -133,18 +194,41 @@ static void DrawWires(const BattleScreenState &state, const Battle &battle, cons
     {
         return;
     }
-    int hovered = GetPlanUnderMouse(state, battle, assets);
-    for (int i = 0; i < static_cast<int>(battle.GetPlan().size()); i++)
+    const std::vector<PlannedCard> &plan = battle.GetPlan();
+    int hoveredSlot = GetHeroSlotUnderMouse(state, battle, assets);
+    int preview = GetPreviewSlot(state, battle);
+    int hoveredEnemy = -1;
+    int hoveredSkill = -1;
+    GetSkillUnderMouse(state, battle, assets, hoveredEnemy, hoveredSkill);
+    for (int enemy = 0; enemy < static_cast<int>(battle.GetEnemies().size()); enemy++)
     {
-        const PlannedCard &planned = battle.GetPlan()[i];
-        bool shown = i == hovered || planned.heroSlot == GetHeroSlotUnderMouse(state, battle, assets);
-        for (int enemy = 0; enemy < static_cast<int>(planned.slots.size()) && planned.heroSlot != -1 && shown; enemy++)
+        for (int slot = 0; slot < CountShownSkills(state, enemy); slot++)
         {
-            int slot = planned.slots[enemy];
-            if (slot >= 0 && slot < CountShownSkills(state, enemy))
+            if (!battle.CanClash(enemy, slot))
             {
-                Color color = battle.Meets(planned.heroSlot, enemy, slot) ? goldColor : slotColor;
-                DrawWire(GetHeroSlotRect(state, battle, assets, planned.heroSlot), GetSkillDockRect(state, battle, assets, enemy, slot), color);
+                continue;
+            }
+            Vector2 skill = GetSkillSide(state, battle, assets, enemy, slot);
+            int clasher = battle.GetClasher(enemy, slot);
+            int aim = GetSkill(battle.GetEnemies()[enemy], slot).aim;
+            if (clasher != -1)
+            {
+                DrawClashArc(GetSlotTop(state, battle, plan[clasher].heroSlot), skill, GetRise(plan[clasher].heroSlot));
+                continue;
+            }
+            bool hot = aim == hoveredSlot || aim == preview || (enemy == hoveredEnemy && slot == hoveredSkill);
+            hot = hot || (state.selectedCard != -1 && enemy == state.target && slot == state.targetSlot);
+            DrawArc(skill, GetSlotTop(state, battle, aim), redColor, hot ? arcWide : arcThin, 1.0f, GetRise(aim));
+        }
+    }
+    for (int i = 0; i < static_cast<int>(plan.size()); i++)
+    {
+        for (int enemy = 0; enemy < static_cast<int>(plan[i].slots.size()) && plan[i].heroSlot != -1; enemy++)
+        {
+            int slot = plan[i].slots[enemy];
+            if (slot >= 0 && slot < CountShownSkills(state, enemy) && battle.GetClasher(enemy, slot) != i)
+            {
+                DrawArc(GetSlotTop(state, battle, plan[i].heroSlot), GetSkillSide(state, battle, assets, enemy, slot), textColor, arcThin, 0.8f, GetRise(plan[i].heroSlot));
             }
         }
     }
@@ -153,36 +237,58 @@ static void DrawWires(const BattleScreenState &state, const Battle &battle, cons
         return;
     }
     const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
-    int heroSlot = GetChosenHeroSlot(state, battle, state.target, state.targetSlot);
-    if (NeedsSkill(battle, card) && heroSlot != -1 && battle.CanPlayCard(state.selectedCard, state.target, state.targetSlot))
+    if (NeedsSkill(battle, card) && preview != -1 && battle.CanPlayCard(state.selectedCard, state.target, state.targetSlot))
     {
-        Color color = battle.Meets(heroSlot, state.target, state.targetSlot) ? goldColor : redColor;
-        DrawWire(GetHeroSlotRect(state, battle, assets, heroSlot), GetSkillDockRect(state, battle, assets, state.target, state.targetSlot), color);
+        Vector2 from = GetSlotTop(state, battle, preview);
+        Vector2 to = GetSkillSide(state, battle, assets, state.target, state.targetSlot);
+        if (battle.CanTakeClash(preview, state.target, state.targetSlot))
+        {
+            DrawClashArc(from, to, GetRise(preview));
+        }
+        else
+        {
+            DrawArc(from, to, textColor, arcWide, 1.0f, GetRise(preview));
+        }
     }
+}
+
+static int GetCardInSlot(const BattleScreenState &state, const Battle &battle, int heroSlot)
+{
+    const std::vector<PlannedCard> &plan = GetShownPlan(state, battle);
+    for (int i = 0; i < static_cast<int>(plan.size()); i++)
+    {
+        if (plan[i].heroSlot == heroSlot && IsPlanShown(state, i))
+        {
+            return i;
+        }
+    }
+    return -1;
 }
 
 static void DrawHeroSlots(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     const std::vector<int> &speeds = GetShownSpeeds(state, battle);
     int hovered = GetHeroSlotUnderMouse(state, battle, assets);
+    int preview = GetPreviewSlot(state, battle);
     if (!speeds.empty())
     {
-        Rectangle first = GetHeroSlotRect(state, battle, assets, 0);
-        DrawTextOutlined(assets.font, Tr("Speed"), {first.x - speedLabelLeft, first.y + first.height / 2.0f}, speedLabelText, peachColor);
+        Vector2 first = GetHeroDiePoint(state, battle, 0);
+        DrawTextOutlined(assets.font, Tr("Speed"), {first.x - speedLabelLeft, first.y}, speedLabelText, peachColor);
     }
     for (int i = 0; i < static_cast<int>(speeds.size()); i++)
     {
-        Rectangle rect = GetHeroSlotRect(state, battle, assets, i);
-        bool used = IsSlotShownUsed(state, battle, i);
-        bool active = IsResolving(state) && state.activePlan < static_cast<int>(state.shownPlan.size()) && state.shownPlan[state.activePlan].heroSlot == i;
-        Color edge = used ? slotColor : tealColor;
-        if (active || (!IsResolving(state) && (i == state.heroSlot || i == hovered) && !used))
+        Vector2 die = GetHeroDiePoint(state, battle, i);
+        int card = GetCardInSlot(state, battle, i);
+        bool hot = !IsResolving(state) && card == -1 && (i == preview || i == hovered);
+        if (hot)
         {
-            edge = goldColor;
+            Rectangle rect = GetHeroSlotRect(state, battle, i);
+            DrawRectangleRec(rect, Fade(inkColor, slotShade));
+            DrawRectangleLinesEx(rect, slotEdge, goldColor);
         }
-        DrawRectangleRec(rect, inkColor);
-        DrawRectangleLinesEx(rect, speedEdge, edge);
-        DrawTextCenter(assets.font, TextFormat("%d", speeds[i]), {rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f}, speedText, used && !active ? slotColor : textColor);
+        bool spent = IsResolving(state) && card == -1;
+        DrawIcon(assets.dieHero, die, dieScale, spent ? lockedTint : WHITE);
+        DrawTextCenter(assets.font, TextFormat("%d", speeds[i]), die, dieNumber, inkColor);
     }
 }
 
@@ -197,25 +303,12 @@ static void DrawSkillSpeeds(const BattleScreenState &state, const Battle &battle
             {
                 continue;
             }
-            Rectangle rect = GetSkillDockRect(state, battle, assets, enemy, slot);
-            Vector2 center{rect.x - skillSpeedLeft, rect.y + rect.height / 2.0f};
-            DrawTextOutlined(assets.font, TextFormat("%d", skill.speed), center, speedText, peachColor);
+            Rectangle rect = GetSkillSpeedRect(state, battle, assets, enemy, slot);
+            Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
+            DrawIcon(assets.dieEnemy, center, skillDieScale, WHITE);
+            DrawTextCenter(assets.font, TextFormat("%d", skill.speed), center, skillDieNumber, textColor);
         }
     }
-}
-
-static std::vector<Rectangle> GetSkillDocks(const BattleScreenState &state, const Battle &battle, const Assets &assets, const PlannedCard &planned)
-{
-    std::vector<Rectangle> docks;
-    for (int enemy = 0; enemy < static_cast<int>(planned.slots.size()); enemy++)
-    {
-        int slot = planned.slots[enemy];
-        if (slot >= 0 && slot < CountShownSkills(state, enemy))
-        {
-            docks.push_back(GetSkillDockRect(state, battle, assets, enemy, slot));
-        }
-    }
-    return docks;
 }
 
 static Rectangle GetHeroDock(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
@@ -225,7 +318,7 @@ static Rectangle GetHeroDock(const BattleScreenState &state, const Battle &battl
     int count = 0;
     for (int i = 0; i < static_cast<int>(plan.size()); i++)
     {
-        if (GetSkillDocks(state, battle, assets, plan[i]).empty())
+        if (plan[i].heroSlot == -1 && IsPlanShown(state, i))
         {
             place += i < index ? 1 : 0;
             count++;
@@ -242,19 +335,14 @@ static Rectangle GetHeroDock(const BattleScreenState &state, const Battle &battl
     return {x - width / 2.0f, y - height / 2.0f, width, height};
 }
 
-std::vector<Rectangle> GetDockRects(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
-{
-    std::vector<Rectangle> docks = GetSkillDocks(state, battle, assets, GetShownPlan(state, battle)[index]);
-    if (docks.empty())
-    {
-        docks.push_back(GetHeroDock(state, battle, assets, index));
-    }
-    return docks;
-}
-
 Rectangle GetDockRect(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
 {
-    return GetDockRects(state, battle, assets, index)[0];
+    int heroSlot = GetShownPlan(state, battle)[index].heroSlot;
+    if (heroSlot >= 0 && heroSlot < static_cast<int>(GetShownSpeeds(state, battle).size()))
+    {
+        return GetHeroSlotRect(state, battle, heroSlot);
+    }
+    return GetHeroDock(state, battle, assets, index);
 }
 
 int GetPlanUnderMouse(const BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -265,12 +353,9 @@ int GetPlanUnderMouse(const BattleScreenState &state, const Battle &battle, cons
     }
     for (int i = static_cast<int>(battle.GetPlan().size()) - 1; i >= 0; i--)
     {
-        for (const Rectangle &dock : GetDockRects(state, battle, assets, i))
+        if (IsHovered(GetDockRect(state, battle, assets, i)))
         {
-            if (IsHovered(dock))
-            {
-                return i;
-            }
+            return i;
         }
     }
     return -1;
@@ -295,12 +380,7 @@ static Rectangle Grow(Rectangle rect, float by)
     return {rect.x - by, rect.y - by, rect.width + by * 2.0f, rect.height + by * 2.0f};
 }
 
-static bool IsOnSkill(const BattleScreenState &state, const Battle &battle, const Assets &assets, const PlannedCard &planned)
-{
-    return !GetSkillDocks(state, battle, assets, planned).empty();
-}
-
-static void DrawDocked(const Assets &assets, const PlannedCard &planned, Rectangle rect, int index, bool hot, bool badges)
+static void DrawDocked(const Assets &assets, const PlannedCard &planned, Rectangle rect, int index, bool hot)
 {
     const Card &card = GetCard(planned.card);
     const Texture2D &picture = assets.cardPictures[static_cast<int>(planned.card.id)];
@@ -310,14 +390,11 @@ static void DrawDocked(const Assets &assets, const PlannedCard &planned, Rectang
     DrawRectangleRec(rect, inkColor);
     Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
     DrawIcon(picture, center, scale, planned.locked ? lockedTint : WHITE);
-    if (planned.heroSlot == -1)
-    {
-        DrawTextOutlined(assets.font, TextFormat("%d", index + 1), {rect.x + dockNumberX, rect.y + dockNumberY}, dockNumberSize, hot ? goldColor : textColor);
-    }
-    if (!badges)
+    if (planned.heroSlot != -1)
     {
         return;
     }
+    DrawTextOutlined(assets.font, TextFormat("%d", index + 1), {rect.x + dockNumberX, rect.y + dockNumberY}, dockNumberSize, hot ? goldColor : textColor);
     int hits = std::min(dockDiceShown, CountHitDice(card));
     int blocks = std::min(dockDiceShown - hits, CountBlockDice(card));
     float x = center.x - (hits + blocks - 1) * dockDieStep / 2.0f;
@@ -328,63 +405,6 @@ static void DrawDocked(const Assets &assets, const PlannedCard &planned, Rectang
     }
 }
 
-static void DrawLink(Rectangle dock, float scale, Color color)
-{
-    float y = dock.y + dock.height / 2.0f;
-    float x = dock.x + dock.width + scale * 2.0f;
-    DrawRectangleRec({x, y - scale * 2.0f, linkLength * scale, scale * 4.0f}, inkColor);
-    DrawRectangleRec({x, y - scale, linkLength * scale, scale * 2.0f}, color);
-}
-
-static bool IsOpenFor(const BattleScreenState &state, const Battle &battle, int enemy, int slot)
-{
-    if (state.selectedCard == -1)
-    {
-        return false;
-    }
-    const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
-    if (card.target == Target::AllEnemies)
-    {
-        return battle.CanPlayCard(state.selectedCard, -1) && battle.GetFreeSlot(enemy) == slot;
-    }
-    return battle.CanPlayCard(state.selectedCard, enemy, slot);
-}
-
-static bool IsAimedAt(const BattleScreenState &state, const Battle &battle, int enemy, int slot)
-{
-    const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
-    return card.target == Target::AllEnemies || (enemy == state.target && slot == state.targetSlot);
-}
-
-static void DrawEmptySlots(const BattleScreenState &state, const Battle &battle, const Assets &assets)
-{
-    float scale = GetSkillScale(battle);
-    for (int enemy = 0; enemy < static_cast<int>(battle.GetEnemies().size()); enemy++)
-    {
-        int count = battle.IsEnemyAlive(enemy) ? CountShownSkills(state, enemy) : 0;
-        for (int slot = 0; slot < count; slot++)
-        {
-            if (battle.HasDuel(enemy, slot))
-            {
-                continue;
-            }
-            Rectangle rect = GetSkillDockRect(state, battle, assets, enemy, slot);
-            bool open = IsOpenFor(state, battle, enemy, slot);
-            Color edge = slotColor;
-            if (open)
-            {
-                const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
-                int heroSlot = GetChosenHeroSlot(state, battle, card.target == Target::AllEnemies ? -1 : enemy, slot);
-                bool meets = !battle.TakesSkill(card) || !battle.CanClash(enemy, slot) || battle.Meets(heroSlot, enemy, slot);
-                edge = meets ? (IsAimedAt(state, battle, enemy, slot) ? goldColor : peachColor) : redColor;
-            }
-            DrawRectangleRec(Grow(rect, scale * 2.0f), Fade(inkColor, slotShade));
-            DrawRectangleLinesEx(Grow(rect, scale), scale, edge);
-            DrawLink(rect, scale, edge);
-        }
-    }
-}
-
 void DrawPlan(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     const std::vector<PlannedCard> &plan = GetShownPlan(state, battle);
@@ -392,38 +412,18 @@ void DrawPlan(const BattleScreenState &state, const Battle &battle, const Assets
     {
         return;
     }
-    bool resolving = IsResolving(state);
-    if (!resolving && !IsPlayingBack(state))
-    {
-        DrawEmptySlots(state, battle, assets);
-    }
     DrawWires(state, battle, assets);
-    DrawHeroSlots(state, battle, assets);
     DrawSkillSpeeds(state, battle, assets);
+    DrawHeroSlots(state, battle, assets);
     int hovered = GetPlanUnderMouse(state, battle, assets);
-    for (int i = resolving ? state.activePlan : 0; i < static_cast<int>(plan.size()); i++)
+    for (int i = 0; i < static_cast<int>(plan.size()); i++)
     {
-        bool active = resolving && i == state.activePlan;
-        bool onSkill = IsOnSkill(state, battle, assets, plan[i]);
-        for (Rectangle rect : GetDockRects(state, battle, assets, i))
+        if (IsPlanShown(state, i))
         {
-            if (onSkill)
-            {
-                bool meets = resolving || plan[i].target == -1 || battle.WillClash(plan[i].target, plan[i].slots[plan[i].target]);
-                Color link = meets ? GetKindColor(GetCard(plan[i].card).kind) : slotColor;
-                DrawLink(rect, GetSkillScale(battle), active || i == hovered ? goldColor : link);
-            }
-            rect.y -= active && !onSkill ? dockActiveLift : 0.0f;
-            DrawDocked(assets, plan[i], rect, i, active || i == hovered, !onSkill);
-            int heroSlot = plan[i].heroSlot;
-            if (onSkill && heroSlot >= 0 && heroSlot < static_cast<int>(GetShownSpeeds(state, battle).size()))
-            {
-                bool meets = resolving || plan[i].target == -1 || battle.WillClash(plan[i].target, plan[i].slots[plan[i].target]);
-                Rectangle tag{rect.x - tagOut, rect.y - tagOut, tagSize, tagSize};
-                DrawRectangleRec(tag, inkColor);
-                DrawRectangleLinesEx(tag, tagEdge, meets ? goldColor : slotColor);
-                DrawTextCenter(assets.font, TextFormat("%d", GetShownSpeeds(state, battle)[heroSlot]), {tag.x + tag.width / 2.0f, tag.y + tag.height / 2.0f}, tagText, meets ? goldColor : slotColor);
-            }
+            bool active = IsResolving(state) && i == state.activePlan;
+            Rectangle rect = GetDockRect(state, battle, assets, i);
+            rect.y -= active ? activeLift : 0.0f;
+            DrawDocked(assets, plan[i], rect, i, active || i == hovered);
         }
     }
 }

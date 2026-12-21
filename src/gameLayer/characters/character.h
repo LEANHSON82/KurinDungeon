@@ -16,6 +16,7 @@ enum class CharacterId
 const int characterCount = static_cast<int>(CharacterId::Count);
 
 struct CharacterDefinition
+
 {
     CharacterId id = CharacterId::Knight;
     std::string name;
