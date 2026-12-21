@@ -109,7 +109,7 @@ TEST(CardDescriptionFollowsTheLanguage)
     std::string vietnamese = DescribeEffects(strike);
     SetLanguage(Language::English);
     CHECK(english != vietnamese);
-    CHECK(vietnamese.find("6") != std::string::npos);
+    CHECK(vietnamese.find("3-9") != std::string::npos);
 }
 
 TEST(RepeatedHitsAreWrittenOnce)

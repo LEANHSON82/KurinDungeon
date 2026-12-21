@@ -1,6 +1,7 @@
 #include "card.h"
 #include <cstdio>
 #include "cardDatabase.h"
+#include "combat/clash.h"
 #include "combat/damage.h"
 #include "language/language.h"
 
@@ -11,15 +12,23 @@ static std::string Format(const char *format, int value)
     return text;
 }
 
+static std::string FormatRoll(const char *format, int value)
+{
+    DiceRange range = GetDiceRange(value);
+    char text[64];
+    std::snprintf(text, sizeof(text), format, range.low, range.high);
+    return text;
+}
+
 std::string DescribeEffect(const Effect &effect, Target target, const Statuses &source, const Statuses &victim)
 {
     const char *toAll = target == Target::AllEnemies ? Tr(" to all") : "";
     switch (effect.type)
     {
     case EffectType::Damage:
-        return Format(Tr("Damage %d"), ModifyDamage(effect.value, source, victim)) + toAll;
+        return FormatRoll(Tr("Damage %d-%d"), ModifyDamage(effect.value, source, victim)) + toAll;
     case EffectType::Block:
-        return Format(Tr("Block %d"), effect.value);
+        return FormatRoll(Tr("Block %d-%d"), effect.value);
     case EffectType::DrawCards:
         return Format(Tr("Draw %d"), effect.value);
     case EffectType::GainEnergy:

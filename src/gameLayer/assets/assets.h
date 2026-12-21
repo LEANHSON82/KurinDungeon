@@ -19,7 +19,6 @@ const float feetPart = 0.57f;
 enum class AnimationType
 {
     Idle,
-    Walk,
     Attack,
     Block,
     Hurt,
@@ -54,7 +53,6 @@ struct BoxImage
 struct CharacterSprites
 {
     SpriteSheet idle;
-    SpriteSheet walk;
     std::vector<SpriteSheet> attacks;
     SpriteSheet block;
     SpriteSheet hurt;
@@ -108,6 +106,14 @@ struct Assets
     Texture2D drainIcon{};
     Texture2D defendAllIcon{};
     Texture2D chargeIcon{};
+    Texture2D slashIcon{};
+    Texture2D dieHero{};
+    Texture2D dieEnemy{};
+    Texture2D dieBlock{};
+    Texture2D dieHeroPips{};
+    Texture2D dieEnemyPips{};
+    Texture2D dieBlockPips{};
+    Texture2D dieBroken{};
     Texture2D summonIcon{};
     Texture2D healAllIcon{};
     Texture2D cardPictures[cardCount]{};

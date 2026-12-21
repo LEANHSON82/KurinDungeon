@@ -95,11 +95,14 @@ void Battle::PerformIntent(int enemyIndex)
     case IntentType::Pierce:
         for (int hit = 0; hit < intent.hits && IsEnemyAlive(enemyIndex); hit++)
         {
-            DealDamage(enemyIndex, playerActor, intent.value, intent.type == IntentType::Pierce);
+            HitPlayer(enemyIndex, intent.value, intent.type == IntentType::Pierce);
         }
         break;
     case IntentType::Drain:
-        HealEnemy(enemyIndex, enemyIndex, DealDamage(enemyIndex, playerActor, intent.value));
+        if (intent.hits > 0)
+        {
+            HealEnemy(enemyIndex, enemyIndex, HitPlayer(enemyIndex, intent.value));
+        }
         break;
     case IntentType::Defend:
         GainBlock(enemyIndex, enemyIndex, intent.value);

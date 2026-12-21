@@ -13,6 +13,8 @@ enum class BattleEventType
     Death,
     Summon,
     Split,
+    Clash,
+    Guard,
 };
 
 struct BattleEvent
@@ -24,4 +26,6 @@ struct BattleEvent
     StatusType status = StatusType::Strength;
     int hpAfter = 0;
     int blockAfter = 0;
+    int otherRoll = 0;
+    int hitsLeft = 0;
 };

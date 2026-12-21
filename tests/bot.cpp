@@ -54,47 +54,62 @@ static std::vector<int> GetCardTargets(const Battle &battle, const Card &card, i
     return targets;
 }
 
+static int GetHitDamage(const Battle &battle, const Effect &effect, int enemyIndex, int block)
+{
+    const Enemy &enemy = battle.GetEnemies()[enemyIndex];
+    switch (effect.type)
+    {
+    case EffectType::Damage:
+        return battle.ModifyDamage(playerActor, enemyIndex, effect.value);
+    case EffectType::DamageFromBurn:
+        return battle.ModifyDamage(playerActor, enemyIndex, enemy.status.burn);
+    case EffectType::DamageFromBlock:
+        return battle.ModifyDamage(playerActor, enemyIndex, block);
+    case EffectType::DamageFromThorns:
+        return battle.ModifyDamage(playerActor, enemyIndex, battle.GetStatuses(playerActor).thorns);
+    case EffectType::DamagePerAttack:
+        return battle.ModifyDamage(playerActor, enemyIndex, effect.value * (battle.GetAttacksThisTurn() + 1));
+    default:
+        return 0;
+    }
+}
+
 static float ScoreDamage(const Battle &battle, const Card &card, int enemyIndex)
 {
     const Enemy &enemy = battle.GetEnemies()[enemyIndex];
-    int total = 0;
+    float total = 0.0f;
+    float saved = 0.0f;
     int hpLoss = 0;
     int block = battle.GetPlayerBlock();
+    bool clash = card.kind == CardKind::Attack && battle.CanClash(enemyIndex);
+    float diceLeft = clash ? static_cast<float>(enemy.intent.hits) : 0.0f;
+    DiceRange theirs = clash ? battle.GetEnemyDice(enemyIndex) : DiceRange{};
+    int theirDamage = clash ? battle.ModifyDamage(enemyIndex, playerActor, enemy.intent.value) : 0;
     for (const Effect &effect : card.effects)
     {
         if (effect.type == EffectType::Block)
         {
             block += effect.value;
         }
-        if (effect.type == EffectType::Damage)
-        {
-            total += battle.ModifyDamage(playerActor, enemyIndex, effect.value);
-        }
-        if (effect.type == EffectType::DamageFromBurn)
-        {
-            total += battle.ModifyDamage(playerActor, enemyIndex, enemy.status.burn);
-        }
-        if (effect.type == EffectType::DamageFromBlock)
-        {
-            total += battle.ModifyDamage(playerActor, enemyIndex, block);
-        }
-        if (effect.type == EffectType::DamageFromThorns)
-        {
-            total += battle.ModifyDamage(playerActor, enemyIndex, battle.GetStatuses(playerActor).thorns);
-        }
-        if (effect.type == EffectType::DamagePerAttack)
-        {
-            total += battle.ModifyDamage(playerActor, enemyIndex, effect.value * (battle.GetAttacksThisTurn() + 1));
-        }
         if (effect.type == EffectType::TriggerPoison)
         {
             hpLoss += enemy.status.poison;
         }
+        int damage = GetHitDamage(battle, effect, enemyIndex, block);
+        if (damage <= 0)
+        {
+            continue;
+        }
+        float met = std::min(1.0f, diceLeft);
+        float win = GetWinPercent(GetDiceRange(damage), theirs) / 100.0f;
+        total += damage * (1.0f - met + met * win);
+        saved += met * win * theirDamage;
+        diceLeft -= met * win;
     }
 
-    int blocked = std::min(total, enemy.block);
-    int dealt = std::min(total - blocked + hpLoss, enemy.hp);
-    float score = dealt + blocked * blockedDamageWeight;
+    float blocked = std::min(total, static_cast<float>(enemy.block));
+    float dealt = std::min(total - blocked + hpLoss, static_cast<float>(enemy.hp));
+    float score = dealt + blocked * blockedDamageWeight + saved * blockWeight;
     if (total + hpLoss > 0 && dealt >= enemy.hp)
     {
         score += killBonus;

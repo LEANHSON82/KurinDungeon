@@ -6,6 +6,7 @@
 #include "battleScreen.h"
 #include "battleLayout.h"
 #include "battlePlayback.h"
+#include "clashView.h"
 #include "handMotion.h"
 #include "shotMotion.h"
 #include "cards/cardDatabase.h"
@@ -34,6 +35,11 @@ const float statusIconScale = 4.0f;
 const float infoBelowFeet = 46.0f;
 const float statusBelowFeet = 108.0f;
 const float intentAboveFeet = 160.0f;
+const float intentDieScale = 4.0f;
+const float intentDieStep = 68.0f;
+const float intentTextGap = 8.0f;
+const float intentMarkScale = 4.0f;
+const float intentMarkStep = 60.0f;
 
 const Vector2 heartCenter{64.0f, 944.0f};
 const Vector2 healthCenter{227.0f, 942.0f};
@@ -41,6 +47,7 @@ const float healthWidth = 252.0f;
 const float healthHeight = 48.0f;
 const Vector2 blockCenter{64.0f, 1010.0f};
 const Vector2 blockValueCenter{127.0f, 1008.0f};
+const Vector2 guardDiceLeft{64.0f, 900.0f};
 const float heroIconScale = 5.0f;
 const float energyX = 229.0f;
 const float energyY = 1010.0f;
@@ -66,7 +73,7 @@ const float heroSpeechAbove = 130.0f;
 
 const float pileValueY = 44.0f;
 
-const float tooltipBottomY = 400.0f;
+const float tooltipBottomY = 340.0f;
 const float tooltipCenterX = 600.0f;
 
 const float arrowAboveFeet = 270.0f;
@@ -74,7 +81,7 @@ const float arrowScale = 8.0f;
 const float arrowBobSpeed = 6.0f;
 const float arrowBobHeight = 8.0f;
 
-const float hintY = 180.0f;
+const float hintY = 120.0f;
 const float turnLabelY = 48.0f;
 const float ruleLabelY = 104.0f;
 
@@ -152,17 +159,19 @@ static void DrawActors(const BattleScreenState &state, const Battle &battle, con
 {
     int slots = battle.GetEnemySlots();
     Vector2 heroFeet = GetActorFeet(playerActor, slots);
-    heroFeet.x += GetEntranceShift(state, playerActor, slots);
+    heroFeet.x += GetClashShift(state, battle, playerActor);
     DrawActor(state.player, GetActorSprites(battle, assets, playerActor), heroFeet, false);
     DrawTargetArrow(state, battle, assets, playerActor, heroFeet);
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
     {
         Vector2 feet = GetActorFeet(i, slots);
-        feet.x += GetEntranceShift(state, i, slots);
+        feet.x += GetClashShift(state, battle, i);
         DrawActor(state.enemies[i], GetActorSprites(battle, assets, i), feet, true);
         DrawTargetArrow(state, battle, assets, i, feet);
     }
     DrawShots(state, battle, assets);
+    DrawClash(state, battle, assets);
+    DrawGuard(state, battle, assets);
 }
 
 static void DrawBlockBadge(const Assets &assets, Vector2 center, int block)
@@ -240,7 +249,7 @@ static void DrawStatuses(const Assets &assets, const Statuses &statuses, Vector2
 
 static void DrawPlayerInfo(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    if (state.player.dead || IsEntering(state))
+    if (state.player.dead)
     {
         return;
     }
@@ -250,18 +259,47 @@ static void DrawPlayerInfo(const BattleScreenState &state, const Battle &battle,
 
 static void DrawIntent(const Battle &battle, const Assets &assets, const Intent &intent, int index, Vector2 tip)
 {
-    int value = intent.value;
-    if (IsAttack(intent.type))
+    const char *text = TextFormat("%d", intent.value);
+    if (intent.type == IntentType::Explode)
     {
-        value = battle.ModifyDamage(index, playerActor, intent.value);
+        text = TextFormat("%d", battle.ModifyDamage(index, playerActor, intent.value));
     }
-    const char *text = intent.hits > 1 ? TextFormat("%dx%d", value, intent.hits) : TextFormat("%d", value);
+    else if (IsAttack(intent.type))
+    {
+        DiceRange dice = GetDiceRange(battle.ModifyDamage(index, playerActor, intent.value));
+        text = intent.hits > 1 ? TextFormat("%d-%d x%d", dice.low, dice.high, intent.hits) : TextFormat("%d-%d", dice.low, dice.high);
+    }
     DrawIntentIcon(assets, GetIntentIcon(assets, intent), intent.type == IntentType::Charge ? "" : text, tip);
+}
+
+static void DrawDiceIntent(const Battle &battle, const Assets &assets, const ActorView &view, int index, Vector2 center)
+{
+    int live = std::max(0, view.intent.hits);
+    int total = live + view.brokenDice;
+    DiceRange dice = GetDiceRange(battle.ModifyDamage(index, playerActor, view.intent.value));
+    const char *text = live > 0 ? TextFormat("%d-%d", dice.low, dice.high) : Tr("Broken");
+    float textSize = live > 0 ? bigText : smallText;
+    float textWidth = MeasureTextEx(assets.font, text, textSize, 0.0f).x;
+    bool special = view.intent.type != IntentType::Attack;
+    float markWidth = special ? intentMarkStep : 0.0f;
+    float width = markWidth + total * intentDieStep + intentTextGap + textWidth;
+    float x = center.x - width / 2.0f;
+    if (special)
+    {
+        DrawIcon(GetIntentIcon(assets, view.intent), {x + intentMarkStep / 2.0f, center.y}, intentMarkScale, WHITE);
+        x += markWidth;
+    }
+    for (int i = 0; i < total; i++)
+    {
+        DrawIcon(i < live ? assets.dieEnemyPips : assets.dieBroken, {x + intentDieStep / 2.0f, center.y}, intentDieScale, WHITE);
+        x += intentDieStep;
+    }
+    DrawTextOutlined(assets.font, text, {x + intentTextGap + textWidth / 2.0f, center.y}, textSize, live > 0 ? textColor : peachColor);
 }
 
 static void DrawEnemyInfo(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
 {
-    if (state.enemies[index].dead || IsEntering(state))
+    if (state.enemies[index].dead)
     {
         return;
     }
@@ -277,7 +315,15 @@ static void DrawEnemyInfo(const BattleScreenState &state, const Battle &battle, 
     if (battle.IsEnemyAlive(index))
     {
         float lift = GetActorSprites(battle, assets, index).headLift;
-        DrawIntent(battle, assets, view.intent, index, {feet.x, feet.y - intentAboveFeet - lift});
+        Vector2 tip{feet.x, feet.y - intentAboveFeet - lift};
+        if (IsAttack(view.intent.type) && view.intent.type != IntentType::Explode)
+        {
+            DrawDiceIntent(battle, assets, view, index, tip);
+        }
+        else
+        {
+            DrawIntent(battle, assets, view.intent, index, tip);
+        }
     }
 }
 
@@ -335,6 +381,7 @@ static void DrawHeroPage(const BattleScreenState &state, const Battle &battle, c
     DrawHealthBar(assets, state.player.bar, healthCenter, healthWidth, healthHeight, player.maxHp);
     DrawIcon(assets.blockBadge, blockCenter, heroIconScale, WHITE);
     DrawTextOutlined(assets.font, TextFormat("%d", state.player.block), blockValueCenter, bigText, textColor);
+    DrawGuardDice(battle, assets, guardDiceLeft);
     DrawEnergy(assets, state.energy);
 }
 
@@ -376,7 +423,8 @@ static std::string DescribeInBattle(const BattleScreenState &state, const Battle
         int base = GetHiddenDamage(battle, effect, burn);
         if (base > 0)
         {
-            text += " (" + std::to_string(ModifyDamage(base, battle.GetStatuses(playerActor), victim)) + ")";
+            DiceRange dice = GetDiceRange(ModifyDamage(base, battle.GetStatuses(playerActor), victim));
+            text += " (" + std::to_string(dice.low) + "-" + std::to_string(dice.high) + ")";
         }
     }
     return text;
@@ -402,6 +450,7 @@ static void DrawSkillCard(const BattleScreenState &state, const Battle &battle, 
     }
     DrawCardFace(assets, id, rect, playable ? WHITE : unplayableTint, playable ? textColor : peachColor);
     DrawCostBadge(assets, {rect.x, rect.y}, GetCard(id));
+    DrawCardDice(state, battle, assets, GetCard(id), rect, playable ? WHITE : unplayableTint);
 }
 
 static void DrawFlyingCards(const BattleScreenState &state, const Assets &assets)
@@ -515,21 +564,31 @@ static std::string DescribeIntent(const Battle &battle, int index)
 {
     const Enemy &enemy = battle.GetEnemies()[index];
     const Intent &intent = enemy.intent;
+    if (IsAttack(intent.type) && intent.hits <= 0)
+    {
+        return Tr("Next: nothing, you broke its attack");
+    }
     switch (intent.type)
     {
     case IntentType::Attack:
     {
-        int damage = battle.ModifyDamage(index, playerActor, intent.value);
+        DiceRange dice = battle.GetEnemyDice(index);
         if (intent.hits > 1)
         {
-            return TextFormat(Tr("Next: attacks %d times for %d damage"), intent.hits, damage);
+            return TextFormat(Tr("Next: attacks %d times for %d-%d damage"), intent.hits, dice.low, dice.high);
         }
-        return TextFormat(Tr("Next: attacks for %d damage"), damage);
+        return TextFormat(Tr("Next: attacks for %d-%d damage"), dice.low, dice.high);
     }
     case IntentType::Pierce:
-        return TextFormat(Tr("Next: attacks for %d damage, ignoring your Block"), battle.ModifyDamage(index, playerActor, intent.value));
+    {
+        DiceRange dice = battle.GetEnemyDice(index);
+        return TextFormat(Tr("Next: attacks for %d-%d damage, ignoring your Block"), dice.low, dice.high);
+    }
     case IntentType::Drain:
-        return TextFormat(Tr("Next: attacks for %d damage and heals by the HP you lose"), battle.ModifyDamage(index, playerActor, intent.value));
+    {
+        DiceRange dice = battle.GetEnemyDice(index);
+        return TextFormat(Tr("Next: attacks for %d-%d damage and heals by the HP you lose"), dice.low, dice.high);
+    }
     case IntentType::Defend:
         return TextFormat(Tr("Next: gains %d Block"), intent.value);
     case IntentType::DefendAll:
@@ -622,7 +681,7 @@ static void DrawInfoPanel(const Assets &assets, const std::vector<std::string> &
 
 static void DrawActorTooltip(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    if (IsEntering(state) || state.selectedCard != -1 || GetCardUnderMouse(static_cast<int>(state.hand.size())) != -1)
+    if (state.selectedCard != -1 || GetCardUnderMouse(static_cast<int>(state.hand.size())) != -1)
     {
         return;
     }
@@ -635,6 +694,10 @@ static void DrawActorTooltip(const BattleScreenState &state, const Battle &battl
         {
             const Enemy &enemy = battle.GetEnemies()[i];
             lines = {Tr(GetEnemyDefinition(enemy.id).name.c_str()), DescribeIntent(battle, i)};
+            if (battle.CanClash(i))
+            {
+                lines.push_back(Tr("Attack it to clash: the higher roll wins"));
+            }
             AddTraitLines(lines, enemy);
             AddStatusLines(lines, enemy.status, enemy.block);
         }
@@ -686,6 +749,7 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
 
     DrawHud(state, battle, assets);
     DrawHandTooltip(state, battle, assets);
+    DrawClashForecast(state, battle, assets);
     DrawHint(state, battle, assets);
     DrawRelicBar(assets, battle.GetRelics(), relicBarPosition);
     DrawActorTooltip(state, battle, assets);

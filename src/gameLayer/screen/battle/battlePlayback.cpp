@@ -1,6 +1,7 @@
 #include <algorithm>
 #include "battlePlayback.h"
 #include "battleLayout.h"
+#include "clashView.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "combat/shots/shotDatabase.h"
 #include "gameConfig.h"
@@ -11,9 +12,6 @@
 #include "screen/ui/widget.h"
 
 const float frameTime = 0.1f;
-const float walkFrameTime = 0.07f;
-const float entranceLength = 1.6f;
-const float entranceMargin = 120.0f;
 const float eventGap = 0.35f;
 const float textLifetime = 0.9f;
 const float textRiseSpeed = 170.0f;
@@ -23,6 +21,7 @@ const float hitPoint = 0.6f;
 const float shotPoint = 0.67f;
 const float longestWindup = 0.8f;
 const float shakeDuration = 0.35f;
+const float clashPullSpeed = 5.0f;
 
 static ActorView &GetActor(BattleScreenState &state, int actor)
 {
@@ -54,7 +53,7 @@ static void StartAttack(BattleScreenState &state, int actor)
 static void AdvanceActor(ActorView &actor, const CharacterSprites &sprites, float deltaTime)
 {
     actor.time += deltaTime;
-    if (actor.animation == AnimationType::Idle || actor.animation == AnimationType::Walk || actor.dead)
+    if (actor.animation == AnimationType::Idle || actor.dead)
     {
         return;
     }
@@ -227,22 +226,24 @@ static void CatchUpWithBattle(BattleScreenState &state, const Battle &battle)
         state.enemies[i].block = battle.GetEnemies()[i].block;
         state.enemies[i].status = battle.GetEnemies()[i].status;
         state.enemies[i].intent = battle.GetEnemies()[i].intent;
+        if (battle.GetTurn() != state.diceTurn)
+        {
+            state.enemies[i].brokenDice = 0;
+        }
     }
+    state.diceTurn = battle.GetTurn();
 }
 
 void PrepareBattleView(BattleScreenState &state, const Battle &battle)
 {
     state.player.hp = battle.GetPlayer().hp;
     ResetHealthBar(state.player.bar, state.player.hp);
-    state.entranceTime = entranceLength;
-    StartAnimation(state.player, AnimationType::Walk);
     state.enemies.resize(battle.GetEnemies().size());
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
     {
         state.enemies[i].hp = battle.GetEnemies()[i].maxHp;
         ResetHealthBar(state.enemies[i].bar, state.enemies[i].hp);
         state.enemies[i].intent = battle.GetEnemies()[i].intent;
-        StartAnimation(state.enemies[i], AnimationType::Walk);
     }
     ShowResources(state, battle);
 }
@@ -267,7 +268,15 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         break;
     case BattleEventType::Block:
         StartAnimation(GetActor(state, event.source), AnimationType::Block);
-        AddText(state, battle, assets, event.target, TextFormat(Tr("+%d Block"), event.value), tealColor);
+        if (event.otherRoll > 0)
+        {
+            DiceRange dice = GetDiceRange(event.otherRoll);
+            AddText(state, battle, assets, event.target, TextFormat(Tr("Guard die %d-%d"), dice.low, dice.high), tealColor);
+        }
+        else
+        {
+            AddText(state, battle, assets, event.target, TextFormat(Tr("+%d Block"), event.value), tealColor);
+        }
         PlayGameSound(assets.audio, SoundId::Block);
         break;
     case BattleEventType::HpLoss:
@@ -319,6 +328,25 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         AddText(state, battle, assets, event.target, Tr("Split"), goldColor);
         PlayGameSound(assets.audio, SoundId::SlimeSwing);
         break;
+    case BattleEventType::Clash:
+        state.clashEnemy = event.target;
+        state.clashTime = 0.0f;
+        state.clashMine = event.value;
+        state.clashTheirs = event.otherRoll;
+        state.clashLanded = false;
+        StartAttack(state, playerActor);
+        StartAttack(state, event.target);
+        GetActor(state, event.target).brokenDice += GetActor(state, event.target).intent.hits - event.hitsLeft;
+        GetActor(state, event.target).intent.hits = event.hitsLeft;
+        PlayGameSound(assets.audio, SoundId::CardPick);
+        break;
+    case BattleEventType::Guard:
+        state.guardTime = guardLength;
+        state.guardMine = event.value;
+        state.guardTheirs = event.otherRoll;
+        StartAnimation(state.player, AnimationType::Block);
+        PlayGameSound(assets.audio, event.value >= event.otherRoll ? SoundId::Block : SoundId::SwordBlocked);
+        break;
     case BattleEventType::Death:
         StartAnimation(GetActor(state, event.target), AnimationType::Death);
         GetActor(state, event.target).dead = true;
@@ -330,6 +358,30 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         break;
     }
     ShowEventResult(state, event);
+}
+
+static void UpdateClash(BattleScreenState &state, const Assets &assets, float deltaTime)
+{
+    if (!IsClashing(state))
+    {
+        return;
+    }
+    state.clashTime += deltaTime;
+    bool holding = state.clashTime < clashLength;
+    state.clashPull = MoveToward(state.clashPull, holding ? 1.0f : 0.0f, clashPullSpeed * deltaTime);
+    if (state.clashTime >= clashImpact && !state.clashLanded)
+    {
+        state.clashLanded = true;
+        state.shakeTime = shakeDuration;
+        if (state.clashMine <= state.clashTheirs)
+        {
+            PlayGameSound(assets.audio, SoundId::SwordBlocked);
+        }
+    }
+    if (!holding && state.clashPull <= 0.0f)
+    {
+        state.clashEnemy = noActor;
+    }
 }
 
 static bool NeedsWindup(const BattleScreenState &state, const Battle &battle, const BattleEvent &event)
@@ -412,40 +464,16 @@ static void PlayNextEvent(BattleScreenState &state, const Battle &battle, const 
     state.attackStarted = false;
     state.shotFired = false;
     state.eventTimer = GetGapAfter(state, battle, event);
-}
-
-bool IsEntering(const BattleScreenState &state)
-{
-    return state.entranceTime > 0.0f;
-}
-
-void FinishEntrance(BattleScreenState &state)
-{
-    state.entranceTime = 0.0f;
-    StartAnimation(state.player, AnimationType::Idle);
-    for (ActorView &enemy : state.enemies)
+    if (event.type == BattleEventType::Clash)
     {
-        StartAnimation(enemy, AnimationType::Idle);
+        state.lastAttacker = event.source;
+        state.lastVictim = noActor;
+        state.eventTimer = event.value > event.otherRoll ? clashImpact : clashLength;
     }
-}
-
-static void UpdateEntrance(BattleScreenState &state, float deltaTime)
-{
-    state.entranceTime -= deltaTime;
-    if (state.entranceTime <= 0.0f)
+    if (event.type == BattleEventType::Guard)
     {
-        FinishEntrance(state);
+        state.eventTimer = guardLength;
     }
-}
-
-float GetEntranceShift(const BattleScreenState &state, int actor, int enemyCount)
-{
-    float left = state.entranceTime / entranceLength;
-    if (actor == playerActor)
-    {
-        return -(GetActorFeet(playerActor, enemyCount).x + entranceMargin) * left;
-    }
-    return (screenWidth + entranceMargin - GetActorFeet(0, enemyCount).x) * left;
 }
 
 void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &assets, float deltaTime)
@@ -460,12 +488,9 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
     {
         AdvanceActor(state.enemies[i], GetActorSprites(battle, assets, i), deltaTime);
     }
-    if (IsEntering(state))
-    {
-        UpdateEntrance(state, deltaTime);
-        return;
-    }
     UpdateShots(state, assets, deltaTime);
+    UpdateClash(state, assets, deltaTime);
+    state.guardTime = std::max(0.0f, state.guardTime - deltaTime);
 
     for (FloatingText &text : state.texts)
     {
@@ -512,7 +537,7 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
 
 bool IsPlayingBack(const BattleScreenState &state)
 {
-    return IsEntering(state) || !state.pending.empty() || state.eventTimer > 0.0f;
+    return !state.pending.empty() || state.eventTimer > 0.0f || IsClashing(state);
 }
 
 int GetActorFrame(const ActorView &actor, const SpriteSheet &sheet)
@@ -520,10 +545,6 @@ int GetActorFrame(const ActorView &actor, const SpriteSheet &sheet)
     if (sheet.frameCount <= 0)
     {
         return 0;
-    }
-    if (actor.animation == AnimationType::Walk)
-    {
-        return static_cast<int>(actor.time / walkFrameTime) % sheet.frameCount;
     }
     int frame = static_cast<int>(actor.time / frameTime);
     if (actor.animation == AnimationType::Idle)

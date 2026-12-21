@@ -72,8 +72,8 @@ TEST(CardDescriptionShowsModifiedDamage)
 {
     Statuses strong;
     strong.strength = 2;
-    CHECK(DescribeEffects(GetCard(CardId::Strike)) == "Damage 6");
-    CHECK(DescribeEffects(GetCard(CardId::Strike), strong, Statuses{}) == "Damage 8");
+    CHECK(DescribeEffects(GetCard(CardId::Strike)) == "Damage 3-9");
+    CHECK(DescribeEffects(GetCard(CardId::Strike), strong, Statuses{}) == "Damage 4-12");
 }
 
 TEST(RewardsAreDifferentAndNeverStarterCards)

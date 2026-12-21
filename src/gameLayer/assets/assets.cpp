@@ -58,11 +58,10 @@ static SpriteSheet LoadSheet(Assets &assets, const char *character, const char *
     return sheet;
 }
 
-static CharacterSprites LoadCharacter(Assets &assets, const char *character, const std::string &idle = "idle", const std::string &walk = "walk", const std::vector<std::string> &attacks = {"attack01"})
+static CharacterSprites LoadCharacter(Assets &assets, const char *character, const std::string &idle = "idle", const std::vector<std::string> &attacks = {"attack01"})
 {
     CharacterSprites sprites;
     sprites.idle = LoadSheet(assets, character, idle.c_str());
-    sprites.walk = LoadSheet(assets, character, walk.c_str());
     for (const std::string &attack : attacks)
     {
         sprites.attacks.push_back(LoadSheet(assets, character, attack.c_str()));
@@ -91,7 +90,7 @@ static float MeasureHeadLift(const EnemyDefinition &enemy, float scale)
 
 static CharacterSprites LoadEnemy(Assets &assets, const EnemyDefinition &enemy)
 {
-    CharacterSprites sprites = LoadCharacter(assets, enemy.folder.c_str(), enemy.idle, enemy.walk, enemy.attacks);
+    CharacterSprites sprites = LoadCharacter(assets, enemy.folder.c_str(), enemy.idle, enemy.attacks);
     sprites.headLift = MeasureHeadLift(enemy, sprites.idle.scale);
     if (enemy.canBlock)
     {
@@ -115,7 +114,6 @@ static SpriteSheet LoadShotSheet(Assets &assets, const Shot &shot)
 static CharacterSprites MakeHeroSize(CharacterSprites sprites)
 {
     sprites.idle.scale = heroScale;
-    sprites.walk.scale = heroScale;
     for (SpriteSheet &attack : sprites.attacks)
     {
         attack.scale = heroScale;
@@ -221,6 +219,14 @@ void LoadAssets(Assets &assets)
     assets.drainIcon = LoadGameTexture(assets, "images/icons/base/169_bleeding.png");
     assets.defendAllIcon = LoadGameTexture(assets, "images/icons/base/159_defense_buff.png");
     assets.chargeIcon = LoadGameTexture(assets, "images/icons/base/238_exclamation_mark_red.png");
+    assets.slashIcon = LoadGameTexture(assets, "images/icons/base/153_sword_slash_yellow.png");
+    assets.dieHero = LoadGameTexture(assets, "images/ui/kurin/die_hero.png");
+    assets.dieEnemy = LoadGameTexture(assets, "images/ui/kurin/die_enemy.png");
+    assets.dieBlock = LoadGameTexture(assets, "images/ui/kurin/die_block.png");
+    assets.dieHeroPips = LoadGameTexture(assets, "images/ui/kurin/die_hero_pips.png");
+    assets.dieEnemyPips = LoadGameTexture(assets, "images/ui/kurin/die_enemy_pips.png");
+    assets.dieBlockPips = LoadGameTexture(assets, "images/ui/kurin/die_block_pips.png");
+    assets.dieBroken = LoadGameTexture(assets, "images/ui/kurin/die_broken.png");
     assets.summonIcon = LoadGameTexture(assets, "images/icons/base/137_skull_big.png");
     assets.healAllIcon = LoadGameTexture(assets, "images/icons/base/167_heal.png");
     for (int i = 0; i < cardCount; i++)

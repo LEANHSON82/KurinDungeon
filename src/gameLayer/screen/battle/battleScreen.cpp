@@ -189,11 +189,6 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
 
 ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const Assets &assets, float deltaTime)
 {
-    if (IsEntering(state) && (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || IsKeyPressed(KEY_ENTER)))
-    {
-        FinishEntrance(state);
-        return ScreenAction::None;
-    }
     UpdatePlayback(state, battle, assets, deltaTime);
     UpdateHand(state, battle, assets, deltaTime);
     UpdateHeroTalk(state, deltaTime);

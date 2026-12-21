@@ -9,7 +9,7 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const int helpPageCount = 6;
+const int helpPageCount = 7;
 const float boardWidth = 1524.0f;
 const float boardHeight = 864.0f;
 const float boardY = 130.0f;
@@ -31,6 +31,10 @@ const float enemyBarWidth = 192.0f;
 const float enemyBarHeight = 36.0f;
 const float intentAboveFeet = 150.0f;
 const float buttonsY = 706.0f;
+const float clashDiceUp = 60.0f;
+const float clashDiceGap = 70.0f;
+const float clashDiceScale = 6.0f;
+const float clashSlashDown = 130.0f;
 const float pageNumberY = 670.0f;
 const unsigned char helpShade = 200;
 
@@ -107,6 +111,29 @@ static void DrawEnemyPage(const Assets &assets)
     DrawLine(assets, 6, assets.walkedStep, "Damage on cards and enemy intents already includes Strength, Weak and Vulnerable.", pictureIndent);
 }
 
+static void DrawClashPicture(const Assets &assets)
+{
+    Rectangle board = GetBoard();
+    Vector2 center{board.x + pictureX, board.y + enemyFeetY - clashDiceUp};
+    DrawIcon(assets.dieHero, {center.x - clashDiceGap, center.y}, clashDiceScale, WHITE);
+    DrawTextCenter(assets.font, "9", {center.x - clashDiceGap, center.y}, bigText, inkColor);
+    DrawIcon(assets.dieEnemy, {center.x + clashDiceGap, center.y}, clashDiceScale, WHITE);
+    DrawTextCenter(assets.font, "6", {center.x + clashDiceGap, center.y}, bigText, textColor);
+    DrawIcon(assets.slashIcon, {center.x, center.y + clashSlashDown}, clashDiceScale, WHITE);
+}
+
+static void DrawClashPage(const Assets &assets)
+{
+    DrawClashPicture(assets);
+    DrawLine(assets, 0, assets.swordIcon, "Every hit rolls a die. The roll is the damage it deals.", pictureIndent);
+    DrawLine(assets, 1, assets.dieHero, "Attack an enemy that is about to attack and the two dice clash.", pictureIndent);
+    DrawLine(assets, 2, assets.slashIcon, "Higher roll wins: your hit lands and one enemy hit is broken.", pictureIndent);
+    DrawLine(assets, 3, assets.dieEnemy, "You lose or tie: your hit is wasted and the enemy keeps its hit.", pictureIndent);
+    DrawLine(assets, 4, assets.walkedStep, "Select a card to see your chance before you attack.", pictureIndent);
+    DrawLine(assets, 5, assets.strengthIcon, "Strength, Weak and Vulnerable change the dice too.", pictureIndent);
+    DrawLine(assets, 6, assets.shieldIcon, "Block cards give blue guard dice. Each one clashes with an enemy hit and takes its roll off the damage.", pictureIndent);
+}
+
 static void DrawStatusPage(const Assets &assets)
 {
     DrawLine(assets, 0, assets.strengthIcon, "Strength: every attack deals 1 more damage for each point.");
@@ -158,10 +185,12 @@ static const char *GetPageTitle(int page)
     case 1:
         return "Block and enemies";
     case 2:
-        return "Statuses";
+        return "Clashing";
     case 3:
-        return "The map";
+        return "Statuses";
     case 4:
+        return "The map";
+    case 5:
         return "Special rooms";
     default:
         return "Your run";
@@ -179,12 +208,15 @@ static void DrawPage(int page, const Assets &assets)
         DrawEnemyPage(assets);
         break;
     case 2:
-        DrawStatusPage(assets);
+        DrawClashPage(assets);
         break;
     case 3:
-        DrawMapPage(assets);
+        DrawStatusPage(assets);
         break;
     case 4:
+        DrawMapPage(assets);
+        break;
+    case 5:
         DrawSpecialRoomPage(assets);
         break;
     default:

@@ -42,6 +42,7 @@ void Battle::StartPlayerTurn()
     if (playerStatus.fortress == 0)
     {
         playerBlock = HasRelic(RelicId::Anchor) ? std::min(playerBlock, anchorBlock) : 0;
+        guardDice.clear();
     }
     DrawCards(handSize);
     TriggerRelics(RelicTrigger::TurnStart);
@@ -272,7 +273,7 @@ void Battle::ApplyEffectToPlayer(const Effect &effect, Target target)
     case EffectType::Damage:
         break;
     case EffectType::Block:
-        GainBlock(playerActor, playerActor, effect.value);
+        RollBlock(effect.value);
         break;
     case EffectType::DrawCards:
         DrawCards(effect.value);
@@ -355,9 +356,94 @@ void Battle::ApplyEffectToEnemy(const Effect &effect, int enemyIndex)
     }
 }
 
+bool Battle::CanClash(int enemyIndex) const
+{
+    if (!clashes || !IsEnemyAlive(enemyIndex))
+    {
+        return false;
+    }
+    const Intent &intent = enemies[enemyIndex].intent;
+    return IsAttack(intent.type) && intent.type != IntentType::Explode && intent.hits > 0;
+}
+
+DiceRange Battle::GetPlayerDice(int enemyIndex, int base) const
+{
+    return GetDiceRange(ModifyDamage(playerActor, enemyIndex, base));
+}
+
+DiceRange Battle::GetEnemyDice(int enemyIndex) const
+{
+    return GetDiceRange(ModifyDamage(enemyIndex, playerActor, enemies[enemyIndex].intent.value));
+}
+
+int Battle::RollDie(DiceRange range)
+{
+    std::uniform_int_distribution<int> roll(range.low, range.high);
+    return roll(rng);
+}
+
+bool Battle::WinClash(int enemyIndex, int mine)
+{
+    int theirs = RollDie(GetEnemyDice(enemyIndex));
+    Intent &intent = enemies[enemyIndex].intent;
+    if (mine > theirs)
+    {
+        intent.hits--;
+    }
+    AddEvent(BattleEventType::Clash, playerActor, enemyIndex, mine);
+    events.back().otherRoll = theirs;
+    events.back().hitsLeft = intent.hits;
+    return mine > theirs;
+}
+
+void Battle::RollBlock(int amount)
+{
+    GainBlock(playerActor, playerActor, amount);
+    if (!clashes || !playingCard || amount <= 0)
+    {
+        return;
+    }
+    guardDice.push_back(amount);
+    for (int i = static_cast<int>(events.size()) - 1; i >= 0; i--)
+    {
+        if (events[i].type == BattleEventType::Block)
+        {
+            events[i].otherRoll = amount;
+            break;
+        }
+    }
+}
+
+int Battle::GuardHit(int enemyIndex, int roll)
+{
+    while (roll > 0 && !guardDice.empty())
+    {
+        int base = guardDice.front();
+        guardDice.erase(guardDice.begin());
+        playerBlock = std::max(0, playerBlock - base);
+        int guard = RollDie(GetDiceRange(base));
+        AddEvent(BattleEventType::Guard, enemyIndex, playerActor, guard);
+        events.back().otherRoll = roll;
+        roll = std::max(0, roll - guard);
+    }
+    return roll;
+}
+
 void Battle::HitEnemy(int enemyIndex, int amount)
 {
-    DealDamage(playerActor, enemyIndex, amount);
+    if (!clashes || !playingCard || amount <= 0)
+    {
+        DealDamage(playerActor, enemyIndex, amount);
+    }
+    else
+    {
+        int roll = RollDie(GetPlayerDice(enemyIndex, amount));
+        if (playingAttack && CanClash(enemyIndex) && !WinClash(enemyIndex, roll))
+        {
+            return;
+        }
+        DealRoll(playerActor, enemyIndex, roll);
+    }
     if (playerStatus.toxicTips > 0 && IsEnemyAlive(enemyIndex))
     {
         ApplyStatus(playerActor, enemyIndex, StatusType::Poison, playerStatus.toxicTips);
@@ -395,7 +481,11 @@ bool Battle::PlayCard(int handIndex, int targetIndex)
         }
     }
 
+    playingAttack = card.kind == CardKind::Attack;
+    playingCard = true;
     ApplyCardEffects(card, GetTargets(card, targetIndex), repeats);
+    playingAttack = false;
+    playingCard = false;
     if (!IsOver())
     {
         TriggerCardRelics(card);
@@ -541,6 +631,25 @@ void Battle::TickStatuses(Statuses &statuses, const Statuses &hadAtStart)
 
 int Battle::DealDamage(int source, int target, int amount, bool pierce)
 {
+    return DealRoll(source, target, ModifyDamage(source, target, amount), pierce);
+}
+
+int Battle::HitPlayer(int enemyIndex, int amount, bool pierce)
+{
+    if (!clashes)
+    {
+        return DealDamage(enemyIndex, playerActor, amount, pierce);
+    }
+    int roll = RollDie(GetDiceRange(ModifyDamage(enemyIndex, playerActor, amount)));
+    if (!pierce)
+    {
+        roll = GuardHit(enemyIndex, roll);
+    }
+    return DealRoll(enemyIndex, playerActor, roll, pierce);
+}
+
+int Battle::DealRoll(int source, int target, int amount, bool pierce)
+{
     int &hp = EditHp(target);
     int hpBefore = hp;
     if (hpBefore == 0)
@@ -549,7 +658,7 @@ int Battle::DealDamage(int source, int target, int amount, bool pierce)
     }
 
     int noBlock = 0;
-    ApplyDamage(ModifyDamage(source, target, amount), hp, pierce ? noBlock : EditBlock(target));
+    ApplyDamage(amount, hp, pierce ? noBlock : EditBlock(target));
     AddEvent(BattleEventType::Damage, source, target, hpBefore - hp);
     if (hp == 0)
     {
@@ -670,7 +779,7 @@ void Battle::CheckResult()
 
 void Battle::AddEvent(BattleEventType type, int source, int target, int value, StatusType status)
 {
-    events.push_back({type, source, target, value, status, EditHp(target), EditBlock(target)});
+    events.push_back({type, source, target, value, status, EditHp(target), EditBlock(target), 0, 0});
 }
 
 std::vector<BattleEvent> Battle::TakeEvents()

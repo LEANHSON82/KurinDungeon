@@ -85,7 +85,6 @@
     "id": "Bat",
     "name": "Bat",
     "folder": "bat",
-    "walk": "flying",
     "idle": "flying",
     "attacks": ["attack01", "attack02"],
     "maxHp": 20,
@@ -276,7 +275,6 @@
     "id": "Hellbat",
     "name": "Hellbat",
     "folder": "hellbat",
-    "walk": "idle",
     "attacks": ["attack01", "attack02"],
     "maxHp": 30,
     "moves": [
@@ -370,7 +368,6 @@
     "id": "Ghostfire",
     "name": "Ghostfire",
     "folder": "ghostfire",
-    "walk": "idle",
     "attacks": ["attack01", "attack02"],
     "maxHp": 26,
     "moves": [
@@ -570,7 +567,6 @@
     "id": "BloodOrb",
     "name": "Blood Orb",
     "folder": "blood_orb",
-    "walk": "idle",
     "attacks": ["attack01", "attack02"],
     "maxHp": 20,
     "moves": [

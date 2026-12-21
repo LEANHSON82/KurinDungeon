@@ -5,6 +5,7 @@
 #include "cards/deck.h"
 #include "combat/battleEvent.h"
 #include "combat/battleRule.h"
+#include "combat/clash.h"
 #include "combat/enemies/enemy.h"
 #include "relics/relic.h"
 #include "run/player.h"
@@ -39,8 +40,12 @@ public:
     bool CanPlayCard(int handIndex, int targetIndex) const;
     bool PlayCard(int handIndex, int targetIndex);
     void EndPlayerTurn();
+    void SetClashes(bool on) { clashes = on; }
 
     int ModifyDamage(int source, int target, int base) const;
+    bool CanClash(int enemyIndex) const;
+    DiceRange GetPlayerDice(int enemyIndex, int base) const;
+    DiceRange GetEnemyDice(int enemyIndex) const;
     const Statuses &GetStatuses(int actor) const;
 
     const PlayerState &GetPlayer() const { return player; }
@@ -50,6 +55,7 @@ public:
     const Deck &GetDeck() const { return deck; }
     int GetEnergy() const { return energy; }
     int GetPlayerBlock() const { return playerBlock; }
+    const std::vector<int> &GetGuardDice() const { return guardDice; }
     int GetTurn() const { return turn; }
     int GetAttacksThisTurn() const { return attacksThisTurn; }
     int GetEnemySlots() const { return enemySlots; }
@@ -85,7 +91,13 @@ private:
     void ApplyEffectToPlayer(const Effect &effect, Target target);
     void ApplyEffectToEnemy(const Effect &effect, int enemyIndex);
     int DealDamage(int source, int target, int amount, bool pierce = false);
+    int DealRoll(int source, int target, int amount, bool pierce = false);
+    int HitPlayer(int enemyIndex, int amount, bool pierce = false);
     void HitEnemy(int enemyIndex, int amount);
+    bool WinClash(int enemyIndex, int mine);
+    void RollBlock(int amount);
+    int GuardHit(int enemyIndex, int roll);
+    int RollDie(DiceRange range);
     void SpreadBurn(int enemyIndex);
     void SummonEnemy(int summoner);
     void KillSummonedEnemies(int summoner);
@@ -111,12 +123,16 @@ private:
     Deck deck;
     int energy = 0;
     int playerBlock = 0;
+    std::vector<int> guardDice;
     int turn = 1;
     int enemySlots = 0;
     int attacksThisTurn = 0;
     int skillsThisTurn = 0;
     bool wasHurt = false;
     bool enemyTurn = false;
+    bool playingAttack = false;
+    bool playingCard = false;
+    bool clashes = true;
     bool hard = false;
     std::mt19937 rng;
     BattleRule rule = BattleRule::None;

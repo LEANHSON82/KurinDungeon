@@ -85,7 +85,6 @@ struct EnemyDefinition
     std::string name;
     std::string folder;
     std::string idle;
-    std::string walk;
     std::vector<std::string> attacks;
     std::string appear;
     bool canBlock = false;

@@ -19,6 +19,7 @@ struct ActorView
     HealthBar bar;
     Statuses status;
     Intent intent;
+    int brokenDice = 0;
 };
 
 struct FlyingShot
@@ -58,7 +59,6 @@ struct BattleScreenState
     int target = 0;
 
     std::vector<BattleEvent> pending;
-    float entranceTime = 0.0f;
     float eventTimer = 0.0f;
     bool attackStarted = false;
     bool shotFired = false;
@@ -72,6 +72,16 @@ struct BattleScreenState
     int exhaustCount = 0;
     int reshuffles = 0;
     float shakeTime = 0.0f;
+    int diceTurn = 0;
+    int clashEnemy = noActor;
+    float clashTime = 0.0f;
+    float clashPull = 0.0f;
+    int clashMine = 0;
+    int clashTheirs = 0;
+    bool clashLanded = false;
+    float guardTime = 0.0f;
+    int guardMine = 0;
+    int guardTheirs = 0;
     std::string heroLine;
     float lineTime = 0.0f;
     Mood heroMood = Mood::Normal;
