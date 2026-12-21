@@ -126,12 +126,12 @@ static void DrawClashPage(const Assets &assets)
 {
     DrawClashPicture(assets);
     DrawLine(assets, 0, assets.swordIcon, "Every hit rolls a die. The roll is the damage it deals.", pictureIndent);
-    DrawLine(assets, 1, assets.dieHero, "Attack an enemy that is about to attack and the two dice clash.", pictureIndent);
-    DrawLine(assets, 2, assets.slashIcon, "Higher roll wins: your hit lands and one enemy hit is broken.", pictureIndent);
-    DrawLine(assets, 3, assets.dieEnemy, "You lose or tie: your hit is wasted and the enemy keeps its hit.", pictureIndent);
+    DrawLine(assets, 1, assets.dieHero, "Play cards to plan your turn. Nothing happens until you end the turn.", pictureIndent);
+    DrawLine(assets, 2, assets.slashIcon, "A card aimed at an attacking enemy clashes with one of its dice. The higher roll hits the loser.", pictureIndent);
+    DrawLine(assets, 3, assets.dieEnemy, "Block cards guard against one enemy die and take their roll off that hit.", pictureIndent);
     DrawLine(assets, 4, assets.walkedStep, "Select a card to see your chance before you attack.", pictureIndent);
     DrawLine(assets, 5, assets.strengthIcon, "Strength, Weak and Vulnerable change the dice too.", pictureIndent);
-    DrawLine(assets, 6, assets.shieldIcon, "Block cards give blue guard dice. Each one clashes with an enemy hit and takes its roll off the damage.", pictureIndent);
+    DrawLine(assets, 6, assets.shieldIcon, "Click a card on the field to take it back.", pictureIndent);
 }
 
 static void DrawStatusPage(const Assets &assets)

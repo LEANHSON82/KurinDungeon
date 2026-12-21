@@ -4,13 +4,14 @@
 
 const std::set<std::string> enemyFields{"id", "name", "folder", "idle", "attacks", "appear", "canBlock", "maxHp", "thorns", "anger", "summon",
                                         "splitCount", "splitInto", "moves", "rageMoves", "aloneMoves", "helpMove"};
-const std::set<std::string> moveFields{"type", "status", "value", "hits", "attack", "shot"};
+const std::set<std::string> moveFields{"name", "type", "status", "value", "hits", "attack", "shot"};
 
 static Intent ReadMove(const Json &data)
 {
     CheckFields(data, moveFields);
 
     Intent move;
+    move.name = data.at("name").get<std::string>();
     move.type = ReadName(data, "type", intentTypeNames);
     if (move.type != IntentType::Charge)
     {
@@ -47,6 +48,24 @@ static std::vector<Intent> ReadMoves(const Json &list)
         throw std::runtime_error("move list is empty");
     }
     return moves;
+}
+
+static void NumberPictures(EnemyDefinition &enemy)
+{
+    int picture = 0;
+    for (Intent &move : enemy.moves)
+    {
+        move.picture = picture++;
+    }
+    for (Intent &move : enemy.rageMoves)
+    {
+        move.picture = picture++;
+    }
+    for (Intent &move : enemy.aloneMoves)
+    {
+        move.picture = picture++;
+    }
+    enemy.helpMove.picture = picture;
 }
 
 static void CheckAttacks(const EnemyDefinition &enemy)
@@ -86,6 +105,7 @@ static EnemyDefinition ReadEnemy(const Json &data)
         enemy.canHelp = true;
         enemy.helpMove = ReadMove(data.at("helpMove"));
     }
+    NumberPictures(enemy);
     if (data.contains("thorns"))
     {
         enemy.thorns = ReadNumber(data, "thorns");

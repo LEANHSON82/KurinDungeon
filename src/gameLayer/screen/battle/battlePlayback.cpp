@@ -2,6 +2,7 @@
 #include "battlePlayback.h"
 #include "battleLayout.h"
 #include "clashView.h"
+#include "cards/cardDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "combat/shots/shotDatabase.h"
 #include "gameConfig.h"
@@ -12,7 +13,8 @@
 #include "screen/ui/widget.h"
 
 const float frameTime = 0.1f;
-const float eventGap = 0.35f;
+const float eventGap = 0.5f;
+const float cardBeat = 0.55f;
 const float textLifetime = 0.9f;
 const float textRiseSpeed = 170.0f;
 const float textHeight = 110.0f;
@@ -336,6 +338,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         state.clashLanded = false;
         StartAttack(state, playerActor);
         StartAttack(state, event.target);
+        AddText(state, battle, assets, event.target, Tr(GetActor(state, event.target).intent.name.c_str()), peachColor);
         GetActor(state, event.target).brokenDice += GetActor(state, event.target).intent.hits - event.hitsLeft;
         GetActor(state, event.target).intent.hits = event.hitsLeft;
         PlayGameSound(assets.audio, SoundId::CardPick);
@@ -344,8 +347,25 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         state.guardTime = guardLength;
         state.guardMine = event.value;
         state.guardTheirs = event.otherRoll;
+        if (event.hitsLeft >= 0)
+        {
+            GetActor(state, event.source).brokenDice += GetActor(state, event.source).intent.hits - event.hitsLeft;
+            GetActor(state, event.source).intent.hits = event.hitsLeft;
+        }
         StartAnimation(state.player, AnimationType::Block);
         PlayGameSound(assets.audio, event.value >= event.otherRoll ? SoundId::Block : SoundId::SwordBlocked);
+        break;
+    case BattleEventType::CardStart:
+        state.activePlan = event.value;
+        if (event.value < static_cast<int>(state.shownPlan.size()))
+        {
+            ShoutCardName(state, GetCard(state.shownPlan[event.value].card));
+            PlayGameSound(assets.audio, SoundId::CardPlay);
+        }
+        else
+        {
+            state.shownPlan.clear();
+        }
         break;
     case BattleEventType::Death:
         StartAnimation(GetActor(state, event.target), AnimationType::Death);
@@ -434,6 +454,10 @@ static void PlayNextEvent(BattleScreenState &state, const Battle &battle, const 
     if (NeedsWindup(state, battle, event))
     {
         StartAttack(state, event.source);
+        if (event.source != playerActor)
+        {
+            AddText(state, battle, assets, event.source, Tr(GetActor(state, event.source).intent.name.c_str()), peachColor);
+        }
         if (!shoots)
         {
             PlaySwingSound(battle, assets, event.source);
@@ -473,6 +497,10 @@ static void PlayNextEvent(BattleScreenState &state, const Battle &battle, const 
     if (event.type == BattleEventType::Guard)
     {
         state.eventTimer = guardLength;
+    }
+    if (event.type == BattleEventType::CardStart)
+    {
+        state.eventTimer = event.value < static_cast<int>(state.shownPlan.size()) ? cardBeat : 0.0f;
     }
 }
 
@@ -521,6 +549,7 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
     {
         state.lastAttacker = noActor;
         state.lastVictim = noActor;
+        state.shownPlan.clear();
         CatchUpWithBattle(state, battle);
     }
     UpdateHealthBar(state.player.bar, state.player.hp, deltaTime);

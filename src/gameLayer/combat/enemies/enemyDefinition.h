@@ -77,6 +77,8 @@ struct Intent
     StatusType status = StatusType::Weak;
     int attack = 1;
     ShotId shot = ShotId::None;
+    int picture = 0;
+    std::string name;
 };
 
 struct EnemyDefinition

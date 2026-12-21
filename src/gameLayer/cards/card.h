@@ -181,3 +181,7 @@ std::string DescribeEffects(const Card &card);
 const char *GetKindName(CardKind kind);
 std::string GetCardName(const Card &card);
 std::string GetCostText(const Card &card);
+bool IsHit(EffectType type);
+int CountHitDice(const Card &card);
+int CountBlockDice(const Card &card);
+bool HasDice(const Card &card);

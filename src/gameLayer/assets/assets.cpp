@@ -3,6 +3,7 @@
 #include "cards/cardDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "combat/shots/shotDatabase.h"
+#include "data/enumNames.h"
 #include "relics/relicDatabase.h"
 
 const float horizonDrop = 360.0f;
@@ -86,6 +87,21 @@ static float MeasureHeadLift(const EnemyDefinition &enemy, float scale)
     float headY = GetImageAlphaBorder(image, 0.0f).y;
     UnloadImage(image);
     return std::max(0.0f, (frameSize * feetPart - headY) * scale - usualHeight);
+}
+
+static void LoadSkills(Assets &assets, const std::string &name, EnemyId id)
+{
+    const EnemyDefinition &enemy = GetEnemyDefinition(id);
+    std::size_t count = enemy.moves.size() + enemy.rageMoves.size() + enemy.aloneMoves.size() + 1;
+    for (std::size_t i = 0; i < count; i++)
+    {
+        const char *file = TextFormat("images/skills/%s_%d.png", name.c_str(), static_cast<int>(i));
+        if (!FileExists(ResourcePath(file)))
+        {
+            return;
+        }
+        assets.skills[static_cast<int>(id)].push_back(LoadGameTexture(assets, file));
+    }
 }
 
 static CharacterSprites LoadEnemy(Assets &assets, const EnemyDefinition &enemy)
@@ -194,6 +210,10 @@ void LoadAssets(Assets &assets)
     for (int i = 0; i < enemyTypeCount; i++)
     {
         assets.enemies[i] = LoadEnemy(assets, GetEnemyDefinition(static_cast<EnemyId>(i)));
+    }
+    for (const auto &name : enemyIdNames)
+    {
+        LoadSkills(assets, name.first, name.second);
     }
     for (int i = 0; i < shotCount; i++)
     {

@@ -5,29 +5,14 @@
 #include "battlePlayback.h"
 #include "handMotion.h"
 #include "heroTalk.h"
+#include "planView.h"
 #include "cards/cardDatabase.h"
+#include "screen/cardView.h"
 #include "screen/ui/widget.h"
 
 const int selectKeyCount = 9;
 const float refuseLength = 0.35f;
 const float tiredLength = 1.2f;
-const float cardGoalRise = 220.0f;
-const float cardGoalLeft = 84.0f;
-
-static Vector2 GetThrowGoal(const Battle &battle, const Card &card, int target)
-{
-    int slots = battle.GetEnemySlots();
-    Vector2 feet = GetActorFeet(playerActor, slots);
-    if (card.target == Target::SingleEnemy)
-    {
-        feet = GetActorFeet(target, slots);
-    }
-    else if (card.target == Target::AllEnemies)
-    {
-        feet = GetActorFeet(slots / 2, slots);
-    }
-    return {feet.x - cardGoalLeft, feet.y - cardGoalRise};
-}
 
 static void RefuseCard(BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
 {
@@ -72,8 +57,8 @@ static void PlaySelectedCard(BattleScreenState &state, Battle &battle, const Ass
     {
         return;
     }
-    ThrowCard(state, id, index, GetThrowGoal(battle, card, target));
-    ShoutCardName(state, card);
+    Rectangle dock = GetDockRect(state, battle, assets, static_cast<int>(battle.GetPlan().size()) - 1);
+    ThrowCard(state, id, index, {dock.x + dock.width / 2.0f - cardWidth / 2.0f, dock.y + dock.height / 2.0f - cardHeight / 2.0f});
     ShowResources(state, battle);
     LogBattle(battle, TextFormat("PlayCard %s", card.name.c_str()));
     PlayGameSound(assets.audio, SoundId::CardPlay);
@@ -87,7 +72,8 @@ static void ClickCard(BattleScreenState &state, Battle &battle, const Assets &as
         RefuseCard(state, battle, assets, card);
         return;
     }
-    if (GetCard(battle.GetDeck().GetHand()[card]).target != Target::Self)
+    const Card &clicked = GetCard(battle.GetDeck().GetHand()[card]);
+    if (clicked.target != Target::Self || NeedsEnemy(clicked))
     {
         state.selectedCard = card == state.selectedCard ? -1 : card;
         PlayGameSound(assets.audio, SoundId::CardPick);
@@ -118,7 +104,35 @@ static void ClickBattlefield(BattleScreenState &state, Battle &battle, const Ass
         }
         break;
     case Target::Self:
+        if (enemy != -1)
+        {
+            PlaySelectedCard(state, battle, assets, enemy);
+        }
         break;
+    }
+}
+
+static void TakeBackCard(BattleScreenState &state, Battle &battle, const Assets &assets, int row)
+{
+    if (!battle.TakeBack(row))
+    {
+        PlayGameSound(assets.audio, SoundId::Denied);
+        return;
+    }
+    state.selectedCard = -1;
+    ShowResources(state, battle);
+    PlayGameSound(assets.audio, SoundId::CardPick);
+}
+
+static void TakeBackLastCard(BattleScreenState &state, Battle &battle, const Assets &assets)
+{
+    for (int i = static_cast<int>(battle.GetPlan().size()) - 1; i >= 0; i--)
+    {
+        if (!battle.GetPlan()[i].locked)
+        {
+            TakeBackCard(state, battle, assets, i);
+            return;
+        }
     }
 }
 
@@ -129,7 +143,7 @@ static void ConfirmSelectedCard(BattleScreenState &state, Battle &battle, const 
         return;
     }
     const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
-    PlaySelectedCard(state, battle, assets, card.target == Target::SingleEnemy ? state.target : -1);
+    PlaySelectedCard(state, battle, assets, NeedsEnemy(card) ? state.target : -1);
 }
 
 static bool UpdateKeyboard(BattleScreenState &state, Battle &battle, const Assets &assets)
@@ -147,6 +161,11 @@ static bool UpdateKeyboard(BattleScreenState &state, Battle &battle, const Asset
     if (IsKeyPressed(KEY_ENTER))
     {
         ConfirmSelectedCard(state, battle, assets);
+        return true;
+    }
+    if (IsKeyPressed(KEY_BACKSPACE))
+    {
+        TakeBackLastCard(state, battle, assets);
         return true;
     }
 
@@ -173,6 +192,13 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
 
     if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
+        return;
+    }
+
+    int row = GetPlanUnderMouse(state, battle, assets);
+    if (row != -1)
+    {
+        TakeBackCard(state, battle, assets, row);
         return;
     }
 
@@ -213,6 +239,8 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
     if (IsKeyPressed(KEY_E) || IsClicked(GetEndTurnButton()))
     {
         ThrowWholeHand(state, battle);
+        state.shownPlan = battle.GetPlan();
+        state.activePlan = 0;
         battle.EndPlayerTurn();
         PlayGameSound(assets.audio, SoundId::Click);
         state.selectedCard = -1;

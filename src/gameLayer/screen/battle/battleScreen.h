@@ -79,6 +79,8 @@ struct BattleScreenState
     int clashMine = 0;
     int clashTheirs = 0;
     bool clashLanded = false;
+    std::vector<PlannedCard> shownPlan;
+    int activePlan = 0;
     float guardTime = 0.0f;
     int guardMine = 0;
     int guardTheirs = 0;

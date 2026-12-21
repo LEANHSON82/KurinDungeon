@@ -17,6 +17,15 @@ enum class BattleResult
     Lost,
 };
 
+struct PlannedCard
+{
+    DeckCard card;
+    int target = -1;
+    int paid = 0;
+    int repeats = 1;
+    bool locked = false;
+};
+
 class Battle
 {
 public:
@@ -39,6 +48,7 @@ public:
 
     bool CanPlayCard(int handIndex, int targetIndex) const;
     bool PlayCard(int handIndex, int targetIndex);
+    bool TakeBack(int planIndex);
     void EndPlayerTurn();
     void SetClashes(bool on) { clashes = on; }
 
@@ -56,6 +66,11 @@ public:
     int GetEnergy() const { return energy; }
     int GetPlayerBlock() const { return playerBlock; }
     const std::vector<int> &GetGuardDice() const { return guardDice; }
+    const std::vector<PlannedCard> &GetPlan() const { return plan; }
+    int GetOpposedDice(int enemyIndex) const;
+    int GetPlannedDamage(int enemyIndex) const;
+    int GetPlannedBlock() const;
+    int GetPlannedStatus(int enemyIndex, StatusType type) const;
     int GetTurn() const { return turn; }
     int GetAttacksThisTurn() const { return attacksThisTurn; }
     int GetEnemySlots() const { return enemySlots; }
@@ -95,6 +110,12 @@ private:
     int HitPlayer(int enemyIndex, int amount, bool pierce = false);
     void HitEnemy(int enemyIndex, int amount);
     bool WinClash(int enemyIndex, int mine);
+    void LandEnemyDie(int enemyIndex, int roll);
+    void GuardDie(int enemyIndex, int amount);
+    void ResolvePlan();
+    int GetFirstEnemyAlive() const;
+    bool UseFlowEffects(const Card &card, int repeats);
+    void ResolveCard(DeckCard played, int targetIndex, int repeats);
     void RollBlock(int amount);
     int GuardHit(int enemyIndex, int roll);
     int RollDie(DiceRange range);
@@ -124,6 +145,13 @@ private:
     int energy = 0;
     int playerBlock = 0;
     std::vector<int> guardDice;
+    std::vector<PlannedCard> plan;
+    std::vector<DeckCard> nextCards;
+    int planTarget = -1;
+    int guardedThisTurn = 0;
+    int nextDraw = 0;
+    int nextEnergy = 0;
+    bool resolving = false;
     int turn = 1;
     int enemySlots = 0;
     int attacksThisTurn = 0;

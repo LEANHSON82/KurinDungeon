@@ -198,7 +198,7 @@ void DrawClash(const BattleScreenState &state, const Battle &battle, const Asset
     float rise = Ease((state.clashTime - clashImpact) / knockTime) * resultRise;
     DrawTextCenter(assets.font, sign, center, bigText, color);
     DrawTextOutlined(assets.font, heroWon ? Tr("Clash won!") : Tr("Clash lost!"), {center.x, center.y - resultUp - rise}, bigText, color);
-    DrawTextOutlined(assets.font, heroWon ? Tr("One enemy hit broken") : Tr("Your hit is wasted"), {center.x, center.y + outcomeDown}, smallText, textColor);
+    DrawTextOutlined(assets.font, heroWon ? Tr("Your hit lands") : (state.clashMine == state.clashTheirs ? Tr("Both dice break") : Tr("You take the hit")), {center.x, center.y + outcomeDown}, smallText, textColor);
 }
 
 static int GetHitBase(const Battle &battle, const Effect &effect, int target)
@@ -360,34 +360,59 @@ static void DrawForecastSide(const Assets &assets, Texture2D die, float centerX,
     DrawTextCenter(assets.font, text, {centerX + forecastTextRight, y}, smallText, textColor);
 }
 
+static bool GetGuardDice(const Card &card, DiceRange &range, int &dice)
+{
+    dice = CountBlockDice(card);
+    for (const Effect &effect : card.effects)
+    {
+        if (effect.type == EffectType::Block && effect.value > 0)
+        {
+            range = GetDiceRange(effect.value);
+            return true;
+        }
+    }
+    return false;
+}
+
 void DrawClashForecast(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     if (state.selectedCard == -1 || !battle.CanClash(state.target))
     {
         return;
     }
+    int hits = battle.GetEnemies()[state.target].intent.hits - battle.GetOpposedDice(state.target);
+    if (hits <= 0)
+    {
+        return;
+    }
     const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
     DiceRange mine;
     int dice = 0;
-    if (card.target == Target::Self || !GetCardDice(battle, card, state.target, mine, dice))
+    bool attack = card.kind == CardKind::Attack && card.target != Target::Self && GetCardDice(battle, card, state.target, mine, dice);
+    if (!attack && !GetGuardDice(card, mine, dice))
     {
         return;
     }
 
     DiceRange theirs = battle.GetEnemyDice(state.target);
-    int odds = GetWinPercent(mine, theirs);
+    int odds = attack ? GetWinPercent(mine, theirs) : 100 - GetWinPercent(theirs, mine);
     Rectangle box{forecastCenterX - forecastWidth / 2.0f, forecastTop, forecastWidth, forecastHeight};
     DrawTooltipPanel(assets, box);
-    DrawForecastSide(assets, assets.dieHeroPips, forecastCenterX - forecastSide, box.y + forecastDiceY, mine, dice);
+    DrawForecastSide(assets, attack ? assets.dieHeroPips : assets.dieBlockPips, forecastCenterX - forecastSide, box.y + forecastDiceY, mine, dice);
     DrawTextCenter(assets.font, "VS", {forecastCenterX, box.y + forecastDiceY}, smallText, peachColor);
-    DrawForecastSide(assets, assets.dieEnemyPips, forecastCenterX + forecastSide, box.y + forecastDiceY, theirs, battle.GetEnemies()[state.target].intent.hits);
+    DrawForecastSide(assets, assets.dieEnemyPips, forecastCenterX + forecastSide, box.y + forecastDiceY, theirs, hits);
 
     Rectangle bar{forecastCenterX - forecastBarWidth / 2.0f, box.y + forecastBarY - forecastBarHeight / 2.0f, forecastBarWidth, forecastBarHeight};
     Rectangle inside{bar.x + forecastBarEdge, bar.y + forecastBarEdge, bar.width - forecastBarEdge * 2.0f, bar.height - forecastBarEdge * 2.0f};
     DrawRectangleRec(bar, inkColor);
     DrawRectangleRec(inside, redColor);
-    DrawRectangleRec({inside.x, inside.y, inside.width * odds / 100.0f, inside.height}, goldColor);
+    DrawRectangleRec({inside.x, inside.y, inside.width * odds / 100.0f, inside.height}, attack ? goldColor : tealColor);
 
+    if (!attack)
+    {
+        DrawTextCenter(assets.font, TextFormat(Tr("Full block: %d%%"), odds), {forecastCenterX, box.y + forecastVerdictY}, smallText, tealColor);
+        return;
+    }
     const char *verdict = Tr("Even: %d%% to win");
     Color color = textColor;
     if (odds >= goodOdds)

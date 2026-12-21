@@ -36,48 +36,28 @@ TEST(WinPercentCountsOnlyHigherRolls)
     CHECK_EQUAL(GetWinPercent({1, 2}, {1, 2}), 25);
 }
 
-TEST(WonClashLandsTheHitAndBreaksOneEnemyHit)
+TEST(DiceCardsWaitInThePlanAndCanBeTakenBack)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    int hpBefore = battle.GetEnemies()[0].hp;
+    CHECK(battle.PlayCard(0, 0));
+    CHECK_EQUAL(battle.GetPlan().size(), 1u);
+    CHECK_EQUAL(battle.GetEnergy(), 2);
+    CHECK_EQUAL(battle.GetDeck().GetHand().size(), 4u);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hpBefore);
+    CHECK(battle.TakeBack(0));
+    CHECK(battle.GetPlan().empty());
+    CHECK_EQUAL(battle.GetEnergy(), 3);
+    CHECK_EQUAL(battle.GetDeck().GetHand().size(), 5u);
+    CHECK(!battle.TakeBack(0));
+}
+
+TEST(ClashWinnerDealsItsRollToTheLoser)
 {
     int wins = 0;
     int losses = 0;
-    for (std::uint32_t seed = 1; seed <= 60; seed++)
-    {
-        PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
-        Battle battle(player, {EnemyId::Slime}, {}, seed);
-        if (!battle.CanClash(0))
-        {
-            continue;
-        }
-        int hitsBefore = battle.GetEnemies()[0].intent.hits;
-        int hpBefore = battle.GetEnemies()[0].hp;
-        battle.TakeEvents();
-        CHECK(battle.PlayCard(0, 0));
-        BattleEvent clash;
-        CHECK(FindClash(battle.TakeEvents(), clash));
-        if (clash.value > clash.otherRoll)
-        {
-            wins++;
-            CHECK_EQUAL(battle.GetEnemies()[0].hp, hpBefore - clash.value);
-            CHECK_EQUAL(battle.GetEnemies()[0].intent.hits, hitsBefore - 1);
-        }
-        else
-        {
-            losses++;
-            CHECK_EQUAL(battle.GetEnemies()[0].hp, hpBefore);
-            CHECK_EQUAL(battle.GetPlayer().hp, 80);
-            CHECK_EQUAL(battle.GetPlayerBlock(), 0);
-            CHECK_EQUAL(battle.GetEnemies()[0].intent.hits, hitsBefore);
-        }
-        CHECK_EQUAL(clash.hitsLeft, battle.GetEnemies()[0].intent.hits);
-    }
-    CHECK(wins > 0);
-    CHECK(losses > 0);
-}
-
-TEST(BrokenAttackDealsNoDamage)
-{
-    bool tested = false;
-    for (std::uint32_t seed = 1; seed <= 60 && !tested; seed++)
+    for (std::uint32_t seed = 1; seed <= 80; seed++)
     {
         PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
         Battle battle(player, {EnemyId::Slime}, {}, seed);
@@ -85,26 +65,46 @@ TEST(BrokenAttackDealsNoDamage)
         {
             continue;
         }
+        int hpBefore = battle.GetEnemies()[0].hp;
         battle.PlayCard(0, 0);
-        if (battle.GetEnemies()[0].intent.hits == 0)
+        CHECK_EQUAL(battle.GetOpposedDice(0), 1);
+        battle.TakeEvents();
+        battle.EndPlayerTurn();
+        BattleEvent clash;
+        CHECK(FindClash(battle.TakeEvents(), clash));
+        CHECK_EQUAL(clash.hitsLeft, 0);
+        if (clash.value > clash.otherRoll)
         {
-            CHECK(!battle.CanClash(0));
-            battle.EndPlayerTurn();
+            wins++;
+            CHECK_EQUAL(battle.GetEnemies()[0].hp, hpBefore - clash.value);
             CHECK_EQUAL(battle.GetPlayer().hp, 80);
-            tested = true;
+        }
+        else if (clash.value < clash.otherRoll)
+        {
+            losses++;
+            CHECK_EQUAL(battle.GetEnemies()[0].hp, hpBefore);
+            CHECK_EQUAL(battle.GetPlayer().hp, 80 - clash.otherRoll);
+        }
+        else
+        {
+            CHECK_EQUAL(battle.GetEnemies()[0].hp, hpBefore);
+            CHECK_EQUAL(battle.GetPlayer().hp, 80);
         }
     }
-    CHECK(tested);
+    CHECK(wins > 0);
+    CHECK(losses > 0);
 }
 
-TEST(SkillsNeverClash)
+TEST(EveryCardWaitsForTheEndOfTheTurn)
 {
-    PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
+    PlayerState player = MakePlayer(80, Copies(CardId::Ignite, 10));
     Battle battle(player, {EnemyId::Slime}, {}, 1);
-    battle.TakeEvents();
-    battle.PlayCard(0, -1);
-    BattleEvent clash;
-    CHECK(!FindClash(battle.TakeEvents(), clash));
+    CHECK(battle.PlayCard(0, 0));
+    CHECK_EQUAL(battle.GetPlan().size(), 1u);
+    CHECK_EQUAL(battle.GetEnemies()[0].status.burn, 0);
+    CHECK_EQUAL(battle.GetPlannedStatus(0, StatusType::Burn), 7);
+    battle.EndPlayerTurn();
+    CHECK(battle.GetPlan().empty());
 }
 
 TEST(ClashesCanBeSwitchedOff)
@@ -113,14 +113,38 @@ TEST(ClashesCanBeSwitchedOff)
     Battle battle(player, {EnemyId::Slime}, {}, 1);
     battle.SetClashes(false);
     CHECK(!battle.CanClash(0));
-    battle.TakeEvents();
     battle.PlayCard(0, 0);
-    BattleEvent clash;
-    CHECK(!FindClash(battle.TakeEvents(), clash));
+    CHECK(battle.GetPlan().empty());
     CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyDefinition(EnemyId::Slime).maxHp - 6);
 }
 
-TEST(BlockCardsGiveGuardDiceThatClashWithEnemyHits)
+TEST(GuardDieAimedAtAnEnemyTakesItsRollOffTheHit)
+{
+    int guarded = 0;
+    for (std::uint32_t seed = 1; seed <= 40; seed++)
+    {
+        PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
+        Battle battle(player, {EnemyId::Slime}, {}, seed);
+        if (!battle.CanClash(0) || battle.GetEnemies()[0].intent.hits != 1)
+        {
+            continue;
+        }
+        battle.PlayCard(0, 0);
+        battle.TakeEvents();
+        battle.EndPlayerTurn();
+        for (const BattleEvent &event : battle.TakeEvents())
+        {
+            if (event.type == BattleEventType::Guard)
+            {
+                guarded++;
+                CHECK_EQUAL(80 - battle.GetPlayer().hp, std::max(0, event.otherRoll - event.value));
+            }
+        }
+    }
+    CHECK(guarded > 0);
+}
+
+TEST(UnaimedGuardDieIsHeldForTheNextHit)
 {
     int guarded = 0;
     for (std::uint32_t seed = 1; seed <= 40; seed++)
@@ -132,8 +156,6 @@ TEST(BlockCardsGiveGuardDiceThatClashWithEnemyHits)
             continue;
         }
         battle.PlayCard(0, -1);
-        CHECK_EQUAL(battle.GetPlayerBlock(), 5);
-        CHECK_EQUAL(battle.GetGuardDice().size(), 1u);
         battle.TakeEvents();
         battle.EndPlayerTurn();
         for (const BattleEvent &event : battle.TakeEvents())
@@ -154,7 +176,7 @@ TEST(EnemyHitsDealTheirRoll)
     bool varied = false;
     for (std::uint32_t seed = 1; seed <= 40; seed++)
     {
-        PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
+        PlayerState player = MakePlayer(80, Copies(CardId::Ignite, 10));
         Battle battle(player, {EnemyId::Slime}, {}, seed);
         if (!battle.CanClash(0) || battle.GetEnemies()[0].intent.hits != 1)
         {

@@ -15,6 +15,7 @@ enum class BattleEventType
     Split,
     Clash,
     Guard,
+    CardStart,
 };
 
 struct BattleEvent

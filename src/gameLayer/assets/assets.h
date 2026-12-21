@@ -86,6 +86,7 @@ struct Assets
     CharacterSprites wizard;
     CharacterSprites enemies[enemyTypeCount];
     SpriteSheet shots[shotCount];
+    std::vector<Texture2D> skills[enemyTypeCount];
 
     Texture2D heartIcon{};
     Texture2D shieldIcon{};

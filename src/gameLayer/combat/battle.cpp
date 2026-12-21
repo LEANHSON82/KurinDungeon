@@ -38,13 +38,21 @@ void Battle::StartPlayerTurn()
 {
     attacksThisTurn = 0;
     skillsThisTurn = 0;
-    energy += startingEnergy;
+    energy += startingEnergy + nextEnergy;
+    guardedThisTurn = 0;
     if (playerStatus.fortress == 0)
     {
         playerBlock = HasRelic(RelicId::Anchor) ? std::min(playerBlock, anchorBlock) : 0;
         guardDice.clear();
     }
-    DrawCards(handSize);
+    DrawCards(handSize + nextDraw);
+    for (DeckCard card : nextCards)
+    {
+        deck.AddToHand(card);
+    }
+    nextCards.clear();
+    nextDraw = 0;
+    nextEnergy = 0;
     TriggerRelics(RelicTrigger::TurnStart);
     TriggerSmolder();
     if (turn == 3)
@@ -78,6 +86,11 @@ int Battle::PickRandomEnemy()
 
 void Battle::DrawCards(int count)
 {
+    if (resolving)
+    {
+        nextDraw += count;
+        return;
+    }
     int before = deck.GetReshuffles();
     deck.DrawCards(count);
     if (deck.GetReshuffles() > before)
@@ -144,7 +157,7 @@ void Battle::TriggerRelics(RelicTrigger trigger, int count)
 
 void Battle::TriggerRadiance()
 {
-    if (playerStatus.radiance == 0 || playerBlock < radianceBlock)
+    if (playerStatus.radiance == 0 || playerBlock + guardedThisTurn < radianceBlock)
     {
         return;
     }
@@ -296,7 +309,14 @@ void Battle::ApplyEffectToPlayer(const Effect &effect, Target target)
     case EffectType::AddCard:
         for (int i = 0; i < effect.value; i++)
         {
-            deck.AddToHand({effect.card, false});
+            if (resolving)
+            {
+                nextCards.push_back({effect.card, false});
+            }
+            else
+            {
+                deck.AddToHand({effect.card, false});
+            }
         }
         break;
     case EffectType::GainGold:
@@ -324,7 +344,7 @@ void Battle::ApplyEffectToEnemy(const Effect &effect, int enemyIndex)
     }
     else if (effect.type == EffectType::DamageFromBlock)
     {
-        HitEnemy(enemyIndex, playerBlock);
+        HitEnemy(enemyIndex, playerBlock + guardedThisTurn);
     }
     else if (effect.type == EffectType::DamageFromBurn)
     {
@@ -382,22 +402,59 @@ int Battle::RollDie(DiceRange range)
     return roll(rng);
 }
 
+void Battle::LandEnemyDie(int enemyIndex, int roll)
+{
+    IntentType type = enemies[enemyIndex].intent.type;
+    if (type != IntentType::Pierce)
+    {
+        roll = GuardHit(enemyIndex, roll);
+    }
+    int dealt = DealRoll(enemyIndex, playerActor, roll, type == IntentType::Pierce);
+    if (type == IntentType::Drain)
+    {
+        HealEnemy(enemyIndex, enemyIndex, dealt);
+    }
+}
+
 bool Battle::WinClash(int enemyIndex, int mine)
 {
     int theirs = RollDie(GetEnemyDice(enemyIndex));
     Intent &intent = enemies[enemyIndex].intent;
-    if (mine > theirs)
-    {
-        intent.hits--;
-    }
+    intent.hits--;
     AddEvent(BattleEventType::Clash, playerActor, enemyIndex, mine);
     events.back().otherRoll = theirs;
     events.back().hitsLeft = intent.hits;
+    if (theirs > mine)
+    {
+        LandEnemyDie(enemyIndex, theirs);
+    }
     return mine > theirs;
+}
+
+void Battle::GuardDie(int enemyIndex, int amount)
+{
+    int theirs = RollDie(GetEnemyDice(enemyIndex));
+    int guard = RollDie(GetDiceRange(amount));
+    Intent &intent = enemies[enemyIndex].intent;
+    intent.hits--;
+    guardedThisTurn += amount;
+    AddEvent(BattleEventType::Guard, enemyIndex, playerActor, guard);
+    events.back().otherRoll = theirs;
+    events.back().hitsLeft = intent.hits;
+    if (amount >= bigBlock)
+    {
+        TriggerRelics(RelicTrigger::BigBlock);
+    }
+    LandEnemyDie(enemyIndex, std::max(0, theirs - guard));
 }
 
 void Battle::RollBlock(int amount)
 {
+    if (clashes && playingCard && amount > 0 && CanClash(planTarget))
+    {
+        GuardDie(planTarget, amount);
+        return;
+    }
     GainBlock(playerActor, playerActor, amount);
     if (!clashes || !playingCard || amount <= 0)
     {
@@ -424,6 +481,7 @@ int Battle::GuardHit(int enemyIndex, int roll)
         int guard = RollDie(GetDiceRange(base));
         AddEvent(BattleEventType::Guard, enemyIndex, playerActor, guard);
         events.back().otherRoll = roll;
+        events.back().hitsLeft = -1;
         roll = std::max(0, roll - guard);
     }
     return roll;
@@ -471,7 +529,55 @@ bool Battle::PlayCard(int handIndex, int targetIndex)
 
     DeckCard played = deck.TakeFromHand(handIndex);
     const Card &card = GetCard(played);
+    int before = energy;
     int repeats = PayForCard(card);
+    if (clashes)
+    {
+        bool locked = UseFlowEffects(card, repeats);
+        plan.push_back({played, targetIndex, before - energy, repeats, locked});
+        return true;
+    }
+    ResolveCard(played, targetIndex, repeats);
+    return true;
+}
+
+static bool IsFlow(EffectType type)
+{
+    return type == EffectType::DrawCards || type == EffectType::GainEnergy || type == EffectType::AddCard;
+}
+
+bool Battle::UseFlowEffects(const Card &card, int repeats)
+{
+    bool used = false;
+    for (int repeat = 0; repeat < repeats; repeat++)
+    {
+        for (const Effect &effect : card.effects)
+        {
+            if (IsFlow(effect.type))
+            {
+                ApplyEffectToPlayer(effect, card.target);
+                used = true;
+            }
+        }
+    }
+    return used;
+}
+
+bool Battle::TakeBack(int planIndex)
+{
+    if (IsOver() || planIndex < 0 || planIndex >= static_cast<int>(plan.size()) || plan[planIndex].locked)
+    {
+        return false;
+    }
+    energy += plan[planIndex].paid;
+    deck.AddToHand(plan[planIndex].card);
+    plan.erase(plan.begin() + planIndex);
+    return true;
+}
+
+void Battle::ResolveCard(DeckCard played, int targetIndex, int repeats)
+{
+    const Card &card = GetCard(played);
     if (card.kind == CardKind::Attack)
     {
         attacksThisTurn++;
@@ -481,18 +587,140 @@ bool Battle::PlayCard(int handIndex, int targetIndex)
         }
     }
 
+    if (resolving && card.target == Target::SingleEnemy && !IsEnemyAlive(targetIndex))
+    {
+        targetIndex = GetFirstEnemyAlive();
+    }
     playingAttack = card.kind == CardKind::Attack;
     playingCard = true;
+    planTarget = targetIndex;
     ApplyCardEffects(card, GetTargets(card, targetIndex), repeats);
     playingAttack = false;
     playingCard = false;
+    planTarget = -1;
     if (!IsOver())
     {
         TriggerCardRelics(card);
     }
     CheckResult();
     deck.PutAway(played, card.exhaust || card.kind == CardKind::Power);
-    return true;
+}
+
+int Battle::GetFirstEnemyAlive() const
+{
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    {
+        if (IsEnemyAlive(i))
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void Battle::ResolvePlan()
+{
+    int before = energy;
+    resolving = true;
+    std::vector<PlannedCard> planned = plan;
+    plan.clear();
+    int count = static_cast<int>(planned.size());
+    for (int i = 0; i < count; i++)
+    {
+        const PlannedCard &card = planned[i];
+        if (IsOver())
+        {
+            deck.PutAway(card.card, false);
+            continue;
+        }
+        AddEvent(BattleEventType::CardStart, playerActor, playerActor, i);
+        ResolveCard(card.card, card.target, card.repeats);
+    }
+    if (count > 0 && !IsOver())
+    {
+        AddEvent(BattleEventType::CardStart, playerActor, playerActor, count);
+    }
+    resolving = false;
+    nextEnergy += std::max(0, energy - before);
+    energy = std::min(energy, before);
+}
+
+int Battle::GetOpposedDice(int enemyIndex) const
+{
+    if (!CanClash(enemyIndex))
+    {
+        return 0;
+    }
+    int dice = 0;
+    for (const PlannedCard &planned : plan)
+    {
+        const Card &card = GetCard(planned.card);
+        bool aimed = planned.target == enemyIndex || card.target == Target::AllEnemies;
+        if (aimed && card.kind == CardKind::Attack)
+        {
+            dice += CountHitDice(card) * planned.repeats;
+        }
+        if (planned.target == enemyIndex)
+        {
+            dice += CountBlockDice(card) * planned.repeats;
+        }
+    }
+    return std::min(dice, enemies[enemyIndex].intent.hits);
+}
+
+int Battle::GetPlannedDamage(int enemyIndex) const
+{
+    int damage = 0;
+    for (const PlannedCard &planned : plan)
+    {
+        const Card &card = GetCard(planned.card);
+        if (planned.target != enemyIndex && card.target != Target::AllEnemies)
+        {
+            continue;
+        }
+        for (const Effect &effect : card.effects)
+        {
+            if (effect.type == EffectType::Damage)
+            {
+                damage += ModifyDamage(playerActor, enemyIndex, effect.value) * planned.repeats;
+            }
+        }
+    }
+    return damage;
+}
+
+int Battle::GetPlannedStatus(int enemyIndex, StatusType type) const
+{
+    int amount = 0;
+    for (const PlannedCard &planned : plan)
+    {
+        const Card &card = GetCard(planned.card);
+        bool aimed = (card.target == Target::SingleEnemy && planned.target == enemyIndex) || card.target == Target::AllEnemies;
+        for (const Effect &effect : card.effects)
+        {
+            if (aimed && effect.type == EffectType::ApplyStatus && effect.status == type)
+            {
+                amount += effect.value * planned.repeats;
+            }
+        }
+    }
+    return amount;
+}
+
+int Battle::GetPlannedBlock() const
+{
+    int block = 0;
+    for (const PlannedCard &planned : plan)
+    {
+        for (const Effect &effect : GetCard(planned.card).effects)
+        {
+            if (effect.type == EffectType::Block)
+            {
+                block += effect.value * planned.repeats;
+            }
+        }
+    }
+    return block;
 }
 
 int Battle::PayForCard(const Card &card)
@@ -513,6 +741,10 @@ void Battle::ApplyCardEffects(const Card &card, const std::vector<int> &targets,
     {
         for (const Effect &effect : card.effects)
         {
+            if (resolving && IsFlow(effect.type))
+            {
+                continue;
+            }
             ApplyEffectToPlayer(effect, card.target);
             for (int enemyIndex : targets)
             {
@@ -562,7 +794,13 @@ void Battle::EndPlayerTurn()
         return;
     }
 
-    if (playerBlock == 0)
+    ResolvePlan();
+    CheckResult();
+    if (IsOver())
+    {
+        return;
+    }
+    if (playerBlock + guardedThisTurn == 0)
     {
         TriggerRelics(RelicTrigger::TurnEndNoBlock);
     }

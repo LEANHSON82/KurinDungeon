@@ -178,3 +178,43 @@ const char *GetKindName(CardKind kind)
     }
     return "";
 }
+
+bool IsHit(EffectType type)
+{
+    switch (type)
+    {
+    case EffectType::Damage:
+    case EffectType::DamageFromBlock:
+    case EffectType::DamageFromBurn:
+    case EffectType::DamageFromThorns:
+    case EffectType::DamagePerAttack:
+        return true;
+    default:
+        return false;
+    }
+}
+
+int CountHitDice(const Card &card)
+{
+    int dice = 0;
+    for (const Effect &effect : card.effects)
+    {
+        dice += IsHit(effect.type) ? 1 : 0;
+    }
+    return dice;
+}
+
+int CountBlockDice(const Card &card)
+{
+    int dice = 0;
+    for (const Effect &effect : card.effects)
+    {
+        dice += effect.type == EffectType::Block && effect.value > 0 ? 1 : 0;
+    }
+    return dice;
+}
+
+bool HasDice(const Card &card)
+{
+    return CountHitDice(card) + CountBlockDice(card) > 0;
+}

@@ -33,6 +33,7 @@ TEST(EveryEnemyHasData)
         for (const Intent &move : enemy.moves)
         {
             CHECK(move.hits >= 1);
+            CHECK(!move.name.empty());
             CHECK(move.value > 0 || move.type == IntentType::Charge);
             attacks = attacks || IsAttack(move.type);
         }
