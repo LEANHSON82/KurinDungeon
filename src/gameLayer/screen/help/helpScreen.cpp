@@ -244,7 +244,7 @@ static void DrawCardPage(const Assets &assets)
         "The flame in the corner of a card is its Energy cost. Your Energy is shown at the bottom left.",
         "White dice attack, blue dice guard, gold dice are kept until the turn ends to guard skills that act later. The two numbers are the lowest and highest roll.",
         "Dice are used from left to right, one against each die of the enemy skill.",
-        "Each turn you draw 2 cards and get 2 Energy back. Unused cards are kept. Energy is kept up to your maximum.",
+        "Each turn every hero draws 1 card from their own deck and gets 1 Energy back. Unused cards and Energy are kept.",
     };
     DrawSteps(assets, steps, 4);
 }
@@ -307,7 +307,7 @@ static void DrawSpeedPage(const Assets &assets)
     DrawTextOutlined(assets.font, "Speed", {box.x + 100.0f + slotStep, box.y + 460.0f}, smallText, peachColor);
 
     const char *const steps[] = {
-        "Each hero has one speed slot. A hero's card goes in that hero's slot. Neutral cards fit any slot.",
+        "Each hero has their own deck, hand and one speed slot. Click a hero (or press Tab) to see their hand.",
         "The red line shows which hero an enemy skill aims at. A card in that hero's slot always fights it.",
         "A card in a faster slot can fight the skill too (gold line). Here 5 is faster than 3.",
         "If your slot is slower and not aimed at (white line, 2 is slower than 3), your card hits directly and the skill still hits the aimed hero.",
@@ -328,12 +328,12 @@ static void DrawStatusPage(const Assets &assets)
 
 static void DrawEnergyPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.energyFull, "Energy: you start a battle with 3 and get 2 back each turn. You can hold at most 3, plus 1 for each Emotion level.");
+    DrawLine(assets, 0, assets.energyFull, "Energy: each hero starts with 3 and gets 1 back each turn. Max 3 + Emotion level (up to 5).");
     DrawLine(assets, 1, assets.energyFull, "X cards spend up to 3 Energy and repeat once for each point.");
     DrawLine(assets, 2, assets.dieHeroPips, "Emotion goes up each time one side wins a dice clash, even when you lose.");
     DrawLine(assets, 3, assets.energyFull, "Each Emotion level: 1 more max Energy, and your Energy refills.");
     DrawLine(assets, 4, assets.energyFull, "Every 2 Emotion levels: 1 more Energy back each turn.");
-    DrawLine(assets, 5, assets.dieHero, "Each hero has one speed slot. A hero's own cards go only in that hero's slot.");
+    DrawLine(assets, 5, assets.dieHero, "A fallen hero can no longer play cards. The battle is lost only when every hero falls.");
     DrawLine(assets, 6, assets.walkedStep, "Emotion starts again from 0 in every battle. The highest level is 5.");
 }
 
@@ -359,7 +359,7 @@ static void DrawScreenPage(const Assets &assets)
     DrawLine(assets, 3, assets.blockBadge, "Block (shield on an enemy HP bar): it stops that much damage first.");
     DrawLine(assets, 4, assets.strengthIcon, "Icons under a character are its statuses. Move the mouse over the character to read them.");
     DrawLine(assets, 5, assets.deckIcon, "Draw, Discard, Exhaust (bottom right) are your three piles. Click one to see its cards.");
-    DrawLine(assets, 6, assets.energyFull, "Blue flames (bottom left) are your Energy. The flame on a card is its cost.");
+    DrawLine(assets, 6, assets.energyFull, "Each hero has their own Energy: blue flames at the bottom left and a flame next to each HP bar. The flame on a card is its cost.");
 }
 
 static void DrawRunPage(const Assets &assets)

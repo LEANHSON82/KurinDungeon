@@ -127,6 +127,7 @@ const std::map<std::string, EffectType> effectTypeNames{
     {"FastBoost", EffectType::FastBoost},
     {"SlowBoost", EffectType::SlowBoost},
     {"WinDraw", EffectType::WinDraw},
+    {"GainStatus", EffectType::GainStatus},
     {"DamageFromBurn", EffectType::DamageFromBurn},
     {"AddCard", EffectType::AddCard},
     {"DoublePoison", EffectType::DoublePoison},

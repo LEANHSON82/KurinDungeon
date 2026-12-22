@@ -98,6 +98,12 @@ std::string DescribeEffect(const Effect &effect, Target target, const Statuses &
         return Format(Tr("Slowest slot: next die +%d"), effect.value);
     case EffectType::WinDraw:
         return Format(Tr("Clash win: draw %d"), effect.value);
+    case EffectType::GainStatus:
+    {
+        Effect self = effect;
+        self.type = EffectType::ApplyStatus;
+        return Tr("On use: ") + DescribeEffect(self, Target::Self, source, victim);
+    }
     }
     return "";
 }

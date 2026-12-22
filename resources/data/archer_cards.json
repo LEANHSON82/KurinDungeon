@@ -141,12 +141,13 @@
     "id": "ToxicCloud",
     "name": "Toxic Cloud",
     "art": "toxic_cloud.png",
-    "kind": "Skill",
+    "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 1,
     "target": "AllEnemies",
     "effects": [
-      { "type": "ApplyStatus", "status": "Poison", "value": 4 }
+      { "type": "Damage", "value": 3 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 3 }
     ]
   },
   {
@@ -193,12 +194,14 @@
     "id": "Focus",
     "name": "Focus",
     "art": "focus.png",
-    "kind": "Power",
+    "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 1,
-    "target": "Self",
+    "target": "SingleEnemy",
     "effects": [
-      { "type": "ApplyStatus", "status": "Strength", "value": 2 }
+      { "type": "GainStatus", "status": "Strength", "value": 1 },
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 3 }
     ]
   },
   {
@@ -218,12 +221,13 @@
     "id": "DeadlyPoison",
     "name": "Deadly Poison",
     "art": "deadly_poison.png",
-    "kind": "Skill",
+    "kind": "Attack",
     "rarity": "Rare",
     "cost": 1,
     "target": "SingleEnemy",
     "exhaust": true,
     "effects": [
+      { "type": "Damage", "value": 4 },
       { "type": "DoublePoison" }
     ]
   },
@@ -249,6 +253,7 @@
     "cost": 1,
     "target": "Self",
     "effects": [
+      { "type": "Evade", "value": 6 },
       { "type": "AddCard", "card": "QuickShot", "value": 2 }
     ]
   },
@@ -256,24 +261,26 @@
     "id": "BattleRhythm",
     "name": "Battle Rhythm",
     "art": "battle_rhythm.png",
-    "kind": "Power",
+    "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 1,
-    "target": "Self",
+    "target": "SingleEnemy",
     "effects": [
-      { "type": "ApplyStatus", "status": "Rhythm", "value": 1 },
-      { "type": "AddCard", "card": "QuickShot", "value": 2 }
+      { "type": "GainStatus", "status": "Rhythm", "value": 1 },
+      { "type": "Damage", "value": 5 },
+      { "type": "AddCard", "card": "QuickShot", "value": 1 }
     ]
   },
   {
     "id": "PoisonDart",
     "name": "Poison Dart",
     "art": "poison_dart.png",
-    "kind": "Skill",
+    "kind": "Attack",
     "rarity": "Common",
     "cost": 0,
     "target": "SingleEnemy",
     "effects": [
+      { "type": "Damage", "value": 2 },
       { "type": "ApplyStatus", "status": "Poison", "value": 2 },
       { "type": "DrawCards", "value": 1 }
     ]
@@ -282,11 +289,12 @@
     "id": "VenomBurst",
     "name": "Venom Burst",
     "art": "venom_burst.png",
-    "kind": "Skill",
+    "kind": "Attack",
     "rarity": "Uncommon",
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
+      { "type": "Damage", "value": 3 },
       { "type": "ApplyStatus", "status": "Poison", "value": 2 },
       { "type": "TriggerPoison" }
     ]
@@ -307,12 +315,14 @@
     "id": "ToxicTips",
     "name": "Toxic Tips",
     "art": "toxic_tips.png",
-    "kind": "Power",
+    "kind": "Attack",
     "rarity": "Rare",
     "cost": 2,
-    "target": "Self",
+    "target": "SingleEnemy",
     "effects": [
-      { "type": "ApplyStatus", "status": "ToxicTips", "value": 1 }
+      { "type": "GainStatus", "status": "ToxicTips", "value": 1 },
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 4 }
     ]
   },
   {

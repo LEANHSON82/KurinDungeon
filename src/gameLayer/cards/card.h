@@ -147,6 +147,7 @@ enum class EffectType
     FastBoost,
     SlowBoost,
     WinDraw,
+    GainStatus,
 };
 
 struct Effect

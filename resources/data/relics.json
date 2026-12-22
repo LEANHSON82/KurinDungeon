@@ -182,7 +182,7 @@
     "id": "PocketForge",
     "name": "Pocket Forge",
     "art": "relic_pocket_forge.png",
-    "trigger": "PowerPlayed",
+    "trigger": "CardExhausted",
     "target": "Self",
     "effect": { "type": "GainEnergy", "value": 1 }
   },

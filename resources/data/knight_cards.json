@@ -168,12 +168,13 @@
     "id": "SpikedArmor",
     "name": "Spiked Armor",
     "art": "spiked_armor.png",
-    "kind": "Power",
+    "kind": "Skill",
     "rarity": "Uncommon",
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "ApplyStatus", "status": "Thorns", "value": 3 }
+      { "type": "Block", "value": 7 },
+      { "type": "ApplyStatus", "status": "Thorns", "value": 2 }
     ]
   },
   {
@@ -222,12 +223,14 @@
     "id": "BattleCry",
     "name": "Battle Cry",
     "art": "battle_cry.png",
-    "kind": "Power",
+    "kind": "Attack",
     "rarity": "Rare",
     "cost": 1,
-    "target": "Self",
+    "target": "SingleEnemy",
     "effects": [
-      { "type": "ApplyStatus", "status": "Strength", "value": 2 }
+      { "type": "GainStatus", "status": "Strength", "value": 1 },
+      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 4 }
     ]
   },
   {
@@ -248,11 +251,13 @@
     "id": "Fortress",
     "name": "Fortress",
     "art": "fortress.png",
-    "kind": "Power",
+    "kind": "Skill",
     "rarity": "Rare",
     "cost": 2,
     "target": "Self",
     "effects": [
+      { "type": "Block", "value": 10 },
+      { "type": "Block", "value": 8 },
       { "type": "ApplyStatus", "status": "Fortress", "value": 1 }
     ]
   },
@@ -286,12 +291,13 @@
     "id": "HolyRadiance",
     "name": "Holy Radiance",
     "art": "holy_radiance.png",
-    "kind": "Power",
+    "kind": "Skill",
     "rarity": "Uncommon",
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "ApplyStatus", "status": "Radiance", "value": 3 }
+      { "type": "Block", "value": 7 },
+      { "type": "ApplyStatus", "status": "Radiance", "value": 2 }
     ]
   },
   {
@@ -315,9 +321,9 @@
     "rarity": "Common",
     "cost": 1,
     "target": "Self",
-    "exhaust": true,
     "effects": [
-      { "type": "ApplyStatus", "status": "Thorns", "value": 3 },
+      { "type": "Block", "value": 6 },
+      { "type": "ApplyStatus", "status": "Thorns", "value": 2 },
       { "type": "DrawCards", "value": 1 }
     ]
   },

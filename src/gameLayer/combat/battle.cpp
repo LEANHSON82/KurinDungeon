@@ -31,7 +31,39 @@ Battle::Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, c
     heroBlock.assign(player.heroes.size(), 0);
     enemyGave.assign(player.heroes.size(), Statuses{});
     StaggerCopies();
-    deck.Init(player.masterDeck, seed);
+    int heroCount = GetHeroCount();
+    std::vector<std::vector<DeckCard>> heroCards(heroCount);
+    for (int pass = 0; pass < 2; pass++)
+    {
+        for (const DeckCard &card : player.masterDeck)
+        {
+            CardOwner owner = GetCard(card).owner;
+            bool shared = owner == CardOwner::Neutral || FindHero(player, owner) < 0;
+            if (shared != (pass == 1))
+            {
+                continue;
+            }
+            int smallest = -1;
+            for (int i = 0; i < heroCount; i++)
+            {
+                bool fits = shared || GetCharacter(player.heroes[i].character).cardOwner == owner;
+                if (fits && (smallest == -1 || heroCards[i].size() < heroCards[smallest].size()))
+                {
+                    smallest = i;
+                }
+            }
+            heroCards[smallest].push_back(card);
+        }
+    }
+    decks.resize(heroCount);
+    for (int i = 0; i < heroCount; i++)
+    {
+        decks[i].Init(heroCards[i], seed + static_cast<std::uint32_t>(i));
+    }
+    energy.assign(heroCount, 0);
+    nextDraw.assign(heroCount, 0);
+    nextEnergy.assign(heroCount, 0);
+    nextCards.assign(heroCount, {});
     ChooseEnemyIntents();
     StartPlayerTurn();
     TriggerRelics(RelicTrigger::BattleStart);
@@ -42,14 +74,18 @@ void Battle::StartPlayerTurn()
 {
     attacksThisTurn = 0;
     skillsThisTurn = 0;
-    if (turn == 1)
+    for (int i = 0; i < GetHeroCount(); i++)
     {
-        energy += startingEnergy + nextEnergy;
-    }
-    else
-    {
-        energy = refill ? std::max(energy, GetMaxEnergy()) : std::max(energy, std::min(GetMaxEnergy(), energy + GetEnergyRegen()));
-        energy += nextEnergy;
+        if (turn == 1)
+        {
+            energy[i] += startingEnergy + nextEnergy[i];
+        }
+        else
+        {
+            energy[i] = refill ? std::max(energy[i], GetMaxEnergy()) : std::max(energy[i], std::min(GetMaxEnergy(), energy[i] + GetEnergyRegen()));
+            energy[i] += nextEnergy[i];
+        }
+        nextEnergy[i] = 0;
     }
     refill = false;
     RollSpeeds();
@@ -75,14 +111,23 @@ void Battle::StartPlayerTurn()
     {
         TriggerRelics(RelicTrigger::TurnEndNoBlock);
     }
-    DrawCards(GetTurnDraw() + nextDraw);
-    for (DeckCard card : nextCards)
+    for (int i = 0; i < GetHeroCount(); i++)
     {
-        deck.AddToHand(card);
+        if (IsHeroAlive(i))
+        {
+            DrawCards(i, GetTurnDraw(i) + nextDraw[i]);
+        }
+        for (DeckCard card : nextCards[i])
+        {
+            decks[i].AddToHand(card);
+        }
+        nextCards[i].clear();
+        nextDraw[i] = 0;
     }
-    nextCards.clear();
-    nextDraw = 0;
-    nextEnergy = 0;
+    if (!IsHeroAlive(handHero))
+    {
+        SelectHero(std::max(0, GetHealthyHero(player)));
+    }
     TriggerRelics(RelicTrigger::TurnStart);
     TriggerSmolder();
     if (turn == 3)
@@ -248,65 +293,63 @@ int Battle::GetAimedSkill(int heroSlot, int enemyIndex) const
     return 0;
 }
 
-bool Battle::CanUseHero(const Card &card, int heroSlot) const
+bool Battle::CanUseHero(const Card &, int heroSlot) const
 {
-    if (!IsHeroSlotFree(heroSlot))
+    return heroSlot == handHero && IsHeroSlotFree(heroSlot);
+}
+
+bool Battle::SelectHero(int hero)
+{
+    if (hero < 0 || hero >= GetHeroCount())
     {
         return false;
     }
-    return card.owner == CardOwner::Neutral || GetCharacter(player.heroes[heroSlot].character).cardOwner == card.owner;
+    handHero = hero;
+    return true;
 }
 
-int Battle::GetCardHero(const Card &card) const
+int Battle::GetGiftHero(bool cards) const
 {
-    int hero = FindHero(player, card.owner);
-    return card.owner != CardOwner::Neutral && IsHeroAlive(hero) ? hero : -1;
-}
-
-int Battle::PickHeroSlot(const Card &card, int enemyIndex, int slot) const
-{
-    int count = static_cast<int>(heroSpeeds.size());
-    int slowest = -1;
-    int fastest = -1;
-    for (int i = 0; i < count; i++)
+    if (IsHeroAlive(actingHero))
     {
-        if (CanUseHero(card, i))
-        {
-            slowest = slowest == -1 || IsFaster(slowest, i) ? i : slowest;
-            fastest = fastest == -1 || IsFaster(i, fastest) ? i : fastest;
-        }
-    }
-    if (enemyIndex == -1)
-    {
-        return fastest;
-    }
-    if (!CanClash(enemyIndex, slot))
-    {
-        return slowest;
-    }
-    int aim = GetSkill(enemies[enemyIndex], slot).aim;
-    if (CanUseHero(card, aim))
-    {
-        return aim;
+        return actingHero;
     }
     int best = -1;
-    for (int i = 0; i < count; i++)
+    for (int i = 0; i < GetHeroCount(); i++)
     {
-        if (CanUseHero(card, i) && Meets(i, enemyIndex, slot) && (best == -1 || IsFaster(best, i)))
+        int have = cards ? static_cast<int>(decks[i].GetHand().size()) : energy[i];
+        int bestHave = best == -1 ? 0 : (cards ? static_cast<int>(decks[best].GetHand().size()) : energy[best]);
+        if (IsHeroAlive(i) && (best == -1 || have < bestHave))
         {
             best = i;
         }
     }
-    return best != -1 ? best : slowest;
+    return std::max(0, best);
 }
 
-int Battle::GetTurnDraw() const
+void Battle::GiveEnergy(int amount)
+{
+    int hero = GetGiftHero(false);
+    if (resolving)
+    {
+        nextEnergy[hero] += amount;
+        return;
+    }
+    energy[hero] += amount;
+}
+
+int Battle::PickHeroSlot(const Card &card, int, int) const
+{
+    return CanUseHero(card, handHero) ? handHero : -1;
+}
+
+int Battle::GetTurnDraw(int hero) const
 {
     if (turn == 1)
     {
         return handSize;
     }
-    int room = maxHand - static_cast<int>(deck.GetHand().size());
+    int room = maxHand - static_cast<int>(decks[hero].GetHand().size());
     return std::max(0, std::min(drawPerTurn, room));
 }
 
@@ -321,16 +364,16 @@ bool Battle::MarkOnce(std::vector<bool> &marks, int enemyIndex)
     return first;
 }
 
-void Battle::DrawCards(int count)
+void Battle::DrawCards(int hero, int count)
 {
     if (resolving)
     {
-        nextDraw += count;
+        nextDraw[hero] += count;
         return;
     }
-    int before = deck.GetReshuffles();
-    deck.DrawCards(count);
-    if (deck.GetReshuffles() > before)
+    int before = decks[hero].GetReshuffles();
+    decks[hero].DrawCards(count);
+    if (decks[hero].GetReshuffles() > before)
     {
         TriggerRelics(RelicTrigger::DeckShuffled);
     }
@@ -348,10 +391,6 @@ void Battle::OnPlayerHurt(int hero)
     {
         wasHurt = true;
         TriggerRelics(RelicTrigger::FirstHpLoss);
-    }
-    if (!enemyTurn)
-    {
-        TriggerRelics(RelicTrigger::HpLostOnTurn);
     }
     actingHero = wasActing;
 }
@@ -445,7 +484,13 @@ void Battle::TriggerRhythm()
 {
     if (attacksThisTurn % rhythmAttacks == 0)
     {
-        DrawCards(GetTeamStatus(StatusType::Rhythm));
+        for (int i = 0; i < GetHeroCount(); i++)
+        {
+            if (IsHeroAlive(i) && GetStatus(heroStatus[i], StatusType::Rhythm) > 0)
+            {
+                DrawCards(i, GetStatus(heroStatus[i], StatusType::Rhythm));
+            }
+        }
     }
 }
 
@@ -513,13 +558,13 @@ Statuses &Battle::EditStatuses(int actor)
 
 bool Battle::CanPlayCard(int handIndex, int targetIndex, int slot, int heroSlot) const
 {
-    if (IsOver() || !deck.IsValidHandIndex(handIndex))
+    if (IsOver() || !IsHeroAlive(handHero) || !decks[handHero].IsValidHandIndex(handIndex))
     {
         return false;
     }
 
-    const Card &card = GetCard(deck.GetHand()[handIndex]);
-    if (rule == BattleRule::NoSkills && card.kind == CardKind::Skill && CountBlockDice(card) == 0)
+    const Card &card = GetCard(decks[handHero].GetHand()[handIndex]);
+    if (rule == BattleRule::NoSkills && card.kind == CardKind::Skill)
     {
         return false;
     }
@@ -535,12 +580,7 @@ bool Battle::CanPlayCard(int handIndex, int targetIndex, int slot, int heroSlot)
     {
         return false;
     }
-    if (!TakesSkill(card) && card.owner != CardOwner::Neutral && GetCardHero(card) == -1)
-    {
-        return false;
-    }
-
-    return card.cost == costX ? energy > 0 : energy >= card.cost;
+    return card.cost == costX ? energy[handHero] > 0 : energy[handHero] >= card.cost;
 }
 
 std::vector<int> Battle::GetTargets(const Card &card, int targetIndex) const
@@ -594,16 +634,20 @@ void Battle::ApplyEffectToPlayer(const Effect &effect, Target target)
         dieBonus += IsEndSlot(false) ? effect.value : 0;
         break;
     case EffectType::WinDraw:
-        DrawCards(wonClash ? effect.value : 0);
+        DrawCards(GetGiftHero(true), wonClash ? effect.value : 0);
         break;
     case EffectType::DrawCards:
-        DrawCards(effect.value);
+        DrawCards(GetGiftHero(true), effect.value);
         break;
     case EffectType::GainEnergy:
-        energy += effect.value;
+        GiveEnergy(effect.value);
         break;
     case EffectType::LoseHp:
         LoseHp(GetHeroActor(IsHeroAlive(actingHero) ? actingHero : GetHealthyHero(player)), effect.value);
+        if (!enemyTurn && !relicEffect)
+        {
+            TriggerRelics(RelicTrigger::HpLostOnTurn);
+        }
         break;
     case EffectType::ApplyStatus:
         if (target == Target::Self && IsHeroAlive(actingHero))
@@ -615,6 +659,9 @@ void Battle::ApplyEffectToPlayer(const Effect &effect, Target target)
             ApplyStatusToHeroes(effect.status, effect.value);
         }
         break;
+    case EffectType::GainStatus:
+        ApplyStatus(GetActor(), GetActor(), effect.status, effect.value);
+        break;
     case EffectType::Heal:
         HealPlayer(IsHeroAlive(actingHero) && !relicEffect ? actingHero : GetHurtHero(player), effect.value);
         break;
@@ -623,11 +670,11 @@ void Battle::ApplyEffectToPlayer(const Effect &effect, Target target)
         {
             if (resolving)
             {
-                nextCards.push_back({effect.card, false});
+                nextCards[GetGiftHero(true)].push_back({effect.card, false});
             }
             else
             {
-                deck.AddToHand({effect.card, false});
+                decks[GetGiftHero(true)].AddToHand({effect.card, false});
             }
         }
         break;
@@ -1103,9 +1150,10 @@ bool Battle::PlayCard(int handIndex, int targetIndex, int slot, int heroSlot)
         return false;
     }
 
-    DeckCard played = deck.TakeFromHand(handIndex);
+    DeckCard played = decks[handHero].TakeFromHand(handIndex);
     const Card &card = GetCard(played);
-    int before = energy;
+    int before = energy[handHero];
+    actingHero = handHero;
     int repeats = PayForCard(card);
     std::vector<int> slots(enemies.size(), -1);
     if (!TakesSkill(card))
@@ -1116,7 +1164,7 @@ bool Battle::PlayCard(int handIndex, int targetIndex, int slot, int heroSlot)
     else if (card.target == Target::AllEnemies)
     {
         targetIndex = -1;
-        heroSlot = heroSlot == -1 ? PickHeroSlot(card, -1, 0) : heroSlot;
+        heroSlot = handHero;
         for (int i = 0; i < static_cast<int>(enemies.size()); i++)
         {
             slots[i] = GetAimedSkill(heroSlot, i);
@@ -1125,15 +1173,16 @@ bool Battle::PlayCard(int handIndex, int targetIndex, int slot, int heroSlot)
     else
     {
         slots[targetIndex] = slot;
-        heroSlot = heroSlot == -1 ? PickHeroSlot(card, targetIndex, slot) : heroSlot;
+        heroSlot = handHero;
     }
     bool locked = UseFlowEffects(card, repeats);
+    actingHero = -1;
     int place = 0;
     while (place < static_cast<int>(plan.size()) && (heroSlot == -1 ? plan[place].heroSlot == -1 : plan[place].heroSlot == -1 || IsFaster(plan[place].heroSlot, heroSlot)))
     {
         place++;
     }
-    plan.insert(plan.begin() + place, {played, targetIndex, before - energy, repeats, locked, slots, heroSlot});
+    plan.insert(plan.begin() + place, {played, targetIndex, before - energy[handHero], repeats, locked, slots, heroSlot, handHero});
     return true;
 }
 
@@ -1165,8 +1214,8 @@ bool Battle::TakeBack(int planIndex)
     {
         return false;
     }
-    energy += plan[planIndex].paid;
-    deck.AddToHand(plan[planIndex].card);
+    energy[plan[planIndex].hero] += plan[planIndex].paid;
+    decks[plan[planIndex].hero].AddToHand(plan[planIndex].card);
     plan.erase(plan.begin() + planIndex);
     return true;
 }
@@ -1208,12 +1257,13 @@ void Battle::ResolveCard(DeckCard played, int targetIndex, int repeats, const st
     playingCard = false;
     duelSlots.clear();
     planTarget = -1;
+    landed.assign(enemies.size(), true);
     if (!IsOver())
     {
         TriggerCardRelics(card);
     }
     CheckResult();
-    deck.PutAway(played, card.exhaust || card.kind == CardKind::Power);
+    decks[std::max(0, actingHero)].PutAway(played, card.exhaust || card.kind == CardKind::Power);
 }
 
 int Battle::GetFirstEnemyAlive() const
@@ -1232,14 +1282,12 @@ void Battle::PlayPlanned(const std::vector<PlannedCard> &planned, std::vector<bo
 {
     const PlannedCard &card = planned[index];
     played[index] = true;
-    int hero = card.heroSlot != -1 ? card.heroSlot : GetCardHero(GetCard(card.card));
-    bool down = (card.heroSlot != -1 || GetCard(card.card).owner != CardOwner::Neutral) && !IsHeroAlive(hero);
-    if (down)
+    if (!IsHeroAlive(card.hero))
     {
-        deck.PutAway(card.card, false);
+        decks[card.hero].PutAway(card.card, false);
         return;
     }
-    actingHero = hero;
+    actingHero = card.hero;
     AddEvent(BattleEventType::CardStart, GetActor(), GetActor(), index);
     std::vector<int> duels = card.slots;
     std::vector<EnemyId> ids;
@@ -1273,7 +1321,7 @@ static bool ActsFirst(const TurnAct &a, const TurnAct &b)
 
 void Battle::ResolveTurn()
 {
-    int before = energy;
+    std::vector<int> before = energy;
     resolving = true;
     std::vector<PlannedCard> planned = plan;
     plan.clear();
@@ -1333,7 +1381,7 @@ void Battle::ResolveTurn()
     {
         if (!played[i])
         {
-            deck.PutAway(planned[i].card, false);
+            decks[planned[i].hero].PutAway(planned[i].card, false);
         }
     }
     if (count > 0 && !IsOver())
@@ -1341,8 +1389,11 @@ void Battle::ResolveTurn()
         AddEvent(BattleEventType::CardStart, GetActor(), GetActor(), count);
     }
     resolving = false;
-    nextEnergy += std::max(0, energy - before);
-    energy = std::min(energy, before);
+    for (int i = 0; i < GetHeroCount(); i++)
+    {
+        nextEnergy[i] += std::max(0, energy[i] - before[i]);
+        energy[i] = std::min(energy[i], before[i]);
+    }
 }
 
 int Battle::GetOpposedDice(int enemyIndex, int slot) const
@@ -1388,8 +1439,7 @@ int Battle::GetPlannedDamage(int enemyIndex) const
         {
             if (effect.type == EffectType::Damage)
             {
-                int hero = planned.heroSlot != -1 ? planned.heroSlot : GetCardHero(card);
-                damage += ModifyDamage(IsHeroAlive(hero) ? GetHeroActor(hero) : GetActor(), enemyIndex, effect.value) * planned.repeats;
+                damage += ModifyDamage(GetHeroActor(planned.hero), enemyIndex, effect.value) * planned.repeats;
             }
         }
     }
@@ -1418,11 +1468,11 @@ int Battle::PayForCard(const Card &card)
 {
     if (card.cost == costX)
     {
-        int spent = std::min(energy, maxRepeats);
-        energy -= spent;
+        int spent = std::min(energy[handHero], maxRepeats);
+        energy[handHero] -= spent;
         return spent;
     }
-    energy -= card.cost;
+    energy[handHero] -= card.cost;
     return 1;
 }
 

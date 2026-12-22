@@ -49,6 +49,8 @@ const float healthHeight = 48.0f;
 const Vector2 guardDiceLeft{170.0f, 842.0f};
 const Vector2 energyCount{120.0f, 1010.0f};
 const Vector2 emotionCenter{226.0f, 896.0f};
+const Vector2 handOwnerCenter{200.0f, 752.0f};
+const float handOwnerWidth = 380.0f;
 const float emotionText = 30.0f;
 const float heroIconScale = 5.0f;
 const float energyX = 229.0f;
@@ -388,6 +390,8 @@ static void DrawHeroPage(const BattleScreenState &state, const Battle &battle, c
     DrawTextOutlined(assets.font, TextFormat("%d/%d", state.energy, battle.GetMaxEnergy()), energyCount, smallText, tealColor);
     const char *emotion = battle.GetEmotion() >= Battle::maxEmotion ? TextFormat(Tr("Emotion %d (max)"), battle.GetEmotion()) : TextFormat(Tr("Emotion %d: %d/%d"), battle.GetEmotion(), battle.GetEmotionPoints(), battle.GetEmotionNeed());
     DrawTextOutlined(assets.font, emotion, emotionCenter, emotionText, peachColor);
+    const char *owner = Tr(GetCharacter(battle.GetPlayer().heroes[battle.GetHandHero()].character).name.c_str());
+    DrawTextFit(assets.font, TextFormat(Tr("%s's cards (Tab: switch)"), owner), handOwnerCenter, emotionText, handOwnerWidth, goldColor);
 }
 
 static Rectangle GetCardBox(Vector2 position)

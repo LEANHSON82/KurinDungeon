@@ -27,6 +27,18 @@ static void RefuseCard(BattleScreenState &state, const Battle &battle, const Ass
     PlayGameSound(assets.audio, SoundId::Denied);
 }
 
+static void SwitchHero(BattleScreenState &state, Battle &battle, const Assets &assets, int hero)
+{
+    if (hero == battle.GetHandHero() || !battle.IsHeroAlive(hero) || !battle.SelectHero(hero))
+    {
+        return;
+    }
+    state.selectedCard = -1;
+    state.hand.clear();
+    ShowResources(state, battle);
+    PlayGameSound(assets.audio, SoundId::CardPick);
+}
+
 static int NextLivingEnemy(const Battle &battle, int from, int step)
 {
     int count = static_cast<int>(battle.GetEnemies().size());
@@ -97,7 +109,6 @@ static void PlaySelectedCard(BattleScreenState &state, Battle &battle, const Ass
         PlayGameSound(assets.audio, SoundId::Denied);
         return;
     }
-    state.heroSlot = -1;
     int placed = static_cast<int>(battle.GetPlan().size()) - 1;
     for (int i = 0; i < static_cast<int>(battle.GetPlan().size()); i++)
     {
@@ -210,12 +221,13 @@ static bool UpdateKeyboard(BattleScreenState &state, Battle &battle, const Asset
     }
     if (IsKeyPressed(KEY_TAB))
     {
-        int count = static_cast<int>(battle.GetHeroSpeeds().size());
-        for (int step = 0; step <= count; step++)
+        int count = battle.GetHeroCount();
+        for (int step = 1; step < count; step++)
         {
-            state.heroSlot = state.heroSlot + 1 >= count ? -1 : state.heroSlot + 1;
-            if (state.heroSlot == -1 || battle.IsHeroSlotFree(state.heroSlot))
+            int hero = (battle.GetHandHero() + step) % count;
+            if (battle.IsHeroAlive(hero))
             {
+                SwitchHero(state, battle, assets, hero);
                 break;
             }
         }
@@ -266,8 +278,7 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
     int heroSlot = GetHeroSlotUnderMouse(state, battle, assets);
     if (heroSlot != -1)
     {
-        state.heroSlot = heroSlot == state.heroSlot ? -1 : heroSlot;
-        PlayGameSound(assets.audio, SoundId::CardPick);
+        SwitchHero(state, battle, assets, heroSlot);
         return;
     }
 
@@ -314,7 +325,6 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
     {
         state.shownPlan = battle.GetPlan();
         state.shownSpeeds = battle.GetHeroSpeeds();
-        state.heroSlot = -1;
         state.activePlan = -1;
         state.shownDone.assign(state.shownPlan.size(), false);
         battle.EndPlayerTurn();

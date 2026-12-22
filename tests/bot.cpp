@@ -284,8 +284,7 @@ static float ScoreSelfEffect(const Battle &battle, const Effect &effect, Target 
 static float ScoreCard(const Battle &battle, int handIndex, int target, int slot, int heroSlot)
 {
     const Card &card = GetCard(battle.GetDeck().GetHand()[handIndex]);
-    int hero = heroSlot != -1 ? heroSlot : battle.GetCardHero(card);
-    botHero = GetHeroActor(hero != -1 ? hero : std::max(0, GetHurtHero(battle.GetPlayer())));
+    botHero = GetHeroActor(battle.GetHandHero());
     float score = 0.0f;
     for (const Effect &effect : card.effects)
     {
@@ -311,33 +310,39 @@ static bool PlayBestCard(Battle &battle)
     int bestTarget = -1;
     int bestSlot = 0;
     int bestHeroSlot = -1;
+    int bestHero = -1;
     float bestScore = 0.0f;
-    int handCount = static_cast<int>(battle.GetDeck().GetHand().size());
     int enemyCount = static_cast<int>(battle.GetEnemies().size());
     int heroSlots = static_cast<int>(battle.GetHeroSpeeds().size());
 
-    for (int card = 0; card < handCount; card++)
+    for (int hero = 0; hero < battle.GetHeroCount(); hero++)
     {
-        bool takes = battle.TakesSkill(GetCard(battle.GetDeck().GetHand()[card]));
-        for (int target = -1; target < enemyCount; target++)
+        battle.SelectHero(hero);
+        int handCount = static_cast<int>(battle.GetDeck().GetHand().size());
+        for (int card = 0; card < handCount; card++)
         {
-            int slots = target == -1 ? 1 : CountSkills(battle.GetEnemies()[target]);
-            for (int slot = 0; slot < slots; slot++)
+            bool takes = battle.TakesSkill(GetCard(battle.GetDeck().GetHand()[card]));
+            for (int target = -1; target < enemyCount; target++)
             {
-                for (int heroSlot = takes ? heroSlots - 1 : -1; heroSlot >= (takes ? 0 : -1); heroSlot--)
+                int slots = target == -1 ? 1 : CountSkills(battle.GetEnemies()[target]);
+                for (int slot = 0; slot < slots; slot++)
                 {
-                    if (!battle.CanPlayCard(card, target, slot, heroSlot))
+                    for (int heroSlot = takes ? heroSlots - 1 : -1; heroSlot >= (takes ? 0 : -1); heroSlot--)
                     {
-                        continue;
-                    }
-                    float score = ScoreCard(battle, card, target, slot, heroSlot);
-                    if (score > bestScore)
-                    {
-                        bestScore = score;
-                        bestCard = card;
-                        bestTarget = target;
-                        bestSlot = slot;
-                        bestHeroSlot = heroSlot;
+                        if (!battle.CanPlayCard(card, target, slot, heroSlot))
+                        {
+                            continue;
+                        }
+                        float score = ScoreCard(battle, card, target, slot, heroSlot);
+                        if (score > bestScore)
+                        {
+                            bestScore = score;
+                            bestCard = card;
+                            bestTarget = target;
+                            bestSlot = slot;
+                            bestHeroSlot = heroSlot;
+                            bestHero = hero;
+                        }
                     }
                 }
             }
@@ -348,6 +353,7 @@ static bool PlayBestCard(Battle &battle)
     {
         return false;
     }
+    battle.SelectHero(bestHero);
     return battle.PlayCard(bestCard, bestTarget, bestSlot, bestHeroSlot);
 }
 

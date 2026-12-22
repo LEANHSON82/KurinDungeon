@@ -28,7 +28,7 @@ Effect ReadEffect(const Json &data)
     {
         effect.value = ReadNumber(data, "value");
     }
-    if (effect.type == EffectType::ApplyStatus)
+    if (effect.type == EffectType::ApplyStatus || effect.type == EffectType::GainStatus)
     {
         effect.status = ReadName(data, "status", statusNames);
     }

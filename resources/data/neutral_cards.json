@@ -9,7 +9,8 @@
     "target": "Self",
     "exhaust": true,
     "effects": [
-      { "type": "Heal", "value": 6 }
+      { "type": "Block", "value": 6 },
+      { "type": "Heal", "value": 5 }
     ]
   },
   {
@@ -35,6 +36,7 @@
     "target": "Self",
     "exhaust": true,
     "effects": [
+      { "type": "Evade", "value": 4 },
       { "type": "DrawCards", "value": 2 }
     ]
   },
@@ -48,6 +50,7 @@
     "target": "Self",
     "exhaust": true,
     "effects": [
+      { "type": "Block", "value": 4 },
       { "type": "GainEnergy", "value": 2 }
     ]
   },
@@ -61,7 +64,8 @@
     "target": "Self",
     "exhaust": true,
     "effects": [
-      { "type": "Heal", "value": 7 }
+      { "type": "Block", "value": 8 },
+      { "type": "Heal", "value": 6 }
     ]
   },
   {
@@ -88,6 +92,7 @@
     "target": "Self",
     "exhaust": true,
     "effects": [
+      { "type": "Evade", "value": 5 },
       { "type": "LoseHp", "value": 2 },
       { "type": "GainEnergy", "value": 1 },
       { "type": "DrawCards", "value": 3 }
@@ -103,6 +108,7 @@
     "target": "Self",
     "exhaust": true,
     "effects": [
+      { "type": "Evade", "value": 4 },
       { "type": "GainEnergy", "value": 2 },
       { "type": "DrawCards", "value": 2 }
     ]

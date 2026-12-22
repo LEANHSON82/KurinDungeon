@@ -67,7 +67,6 @@ struct BattleScreenState
     int selectedCard = -1;
     int target = 0;
     int targetSlot = 0;
-    int heroSlot = -1;
     std::vector<int> shownSpeeds;
 
     std::vector<BattleEvent> pending;

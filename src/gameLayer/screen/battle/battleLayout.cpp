@@ -24,9 +24,9 @@ const int crowdedHand = 9;
 const float fullScale = 5.0f / 6.0f;
 const float crowdedScale = 4.0f / 6.0f;
 
-int GetCardActor(const Battle &battle, const Card &card)
+int GetCardActor(const Battle &battle, const Card &)
 {
-    return GetHeroActor(std::max(0, battle.GetCardHero(card)));
+    return GetHeroActor(battle.GetHandHero());
 }
 
 Vector2 GetActorFeet(int actor, int enemyCount)

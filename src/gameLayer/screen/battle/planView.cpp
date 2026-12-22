@@ -94,6 +94,9 @@ static Rectangle GetHeroSlotRect(const BattleScreenState &state, const Battle &b
     return {feet.x - slotWidth / 2.0f, feet.y - slotAboveFeet - slotHeight / 2.0f, slotWidth, slotHeight};
 }
 
+const float slotEnergyScale = 4.0f;
+const float slotEnergyText = 32.0f;
+
 static Rectangle GetCornerRect(Rectangle tile)
 {
     float size = 16.0f * skillDieScale;
@@ -111,7 +114,7 @@ int GetHeroSlotUnderMouse(const BattleScreenState &state, const Battle &battle, 
     (void)assets;
     for (int i = 0; i < static_cast<int>(battle.GetHeroSpeeds().size()) && !IsResolving(state); i++)
     {
-        if (IsHovered(GetHeroColumnRect(state, battle, i)))
+        if (IsHovered(GetHeroColumnRect(state, battle, i)) || IsHovered(GetActorRect(GetHeroActor(i), battle.GetEnemySlots())))
         {
             return i;
         }
@@ -119,14 +122,9 @@ int GetHeroSlotUnderMouse(const BattleScreenState &state, const Battle &battle, 
     return -1;
 }
 
-int GetChosenHeroSlot(const BattleScreenState &state, const Battle &battle, int enemy, int slot)
+int GetChosenHeroSlot(const BattleScreenState &, const Battle &battle, int, int)
 {
-    if (state.selectedCard == -1)
-    {
-        return state.heroSlot;
-    }
-    const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
-    return battle.CanUseHero(card, state.heroSlot) ? state.heroSlot : battle.PickHeroSlot(card, enemy, slot);
+    return battle.GetHandHero();
 }
 
 static int GetPreviewSlot(const BattleScreenState &state, const Battle &battle)
@@ -287,7 +285,7 @@ static void DrawHeroSlots(const BattleScreenState &state, const Battle &battle, 
         {
             Rectangle rect = GetHeroSlotRect(state, battle, i);
             DrawRectangleRec(rect, Fade(inkColor, slotShade));
-            DrawRectangleLinesEx(rect, slotEdge, i == preview || i == hovered ? goldColor : peachColor);
+            DrawRectangleLinesEx(rect, slotEdge, i == preview || i == hovered || i == battle.GetHandHero() ? goldColor : peachColor);
         }
         int aimed = IsPlayingBack(state) ? 0 : CountAimedSkills(state, battle, i);
         if (aimed > 0)
@@ -313,6 +311,11 @@ static void DrawHeroSpeeds(const BattleScreenState &state, const Battle &battle,
     {
         bool spent = IsResolving(state) && GetCardInSlot(state, battle, i) == -1;
         DrawCornerDie(assets, assets.dieHero, GetHeroSlotRect(state, battle, i), speeds[i], spent ? lockedTint : WHITE, inkColor);
+        Rectangle corner = GetCornerRect(GetHeroSlotRect(state, battle, i));
+        Rectangle slot = GetHeroSlotRect(state, battle, i);
+        Vector2 light{slot.x + slot.width + skillDieOut - corner.width / 2.0f, corner.y + corner.height / 2.0f};
+        DrawIcon(assets.energyFull, light, slotEnergyScale, WHITE);
+        DrawTextOutlined(assets.font, TextFormat("%d", battle.GetEnergy(i)), light, slotEnergyText, textColor);
     }
 }
 

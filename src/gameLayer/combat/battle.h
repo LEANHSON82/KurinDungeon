@@ -41,26 +41,27 @@ struct PlannedCard
     bool locked = false;
     std::vector<int> slots;
     int heroSlot = -1;
+    int hero = 0;
 };
 
 class Battle
 {
 public:
     static constexpr int startingEnergy = 3;
-    static constexpr int handSize = 5;
+    static constexpr int handSize = 3;
     static constexpr int maxEnemies = 3;
     static constexpr int skillsPerTurn = 3;
-    static constexpr int drawPerTurn = 2;
+    static constexpr int drawPerTurn = 1;
     static constexpr int speedSlots = 3;
     static constexpr int speedLow = 1;
     static constexpr int speedHigh = 6;
     static constexpr int enemySpeedHigh = 5;
     static constexpr int slowSpeedHigh = 2;
-    static constexpr int lightRegen = 2;
-    static constexpr int maxLight = 8;
+    static constexpr int lightRegen = 1;
+    static constexpr int maxLight = 5;
     static constexpr int emotionPerRegen = 2;
     static constexpr int maxEmotion = 5;
-    static constexpr int maxHand = 8;
+    static constexpr int maxHand = 6;
     static constexpr int maxRepeats = 3;
 
     static constexpr int strongEnemyStrength = 3;
@@ -81,7 +82,6 @@ public:
     bool IsHeroSlotFree(int heroSlot) const;
     int PickHeroSlot(const Card &card, int enemyIndex, int slot) const;
     bool CanUseHero(const Card &card, int heroSlot) const;
-    int GetCardHero(const Card &card) const;
     int GetHeroCount() const { return static_cast<int>(player.heroes.size()); }
     bool IsHeroAlive(int hero) const;
     int GetSkillHero(int enemyIndex, int slot) const;
@@ -112,8 +112,12 @@ public:
     const std::vector<Enemy> &GetEnemies() const { return enemies; }
     const std::vector<RelicId> &GetRelics() const { return relics; }
     bool IsEnemyAlive(int index) const;
-    const Deck &GetDeck() const { return deck; }
-    int GetEnergy() const { return energy; }
+    const Deck &GetDeck() const { return decks[handHero]; }
+    const Deck &GetDeck(int hero) const { return decks[hero]; }
+    int GetEnergy() const { return energy[handHero]; }
+    int GetEnergy(int hero) const { return energy[hero]; }
+    int GetHandHero() const { return handHero; }
+    bool SelectHero(int hero);
     int GetHeroBlock(int hero) const { return heroBlock[hero]; }
     const std::vector<HeldDie> &GetHeldDice() const { return heldDice; }
     const std::vector<PlannedCard> &GetPlan() const { return plan; }
@@ -141,7 +145,7 @@ private:
     int PickRandomEnemy();
     void StaggerCopies();
     void TriggerRelics(RelicTrigger trigger, int count = 0);
-    void DrawCards(int count);
+    void DrawCards(int hero, int count);
     void OnPlayerHurt(int hero);
     void OnEnemyKilled(int enemyIndex);
     void PerformIntent(int enemyIndex, int slot);
@@ -176,7 +180,9 @@ private:
     bool HasLanded(int enemyIndex) const;
     void SetLanded(int enemyIndex, bool hit);
     bool MarkOnce(std::vector<bool> &marks, int enemyIndex);
-    int GetTurnDraw() const;
+    int GetTurnDraw(int hero) const;
+    int GetGiftHero(bool cards) const;
+    void GiveEnergy(int amount);
     int BreakGuard(int enemyIndex, int slot, int mine);
     void RollBlock(int amount);
     void RollEvade(int amount);
@@ -214,8 +220,9 @@ private:
 
     std::vector<Enemy> enemies;
     std::vector<RelicId> relics;
-    Deck deck;
-    int energy = 0;
+    std::vector<Deck> decks;
+    std::vector<int> energy;
+    int handHero = 0;
     std::vector<int> heroBlock;
     int actingHero = -1;
     int targetHero = -1;
@@ -226,7 +233,7 @@ private:
     int emotionPoints = 0;
     bool refill = false;
     std::vector<PlannedCard> plan;
-    std::vector<DeckCard> nextCards;
+    std::vector<std::vector<DeckCard>> nextCards;
     int planTarget = -1;
     int guardedThisTurn = 0;
     int guardWins = 0;
@@ -234,8 +241,8 @@ private:
     int playingSlot = -1;
     bool wonClash = false;
     int rollBonus = 0;
-    int nextDraw = 0;
-    int nextEnergy = 0;
+    std::vector<int> nextDraw;
+    std::vector<int> nextEnergy;
     bool resolving = false;
     int turn = 1;
     int enemySlots = 0;

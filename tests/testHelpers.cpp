@@ -87,14 +87,21 @@ int CountEvents(const std::vector<BattleEvent> &events, BattleEventType type)
     return count;
 }
 
-int FindCard(const Battle &battle, CardId card)
+int FindCard(Battle &battle, CardId card)
 {
-    const std::vector<DeckCard> &hand = battle.GetDeck().GetHand();
-    for (int i = 0; i < static_cast<int>(hand.size()); i++)
+    for (int pass = 0; pass < 2; pass++)
     {
-        if (hand[i].id == card)
+        for (int hero = 0; hero < battle.GetHeroCount(); hero++)
         {
-            return i;
+            const std::vector<DeckCard> &hand = battle.GetDeck(hero).GetHand();
+            for (int i = 0; i < static_cast<int>(hand.size()); i++)
+            {
+                if (hand[i].id == card && (pass == 1 || battle.IsHeroSlotFree(hero)))
+                {
+                    battle.SelectHero(hero);
+                    return i;
+                }
+            }
         }
     }
     return -1;
@@ -102,12 +109,62 @@ int FindCard(const Battle &battle, CardId card)
 
 bool PlayFree(Battle &battle, CardId card, int target)
 {
-    int index = FindCard(battle, card);
-    for (int slot = battle.GetHeroCount() - 1; slot >= 0 && index != -1; slot--)
+    for (int hero = battle.GetHeroCount() - 1; hero >= 0; hero--)
     {
-        if (battle.CanUseHero(GetCard(card), slot) && !battle.Meets(slot, target, 0))
+        const std::vector<DeckCard> &hand = battle.GetDeck(hero).GetHand();
+        for (int i = 0; i < static_cast<int>(hand.size()); i++)
         {
-            return battle.PlayCard(index, target, 0, slot);
+            for (int slot = 0; slot < Battle::speedSlots && hand[i].id == card; slot++)
+            {
+                if (!battle.Meets(hero, target, slot))
+                {
+                    battle.SelectHero(hero);
+                    return battle.PlayCard(i, target, slot, hero);
+                }
+            }
+        }
+    }
+    return false;
+}
+
+bool CanPlayAny(Battle &battle, int target, int slot, int heroSlot)
+{
+    int chosen = battle.GetHandHero();
+    for (int hero = 0; hero < battle.GetHeroCount(); hero++)
+    {
+        battle.SelectHero(hero);
+        if ((heroSlot == -1 || heroSlot == hero) && battle.CanPlayCard(0, target, slot, heroSlot))
+        {
+            battle.SelectHero(chosen);
+            return true;
+        }
+    }
+    battle.SelectHero(chosen);
+    return false;
+}
+
+bool PlayAny(Battle &battle, int target, int slot, int heroSlot)
+{
+    for (int hero = 0; hero < battle.GetHeroCount(); hero++)
+    {
+        battle.SelectHero(hero);
+        if ((heroSlot == -1 || heroSlot == hero) && battle.PlayCard(0, target, slot, heroSlot))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool PlayHeroCard(Battle &battle, int hero, CardId card, int target, int slot)
+{
+    const std::vector<DeckCard> &hand = battle.GetDeck(hero).GetHand();
+    for (int i = 0; i < static_cast<int>(hand.size()); i++)
+    {
+        if (hand[i].id == card)
+        {
+            battle.SelectHero(hero);
+            return battle.PlayCard(i, target, slot);
         }
     }
     return false;
