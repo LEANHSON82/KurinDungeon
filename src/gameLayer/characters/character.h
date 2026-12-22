@@ -22,6 +22,8 @@ struct CharacterDefinition
     std::string name;
     CardOwner cardOwner = CardOwner::Knight;
     int maxHp = 0;
+    int speedLow = 1;
+    int speedHigh = 6;
     std::vector<CardId> startingDeck;
     RelicId starterRelic = RelicId::FieldBandage;
     ShotId shot = ShotId::None;

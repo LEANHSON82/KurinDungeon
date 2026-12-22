@@ -5,6 +5,7 @@
 
 const int pileCount = 3;
 
+int GetCardActor(const Battle &battle, const Card &card);
 Vector2 GetActorFeet(int actor, int enemyCount);
 Rectangle GetActorRect(int actor, int enemyCount);
 Rectangle GetActorInfoRect(int actor, int enemyCount);

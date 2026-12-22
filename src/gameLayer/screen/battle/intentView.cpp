@@ -169,7 +169,7 @@ static const char *GetRangeText(const Battle &battle, const Intent &skill, int e
     {
         return Tr("Broken");
     }
-    DiceRange dice = HasGuardDie(skill.type) ? GetDiceRange(skill.die) : GetDiceRange(battle.ModifyDamage(enemy, playerActor, GetDieBase(skill)));
+    DiceRange dice = HasGuardDie(skill.type) ? GetDiceRange(skill.die) : GetDiceRange(battle.ModifyDamage(enemy, GetHeroActor(skill.aim), GetDieBase(skill)));
     return TextFormat("%d-%d", dice.low, dice.high);
 }
 
@@ -204,7 +204,7 @@ static void DrawDiceSide(const BattleScreenState &state, const Battle &battle, c
 static void DrawValueSide(const Battle &battle, const Assets &assets, const Intent &intent, int enemy, Vector2 under)
 {
     DrawSized(GetIntentIcon(assets, intent), {under.x, under.y + pipDown}, markSize, WHITE);
-    int value = intent.type == IntentType::Explode ? battle.ModifyDamage(enemy, playerActor, intent.value) : intent.value;
+    int value = intent.type == IntentType::Explode ? battle.ModifyDamage(enemy, GetHeroActor(intent.aim), intent.value) : intent.value;
     DrawPlated(assets, TextFormat("%d", value), {under.x, under.y + pipDown + rangeDown}, textColor);
 }
 

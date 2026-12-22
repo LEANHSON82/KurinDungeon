@@ -21,6 +21,8 @@ const float blockedDamageWeight = 0.5f;
 const float summonerWeight = 1.6f;
 const float costWeight = 0.25f;
 
+static int botHero = playerActor;
+
 static int GetIncomingDamage(const Battle &battle)
 {
     int damage = 0;
@@ -33,7 +35,7 @@ static int GetIncomingDamage(const Battle &battle)
             bool hits = IsAttack(skill.type) || HasAttackDice(skill.type);
             if (hits && skill.type != IntentType::Pierce && !battle.WillClash(i, slot))
             {
-                damage += battle.ModifyDamage(i, playerActor, GetDieBase(skill)) * skill.hits;
+                damage += battle.ModifyDamage(i, GetHeroActor(battle.GetSkillHero(i, slot)), GetDieBase(skill)) * skill.hits;
             }
         }
     }
@@ -62,7 +64,7 @@ static std::vector<int> GetCardTargets(const Battle &battle, const Card &card, i
 
 static int Modify(const Battle &battle, int enemyIndex, int base, bool first)
 {
-    Statuses source = battle.GetStatuses(playerActor);
+    Statuses source = battle.GetStatuses(botHero);
     if (!first)
     {
         source.strength = std::min(0, source.strength);
@@ -90,7 +92,7 @@ static int GetHitDamage(const Battle &battle, const Effect &effect, int enemyInd
     case EffectType::DamageFromBurn:
         return Modify(battle, enemyIndex, enemy.status.burn + battle.GetPlannedStatus(enemyIndex, StatusType::Burn), first);
     case EffectType::DamageFromThorns:
-        return Modify(battle, enemyIndex, battle.GetStatuses(playerActor).thorns, first);
+        return Modify(battle, enemyIndex, battle.GetStatuses(botHero).thorns, first);
     case EffectType::DamagePerAttack:
         return Modify(battle, enemyIndex, effect.value * (CountPlannedAttacks(battle) + 1), first);
     default:
@@ -108,6 +110,24 @@ static int CountEnemiesAlive(const Battle &battle)
     return count;
 }
 
+static bool IsEndHero(const Battle &battle, int heroSlot, bool fastest)
+{
+    if (heroSlot < 0)
+    {
+        return false;
+    }
+    const std::vector<int> &speeds = battle.GetHeroSpeeds();
+    for (int i = 0; i < static_cast<int>(speeds.size()); i++)
+    {
+        bool other = fastest ? speeds[i] > speeds[heroSlot] : speeds[i] < speeds[heroSlot];
+        if (i != heroSlot && battle.IsHeroAlive(i) && other)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 static float ScoreDice(const Battle &battle, const Card &card, int enemyIndex, int slot, int heroSlot)
 {
     const Enemy &enemy = battle.GetEnemies()[enemyIndex];
@@ -118,7 +138,7 @@ static float ScoreDice(const Battle &battle, const Card &card, int enemyIndex, i
     float diceLeft = meets ? static_cast<float>(skill.hits) : 0.0f;
     float hpLeft = static_cast<float>(std::max(0, enemy.hp + enemy.block - battle.GetPlannedDamage(enemyIndex)));
     DiceRange theirs = meets ? battle.GetEnemyDice(enemyIndex, slot) : DiceRange{};
-    int theirDamage = strikes ? battle.ModifyDamage(enemyIndex, playerActor, GetDieBase(skill)) : 0;
+    int theirDamage = strikes ? battle.ModifyDamage(enemyIndex, botHero, GetDieBase(skill)) : 0;
     int poison = enemy.status.poison + battle.GetPlannedStatus(enemyIndex, StatusType::Poison);
     int burn = enemy.status.burn + battle.GetPlannedStatus(enemyIndex, StatusType::Burn);
     float total = 0.0f;
@@ -196,11 +216,11 @@ static float ScoreDice(const Battle &battle, const Card &card, int enemyIndex, i
         }
         else if (effect.type == EffectType::FastBoost)
         {
-            bonus += heroSlot == 0 ? effect.value : 0;
+            bonus += IsEndHero(battle, heroSlot, true) ? effect.value : 0;
         }
         else if (effect.type == EffectType::SlowBoost)
         {
-            bonus += heroSlot == static_cast<int>(battle.GetHeroSpeeds().size()) - 1 ? effect.value : 0;
+            bonus += IsEndHero(battle, heroSlot, false) ? effect.value : 0;
         }
         else if (card.target == Target::Self)
         {
@@ -240,7 +260,7 @@ static float ScoreDice(const Battle &battle, const Card &card, int enemyIndex, i
 
 static float ScoreSelfEffect(const Battle &battle, const Effect &effect, Target target)
 {
-    const PlayerState &player = battle.GetPlayer();
+    const HeroState &player = battle.GetPlayer().heroes[GetHeroIndex(botHero)];
     switch (effect.type)
     {
     case EffectType::DrawCards:
@@ -264,6 +284,8 @@ static float ScoreSelfEffect(const Battle &battle, const Effect &effect, Target 
 static float ScoreCard(const Battle &battle, int handIndex, int target, int slot, int heroSlot)
 {
     const Card &card = GetCard(battle.GetDeck().GetHand()[handIndex]);
+    int hero = heroSlot != -1 ? heroSlot : battle.GetCardHero(card);
+    botHero = GetHeroActor(hero != -1 ? hero : std::max(0, GetHurtHero(battle.GetPlayer())));
     float score = 0.0f;
     for (const Effect &effect : card.effects)
     {
@@ -346,7 +368,7 @@ bool PlayBattle(Battle &battle)
 
 static int GetHpPercent(const RunState &run)
 {
-    return run.player.hp * 100 / run.player.maxHp;
+    return GetTeamHp(run.player) * 100 / GetTeamMaxHp(run.player);
 }
 
 static int ScoreRoom(RoomType type, int hpPercent)
@@ -455,7 +477,7 @@ static void UpgradeBestCard(RunState &run)
 
 static void VisitRest(RunState &run)
 {
-    bool healIsUseful = run.player.maxHp - run.player.hp >= GetRestHeal(run);
+    bool healIsUseful = (GetTeamMaxHp(run.player) - GetTeamHp(run.player)) * 100 >= GetTeamMaxHp(run.player) * GetRestHeal(run);
     if (healIsUseful || ChooseDeckCard(run, true) == -1)
     {
         RestAtFire(run);
@@ -622,10 +644,10 @@ int GetFloorsBelow(int tower)
     return floors;
 }
 
-RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run, const BotOptions &options)
+RunReport PlayRun(std::uint32_t seed, RunState &run, const BotOptions &options)
 {
     RunReport report;
-    StartNewRun(run, character, seed, options.hard);
+    StartNewRun(run, seed, options.hard);
     for (CardId card : options.extraCards)
     {
         run.player.masterDeck.push_back({card, false});
@@ -648,7 +670,7 @@ RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run, cons
         }
 
         run.map.MarkCleared(next);
-        report.hpAfterFloor.push_back(run.player.hp);
+        report.hpAfterFloor.push_back(GetTeamHp(run.player));
         if (run.map.GetRoom(next).type == RoomType::Boss)
         {
             if (IsLastTower(run))
@@ -661,8 +683,8 @@ RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run, cons
     }
 }
 
-RunReport PlayRun(CharacterId character, std::uint32_t seed)
+RunReport PlayRun(std::uint32_t seed)
 {
     RunState run;
-    return PlayRun(character, seed, run);
+    return PlayRun(seed, run);
 }

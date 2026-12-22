@@ -3,6 +3,21 @@
 
 const int playerActor = -1;
 
+inline bool IsHero(int actor)
+{
+    return actor < 0;
+}
+
+inline int GetHeroActor(int hero)
+{
+    return -1 - hero;
+}
+
+inline int GetHeroIndex(int actor)
+{
+    return -1 - actor;
+}
+
 enum class BattleEventType
 {
     Damage,

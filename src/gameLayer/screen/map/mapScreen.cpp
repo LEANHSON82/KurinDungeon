@@ -202,7 +202,7 @@ static std::string DescribeRoom(const Room &room, int heal)
     case RoomType::Boss:
         return DescribeEnemies(room.enemies);
     case RoomType::Rest:
-        return TextFormat(Tr("Heal %d HP or upgrade a card"), heal);
+        return TextFormat(Tr("Heal %d%% HP or upgrade a card"), heal);
     case RoomType::Forge:
         return Tr("Upgrade a card");
     case RoomType::Shrine:
@@ -363,9 +363,9 @@ static void DrawRunPanel(const RunState &run, const Assets &assets)
 {
     const PlayerState &player = run.player;
     HealthBar bar;
-    ResetHealthBar(bar, player.hp);
+    ResetHealthBar(bar, GetTeamHp(player));
     DrawIcon(assets.heartIcon, heartCenter, heartScale, WHITE);
-    DrawHealthBar(assets, bar, healthCenter, healthWidth, healthHeight, player.maxHp);
+    DrawHealthBar(assets, bar, healthCenter, healthWidth, healthHeight, GetTeamMaxHp(player));
     DrawGoldAmount(assets, TextFormat("%d", run.gold), goldCenter);
     DrawRelicBar(assets, run.relics, relicBarPosition);
 }
@@ -385,7 +385,7 @@ void DrawMapScreen(const RunState &run, const Assets &assets)
     {
         DrawRoom(map, currentRoom, id, positions[id], wave, assets);
     }
-    const SpriteSheet &hero = GetHeroSprites(assets, run.player.character).idle;
+    const SpriteSheet &hero = GetHeroSprites(assets, GetSpeaker(run.player)).idle;
     Vector2 feet{positions[currentRoom].x, positions[currentRoom].y};
     DrawSprite(hero, GetLoopFrame(hero, static_cast<float>(GetTime())), feet, false, WHITE);
     DrawPlants(assets.mapPlants);

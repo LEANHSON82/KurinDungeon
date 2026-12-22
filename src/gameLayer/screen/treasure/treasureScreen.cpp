@@ -34,7 +34,7 @@ void DrawTreasureScreen(const RunState &run, bool reacting, const Assets &assets
     DrawStageBar(assets.screenPlants);
     DrawFireflies(assets);
     DrawRibbon(assets, "Treasure", {screenWidth / 2.0f, headerY});
-    DrawTalk(assets, run.player, NpcId::Chest, GetTreasureTalk(run.player.character, reacting));
+    DrawTalk(assets, run.player, NpcId::Chest, GetTreasureTalk(GetSpeaker(run.player), reacting));
 
     if (run.hasRewardRelic)
     {

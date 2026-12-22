@@ -28,12 +28,16 @@ const float clashStayTime = 0.6f;
 
 static ActorView &GetActor(BattleScreenState &state, int actor)
 {
-    return actor == playerActor ? state.player : state.enemies[actor];
+    return IsHero(actor) ? state.heroes[GetHeroIndex(actor)] : state.enemies[actor];
 }
 
 const CharacterSprites &GetActorSprites(const Battle &battle, const Assets &assets, int actor)
 {
-    return actor == playerActor ? GetHeroSprites(assets, battle.GetPlayer().character) : GetEnemySprites(assets, battle.GetEnemies()[actor].id);
+    if (IsHero(actor))
+    {
+        return GetHeroSprites(assets, battle.GetPlayer().heroes[GetHeroIndex(actor)].character);
+    }
+    return GetEnemySprites(assets, battle.GetEnemies()[actor].id);
 }
 
 static void StartAnimation(ActorView &actor, AnimationType type)
@@ -117,7 +121,7 @@ const AttackSounds orcSounds{SoundId::OrcSwing, SoundId::SwordHit, SoundId::Swor
 
 static bool IsOrc(const Battle &battle, int actor)
 {
-    if (actor == playerActor)
+    if (IsHero(actor))
     {
         return false;
     }
@@ -127,9 +131,9 @@ static bool IsOrc(const Battle &battle, int actor)
 
 static AttackSounds GetAttackSounds(const Battle &battle, int actor)
 {
-    if (actor == playerActor)
+    if (IsHero(actor))
     {
-        switch (battle.GetPlayer().character)
+        switch (battle.GetPlayer().heroes[GetHeroIndex(actor)].character)
         {
         case CharacterId::Archer:
             return bowSounds;
@@ -211,7 +215,7 @@ static void AddText(BattleScreenState &state, const Battle &battle, const Assets
 
 static void ShowPain(BattleScreenState &state, const Battle &battle, const BattleEvent &event)
 {
-    if (event.target != playerActor)
+    if (!IsHero(event.target))
     {
         return;
     }
@@ -219,7 +223,7 @@ static void ShowPain(BattleScreenState &state, const Battle &battle, const Battl
     {
         state.shakeTime = shakeDuration;
     }
-    HeroReactToDamage(state, battle, event.value, event.hpAfter);
+    HeroReactToDamage(state, battle, GetHeroIndex(event.target), event.value, event.hpAfter);
 }
 
 static void ShowNewEnemy(BattleScreenState &state, int enemyIndex)
@@ -254,9 +258,12 @@ void ShowResources(BattleScreenState &state, const Battle &battle)
 
 static void CatchUpWithBattle(BattleScreenState &state, const Battle &battle)
 {
-    state.player.hp = battle.GetPlayer().hp;
-    state.player.block = battle.GetPlayerBlock();
-    state.player.status = battle.GetStatuses(playerActor);
+    for (int i = 0; i < static_cast<int>(state.heroes.size()); i++)
+    {
+        state.heroes[i].hp = battle.GetPlayer().heroes[i].hp;
+        state.heroes[i].block = battle.GetHeroBlock(i);
+        state.heroes[i].status = battle.GetStatuses(GetHeroActor(i));
+    }
     ShowResources(state, battle);
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
     {
@@ -270,8 +277,13 @@ static void CatchUpWithBattle(BattleScreenState &state, const Battle &battle)
 
 void PrepareBattleView(BattleScreenState &state, const Battle &battle)
 {
-    state.player.hp = battle.GetPlayer().hp;
-    ResetHealthBar(state.player.bar, state.player.hp);
+    state.heroes.assign(battle.GetPlayer().heroes.size(), ActorView{});
+    for (int i = 0; i < static_cast<int>(state.heroes.size()); i++)
+    {
+        state.heroes[i].hp = battle.GetPlayer().heroes[i].hp;
+        state.heroes[i].dead = state.heroes[i].hp <= 0;
+        ResetHealthBar(state.heroes[i].bar, state.heroes[i].hp);
+    }
     state.enemies.resize(battle.GetEnemies().size());
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
     {
@@ -333,13 +345,13 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         PlayGameSound(assets.audio, SoundId::BodyHit);
         break;
     case BattleEventType::Heal:
-        if (event.source != playerActor && event.source != state.lastAttacker && !state.attackStarted && GetActor(state, event.source).animation != AnimationType::Attack)
+        if (!IsHero(event.source) && event.source != state.lastAttacker && !state.attackStarted && GetActor(state, event.source).animation != AnimationType::Attack)
         {
             StartAttack(state, event.source);
         }
         AddText(state, battle, assets, event.target, TextFormat("+%d HP", event.value), tealColor);
         PlayGameSound(assets.audio, SoundId::Heal);
-        if (event.target == playerActor && event.value > 0)
+        if (IsHero(event.target) && event.value > 0)
         {
             ShowHeroMood(state, Mood::Happy);
         }
@@ -354,7 +366,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         AddStatus(GetActor(state, event.target).status, event.status, event.value);
         AddText(state, battle, assets, event.target, TextFormat("+%d %s", event.value, Tr(status.name)), status.harmful ? debuffColor : goldColor);
         PlayGameSound(assets.audio, GetStatusSound(event.status));
-        if (event.target == playerActor && status.harmful)
+        if (IsHero(event.target) && status.harmful)
         {
             ShowHeroMood(state, Mood::Panic);
         }
@@ -377,6 +389,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         break;
     case BattleEventType::Clash:
         state.clashEnemy = event.target;
+        state.clashHero = event.source;
         state.clashTime = 0.0f;
         state.clashOver = false;
         state.clashMine = event.value;
@@ -394,6 +407,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         break;
     case BattleEventType::Guard:
         state.clashEnemy = event.source;
+        state.clashHero = event.target;
         state.clashTime = 0.0f;
         state.clashOver = false;
         state.clashMine = event.value;
@@ -424,7 +438,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         state.activePlan = event.value;
         if (event.value < static_cast<int>(state.shownPlan.size()))
         {
-            ShoutCardName(state, GetCard(state.shownPlan[event.value].card));
+            ShoutCardName(state, GetCard(state.shownPlan[event.value].card), GetHeroIndex(event.source));
             PlayGameSound(assets.audio, SoundId::CardPlay);
         }
         else
@@ -436,7 +450,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         StartAnimation(GetActor(state, event.target), AnimationType::Death);
         GetActor(state, event.target).dead = true;
         PlayGameSound(assets.audio, IsOrc(battle, event.target) ? SoundId::OrcDeath : SoundId::Death);
-        if (event.target != playerActor)
+        if (!IsHero(event.target))
         {
             ShowHeroMood(state, Mood::Happy);
         }
@@ -453,10 +467,10 @@ static void StrikeAfterClash(BattleScreenState &state, const Battle &battle, con
         PlayGameSound(assets.audio, SoundId::SwordBlocked);
         return;
     }
-    int winner = state.clashMine > state.clashTheirs ? playerActor : state.clashEnemy;
+    int winner = state.clashMine > state.clashTheirs ? state.clashHero : state.clashEnemy;
     if (state.clashMode != ClashMode::Both)
     {
-        winner = state.clashMode == ClashMode::HeroAttacks ? playerActor : state.clashEnemy;
+        winner = state.clashMode == ClashMode::HeroAttacks ? state.clashHero : state.clashEnemy;
     }
     StartAttack(state, winner);
     PlayGameSound(assets.audio, GetAttackSounds(battle, winner).swing);
@@ -464,8 +478,8 @@ static void StrikeAfterClash(BattleScreenState &state, const Battle &battle, con
 
 static bool IsSameFight(const BattleScreenState &state, const BattleEvent &event)
 {
-    bool heroHits = event.source == playerActor && event.target == state.clashEnemy;
-    bool enemyHits = event.source == state.clashEnemy && event.target == playerActor;
+    bool heroHits = event.source == state.clashHero && event.target == state.clashEnemy;
+    bool enemyHits = event.source == state.clashEnemy && event.target == state.clashHero;
     return !state.clashOver && event.type == BattleEventType::Damage && (heroHits || enemyHits);
 }
 
@@ -491,7 +505,7 @@ static void UpdateClash(BattleScreenState &state, const Battle &battle, const As
         if (state.clashMode != ClashMode::Both)
         {
             bool held = state.clashMode == ClashMode::EnemyAttacks ? state.clashMine >= state.clashTheirs : state.clashMine <= state.clashTheirs;
-            StartAnimation(state.clashMode == ClashMode::EnemyAttacks ? state.player : state.enemies[state.clashEnemy], AnimationType::Block);
+            StartAnimation(GetActor(state, state.clashMode == ClashMode::EnemyAttacks ? state.clashHero : state.clashEnemy), AnimationType::Block);
             PlayGameSound(assets.audio, held ? SoundId::Block : SoundId::SwordBlocked);
         }
     }
@@ -587,7 +601,7 @@ static void PlayNextEvent(BattleScreenState &state, const Battle &battle, const 
     state.eventTimer = GetGapAfter(state, battle, event);
     if (event.type == BattleEventType::Clash)
     {
-        state.lastAttacker = event.guarded || event.value > event.otherRoll ? playerActor : event.target;
+        state.lastAttacker = event.guarded || event.value > event.otherRoll ? event.source : event.target;
         state.lastVictim = noActor;
         state.eventTimer = clashHit;
     }
@@ -617,7 +631,10 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
         state.pending.push_back(event);
     }
 
-    AdvanceActor(state.player, GetActorSprites(battle, assets, playerActor), deltaTime);
+    for (int i = 0; i < static_cast<int>(state.heroes.size()); i++)
+    {
+        AdvanceActor(state.heroes[i], GetActorSprites(battle, assets, GetHeroActor(i)), deltaTime);
+    }
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
     {
         AdvanceActor(state.enemies[i], GetActorSprites(battle, assets, i), deltaTime);
@@ -658,7 +675,10 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
         state.activeEnemy = noActor;
         CatchUpWithBattle(state, battle);
     }
-    UpdateHealthBar(state.player.bar, state.player.hp, deltaTime);
+    for (ActorView &hero : state.heroes)
+    {
+        UpdateHealthBar(hero.bar, hero.hp, deltaTime);
+    }
     for (ActorView &enemy : state.enemies)
     {
         UpdateHealthBar(enemy.bar, enemy.hp, deltaTime);

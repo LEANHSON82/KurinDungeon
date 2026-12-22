@@ -12,9 +12,9 @@ const float beamHeadPart = 0.2f;
 
 ShotId GetActorShot(const BattleScreenState &state, const Battle &battle, int actor)
 {
-    if (actor == playerActor)
+    if (IsHero(actor))
     {
-        return GetCharacter(battle.GetPlayer().character).shot;
+        return GetCharacter(battle.GetPlayer().heroes[GetHeroIndex(actor)].character).shot;
     }
     return state.enemies[actor].intent.shot;
 }
@@ -33,7 +33,7 @@ bool IsShotEvent(const BattleScreenState &state, const Battle &battle, const Bat
     case BattleEventType::Status:
         return event.source != event.target;
     case BattleEventType::Heal:
-        return event.source != playerActor;
+        return !IsHero(event.source);
     default:
         return false;
     }
@@ -129,7 +129,7 @@ void DrawShots(const BattleScreenState &state, const Battle &battle, const Asset
     {
         const Shot &shot = GetShot(flying.id);
         const SpriteSheet &sheet = assets.shots[static_cast<int>(flying.id)];
-        bool toLeft = flying.shooter != playerActor;
+        bool toLeft = !IsHero(flying.shooter);
         int frame = std::min(GetShotFrame(shot, flying.time), sheet.frameCount - 1);
         Vector2 from = GetActorFeet(flying.shooter, slots);
         Vector2 to = GetActorFeet(flying.target, slots);

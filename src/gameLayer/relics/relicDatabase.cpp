@@ -21,7 +21,7 @@ bool RollRelic(std::mt19937 &rng, const std::vector<RelicId> &owned, RelicId &re
     {
         RelicId id = static_cast<RelicId>(i);
         bool alreadyOwned = std::find(owned.begin(), owned.end(), id) != owned.end();
-        bool usable = GetRelic(id).owner == CardOwner::Neutral || GetRelic(id).owner == owner;
+        bool usable = owner == CardOwner::Neutral || GetRelic(id).owner == CardOwner::Neutral || GetRelic(id).owner == owner;
         if (!GetRelic(id).starter && !alreadyOwned && usable)
         {
             pool.push_back(id);

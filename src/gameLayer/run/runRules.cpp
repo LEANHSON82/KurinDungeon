@@ -5,19 +5,23 @@
 #include "events/eventDatabase.h"
 #include "relics/relicDatabase.h"
 
-void StartNewRun(RunState &run, CharacterId character, std::uint32_t seed, bool hard)
+void StartNewRun(RunState &run, std::uint32_t seed, bool hard)
 {
     run = RunState{};
     run.seed = seed;
     run.hard = hard;
     run.rng.seed(seed);
 
-    const CharacterDefinition &definition = GetCharacter(character);
-    run.player.character = character;
-    run.player.maxHp = definition.maxHp;
-    run.player.hp = definition.maxHp;
-    run.player.masterDeck = MakeDeck(definition.startingDeck);
-    run.relics = {definition.starterRelic};
+    for (int i = 0; i < characterCount; i++)
+    {
+        const CharacterDefinition &definition = GetCharacter(static_cast<CharacterId>(i));
+        run.player.heroes.push_back({definition.id, definition.maxHp, definition.maxHp});
+        for (DeckCard card : MakeDeck(definition.startingDeck))
+        {
+            run.player.masterDeck.push_back(card);
+        }
+        run.relics.push_back(definition.starterRelic);
+    }
     run.map = GenerateTowerMap(seed, 0);
     run.currentRoom = run.map.GetStartRoom();
 }
@@ -37,15 +41,18 @@ void EnterNextTower(RunState &run)
     run.tower++;
     run.map = GenerateTowerMap(run.seed, run.tower);
     run.currentRoom = run.map.GetStartRoom();
-    run.player.hp = run.player.maxHp;
+    for (HeroState &hero : run.player.heroes)
+    {
+        hero.hp = hero.maxHp;
+    }
 }
 
 static void StockShop(RunState &run)
 {
     run.shop = ShopStock{};
-    run.shop.cards = RollRewards(run.rng, shopCardCount, GetCharacter(run.player.character).cardOwner);
+    run.shop.cards = RollRewards(run.rng, shopCardCount, CardOwner::Neutral);
     run.shop.cardSold.assign(run.shop.cards.size(), false);
-    run.shop.hasRelic = RollRelic(run.rng, run.relics, run.shop.relic, GetCharacter(run.player.character).cardOwner);
+    run.shop.hasRelic = RollRelic(run.rng, run.relics, run.shop.relic, CardOwner::Neutral);
 }
 
 void RollRoomContents(RunState &run)
@@ -60,7 +67,7 @@ void RollRoomContents(RunState &run)
         break;
     case RoomType::Treasure:
     case RoomType::Shrine:
-        run.hasRewardRelic = RollRelic(run.rng, run.relics, run.rewardRelic, GetCharacter(run.player.character).cardOwner);
+        run.hasRewardRelic = RollRelic(run.rng, run.relics, run.rewardRelic, CardOwner::Neutral);
         break;
     case RoomType::Forge:
     case RoomType::Arena:
@@ -75,7 +82,11 @@ void RollRoomContents(RunState &run)
 
 static void HealPlayer(RunState &run, int amount)
 {
-    run.player.hp = std::min(run.player.hp + amount, run.player.maxHp);
+    int hero = GetHurtHero(run.player);
+    if (hero != -1)
+    {
+        HealHero(run.player.heroes[hero], amount);
+    }
 }
 
 static void ApplyBattleWonRelics(RunState &run)
@@ -90,7 +101,10 @@ static void ApplyBattleWonRelics(RunState &run)
 
         if (relic.effect.type == EffectType::Heal)
         {
-            HealPlayer(run, relic.effect.value);
+            for (HeroState &hero : run.player.heroes)
+            {
+                HealHero(hero, relic.effect.value);
+            }
         }
         else if (relic.effect.type == EffectType::GainGold)
         {
@@ -101,6 +115,7 @@ static void ApplyBattleWonRelics(RunState &run)
 
 void GiveBattleRewards(RunState &run)
 {
+    ReviveTeam(run.player);
     ApplyBattleWonRelics(run);
     RoomType type = run.map.GetRoom(run.currentRoom).type;
     bool elite = type == RoomType::Elite || type == RoomType::Boss || type == RoomType::Arena || !run.eventEnemies.empty();
@@ -112,12 +127,12 @@ void GiveBattleRewards(RunState &run)
         run.rewardGold += arenaBonusGold;
     }
     run.gold += run.rewardGold;
-    run.hasRewardRelic = elite && RollRelic(run.rng, run.relics, run.rewardRelic, GetCharacter(run.player.character).cardOwner);
+    run.hasRewardRelic = elite && RollRelic(run.rng, run.relics, run.rewardRelic, CardOwner::Neutral);
     if (run.hasRewardRelic)
     {
         run.relics.push_back(run.rewardRelic);
     }
-    run.rewardChoices = RollRewards(run.rng, rewardChoiceCount, GetCharacter(run.player.character).cardOwner);
+    run.rewardChoices = RollRewards(run.rng, rewardChoiceCount, CardOwner::Neutral);
 }
 
 void AddRewardCard(RunState &run, int choiceIndex)
@@ -138,7 +153,10 @@ int GetRestHeal(const RunState &run)
 
 void RestAtFire(RunState &run)
 {
-    HealPlayer(run, GetRestHeal(run));
+    for (HeroState &hero : run.player.heroes)
+    {
+        HealHero(hero, (hero.maxHp * GetRestHeal(run) + 99) / 100);
+    }
 }
 
 void BuyItem(RunState &run, int item)
@@ -163,7 +181,7 @@ void BuyItem(RunState &run, int item)
 static void GainRandomRelic(RunState &run)
 {
     RelicId relic = RelicId::OakShield;
-    if (RollRelic(run.rng, run.relics, relic, GetCharacter(run.player.character).cardOwner))
+    if (RollRelic(run.rng, run.relics, relic, CardOwner::Neutral))
     {
         run.relics.push_back(relic);
         return;
@@ -220,11 +238,11 @@ static void RemoveStarterCards(RunState &run, int count)
 
 static void ApplyOutcome(RunState &run, const Outcome &outcome)
 {
-    CardOwner owner = GetCharacter(run.player.character).cardOwner;
+    CardOwner owner = CardOwner::Neutral;
     switch (outcome.type)
     {
     case OutcomeType::LoseHp:
-        run.player.hp = std::max(1, run.player.hp - outcome.value);
+        HurtTeam(run.player, outcome.value);
         break;
     case OutcomeType::Heal:
         HealPlayer(run, outcome.value);
@@ -242,15 +260,13 @@ static void ApplyOutcome(RunState &run, const Outcome &outcome)
         }
         break;
     case OutcomeType::GainMaxHp:
-        run.player.maxHp += outcome.value;
-        run.player.hp += outcome.value;
+        ChangeTeamMaxHp(run.player, outcome.value);
         break;
     case OutcomeType::LoseGold:
         run.gold = std::max(0, run.gold - outcome.value);
         break;
     case OutcomeType::LoseMaxHp:
-        run.player.maxHp = std::max(1, run.player.maxHp - outcome.value);
-        run.player.hp = std::min(run.player.hp, run.player.maxHp);
+        ChangeTeamMaxHp(run.player, -outcome.value);
         break;
     case OutcomeType::UpgradeCard:
         UpgradeRandomCards(run, outcome.value);
@@ -272,16 +288,26 @@ static void ApplyOutcome(RunState &run, const Outcome &outcome)
     }
 }
 
+static int GetLowestMaxHp(const RunState &run)
+{
+    int lowest = run.player.heroes[0].maxHp;
+    for (const HeroState &hero : run.player.heroes)
+    {
+        lowest = std::min(lowest, hero.maxHp);
+    }
+    return lowest;
+}
+
 static bool CanTakeOutcome(const RunState &run, const Outcome &outcome)
 {
     switch (outcome.type)
     {
     case OutcomeType::LoseHp:
-        return run.player.hp > outcome.value;
+        return run.player.heroes[GetHealthyHero(run.player)].hp > outcome.value;
     case OutcomeType::LoseGold:
         return run.gold >= outcome.value;
     case OutcomeType::LoseMaxHp:
-        return run.player.maxHp > outcome.value + minMaxHpLeft;
+        return GetLowestMaxHp(run) > outcome.value + minMaxHpLeft;
     case OutcomeType::UpgradeCard:
         return !FindDeckCards(run, false).empty();
     case OutcomeType::RemoveCard:
@@ -406,7 +432,7 @@ bool CanRemoveDeckCard(const RunState &run)
 
 bool CanOfferBlood(const RunState &run)
 {
-    return run.player.hp > shrineHpCost;
+    return run.player.heroes[GetHealthyHero(run.player)].hp > shrineHpCost;
 }
 
 static void TakeShrineGift(RunState &run)
@@ -428,7 +454,7 @@ void OfferBlood(RunState &run)
     {
         return;
     }
-    run.player.hp -= shrineHpCost;
+    HurtTeam(run.player, shrineHpCost);
     TakeShrineGift(run);
 }
 
@@ -461,7 +487,7 @@ void RerollShop(RunState &run)
     }
     run.gold -= GetRerollPrice(run);
     run.shop.rerolls++;
-    run.shop.cards = RollRewards(run.rng, shopCardCount, GetCharacter(run.player.character).cardOwner);
+    run.shop.cards = RollRewards(run.rng, shopCardCount, CardOwner::Neutral);
     run.shop.cardSold.assign(run.shop.cards.size(), false);
 }
 

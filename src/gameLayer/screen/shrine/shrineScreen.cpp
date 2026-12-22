@@ -56,7 +56,7 @@ static Talk GetShrineTalk(const RunState &run, bool reacting)
     {
         return {"Maybe not today.", Mood::Normal, "They will be sad...", Mood::Sad};
     }
-    return {GetHeroLine(run.player.character, HeroMoment::EnterShrine), Mood::Normal, "What will you offer?", Mood::Normal};
+    return {GetHeroLine(GetSpeaker(run.player), HeroMoment::EnterShrine), Mood::Normal, "What will you offer?", Mood::Normal};
 }
 
 void DrawShrineScreen(const RunState &run, bool reacting, const Assets &assets)

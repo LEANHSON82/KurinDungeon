@@ -64,8 +64,8 @@ TEST(DefendStopsBothSkillsAndItsDiceAreGoneNextTurn)
     CHECK(!battle.CanPlayCard(0, -1));
     CHECK(battle.PlayCard(0, 0));
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80);
-    CHECK_EQUAL(battle.GetPlayerBlock(), 0);
+    CHECK_EQUAL(GetHp(player), 80);
+    CHECK_EQUAL(battle.GetHeroBlock(0), 0);
     CHECK(battle.GetHeldDice().empty());
 }
 
@@ -79,7 +79,7 @@ TEST(EnemyDealsTheDamageShownInItsSkills)
     int shown = GetShownDamage(battle);
     CHECK(shown > 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80 - shown);
+    CHECK_EQUAL(GetHp(player), 80 - shown);
     CHECK_EQUAL(battle.GetTurn(), 2);
 }
 
@@ -92,7 +92,7 @@ TEST(BatHitsTwice)
     int shown = GetShownDamage(battle);
     battle.TakeEvents();
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80 - shown);
+    CHECK_EQUAL(GetHp(player), 80 - shown);
     CHECK_EQUAL(CountEvents(battle.TakeEvents(), BattleEventType::Damage), 3);
 }
 
@@ -112,9 +112,10 @@ TEST(BattleIsLostWhenPlayerHpReachesZero)
 {
     UseEvenDice(true);
     PlayerState player = MakePlayer(3, Copies(CardId::Strike, 10));
+    player.heroes.resize(1);
     Battle battle(player, {EnemyId::Slime}, {}, 1);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 0);
+    CHECK_EQUAL(GetHp(player), 0);
     CHECK(battle.GetResult() == BattleResult::Lost);
 }
 
@@ -150,18 +151,19 @@ TEST(WeakEnemyDealsLessDamage)
     battle.PlayCard(0, 0);
     battle.EndPlayerTurn();
     CHECK(normal * 3 / 4 < normal);
-    CHECK_EQUAL(player.hp, 80 - normal * 3 / 4);
+    CHECK_EQUAL(GetHp(player), 80 - normal * 3 / 4);
 }
 
 TEST(StrengthAddsOnlyToTheFirstDieOfACard)
 {
     UseEvenDice(true);
-    PlayerState player = MakePlayer(80, {CardId::BattleCry, CardId::TripleShot, CardId::TripleShot, CardId::TripleShot, CardId::TripleShot});
+    std::vector<CardId> deck = {CardId::Focus, CardId::TripleShot, CardId::TripleShot, CardId::TripleShot, CardId::TripleShot};
+    PlayerState player = MakeTeam(80, deck, {CharacterId::Knight, CharacterId::Knight, CharacterId::Archer});
     Battle battle(player, {EnemyId::Axeman}, {}, 1);
-    CHECK(battle.PlayCard(FindCard(battle, CardId::BattleCry), -1));
+    CHECK(battle.PlayCard(FindCard(battle, CardId::Focus), -1));
     CHECK(PlayFree(battle, CardId::TripleShot, 0));
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 2);
+    CHECK_EQUAL(battle.GetStatuses(GetHeroActor(2)).strength, 2);
     CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Axeman) - 8 - 6 - 6);
 }
 
@@ -181,13 +183,13 @@ TEST(HealNeverGoesAboveMaxHp)
 {
     UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::SecondWind, 5));
-    player.hp = 70;
+    player.heroes[0].hp = 70;
     Battle battle(player, {EnemyId::Slime}, {}, 1);
     int shown = GetShownDamage(battle);
     battle.PlayCard(0, -1);
     battle.PlayCard(0, -1);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80 - shown);
+    CHECK_EQUAL(GetHp(player), 80 - shown);
 }
 
 TEST(DrawAndEnergyCardsWork)
@@ -207,7 +209,7 @@ TEST(OakShieldStoresAGuardDieAtBattleStart)
     CHECK_EQUAL(battle.GetHeldDice().size(), 1u);
     CHECK_EQUAL(battle.GetHeldDice()[0].base, 8);
     CHECK(!battle.GetHeldDice()[0].attack);
-    CHECK_EQUAL(battle.GetPlayerBlock(), 0);
+    CHECK_EQUAL(battle.GetHeroBlock(0), 0);
 }
 
 TEST(WolfFangWeakensEveryEnemyAtBattleStart)
@@ -310,7 +312,7 @@ TEST(BloodFiendSplitsIntoBloodOrbs)
     Battle battle(player, {EnemyId::BloodFiend}, {}, 1);
     while (battle.GetEnemies()[0].id == EnemyId::BloodFiend)
     {
-        player.hp = 200;
+        player.heroes[0].hp = 200;
         if (!battle.PlayCard(0, 0))
         {
             battle.EndPlayerTurn();
@@ -340,11 +342,12 @@ TEST(ChargingEnemyWaitsThenHitsHardAndSlowly)
 {
     UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
+    player.heroes.resize(1);
     Battle battle(player, {EnemyId::Axeman}, {}, 1);
     CHECK(battle.GetEnemies()[0].intent.type == IntentType::Charge);
     CHECK_EQUAL(GetShownDamage(battle), 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80);
+    CHECK_EQUAL(GetHp(player), 80);
     Intent big = battle.GetEnemies()[0].intent;
     Intent expose = GetSkill(battle.GetEnemies()[0], 1);
     CHECK(big.type == IntentType::Attack);
@@ -352,7 +355,7 @@ TEST(ChargingEnemyWaitsThenHitsHardAndSlowly)
     CHECK(expose.status == StatusType::Vulnerable);
     CHECK(expose.speed > big.speed);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80 - expose.die - big.value * 3 / 2);
+    CHECK_EQUAL(GetHp(player), 80 - expose.die - big.value * 3 / 2);
 }
 
 TEST(DrainHealsTheEnemyByTheHpYouLose)
@@ -364,15 +367,15 @@ TEST(DrainHealsTheEnemyByTheHpYouLose)
     CHECK(drain.type == IntentType::Drain);
     battle.PlayCard(0, 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80 - drain.value);
+    CHECK_EQUAL(GetHp(player), 80 - drain.value);
     CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Bat) - 10 + drain.value);
 }
 
 TEST(DrainHealsNothingWhenItIsEvaded)
 {
     UseEvenDice(true);
-    std::vector<CardId> deck = Copies(CardId::Strike, 5);
-    deck.insert(deck.end(), 5, CardId::Dodge);
+    std::vector<CardId> deck = Copies(CardId::Dodge, 5);
+    deck.insert(deck.end(), 5, CardId::Strike);
     PlayerState player = MakePlayer(80, deck);
     Battle battle(player, {EnemyId::Bat}, {}, 1);
     CHECK(GetSkill(battle.GetEnemies()[0], 1).type == IntentType::Drain);
@@ -392,7 +395,7 @@ TEST(DrainHealsNothingWhenItIsEvaded)
     }
     CHECK(struck && dodged);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80);
+    CHECK_EQUAL(GetHp(player), 80);
     CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Bat) - 10);
 }
 
@@ -430,7 +433,7 @@ TEST(PierceIgnoresYourHeldGuardDie)
     CHECK(twin.type == IntentType::Attack);
     CHECK_EQUAL(battle.GetHeldDice().size(), 1u);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80 - thrust.value - twin.value * (twin.hits - 1));
+    CHECK_EQUAL(GetHp(player), 80 - thrust.value - twin.value * (twin.hits - 1));
 }
 
 TEST(AngryEnemyGainsStrengthForEachCardThatHurtsIt)
@@ -467,7 +470,7 @@ TEST(EnemyWithThornsHurtsYouOnceForEachCardThatHitsIt)
     CHECK(thorns > 0);
     CHECK(PlayFree(battle, CardId::DoubleShot, 0));
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80 - shown - thorns);
+    CHECK_EQUAL(GetHp(player), 80 - shown - thorns);
 }
 
 TEST(EnemyBurnHurtsYouAtTheStartOfYourTurn)
@@ -480,7 +483,7 @@ TEST(EnemyBurnHurtsYouAtTheStartOfYourTurn)
     CHECK(ignite.status == StatusType::Burn);
     int shown = GetShownDamage(battle);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80 - shown - ignite.value);
+    CHECK_EQUAL(GetHp(player), 80 - shown - ignite.value);
     CHECK_EQUAL(battle.GetStatuses(playerActor).burn, ignite.value / 2);
 }
 
@@ -493,10 +496,10 @@ TEST(GhostfireExplodesAndDies)
     {
         battle.EndPlayerTurn();
     }
-    int hpBefore = player.hp;
+    int hpBefore = GetHp(player);
     int damage = battle.GetEnemies()[0].intent.value;
     battle.EndPlayerTurn();
-    CHECK(player.hp <= hpBefore - damage);
+    CHECK(GetHp(player) <= hpBefore - damage);
     CHECK(!battle.IsEnemyAlive(0));
     CHECK(battle.IsEnemyAlive(1));
 }
@@ -514,7 +517,7 @@ TEST(NecromancerSummonsSkeletonsThatWaitOneTurn)
     CHECK_EQUAL(static_cast<int>(battle.GetEnemies().size()), 2);
     CHECK(battle.GetEnemies()[1].id == EnemyId::Skeleton);
     CHECK(battle.IsEnemyAlive(1));
-    CHECK_EQUAL(player.hp, 80 - shown);
+    CHECK_EQUAL(GetHp(player), 80 - shown);
     for (const BattleEvent &event : battle.TakeEvents())
     {
         CHECK(event.type != BattleEventType::Damage || event.source == 0);
@@ -594,8 +597,8 @@ static int CountEnemyHp(const Battle &battle)
 TEST(RadianceHurtsEveryEnemyWhenAGuardDieWonThisTurn)
 {
     UseEvenDice(true);
-    std::vector<CardId> deck = Copies(CardId::IceShield, 4);
-    deck.push_back(CardId::HolyRadiance);
+    std::vector<CardId> deck = {CardId::HolyRadiance};
+    deck.insert(deck.end(), 4, CardId::IceShield);
     PlayerState player = MakePlayer(80, deck);
     Battle battle(player, {EnemyId::Slime, EnemyId::Slime}, {}, 1);
     CHECK(battle.PlayCard(FindCard(battle, CardId::HolyRadiance), -1));
@@ -651,7 +654,8 @@ TEST(CindersHurtAnEnemyForEachExhaustedCard)
 
 static int GetThornStrikeDamage(bool armor)
 {
-    PlayerState player = MakePlayer(80, {CardId::ThornStrike, CardId::ThornStrike, CardId::SpikedArmor, CardId::Defend, CardId::Defend});
+    std::vector<CardId> deck = {CardId::ThornStrike, CardId::ThornStrike, CardId::SpikedArmor, CardId::Defend, CardId::Defend};
+    PlayerState player = MakeTeam(80, deck, {CharacterId::Archer, CharacterId::Archer, CharacterId::Knight});
     Battle battle(player, {EnemyId::Axeman}, {}, 1);
     if (armor)
     {
@@ -703,7 +707,8 @@ TEST(VenomBurstTriggersThePoisonAndKeepsIt)
 TEST(ToxicTipsAddPoisonForEveryHit)
 {
     UseEvenDice(true);
-    PlayerState player = MakePlayer(80, {CardId::ToxicTips, CardId::Shoot, CardId::Dodge, CardId::Dodge, CardId::Dodge});
+    std::vector<CardId> deck = {CardId::ToxicTips, CardId::Shoot, CardId::Dodge, CardId::Dodge, CardId::Dodge};
+    PlayerState player = MakeTeam(80, deck, {CharacterId::Knight, CharacterId::Knight, CharacterId::Archer});
     Battle battle(player, {EnemyId::Axeman}, {}, 1);
     CHECK(battle.PlayCard(FindCard(battle, CardId::ToxicTips), -1));
     CHECK(PlayFree(battle, CardId::Shoot, 0));
@@ -843,13 +848,13 @@ TEST(PoisonKillsAtTheEndOfTheTurnAfterTheEnemyActed)
     CHECK(battle.GetResult() == BattleResult::InProgress);
     battle.EndPlayerTurn();
     CHECK(battle.GetResult() == BattleResult::Won);
-    CHECK(player.hp < 80);
+    CHECK(GetHp(player) < 80);
 }
 
 TEST(ThornsHurtTheAttackerForEveryHit)
 {
     UseEvenDice(true);
-    PlayerState player = MakePlayer(80, Copies(CardId::SpikedArmor, 10));
+    PlayerState player = MakeTeam(80, Copies(CardId::SpikedArmor, 10), {CharacterId::Knight});
     Battle battle(player, {EnemyId::Orc}, {}, 1);
     CHECK(battle.PlayCard(0, -1));
     CHECK_EQUAL(battle.GetStatuses(playerActor).thorns, 0);
@@ -945,10 +950,10 @@ TEST(SplitChildrenDoNotActOnTheTurnTheyAppear)
     battle.PlayCard(0, 0);
     battle.EndPlayerTurn();
     CHECK(battle.GetEnemies()[0].id == EnemyId::SmallSlime);
-    CHECK_EQUAL(player.hp, 80 - cost);
+    CHECK_EQUAL(GetHp(player), 80 - cost);
     CHECK(GetShownDamage(battle) > 0);
     battle.EndPlayerTurn();
-    CHECK(player.hp < 80 - cost);
+    CHECK(GetHp(player) < 80 - cost);
 }
 
 TEST(TwoSlimesSplitIntoFourSmallSlimes)

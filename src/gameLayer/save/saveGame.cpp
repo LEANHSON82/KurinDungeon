@@ -5,7 +5,7 @@
 #include <raylib.h>
 #include "run/runRules.h"
 
-const int saveVersion = 7;
+const int saveVersion = 8;
 
 static std::string GetSaveFolder()
 {
@@ -31,10 +31,13 @@ bool WriteRun(const RunState &run, const std::string &path)
     }
 
     file << "version " << saveVersion << "\n";
-    file << "character " << static_cast<int>(run.player.character) << "\n";
     file << "seed " << run.seed << "\n";
-    file << "hp " << run.player.hp << "\n";
-    file << "maxHp " << run.player.maxHp << "\n";
+    file << "heroes " << run.player.heroes.size();
+    for (const HeroState &hero : run.player.heroes)
+    {
+        file << " " << static_cast<int>(hero.character) << " " << hero.hp << " " << hero.maxHp;
+    }
+    file << "\n";
     file << "gold " << run.gold << "\n";
     file << "room " << run.currentRoom << "\n";
     file << "tower " << run.tower << "\n";
@@ -128,12 +131,7 @@ static bool ReadList(std::ifstream &file, const char *key, int limit, std::vecto
 static bool ReadRunFields(std::ifstream &file, RunState &run)
 {
     int version = 0;
-    int character = 0;
     if (!ReadValue(file, "version", version) || version != saveVersion)
-    {
-        return false;
-    }
-    if (!ReadValue(file, "character", character) || character < 0 || character >= characterCount)
     {
         return false;
     }
@@ -145,16 +143,30 @@ static bool ReadRunFields(std::ifstream &file, RunState &run)
         return false;
     }
 
-    run.player.character = static_cast<CharacterId>(character);
     run.seed = static_cast<std::uint32_t>(seedValue);
-    if (!ReadValue(file, "hp", run.player.hp) || !ReadValue(file, "maxHp", run.player.maxHp) ||
-        !ReadValue(file, "gold", run.gold) || !ReadValue(file, "room", run.currentRoom) ||
-        !ReadValue(file, "tower", run.tower))
+    int heroCount = 0;
+    if (!ReadValue(file, "heroes", heroCount) || heroCount <= 0 || heroCount > characterCount)
     {
         return false;
     }
-    if (run.player.maxHp <= 0 || run.player.hp <= 0 || run.player.hp > run.player.maxHp || run.gold < 0 ||
-        run.tower < 0 || run.tower >= towerCount)
+    run.player.heroes.clear();
+    for (int i = 0; i < heroCount; i++)
+    {
+        int character = -1;
+        HeroState hero;
+        file >> character >> hero.hp >> hero.maxHp;
+        if (!file || character < 0 || character >= characterCount || hero.maxHp <= 0 || hero.hp <= 0 || hero.hp > hero.maxHp)
+        {
+            return false;
+        }
+        hero.character = static_cast<CharacterId>(character);
+        run.player.heroes.push_back(hero);
+    }
+    if (!ReadValue(file, "gold", run.gold) || !ReadValue(file, "room", run.currentRoom) || !ReadValue(file, "tower", run.tower))
+    {
+        return false;
+    }
+    if (run.gold < 0 || run.tower < 0 || run.tower >= towerCount)
     {
         return false;
     }

@@ -14,8 +14,9 @@ void ShowHeroMood(BattleScreenState &state, Mood mood)
     state.moodTime = moodLength;
 }
 
-void ShoutCardName(BattleScreenState &state, const Card &card)
+void ShoutCardName(BattleScreenState &state, const Card &card, int hero)
 {
+    state.talker = hero;
     ShowHeroMood(state, card.kind == CardKind::Power ? Mood::Happy : Mood::Talking);
     state.heroLine = GetCardName(card) + "!";
     state.lineTime = lineLength;
@@ -34,7 +35,7 @@ static HeroMoment GetHurtMoment(int lost, int hpLeft, int maxHp)
     return HeroMoment::Hurt;
 }
 
-void HeroReactToDamage(BattleScreenState &state, const Battle &battle, int lost, int hpLeft)
+void HeroReactToDamage(BattleScreenState &state, const Battle &battle, int hero, int lost, int hpLeft)
 {
     if (lost == 0)
     {
@@ -42,14 +43,15 @@ void HeroReactToDamage(BattleScreenState &state, const Battle &battle, int lost,
         return;
     }
 
-    bool alreadyHurt = state.heroMood == Mood::Hit && state.lineTime > lineLength - shortestLine;
+    bool alreadyHurt = state.heroMood == Mood::Hit && state.lineTime > lineLength - shortestLine && state.talker == hero;
     ShowHeroMood(state, Mood::Hit);
     if (alreadyHurt)
     {
         return;
     }
-    const PlayerState &player = battle.GetPlayer();
+    const HeroState &player = battle.GetPlayer().heroes[hero];
     std::vector<std::string> lines = GetHeroLines(player.character, GetHurtMoment(lost, hpLeft, player.maxHp));
+    state.talker = hero;
     state.heroLine = lines[GetRandomValue(0, static_cast<int>(lines.size()) - 1)];
     state.lineTime = lineLength;
 }

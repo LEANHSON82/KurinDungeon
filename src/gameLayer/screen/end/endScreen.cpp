@@ -37,7 +37,7 @@ ScreenAction UpdateEndScreen()
 
 static void DrawHero(const RunState &run, bool won, const Assets &assets)
 {
-    Texture2D faces = assets.heroFaces[static_cast<int>(run.player.character)];
+    Texture2D faces = assets.heroFaces[static_cast<int>(GetSpeaker(run.player))];
     DrawFace(faces, won ? Mood::Happy : Mood::Fallen, CenteredRect(faceY, faceWindowWidth, faceWindowHeight));
 }
 

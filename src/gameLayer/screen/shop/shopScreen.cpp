@@ -215,7 +215,7 @@ static Talk GetShopTalk(const ShopScreenState &state, const RunState &run)
     }
     if (item == -1)
     {
-        return {GetHeroLine(run.player.character, HeroMoment::EnterShop), Mood::Normal, GetShopkeeperLine(), Mood::Normal};
+        return {GetHeroLine(GetSpeaker(run.player), HeroMoment::EnterShop), Mood::Normal, GetShopkeeperLine(), Mood::Normal};
     }
     if (IsSold(shop, item))
     {

@@ -67,15 +67,27 @@ void Battle::ChooseEnemyIntents()
             Intent &skill = EditSkill(enemies[i], slot);
             const EnemyDefinition &definition = GetEnemyDefinition(enemies[i].id);
             skill.speed = skill.slow > 0 ? RollDie({speedLow, slowSpeedHigh}) : RollDie({definition.speedLow, definition.speedHigh});
-            skill.aim = RollDie({0, CountSpeedSlots() - 1});
-            for (int other = 0; other < slot; other++)
+            std::vector<int> aims;
+            for (int hero = 0; hero < GetHeroCount(); hero++)
             {
-                if (GetSkill(enemies[i], other).aim == skill.aim)
+                bool taken = false;
+                for (int other = 0; other < slot; other++)
                 {
-                    skill.aim = (skill.aim + 1) % CountSpeedSlots();
-                    other = -1;
+                    taken = taken || GetSkill(enemies[i], other).aim == hero;
+                }
+                if (IsHeroAlive(hero) && !taken)
+                {
+                    aims.push_back(hero);
                 }
             }
+            for (int hero = 0; hero < GetHeroCount() && aims.empty(); hero++)
+            {
+                if (IsHeroAlive(hero))
+                {
+                    aims.push_back(hero);
+                }
+            }
+            skill.aim = aims.empty() ? 0 : aims[RollDie({0, static_cast<int>(aims.size()) - 1})];
             skill.done = false;
         }
     }
@@ -85,9 +97,12 @@ void Battle::RunSkill(int enemyIndex, int slot)
 {
     EditSkill(enemies[enemyIndex], slot).done = true;
     AddEvent(BattleEventType::SkillStart, enemyIndex, enemyIndex, slot);
+    int wasTarget = targetHero;
+    targetHero = GetSkillHero(enemyIndex, slot);
     enemyTurn = true;
     PerformIntent(enemyIndex, slot);
     enemyTurn = false;
+    targetHero = wasTarget;
     CheckResult();
 }
 
@@ -162,7 +177,7 @@ void Battle::PerformIntent(int enemyIndex, int slot)
         }
         break;
     case IntentType::Explode:
-        DealDamage(enemyIndex, playerActor, intent.value);
+        DealDamage(enemyIndex, GetHeroActor(GetSkillHero(enemyIndex, slot)), intent.value);
         LoseHp(enemyIndex, enemies[enemyIndex].hp);
         break;
     }

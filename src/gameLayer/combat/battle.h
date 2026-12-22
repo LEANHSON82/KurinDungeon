@@ -52,7 +52,6 @@ public:
     static constexpr int skillsPerTurn = 3;
     static constexpr int drawPerTurn = 2;
     static constexpr int speedSlots = 3;
-    static constexpr int emotionSlotLevel = 3;
     static constexpr int speedLow = 1;
     static constexpr int speedHigh = 6;
     static constexpr int enemySpeedHigh = 5;
@@ -80,7 +79,12 @@ public:
     bool PlayCard(int handIndex, int targetIndex, int slot = 0, int heroSlot = -1);
     const std::vector<int> &GetHeroSpeeds() const { return heroSpeeds; }
     bool IsHeroSlotFree(int heroSlot) const;
-    int PickHeroSlot(int enemyIndex, int slot) const;
+    int PickHeroSlot(const Card &card, int enemyIndex, int slot) const;
+    bool CanUseHero(const Card &card, int heroSlot) const;
+    int GetCardHero(const Card &card) const;
+    int GetHeroCount() const { return static_cast<int>(player.heroes.size()); }
+    bool IsHeroAlive(int hero) const;
+    int GetSkillHero(int enemyIndex, int slot) const;
     bool Meets(int heroSlot, int enemyIndex, int slot) const;
     bool WillClash(int enemyIndex, int slot) const;
     int GetClasher(int enemyIndex, int slot) const;
@@ -100,7 +104,7 @@ public:
     int GetFreeSlot(int enemyIndex) const;
     bool TakesSkill(const Card &card) const;
     bool IsFree(const Card &card, int enemyIndex, int slot = 0) const;
-    DiceRange GetPlayerDice(int enemyIndex, int base) const;
+    DiceRange GetPlayerDice(int enemyIndex, int base, int hero = -1) const;
     DiceRange GetEnemyDice(int enemyIndex, int slot = 0) const;
     const Statuses &GetStatuses(int actor) const;
 
@@ -110,7 +114,7 @@ public:
     bool IsEnemyAlive(int index) const;
     const Deck &GetDeck() const { return deck; }
     int GetEnergy() const { return energy; }
-    int GetPlayerBlock() const { return playerBlock; }
+    int GetHeroBlock(int hero) const { return heroBlock[hero]; }
     const std::vector<HeldDie> &GetHeldDice() const { return heldDice; }
     const std::vector<PlannedCard> &GetPlan() const { return plan; }
     int GetOpposedDice(int enemyIndex, int slot = 0) const;
@@ -138,7 +142,7 @@ private:
     void StaggerCopies();
     void TriggerRelics(RelicTrigger trigger, int count = 0);
     void DrawCards(int count);
-    void OnPlayerHurt();
+    void OnPlayerHurt(int hero);
     void OnEnemyKilled(int enemyIndex);
     void PerformIntent(int enemyIndex, int slot);
     void TakeDamageOverTime(int actor);
@@ -148,6 +152,11 @@ private:
     void ApplyCardEffects(const Card &card, const std::vector<int> &targets, int repeats);
     void TriggerCardRelics(const Card &card);
     void ApplyEffectToPlayer(const Effect &effect, Target target);
+    void ApplyStatusToHeroes(StatusType type, int amount);
+    int GetTeamStatus(StatusType type) const;
+    int GetActor() const;
+    bool IsFaster(int heroSlot, int other) const;
+    bool IsEndSlot(bool fastest) const;
     void ApplyEffectToEnemy(const Effect &effect, int enemyIndex);
     int DealDamage(int source, int target, int amount, bool pierce = false);
     int DealRoll(int source, int target, int amount, bool pierce = false);
@@ -190,7 +199,7 @@ private:
     void HurtAttacker(int attacker, int target);
     void GainBlock(int source, int target, int amount);
     void LoseHp(int target, int amount);
-    void HealPlayer(int amount);
+    void HealPlayer(int hero, int amount);
     void ApplyStatus(int source, int target, StatusType type, int amount);
     int &EditHp(int actor);
     int &EditBlock(int actor);
@@ -199,15 +208,18 @@ private:
     void AddEvent(BattleEventType type, int source, int target, int value, StatusType status = StatusType::Strength);
 
     PlayerState &player;
-    Statuses playerStatus;
-    Statuses enemyGave;
+    std::vector<Statuses> heroStatus;
+    std::vector<Statuses> enemyGave;
     std::vector<Statuses> playerGave;
 
     std::vector<Enemy> enemies;
     std::vector<RelicId> relics;
     Deck deck;
     int energy = 0;
-    int playerBlock = 0;
+    std::vector<int> heroBlock;
+    int actingHero = -1;
+    int targetHero = -1;
+    bool relicEffect = false;
     std::vector<HeldDie> heldDice;
     std::vector<int> heroSpeeds;
     int emotion = 0;

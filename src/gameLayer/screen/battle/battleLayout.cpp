@@ -6,7 +6,9 @@
 #include "screen/ui/widget.h"
 
 const float feetY = 590.0f;
-const float playerX = 480.0f;
+const int heroPlaces = 3;
+const float heroX[heroPlaces] = {740.0f, 590.0f, 450.0f};
+const float heroFeetY[heroPlaces] = {600.0f, 540.0f, 640.0f};
 const float enemyCenterX = 1440.0f;
 const float enemyGap = 240.0f;
 const float crowdCenterX = 1260.0f;
@@ -22,11 +24,17 @@ const int crowdedHand = 9;
 const float fullScale = 5.0f / 6.0f;
 const float crowdedScale = 4.0f / 6.0f;
 
+int GetCardActor(const Battle &battle, const Card &card)
+{
+    return GetHeroActor(std::max(0, battle.GetCardHero(card)));
+}
+
 Vector2 GetActorFeet(int actor, int enemyCount)
 {
-    if (actor == playerActor)
+    if (IsHero(actor))
     {
-        return {playerX, feetY};
+        int hero = GetHeroIndex(actor);
+        return {heroX[hero % heroPlaces], heroFeetY[hero % heroPlaces]};
     }
     float offset = actor - (enemyCount - 1) / 2.0f;
     if (enemyCount > Battle::maxEnemies)

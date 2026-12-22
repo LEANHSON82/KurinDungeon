@@ -21,9 +21,9 @@ void LogBattle(const Battle &battle, const char *label)
 {
     const Deck &deck = battle.GetDeck();
     TraceLog(LOG_DEBUG,
-             "%s | Turn %d | %s | Player HP %d Block %d | Energy %d | Draw %d | Hand %d | Discard %d | Exhaust %d",
+             "%s | Turn %d | %s | Team HP %d | Energy %d | Draw %d | Hand %d | Discard %d | Exhaust %d",
              label, battle.GetTurn(), GetResultName(battle.GetResult()),
-             battle.GetPlayer().hp, battle.GetPlayerBlock(), battle.GetEnergy(),
+             GetTeamHp(battle.GetPlayer()), battle.GetEnergy(),
              static_cast<int>(deck.GetDrawPile().size()), static_cast<int>(deck.GetHand().size()),
              static_cast<int>(deck.GetDiscardPile().size()), static_cast<int>(deck.GetExhaustPile().size()));
 

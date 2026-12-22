@@ -58,12 +58,12 @@ TEST(EveryRelicAndEventHasData)
     }
 }
 
-TEST(CharactersStartWithTenCardsAndAStarterRelic)
+TEST(CharactersStartWithFiveCardsAndAStarterRelic)
 {
     for (int i = 0; i < characterCount; i++)
     {
         const CharacterDefinition &character = GetCharacter(static_cast<CharacterId>(i));
-        CHECK_EQUAL(character.startingDeck.size(), 10u);
+        CHECK_EQUAL(character.startingDeck.size(), 5u);
         CHECK(character.maxHp > 0);
         CHECK(GetRelic(character.starterRelic).starter);
     }

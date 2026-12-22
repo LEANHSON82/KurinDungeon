@@ -106,11 +106,11 @@ Rectangle GetShortAnswerButton(int index, int count)
 
 Mood GetMoodFromHp(const PlayerState &player)
 {
-    if (player.hp * 100 < player.maxHp * panicPercent)
+    if (GetTeamHp(player) * 100 < GetTeamMaxHp(player) * panicPercent)
     {
         return Mood::Panic;
     }
-    if (player.hp * 100 < player.maxHp * tiredPercent)
+    if (GetTeamHp(player) * 100 < GetTeamMaxHp(player) * tiredPercent)
     {
         return Mood::Tired;
     }
@@ -146,9 +146,9 @@ void DrawTalk(const Assets &assets, const PlayerState &player, NpcId npc, const 
     Rectangle npcFace = GetNpcFaceWindow();
     Mood heroMood = talk.heroMood == Mood::Normal ? GetMoodFromHp(player) : talk.heroMood;
 
-    DrawFace(assets.heroFaces[static_cast<int>(player.character)], MoveMouth(heroMood, talkCycle / 2.0f), heroFace);
+    DrawFace(assets.heroFaces[static_cast<int>(GetSpeaker(player))], MoveMouth(heroMood, talkCycle / 2.0f), heroFace);
     DrawFace(assets.npcFaces[static_cast<int>(npc)], MoveMouth(talk.npcMood, 0.0f), npcFace);
-    DrawNamePlate(assets, GetCharacter(player.character).name.c_str(), heroFace.x + heroFace.width / 2.0f, namePlateY);
+    DrawNamePlate(assets, GetCharacter(GetSpeaker(player)).name.c_str(), heroFace.x + heroFace.width / 2.0f, namePlateY);
     DrawNamePlate(assets, GetNpcName(npc), npcFace.x + npcFace.width / 2.0f, namePlateY);
     DrawSpeech(assets, talk.heroLine.c_str(), {heroFace.x + heroFace.width + speechGap, speechY}, false);
     DrawSpeech(assets, talk.npcLine.c_str(), {npcFace.x - speechGap, speechY}, true);
@@ -157,8 +157,8 @@ void DrawTalk(const Assets &assets, const PlayerState &player, NpcId npc, const 
 void DrawRunStatus(const Assets &assets, const RunState &run)
 {
     HealthBar bar;
-    ResetHealthBar(bar, run.player.hp);
+    ResetHealthBar(bar, GetTeamHp(run.player));
     DrawIcon(assets.heartIcon, statusHeart, statusHeartScale, WHITE);
-    DrawHealthBar(assets, bar, statusHealth, statusHealthWidth, statusHealthHeight, run.player.maxHp);
+    DrawHealthBar(assets, bar, statusHealth, statusHealthWidth, statusHealthHeight, GetTeamMaxHp(run.player));
     DrawGoldAmount(assets, TextFormat("%d", run.gold), statusGold);
 }

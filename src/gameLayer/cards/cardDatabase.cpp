@@ -149,7 +149,7 @@ static std::vector<CardId> GetCardsOfRarity(CardRarity rarity, CardOwner owner, 
         CardId id = static_cast<CardId>(i);
         const Card &card = GetCard(id);
         bool alreadyTaken = std::find(taken.begin(), taken.end(), id) != taken.end();
-        bool usable = card.owner == owner || card.owner == CardOwner::Neutral;
+        bool usable = owner == CardOwner::Neutral || card.owner == owner || card.owner == CardOwner::Neutral;
         if (card.rarity == rarity && usable && !alreadyTaken && IsWantedKind(card, choiceIndex, count))
         {
             pool.push_back(id);

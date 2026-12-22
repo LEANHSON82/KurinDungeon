@@ -73,14 +73,14 @@ void Game::ChangeScreen(GameScreen nextScreen)
     screen = nextScreen;
     fadeTime = fadeDuration;
     reactionTime = 0.0f;
-    ResetHealthBar(restBar, run.player.hp);
+    ResetHealthBar(restBar, GetTeamHp(run.player));
 }
 
-void Game::StartRun(CharacterId character, bool hard)
+void Game::StartRun(bool hard)
 {
     battle.reset();
     std::uint32_t seed = hasFixedSeed ? fixedSeed : std::random_device{}();
-    StartNewRun(run, character, seed, hard);
+    StartNewRun(run, seed, hard);
     TraceLog(LOG_INFO, "Run seed: %u", static_cast<unsigned>(run.seed));
     SaveRun(run);
 }
@@ -319,7 +319,7 @@ void Game::UpdateCharacterSelect()
     ScreenAction action = UpdateCharacterSelectScreen(characterSelect, hasSave);
     if (action == ScreenAction::CharacterConfirmed)
     {
-        StartRun(static_cast<CharacterId>(characterSelect.selected), characterSelect.hard);
+        StartRun(characterSelect.hard);
         ChangeScreen(GameScreen::Map);
     }
     else if (action == ScreenAction::BackPressed)
@@ -330,7 +330,7 @@ void Game::UpdateCharacterSelect()
 
 void Game::UpdateScreen(float deltaTime)
 {
-    UpdateHealthBar(restBar, run.player.hp, deltaTime);
+    UpdateHealthBar(restBar, GetTeamHp(run.player), deltaTime);
     if (reactionTime > 0.0f)
     {
         UpdateReaction(deltaTime);

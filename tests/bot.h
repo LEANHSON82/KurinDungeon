@@ -23,5 +23,5 @@ struct BotOptions
 
 bool PlayBattle(Battle &battle);
 int GetFloorsBelow(int tower);
-RunReport PlayRun(CharacterId character, std::uint32_t seed);
-RunReport PlayRun(CharacterId character, std::uint32_t seed, RunState &run, const BotOptions &options = {});
+RunReport PlayRun(std::uint32_t seed);
+RunReport PlayRun(std::uint32_t seed, RunState &run, const BotOptions &options = {});

@@ -21,7 +21,7 @@ const int rerollPriceStep = 15;
 const int noRelicGold = 50;
 const int arenaBonusGold = 40;
 const int shrineHpCost = 14;
-const int minDeckSize = 5;
+const int minDeckSize = 8;
 const int minMaxHpLeft = 20;
 const std::uint32_t towerSeedStep = 7919;
 

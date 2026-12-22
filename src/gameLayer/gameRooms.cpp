@@ -120,7 +120,10 @@ void Game::OnBattleOver(BattleResult result)
     {
         run.map.MarkCleared(run.currentRoom);
         DeleteSave();
-        AddWin(progress, run.player.character, run.hard);
+        for (const HeroState &hero : run.player.heroes)
+        {
+            AddWin(progress, hero.character, run.hard);
+        }
         SaveProgress(progress);
         ChangeScreen(GameScreen::Victory);
         return;

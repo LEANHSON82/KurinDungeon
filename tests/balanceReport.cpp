@@ -6,12 +6,11 @@
 #include "bot.h"
 #include "cards/cardDatabase.h"
 #include "data/gameData.h"
-#include "characters/characterDatabase.h"
 #include "map/dungeonMap.h"
 
 const int defaultRuns = 500;
 
-static void ReportCharacter(CharacterId character, int runs, bool hard)
+static void ReportTeam(int runs, bool hard)
 {
     BotOptions options;
     options.hard = hard;
@@ -24,7 +23,7 @@ static void ReportCharacter(CharacterId character, int runs, bool hard)
     for (int seed = 1; seed <= runs; seed++)
     {
         RunState run;
-        RunReport report = PlayRun(character, static_cast<std::uint32_t>(seed), run, options);
+        RunReport report = PlayRun(static_cast<std::uint32_t>(seed), run, options);
         if (report.won)
         {
             wins++;
@@ -40,8 +39,7 @@ static void ReportCharacter(CharacterId character, int runs, bool hard)
         }
     }
 
-    const CharacterDefinition &definition = GetCharacter(character);
-    std::printf("\n%s (%d HP): %d wins in %d runs (%d%%)\n", definition.name.c_str(), definition.maxHp, wins, runs, wins * 100 / runs);
+    std::printf("\nTeam: %d wins in %d runs (%d%%)\n", wins, runs, wins * 100 / runs);
     std::printf("floor   average HP   deaths\n");
     for (int floor = 0; floor < floorCount; floor++)
     {
@@ -50,33 +48,29 @@ static void ReportCharacter(CharacterId character, int runs, bool hard)
     }
 }
 
-static float GetWinPercent(CharacterId character, int runs, const BotOptions &options)
+static float GetWinPercent(int runs, const BotOptions &options)
 {
     int wins = 0;
     for (int seed = 1; seed <= runs; seed++)
     {
         RunState run;
-        wins += PlayRun(character, static_cast<std::uint32_t>(seed), run, options).won ? 1 : 0;
+        wins += PlayRun(static_cast<std::uint32_t>(seed), run, options).won ? 1 : 0;
     }
     return wins * 100.0f / runs;
 }
 
-static void ReportCards(CharacterId character, int runs)
+static void ReportCards(int runs)
 {
     BotOptions options;
     options.randomRewards = true;
-    float normal = GetWinPercent(character, runs, options);
-    std::printf("\n%s, random rewards: %.1f%% wins\n", GetCharacter(character).name.c_str(), normal);
+    float normal = GetWinPercent(runs, options);
+    std::printf("\nTeam, random rewards: %.1f%% wins\n", normal);
     std::printf("change in win rate when the first deck has 2 more copies of a card\n");
     for (int i = 0; i < cardCount; i++)
     {
         CardId id = static_cast<CardId>(i);
-        CardOwner owner = GetCard(id).owner;
-        if (owner == GetCharacter(character).cardOwner || owner == CardOwner::Neutral)
-        {
-            options.extraCards = {id, id};
-            std::printf("%+6.1f  %s\n", GetWinPercent(character, runs, options) - normal, GetCard(id).name.c_str());
-        }
+        options.extraCards = {id, id};
+        std::printf("%+6.1f  %s\n", GetWinPercent(runs, options) - normal, GetCard(id).name.c_str());
     }
 }
 
@@ -94,17 +88,13 @@ int main(int argc, char **argv)
         runs = defaultRuns;
     }
 
-    for (int i = 0; i < characterCount; i++)
+    if (mode == "cards")
     {
-        CharacterId character = static_cast<CharacterId>(i);
-        if (mode == "cards")
-        {
-            ReportCards(character, runs);
-        }
-        else
-        {
-            ReportCharacter(character, runs, mode == "hard");
-        }
+        ReportCards(runs);
+    }
+    else
+    {
+        ReportTeam(runs, mode == "hard");
     }
     return 0;
 }

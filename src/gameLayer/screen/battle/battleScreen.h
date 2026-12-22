@@ -6,7 +6,7 @@
 #include "screen/screenAction.h"
 #include "screen/ui/healthBar.h"
 
-const int noActor = -2;
+const int noActor = -100;
 
 enum class ClashMode
 {
@@ -86,6 +86,7 @@ struct BattleScreenState
     float shakeTime = 0.0f;
     int diceTurn = 0;
     int clashEnemy = noActor;
+    int clashHero = playerActor;
     int activeEnemy = noActor;
     float clashTime = 0.0f;
     float clashPull = 0.0f;
@@ -101,6 +102,7 @@ struct BattleScreenState
     int activePlan = -1;
     std::vector<bool> shownDone;
     std::string heroLine;
+    int talker = 0;
     float lineTime = 0.0f;
     Mood heroMood = Mood::Normal;
     float moodTime = 0.0f;
@@ -109,7 +111,7 @@ struct BattleScreenState
     int refusedCard = -1;
     float refuseTime = 0.0f;
     float tiredTime = 0.0f;
-    ActorView player;
+    std::vector<ActorView> heroes;
     std::vector<ActorView> enemies;
     std::vector<FlyingShot> shots;
     std::vector<FloatingText> texts;

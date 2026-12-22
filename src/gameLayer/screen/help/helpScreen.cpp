@@ -307,10 +307,10 @@ static void DrawSpeedPage(const Assets &assets)
     DrawTextOutlined(assets.font, "Speed", {box.x + 100.0f + slotStep, box.y + 460.0f}, smallText, peachColor);
 
     const char *const steps[] = {
-        "A card with dice sits in one of your speed slots. Click a slot to choose it, or let the game choose.",
-        "The red line shows which slot an enemy skill aims at. A card in that slot always fights it.",
+        "Each hero has one speed slot. A hero's card goes in that hero's slot. Neutral cards fit any slot.",
+        "The red line shows which hero an enemy skill aims at. A card in that hero's slot always fights it.",
         "A card in a faster slot can fight the skill too (gold line). Here 5 is faster than 3.",
-        "If your slot is slower and not aimed at (white line, 2 is slower than 3), your card hits directly and the skill still hits you.",
+        "If your slot is slower and not aimed at (white line, 2 is slower than 3), your card hits directly and the skill still hits the aimed hero.",
     };
     DrawSteps(assets, steps, 4);
 }
@@ -333,7 +333,7 @@ static void DrawEnergyPage(const Assets &assets)
     DrawLine(assets, 2, assets.dieHeroPips, "Emotion goes up each time one side wins a dice clash, even when you lose.");
     DrawLine(assets, 3, assets.energyFull, "Each Emotion level: 1 more max Energy, and your Energy refills.");
     DrawLine(assets, 4, assets.energyFull, "Every 2 Emotion levels: 1 more Energy back each turn.");
-    DrawLine(assets, 5, assets.dieHero, "Emotion level 3: you get a 4th speed slot.");
+    DrawLine(assets, 5, assets.dieHero, "Each hero has one speed slot. A hero's own cards go only in that hero's slot.");
     DrawLine(assets, 6, assets.walkedStep, "Emotion starts again from 0 in every battle. The highest level is 5.");
 }
 

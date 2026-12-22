@@ -17,14 +17,11 @@ const float dockRoom = 168.0f;
 const float heroDockAboveFeet = 340.0f;
 const float slotWidth = 72.0f;
 const float slotHeight = 84.0f;
-const float slotStep = 86.0f;
 const float slotEdge = 3.0f;
 const float slotAboveFeet = 216.0f;
 const float skillDieScale = 3.0f;
 const float skillDieOut = 6.0f;
 const float skillDieNumber = 32.0f;
-const float speedLabelLeft = 92.0f;
-const float speedLabelText = 30.0f;
 const float arcRise = 70.0f;
 const float arcWide = 5.0f;
 const float arcThin = 4.0f;
@@ -92,10 +89,9 @@ static const std::vector<int> &GetShownSpeeds(const BattleScreenState &state, co
 
 static Rectangle GetHeroSlotRect(const BattleScreenState &state, const Battle &battle, int index)
 {
-    int count = static_cast<int>(GetShownSpeeds(state, battle).size());
-    Vector2 feet = GetActorFeet(playerActor, battle.GetEnemySlots());
-    float x = feet.x + (index - (count - 1) / 2.0f) * slotStep;
-    return {x - slotWidth / 2.0f, feet.y - slotAboveFeet - slotHeight / 2.0f, slotWidth, slotHeight};
+    (void)state;
+    Vector2 feet = GetActorFeet(GetHeroActor(index), battle.GetEnemySlots());
+    return {feet.x - slotWidth / 2.0f, feet.y - slotAboveFeet - slotHeight / 2.0f, slotWidth, slotHeight};
 }
 
 static Rectangle GetCornerRect(Rectangle tile)
@@ -125,7 +121,12 @@ int GetHeroSlotUnderMouse(const BattleScreenState &state, const Battle &battle, 
 
 int GetChosenHeroSlot(const BattleScreenState &state, const Battle &battle, int enemy, int slot)
 {
-    return battle.IsHeroSlotFree(state.heroSlot) ? state.heroSlot : battle.PickHeroSlot(enemy, slot);
+    if (state.selectedCard == -1)
+    {
+        return state.heroSlot;
+    }
+    const Card &card = GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
+    return battle.CanUseHero(card, state.heroSlot) ? state.heroSlot : battle.PickHeroSlot(card, enemy, slot);
 }
 
 static int GetPreviewSlot(const BattleScreenState &state, const Battle &battle)
@@ -280,15 +281,6 @@ static void DrawHeroSlots(const BattleScreenState &state, const Battle &battle, 
     int count = static_cast<int>(GetShownSpeeds(state, battle).size());
     int hovered = GetHeroSlotUnderMouse(state, battle, assets);
     int preview = GetPreviewSlot(state, battle);
-    if (count > 0)
-    {
-        Rectangle first = GetHeroSlotRect(state, battle, 0);
-        DrawTextOutlined(assets.font, Tr("Speed"), {first.x - speedLabelLeft, first.y + first.height / 2.0f}, speedLabelText, peachColor);
-        if (!IsResolving(state) && !IsPlayingBack(state))
-        {
-            DrawTextOutlined(assets.font, Tr("Aimed"), {first.x - speedLabelLeft, first.y + first.height + aimedBelow}, speedLabelText, warnColor);
-        }
-    }
     for (int i = 0; i < count && !IsResolving(state); i++)
     {
         if (GetCardInSlot(state, battle, i) == -1)
@@ -301,7 +293,7 @@ static void DrawHeroSlots(const BattleScreenState &state, const Battle &battle, 
         if (aimed > 0)
         {
             Rectangle rect = GetHeroSlotRect(state, battle, i);
-            DrawTextOutlined(assets.font, TextFormat(Tr("%d aimed"), aimed), {rect.x + rect.width / 2.0f, rect.y + rect.height + aimedBelow}, aimedText, warnColor);
+            DrawTextOutlined(assets.font, TextFormat(Tr("Aimed: %d"), aimed), {rect.x + rect.width / 2.0f, rect.y + rect.height + aimedBelow}, aimedText, warnColor);
         }
     }
 }

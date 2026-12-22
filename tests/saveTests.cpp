@@ -14,7 +14,7 @@ const char *testProgressPath = "kurin_test_progress.txt";
 TEST(HardRunStaysHardAndOldSavesAreNormal)
 {
     RunState run;
-    StartNewRun(run, CharacterId::Knight, 5, true);
+    StartNewRun(run, 5, true);
     CHECK(WriteRun(run, testRunPath));
     RunState loaded;
     CHECK(ReadRun(loaded, testRunPath));
@@ -72,12 +72,13 @@ TEST(PracticeBattleIsRememberedAndOldProgressFilesStillLoad)
 TEST(SavedRunLoadsBackTheSame)
 {
     RunState run;
-    StartNewRun(run, CharacterId::Archer, 31337);
+    StartNewRun(run, 31337);
     EnterNextTower(run);
     int firstRoom = run.map.GetRoom(run.map.GetStartRoom()).next[0];
     run.currentRoom = firstRoom;
     run.map.MarkCleared(firstRoom);
-    run.player.hp = 41;
+    run.player.heroes[0].hp = 41;
+    run.player.heroes[2].hp = 12;
     run.gold = 123;
     run.player.masterDeck.push_back({CardId::Bulwark, true});
     run.relics.push_back(RelicId::WolfFang);
@@ -88,10 +89,13 @@ TEST(SavedRunLoadsBackTheSame)
     CHECK(WriteRun(run, testRunPath));
     RunState loaded;
     CHECK(ReadRun(loaded, testRunPath));
-    CHECK(loaded.player.character == run.player.character);
+    CHECK(loaded.player.heroes[0].character == run.player.heroes[0].character);
     CHECK_EQUAL(loaded.seed, run.seed);
-    CHECK_EQUAL(loaded.player.hp, 41);
-    CHECK_EQUAL(loaded.player.maxHp, run.player.maxHp);
+    CHECK_EQUAL(loaded.player.heroes[0].hp, 41);
+    CHECK_EQUAL(loaded.player.heroes[0].maxHp, run.player.heroes[0].maxHp);
+    CHECK_EQUAL(loaded.player.heroes.size(), run.player.heroes.size());
+    CHECK_EQUAL(loaded.player.heroes[2].hp, 12);
+    CHECK(loaded.player.heroes[2].character == run.player.heroes[2].character);
     CHECK_EQUAL(loaded.gold, 123);
     CHECK_EQUAL(loaded.tower, 1);
     CHECK(loaded.map.GetRoom(loaded.map.GetRoomCount() - 1).enemies == run.map.GetRoom(run.map.GetRoomCount() - 1).enemies);

@@ -51,13 +51,13 @@ void DrawRestScreen(const RunState &run, const HealthBar &bar, bool reacting, co
     DrawStageBar(assets.screenPlants);
     DrawFireflies(assets);
     DrawRibbon(assets, "Rest", {screenWidth / 2.0f, headerY});
-    DrawHealthBar(assets, bar, healthCenter, healthWidth, healthHeight, player.maxHp);
-    DrawTalk(assets, player, NpcId::Traveler, GetRestTalk(player.character, reacting));
+    DrawHealthBar(assets, bar, healthCenter, healthWidth, healthHeight, GetTeamMaxHp(player));
+    DrawTalk(assets, player, NpcId::Traveler, GetRestTalk(GetSpeaker(player), reacting));
 
     if (reacting)
     {
         return;
     }
-    DrawButton(assets, GetShortAnswerButton(0, choiceCount), TextFormat(Tr("Heal %d HP"), GetRestHeal(run)), true);
+    DrawButton(assets, GetShortAnswerButton(0, choiceCount), TextFormat(Tr("Each hero heals %d%% HP"), GetRestHeal(run)), true);
     DrawButton(assets, GetShortAnswerButton(1, choiceCount), "Upgrade a card", false);
 }

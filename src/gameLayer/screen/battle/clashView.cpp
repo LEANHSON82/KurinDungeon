@@ -36,7 +36,7 @@ const float resultRise = 16.0f;
 const float outcomeDown = 96.0f;
 const float brokenNumberFade = 0.7f;
 
-const float forecastCenterX = 640.0f;
+const float forecastCenterX = 960.0f;
 const float forecastTop = 172.0f;
 const float forecastWidth = 600.0f;
 const float forecastHeight = 152.0f;
@@ -67,9 +67,14 @@ static float Ease(float x)
     return 1.0f - (1.0f - x) * (1.0f - x);
 }
 
-static bool IsRanged(const Battle &battle)
+static ShotId GetHeroShot(const BattleScreenState &state, const Battle &battle)
 {
-    return GetCharacter(battle.GetPlayer().character).shot != ShotId::None;
+    return GetCharacter(battle.GetPlayer().heroes[GetHeroIndex(state.clashHero)].character).shot;
+}
+
+static bool IsRanged(const BattleScreenState &state, const Battle &battle)
+{
+    return GetHeroShot(state, battle) != ShotId::None;
 }
 
 bool IsClashing(const BattleScreenState &state)
@@ -85,7 +90,7 @@ static bool EnemyShoots(const BattleScreenState &state)
 static float GetMeetingX(const BattleScreenState &state, const Battle &battle)
 {
     int slots = battle.GetEnemySlots();
-    float hero = GetActorFeet(playerActor, slots).x;
+    float hero = GetActorFeet(state.clashHero, slots).x;
     float enemy = GetActorFeet(state.clashEnemy, slots).x;
     if (state.clashMode == ClashMode::HeroAttacks)
     {
@@ -95,7 +100,7 @@ static float GetMeetingX(const BattleScreenState &state, const Battle &battle)
     {
         return hero + meetGap;
     }
-    if (IsRanged(battle))
+    if (IsRanged(state, battle))
     {
         return enemy - (enemy - hero) * rangedReach - meetGap;
     }
@@ -104,15 +109,15 @@ static float GetMeetingX(const BattleScreenState &state, const Battle &battle)
 
 float GetClashShift(const BattleScreenState &state, const Battle &battle, int actor)
 {
-    if (!IsClashing(state) || (actor != playerActor && actor != state.clashEnemy))
+    if (!IsClashing(state) || (actor != state.clashHero && actor != state.clashEnemy))
     {
         return 0.0f;
     }
-    bool hero = actor == playerActor;
+    bool hero = actor == state.clashHero;
     float home = GetActorFeet(actor, battle.GetEnemySlots()).x;
     float goal = GetMeetingX(state, battle) + (hero ? -meetGap : meetGap);
     bool waits = (hero && state.clashMode == ClashMode::EnemyAttacks) || (!hero && state.clashMode == ClashMode::HeroAttacks);
-    bool shoots = hero ? IsRanged(battle) : (state.clashMode == ClashMode::EnemyAttacks && EnemyShoots(state));
+    bool shoots = hero ? IsRanged(state, battle) : (state.clashMode == ClashMode::EnemyAttacks && EnemyShoots(state));
     if (waits || shoots)
     {
         goal = home;
@@ -217,17 +222,17 @@ void DrawClash(const BattleScreenState &state, const Battle &battle, const Asset
         return;
     }
     int slots = battle.GetEnemySlots();
-    Vector2 hero = GetActorFeet(playerActor, slots);
+    Vector2 hero = GetActorFeet(state.clashHero, slots);
     Vector2 enemy = GetActorFeet(state.clashEnemy, slots);
     float heroHome = hero.x;
-    hero.x += GetClashShift(state, battle, playerActor);
+    hero.x += GetClashShift(state, battle, state.clashHero);
     enemy.x += GetClashShift(state, battle, state.clashEnemy);
     float meetingX = GetMeetingX(state, battle);
 
     bool heroStrikes = state.clashMode == ClashMode::HeroAttacks || (state.clashMode == ClashMode::Both && state.clashMine > state.clashTheirs);
-    if (IsRanged(battle) && heroStrikes && state.clashTime > clashStrike && state.clashTime < clashHit)
+    if (IsRanged(state, battle) && heroStrikes && state.clashTime > clashStrike && state.clashTime < clashHit)
     {
-        const SpriteSheet &shot = assets.shots[static_cast<int>(GetCharacter(battle.GetPlayer().character).shot)];
+        const SpriteSheet &shot = assets.shots[static_cast<int>(GetHeroShot(state, battle))];
         float flight = (state.clashTime - clashStrike) / (clashHit - clashStrike);
         float from = heroHome + shotStart;
         DrawSprite(shot, 0, {from + (meetingX - from) * flight, hero.y}, false, WHITE);
@@ -259,7 +264,7 @@ void DrawClash(const BattleScreenState &state, const Battle &battle, const Asset
     DrawTextOutlined(assets.font, GetClashOutcome(state, heroWon), {center.x, center.y + outcomeDown}, smallText, textColor);
 }
 
-static int GetHitBase(const Battle &battle, const Effect &effect, int target)
+static int GetHitBase(const Battle &battle, const Card &card, const Effect &effect, int target)
 {
     switch (effect.type)
     {
@@ -268,7 +273,7 @@ static int GetHitBase(const Battle &battle, const Effect &effect, int target)
     case EffectType::DamageFromBurn:
         return battle.IsEnemyAlive(target) ? battle.GetStatuses(target).burn : 0;
     case EffectType::DamageFromThorns:
-        return battle.GetStatuses(playerActor).thorns;
+        return battle.GetStatuses(GetCardActor(battle, card)).thorns;
     case EffectType::DamagePerAttack:
         return effect.value * (battle.GetAttacksThisTurn() + 1);
     default:
@@ -286,7 +291,7 @@ static bool GetCardDice(const Battle &battle, const Card &card, int target, Dice
     int base = 0;
     for (const Effect &effect : card.effects)
     {
-        int hit = GetHitBase(battle, effect, target);
+        int hit = GetHitBase(battle, card, effect, target);
         if (hit > 0)
         {
             dice++;
@@ -306,7 +311,7 @@ static bool GetCardDice(const Battle &battle, const Card &card, int target, Dice
     {
         victim = battle.GetStatuses(target);
     }
-    range = GetDiceRange(ModifyDamage(base, battle.GetStatuses(playerActor), victim));
+    range = GetDiceRange(ModifyDamage(base, battle.GetStatuses(GetCardActor(battle, card)), victim));
     return range.high > 0;
 }
 
@@ -318,10 +323,10 @@ static std::vector<DieChip> GetCardChips(const Battle &battle, const Card &card,
         victim = battle.GetStatuses(target);
     }
     std::vector<DieChip> chips;
-    Statuses source = battle.GetStatuses(playerActor);
+    Statuses source = battle.GetStatuses(GetCardActor(battle, card));
     for (const Effect &effect : card.effects)
     {
-        int hit = card.kind == CardKind::Attack ? GetHitBase(battle, effect, target) : 0;
+        int hit = card.kind == CardKind::Attack ? GetHitBase(battle, card, effect, target) : 0;
         if (hit > 0)
         {
             AddChip(chips, EffectType::Damage, GetDiceRange(ModifyDamage(hit, source, victim)));
@@ -336,7 +341,7 @@ static std::vector<DieChip> GetCardChips(const Battle &battle, const Card &card,
         }
         if (effect.type == EffectType::Counter)
         {
-            AddChip(chips, effect.type, GetDiceRange(ModifyDamage(effect.value, battle.GetStatuses(playerActor), Statuses{})));
+            AddChip(chips, effect.type, GetDiceRange(ModifyDamage(effect.value, battle.GetStatuses(GetCardActor(battle, card)), Statuses{})));
         }
     }
     for (DieChip &chip : chips)
@@ -355,7 +360,7 @@ void DrawGuardDice(const Battle &battle, const Assets &assets, Vector2 left)
 {
     for (const HeldDie &held : battle.GetHeldDice())
     {
-        DiceRange range = GetDiceRange(held.attack ? ModifyDamage(held.base, battle.GetStatuses(playerActor), Statuses{}) : held.base);
+        DiceRange range = GetDiceRange(held.base);
         DrawIcon(held.attack ? assets.dieCounterPips : assets.dieBlockPips, left, guardDieScale, WHITE);
         DrawTextOutlined(assets.font, TextFormat("%d-%d", range.low, range.high), {left.x, left.y - guardRangeUp}, chipText, tealColor);
         left.x += guardDieStep;

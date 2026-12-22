@@ -22,12 +22,12 @@ TEST(BrawlerGlovesGiveStrengthOnTheThirdAttack)
     PlayerState player = MakePlayer(200, Copies(CardId::Strike, 10));
     Battle battle(player, {EnemyId::Brute}, {RelicId::BrawlerGloves}, 1);
     PlayFirstCard(battle, 0, 3);
-    CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 0);
+    CHECK_EQUAL(GetTeamStrength(battle), 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 1);
+    CHECK_EQUAL(GetTeamStrength(battle), 1);
     PlayFirstCard(battle, 0, 2);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 1);
+    CHECK_EQUAL(GetTeamStrength(battle), 1);
 }
 
 TEST(OldTomeHitsEveryEnemyOnTheThirdSkill)
@@ -80,12 +80,12 @@ TEST(AshUrnStoresAGuardDieForEachExhaustedCard)
 static void KillTheBat(std::vector<RelicId> relics, int &hp, int &hand)
 {
     PlayerState player = MakePlayer(80, Copies(CardId::Execute, 20));
-    player.hp = 50;
+    player.heroes[0].hp = 50;
     Battle battle(player, {EnemyId::Bat, EnemyId::Brute}, relics, 1);
     PlayFirstCard(battle, 0, 1);
     battle.EndPlayerTurn();
     CHECK(!battle.IsEnemyAlive(0));
-    hp = player.hp;
+    hp = GetHp(player);
     hand = static_cast<int>(battle.GetDeck().GetHand().size());
 }
 
@@ -122,7 +122,7 @@ TEST(ThornCrownOnlyWorksWhenYourOwnCardCostsHp)
     PlayerState player = MakePlayer(80, Copies(CardId::Channel, 10));
     Battle battle(player, {EnemyId::Brute}, {RelicId::ThornCrown}, 1);
     battle.EndPlayerTurn();
-    CHECK(player.hp < 80);
+    CHECK(GetHp(player) < 80);
     CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 0);
     PlayFirstCard(battle, -1, 2);
     battle.EndPlayerTurn();

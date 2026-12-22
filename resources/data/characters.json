@@ -3,38 +3,38 @@
     "id": "Knight",
     "name": "Knight",
     "cardOwner": "Knight",
-    "maxHp": 80,
+    "maxHp": 41,
+    "speedLow": 2,
+    "speedHigh": 5,
     "starterRelic": "FieldBandage",
     "startingDeck": [
-      "Strike", "Strike", "Strike", "Strike", "Strike",
-      "Defend", "Defend", "Defend",
-      "GuardedStrike", "ShieldBash"
+      "Strike", "Strike", "Defend", "Defend", "ShieldBash"
     ]
   },
   {
     "id": "Archer",
     "name": "Archer",
     "cardOwner": "Archer",
-    "maxHp": 104,
+    "maxHp": 35,
+    "speedLow": 3,
+    "speedHigh": 6,
     "starterRelic": "ScoutBoots",
     "shot": "Arrow",
     "startingDeck": [
-      "Shoot", "Shoot", "Shoot", "Shoot",
-      "Dodge", "Dodge", "Dodge", "Dodge",
-      "PoisonArrow", "PoisonArrow"
+      "Shoot", "Shoot", "Dodge", "Dodge", "PoisonArrow"
     ]
   },
   {
     "id": "Wizard",
     "name": "Wizard",
     "cardOwner": "Wizard",
-    "maxHp": 87,
+    "maxHp": 31,
+    "speedLow": 1,
+    "speedHigh": 4,
     "starterRelic": "MagicStaff",
     "shot": "Fireball",
     "startingDeck": [
-      "Spark", "Spark", "Spark", "Spark",
-      "IceShield", "IceShield", "IceShield", "IceShield",
-      "Ignite", "Ignite"
+      "Spark", "Spark", "IceShield", "IceShield", "Ignite"
     ]
   }
 ]
