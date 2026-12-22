@@ -219,6 +219,8 @@ private:
     int guardedThisTurn = 0;
     int guardWins = 0;
     int dieBonus = 0;
+    int playingSlot = -1;
+    bool wonClash = false;
     int rollBonus = 0;
     int nextDraw = 0;
     int nextEnergy = 0;

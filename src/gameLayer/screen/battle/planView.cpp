@@ -14,19 +14,16 @@
 const float dockScale = 3.0f;
 const float dockStep = 84.0f;
 const float dockRoom = 168.0f;
-const float heroDockAboveFeet = 320.0f;
+const float heroDockAboveFeet = 340.0f;
 const float slotWidth = 72.0f;
 const float slotHeight = 84.0f;
 const float slotStep = 86.0f;
 const float slotEdge = 3.0f;
-const float dieAboveFeet = 142.0f;
-const float dieScale = 3.0f;
-const float dieGap = 8.0f;
-const float dieNumber = 30.0f;
+const float slotAboveFeet = 216.0f;
 const float skillDieScale = 2.0f;
 const float skillDieOut = 6.0f;
 const float skillDieNumber = 22.0f;
-const float speedLabelLeft = 64.0f;
+const float speedLabelLeft = 84.0f;
 const float speedLabelText = 26.0f;
 const float arcRise = 70.0f;
 const float arcWide = 5.0f;
@@ -89,32 +86,24 @@ static const std::vector<int> &GetShownSpeeds(const BattleScreenState &state, co
     return IsResolving(state) ? state.shownSpeeds : battle.GetHeroSpeeds();
 }
 
-static Vector2 GetHeroDiePoint(const BattleScreenState &state, const Battle &battle, int index)
+static Rectangle GetHeroSlotRect(const BattleScreenState &state, const Battle &battle, int index)
 {
     int count = static_cast<int>(GetShownSpeeds(state, battle).size());
     Vector2 feet = GetActorFeet(playerActor, battle.GetEnemySlots());
-    return {feet.x + (index - (count - 1) / 2.0f) * slotStep, feet.y - dieAboveFeet};
+    float x = feet.x + (index - (count - 1) / 2.0f) * slotStep;
+    return {x - slotWidth / 2.0f, feet.y - slotAboveFeet - slotHeight / 2.0f, slotWidth, slotHeight};
 }
 
-static Rectangle GetHeroSlotRect(const BattleScreenState &state, const Battle &battle, int index)
+static Rectangle GetCornerRect(Rectangle tile)
 {
-    Vector2 die = GetHeroDiePoint(state, battle, index);
-    float half = 8.0f * dieScale;
-    return {die.x - slotWidth / 2.0f, die.y - half - dieGap - slotHeight, slotWidth, slotHeight};
+    float size = 16.0f * skillDieScale;
+    return {tile.x - skillDieOut, tile.y - skillDieOut, size, size};
 }
 
 static Rectangle GetHeroColumnRect(const BattleScreenState &state, const Battle &battle, int index)
 {
     Rectangle rect = GetHeroSlotRect(state, battle, index);
-    rect.height += dieGap + 16.0f * dieScale;
-    return rect;
-}
-
-static Rectangle GetSkillSpeedRect(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, int slot)
-{
-    Rectangle tile = GetSkillTileRect(state, battle, assets, enemy, slot);
-    float size = 16.0f * skillDieScale;
-    return {tile.x - skillDieOut, tile.y - skillDieOut, size, size};
+    return {rect.x - skillDieOut, rect.y - skillDieOut, rect.width + skillDieOut * 2.0f, rect.height + skillDieOut * 2.0f};
 }
 
 int GetHeroSlotUnderMouse(const BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -152,8 +141,7 @@ static int GetPreviewSlot(const BattleScreenState &state, const Battle &battle)
 static Vector2 GetSlotTop(const BattleScreenState &state, const Battle &battle, int heroSlot)
 {
     Rectangle rect = GetHeroSlotRect(state, battle, heroSlot);
-    bool empty = battle.IsHeroSlotFree(heroSlot) && heroSlot != GetPreviewSlot(state, battle);
-    return {rect.x + rect.width / 2.0f, empty ? rect.y + rect.height : rect.y};
+    return {rect.x + rect.width / 2.0f, rect.y};
 }
 
 static Vector2 GetSkillSide(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, int slot)
@@ -267,28 +255,40 @@ static int GetCardInSlot(const BattleScreenState &state, const Battle &battle, i
 
 static void DrawHeroSlots(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    const std::vector<int> &speeds = GetShownSpeeds(state, battle);
+    int count = static_cast<int>(GetShownSpeeds(state, battle).size());
     int hovered = GetHeroSlotUnderMouse(state, battle, assets);
     int preview = GetPreviewSlot(state, battle);
-    if (!speeds.empty())
+    if (count > 0)
     {
-        Vector2 first = GetHeroDiePoint(state, battle, 0);
-        DrawTextOutlined(assets.font, Tr("Speed"), {first.x - speedLabelLeft, first.y}, speedLabelText, peachColor);
+        Rectangle first = GetHeroSlotRect(state, battle, 0);
+        DrawTextOutlined(assets.font, Tr("Speed"), {first.x - speedLabelLeft, first.y + first.height / 2.0f}, speedLabelText, peachColor);
     }
-    for (int i = 0; i < static_cast<int>(speeds.size()); i++)
+    for (int i = 0; i < count && !IsResolving(state); i++)
     {
-        Vector2 die = GetHeroDiePoint(state, battle, i);
-        int card = GetCardInSlot(state, battle, i);
-        bool hot = !IsResolving(state) && card == -1 && (i == preview || i == hovered);
-        if (hot)
+        if (GetCardInSlot(state, battle, i) == -1)
         {
             Rectangle rect = GetHeroSlotRect(state, battle, i);
             DrawRectangleRec(rect, Fade(inkColor, slotShade));
-            DrawRectangleLinesEx(rect, slotEdge, goldColor);
+            DrawRectangleLinesEx(rect, slotEdge, i == preview || i == hovered ? goldColor : peachColor);
         }
-        bool spent = IsResolving(state) && card == -1;
-        DrawIcon(assets.dieHero, die, dieScale, spent ? lockedTint : WHITE);
-        DrawTextCenter(assets.font, TextFormat("%d", speeds[i]), die, dieNumber, inkColor);
+    }
+}
+
+static void DrawCornerDie(const Assets &assets, Texture2D die, Rectangle tile, int speed, Color tint, Color color)
+{
+    Rectangle rect = GetCornerRect(tile);
+    Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
+    DrawIcon(die, center, skillDieScale, tint);
+    DrawTextCenter(assets.font, TextFormat("%d", speed), center, skillDieNumber, color);
+}
+
+static void DrawHeroSpeeds(const BattleScreenState &state, const Battle &battle, const Assets &assets)
+{
+    const std::vector<int> &speeds = GetShownSpeeds(state, battle);
+    for (int i = 0; i < static_cast<int>(speeds.size()); i++)
+    {
+        bool spent = IsResolving(state) && GetCardInSlot(state, battle, i) == -1;
+        DrawCornerDie(assets, assets.dieHero, GetHeroSlotRect(state, battle, i), speeds[i], spent ? lockedTint : WHITE, inkColor);
     }
 }
 
@@ -299,14 +299,10 @@ static void DrawSkillSpeeds(const BattleScreenState &state, const Battle &battle
         for (int slot = 0; slot < CountShownSkills(state, enemy); slot++)
         {
             const Intent &skill = state.enemies[enemy].skills[slot];
-            if (skill.speed <= 0)
+            if (skill.speed > 0)
             {
-                continue;
+                DrawCornerDie(assets, assets.dieEnemy, GetSkillTileRect(state, battle, assets, enemy, slot), skill.speed, WHITE, textColor);
             }
-            Rectangle rect = GetSkillSpeedRect(state, battle, assets, enemy, slot);
-            Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
-            DrawIcon(assets.dieEnemy, center, skillDieScale, WHITE);
-            DrawTextCenter(assets.font, TextFormat("%d", skill.speed), center, skillDieNumber, textColor);
         }
     }
 }
@@ -426,4 +422,5 @@ void DrawPlan(const BattleScreenState &state, const Battle &battle, const Assets
             DrawDocked(assets, plan[i], rect, i, active || i == hovered);
         }
     }
+    DrawHeroSpeeds(state, battle, assets);
 }

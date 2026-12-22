@@ -24,6 +24,7 @@ const float shotPoint = 0.67f;
 const float longestWindup = 0.8f;
 const float shakeDuration = 0.35f;
 const float clashPullSpeed = 5.0f;
+const float clashStayTime = 0.6f;
 
 static ActorView &GetActor(BattleScreenState &state, int actor)
 {
@@ -373,6 +374,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
     case BattleEventType::Clash:
         state.clashEnemy = event.target;
         state.clashTime = 0.0f;
+        state.clashOver = false;
         state.clashMine = event.value;
         state.clashTheirs = event.otherRoll;
         state.clashLanded = false;
@@ -389,6 +391,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
     case BattleEventType::Guard:
         state.clashEnemy = event.source;
         state.clashTime = 0.0f;
+        state.clashOver = false;
         state.clashMine = event.value;
         state.clashTheirs = event.otherRoll;
         state.clashLanded = false;
@@ -403,6 +406,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         PlayGameSound(assets.audio, SoundId::CardPick);
         break;
     case BattleEventType::SkillStart:
+        state.clashOver = true;
         FinishActiveCard(state);
         UseSkill(GetActor(state, event.source), event.value);
         if (!IsAttack(GetActor(state, event.source).intent.type) || GetActor(state, event.source).intent.hits > 0)
@@ -411,6 +415,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         }
         break;
     case BattleEventType::CardStart:
+        state.clashOver = true;
         FinishActiveCard(state);
         state.activePlan = event.value;
         if (event.value < static_cast<int>(state.shownPlan.size()))
@@ -453,6 +458,13 @@ static void StrikeAfterClash(BattleScreenState &state, const Battle &battle, con
     PlayGameSound(assets.audio, GetAttackSounds(battle, winner).swing);
 }
 
+static bool IsSameFight(const BattleScreenState &state, const BattleEvent &event)
+{
+    bool heroHits = event.source == playerActor && event.target == state.clashEnemy;
+    bool enemyHits = event.source == state.clashEnemy && event.target == playerActor;
+    return !state.clashOver && event.type == BattleEventType::Damage && (heroHits || enemyHits);
+}
+
 static void UpdateClash(BattleScreenState &state, const Battle &battle, const Assets &assets, float deltaTime)
 {
     if (!IsClashing(state))
@@ -460,7 +472,9 @@ static void UpdateClash(BattleScreenState &state, const Battle &battle, const As
         return;
     }
     state.clashTime += deltaTime;
-    bool holding = state.clashTime < clashLength;
+    state.clashStay = std::max(0.0f, state.clashStay - deltaTime);
+    bool follows = !state.pending.empty() && IsSameFight(state, state.pending.front());
+    bool holding = state.clashTime < clashLength || follows || state.clashStay > 0.0f;
     state.clashPull = MoveToward(state.clashPull, holding ? 1.0f : 0.0f, clashPullSpeed * deltaTime);
     if (state.clashTime >= clashStrike && !state.clashStruck)
     {
@@ -550,6 +564,10 @@ static void PlayNextEvent(BattleScreenState &state, const Battle &battle, const 
         return;
     }
 
+    if (IsClashing(state) && IsSameFight(state, event))
+    {
+        state.clashStay = clashStayTime;
+    }
     PlayEvent(state, battle, assets, event);
     state.pending.erase(state.pending.begin());
     if (event.type == BattleEventType::Damage)

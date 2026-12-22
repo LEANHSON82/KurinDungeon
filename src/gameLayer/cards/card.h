@@ -144,6 +144,9 @@ enum class EffectType
     Evade,
     Counter,
     BoostNextDie,
+    FastBoost,
+    SlowBoost,
+    WinDraw,
 };
 
 struct Effect

@@ -508,6 +508,29 @@ TEST(SlotClashesWhenAimedAtOrFaster)
     CHECK(stolen > 0);
 }
 
+static int GetBestHit(CardId card, int slot)
+{
+    int best = 0;
+    for (std::uint32_t seed = 1; seed <= 80; seed++)
+    {
+        PlayerState player = MakePlayer(80, Copies(card, 10));
+        Battle battle(player, {EnemyId::Orc}, {}, seed);
+        int hpBefore = battle.GetEnemies()[0].hp;
+        battle.PlayCard(0, 0, 0, slot);
+        battle.EndPlayerTurn();
+        best = std::max(best, hpBefore - battle.GetEnemies()[0].hp);
+    }
+    return best;
+}
+
+TEST(SlotBoostsNeedTheRightSlot)
+{
+    int last = Battle::speedSlots - 1;
+    CHECK(GetBestHit(CardId::ArcaneBolt, 0) > GetBestHit(CardId::ArcaneBolt, last));
+    CHECK(GetBestHit(CardId::Fireball, last) > GetBestHit(CardId::Fireball, 0));
+    CHECK_EQUAL(GetBestHit(CardId::ArcaneBolt, 1), GetBestHit(CardId::ArcaneBolt, last));
+}
+
 TEST(TurnRunsFromTheFastestToTheSlowest)
 {
     int enemyFirst = 0;

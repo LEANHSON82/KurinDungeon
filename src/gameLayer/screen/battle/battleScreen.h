@@ -89,6 +89,8 @@ struct BattleScreenState
     int activeEnemy = noActor;
     float clashTime = 0.0f;
     float clashPull = 0.0f;
+    float clashStay = 0.0f;
+    bool clashOver = false;
     int clashMine = 0;
     int clashTheirs = 0;
     bool clashLanded = false;

@@ -3,7 +3,7 @@
     "id": "Knight",
     "name": "Knight",
     "cardOwner": "Knight",
-    "maxHp": 88,
+    "maxHp": 85,
     "starterRelic": "FieldBandage",
     "startingDeck": [
       "Strike", "Strike", "Strike", "Strike", "Strike",

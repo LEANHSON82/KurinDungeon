@@ -194,6 +194,14 @@ static float ScoreDice(const Battle &battle, const Card &card, int enemyIndex, i
         {
             bonus += effect.value * land;
         }
+        else if (effect.type == EffectType::FastBoost)
+        {
+            bonus += heroSlot == 0 ? effect.value : 0;
+        }
+        else if (effect.type == EffectType::SlowBoost)
+        {
+            bonus += heroSlot == static_cast<int>(battle.GetHeroSpeeds().size()) - 1 ? effect.value : 0;
+        }
         else if (card.target == Target::Self)
         {
             continue;

@@ -505,6 +505,15 @@ void Battle::ApplyEffectToPlayer(const Effect &effect, Target target)
             dieBonus += effect.value;
         }
         break;
+    case EffectType::FastBoost:
+        dieBonus += playingSlot == 0 ? effect.value : 0;
+        break;
+    case EffectType::SlowBoost:
+        dieBonus += playingSlot != -1 && playingSlot == CountSpeedSlots() - 1 ? effect.value : 0;
+        break;
+    case EffectType::WinDraw:
+        DrawCards(wonClash ? effect.value : 0);
+        break;
     case EffectType::DrawCards:
         DrawCards(effect.value);
         break;
@@ -836,6 +845,7 @@ void Battle::RollBlock(int amount)
         int slot = GetDuelSlot(enemyIndex);
         bool faces = amount > 0 && slot != -1 && HasAttackDice(GetSkill(enemies[enemyIndex], slot).type);
         bool won = faces && GuardDie(enemyIndex, slot, amount + rollBonus);
+        wonClash = won;
         SetLanded(enemyIndex, won);
         if (won)
         {
@@ -856,6 +866,7 @@ void Battle::RollEvade(int amount)
         int slot = GetDuelSlot(enemyIndex);
         bool faces = amount > 0 && slot != -1 && HasAttackDice(GetSkill(enemies[enemyIndex], slot).type);
         bool won = faces && EvadeDice(enemyIndex, slot, amount + rollBonus);
+        wonClash = won;
         SetLanded(enemyIndex, won);
         if (won)
         {
@@ -921,11 +932,13 @@ void Battle::HitEnemy(int enemyIndex, int amount)
         DiceRange range = dieIndex == 0 ? GetPlayerDice(enemyIndex, amount) : GetDiceRange(::ModifyDamage(amount, later, GetStatuses(enemyIndex)));
         int roll = RollDie(range);
         int slot = GetDuelSlot(enemyIndex);
+        wonClash = false;
         if (playingAttack && slot != -1)
         {
             bool guards = HasGuardDie(GetSkill(enemies[enemyIndex], slot).type);
             roll = guards ? BreakGuard(enemyIndex, slot, roll) : (WinClash(enemyIndex, slot, roll) ? roll : 0);
             SetLanded(enemyIndex, roll > 0);
+            wonClash = roll > 0;
             if (roll <= 0)
             {
                 return;
@@ -1065,6 +1078,7 @@ void Battle::ResolveCard(DeckCard played, int targetIndex, int repeats, const st
     dieIndex = 0;
     dieBonus = 0;
     rollBonus = 0;
+    wonClash = false;
     ApplyCardEffects(card, GetTargets(card, targetIndex), repeats);
     rollBonus = 0;
     playingAttack = false;
@@ -1106,7 +1120,9 @@ void Battle::PlayPlanned(const std::vector<PlannedCard> &planned, std::vector<bo
             duels[enemy] = -1;
         }
     }
+    playingSlot = card.heroSlot;
     ResolveCard(card.card, card.target, card.repeats, duels);
+    playingSlot = -1;
     for (int enemy = 0; enemy < static_cast<int>(duels.size()) && !IsOver(); enemy++)
     {
         if (duels[enemy] != -1 && IsEnemyAlive(enemy) && enemies[enemy].id == ids[enemy])

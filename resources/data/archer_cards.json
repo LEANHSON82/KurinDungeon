@@ -62,6 +62,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
+      { "type": "FastBoost", "value": 3 },
       { "type": "Damage", "value": 5 },
       { "type": "Damage", "value": 4 }
     ]
@@ -76,6 +77,7 @@
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
+      { "type": "WinDraw", "value": 1 },
       { "type": "Damage", "value": 3 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 }
     ]
@@ -103,6 +105,7 @@
     "cost": 2,
     "target": "SingleEnemy",
     "effects": [
+      { "type": "SlowBoost", "value": 5 },
       { "type": "Damage", "value": 12 },
       { "type": "Damage", "value": 8 }
     ]

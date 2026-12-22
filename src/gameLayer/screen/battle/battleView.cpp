@@ -69,7 +69,7 @@ const float heroSpeechAbove = 130.0f;
 
 const float pileValueY = 44.0f;
 
-const float tooltipBottomY = 322.0f;
+const float tooltipBottomY = 310.0f;
 const float tooltipCenterX = 390.0f;
 
 
@@ -79,13 +79,15 @@ const float hintDown = 14.0f;
 const float turnLabelY = 48.0f;
 const float ruleLabelY = 104.0f;
 
-const float infoPanelTop = 190.0f;
-const float infoPanelCenterX = 840.0f;
-const float infoLineHeight = 50.0f;
-const float infoPadding = 48.0f;
-const float infoMinWidth = 420.0f;
-const float infoPictureScale = 6.0f;
-const float infoPictureGap = 24.0f;
+const float infoHeroBottom = 308.0f;
+const float infoTop = 44.0f;
+const float infoGap = 24.0f;
+const float infoEdge = 20.0f;
+const float infoLineHeight = 36.0f;
+const float infoPadding = 22.0f;
+const float infoMinWidth = 240.0f;
+const float infoTitleText = 36.0f;
+const float infoText = 28.0f;
 
 const float resultY = 400.0f;
 const Vector2 relicBarPosition{12.0f, 0.0f};
@@ -607,24 +609,29 @@ static void AddStatusLines(std::vector<std::string> &lines, const Statuses &stat
     }
 }
 
-static Rectangle DrawInfoPanel(const Assets &assets, const std::vector<std::string> &lines)
+static void DrawInfoPanel(const Assets &assets, const std::vector<std::string> &lines, Vector2 bottom, float side)
 {
     float width = infoMinWidth;
     for (const std::string &line : lines)
     {
-        width = std::max(width, MeasureTextEx(assets.font, line.c_str(), bigText, 0.0f).x + infoPadding * 2);
+        width = std::max(width, MeasureTextEx(assets.font, line.c_str(), infoTitleText, 0.0f).x + infoPadding * 2);
     }
     float height = infoPadding * 2 + lines.size() * infoLineHeight;
-    Rectangle box{infoPanelCenterX - width / 2.0f, infoPanelTop, width, height};
+    float left = std::clamp(bottom.x - width / 2.0f, infoEdge, screenWidth - infoEdge - width);
+    Rectangle box{left, bottom.y - height, width, height};
+    if (box.y < infoTop)
+    {
+        box.x = side - infoGap - width;
+        box.y = infoTop;
+    }
     DrawTooltipPanel(assets, box);
 
     for (int i = 0; i < static_cast<int>(lines.size()); i++)
     {
-        Vector2 center{infoPanelCenterX, box.y + infoPadding + infoLineHeight * (i + 0.5f)};
+        Vector2 center{box.x + box.width / 2.0f, box.y + infoPadding + infoLineHeight * (i + 0.5f)};
         bool title = i == 0;
-        DrawTextCenter(assets.font, lines[i].c_str(), center, title ? bigText : smallText, title ? goldColor : textColor);
+        DrawTextCenter(assets.font, lines[i].c_str(), center, title ? infoTitleText : infoText, title ? goldColor : textColor);
     }
-    return box;
 }
 
 static void DrawActorTooltip(const BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -635,20 +642,20 @@ static void DrawActorTooltip(const BattleScreenState &state, const Battle &battl
     }
 
     std::vector<std::string> lines;
-    int shownEnemy = -1;
-    int shownSkill = 0;
+    Vector2 bottom{GetActorFeet(playerActor, battle.GetEnemySlots()).x, infoHeroBottom};
+    float side = bottom.x;
     int hoverEnemy = -1;
     int hoverSkill = -1;
     GetSkillUnderMouse(state, battle, assets, hoverEnemy, hoverSkill);
     int enemyCount = battle.GetEnemySlots();
     for (int i = 0; i < static_cast<int>(battle.GetEnemies().size()); i++)
     {
-        if (battle.IsEnemyAlive(i) && IsHovered(GetActorInfoRect(i, enemyCount)))
+        if (battle.IsEnemyAlive(i) && (hoverEnemy == i || IsHovered(GetActorInfoRect(i, enemyCount))))
         {
             const Enemy &enemy = battle.GetEnemies()[i];
-            shownEnemy = i;
             lines = {Tr(GetEnemyDefinition(enemy.id).name.c_str())};
-            shownSkill = hoverEnemy == i ? hoverSkill : 0;
+            bottom = {GetActorFeet(i, enemyCount).x, GetSkillTileRect(state, battle, assets, i, 0).y - infoGap};
+            side = GetSkillTileRect(state, battle, assets, i, 0).x;
             for (int slot = 0; slot < CountSkills(enemy); slot++)
             {
                 if (hoverEnemy == i && hoverSkill != slot)
@@ -658,7 +665,6 @@ static void DrawActorTooltip(const BattleScreenState &state, const Battle &battl
                 lines.push_back(TextFormat(Tr("Skill %d: %s"), slot + 1, Tr(GetSkill(enemy, slot).name.c_str())));
                 lines.push_back(DescribeIntent(battle, i, slot));
             }
-            lines.push_back(Tr("Each skill takes one of your cards"));
             AddTraitLines(lines, enemy);
             AddStatusLines(lines, enemy.status, enemy.block);
         }
@@ -678,20 +684,7 @@ static void DrawActorTooltip(const BattleScreenState &state, const Battle &battl
     {
         return;
     }
-    Rectangle box = DrawInfoPanel(assets, lines);
-    if (shownEnemy == -1)
-    {
-        return;
-    }
-    const Enemy &enemy = battle.GetEnemies()[shownEnemy];
-    const std::vector<Texture2D> &pictures = assets.skills[static_cast<int>(enemy.id)];
-    const Intent &skill = GetSkill(enemy, std::min(shownSkill, CountSkills(enemy) - 1));
-    if (skill.picture < static_cast<int>(pictures.size()))
-    {
-        const Texture2D &picture = pictures[skill.picture];
-        Vector2 center{box.x - infoPictureGap - picture.width * infoPictureScale / 2.0f, box.y + picture.height * infoPictureScale / 2.0f + infoPictureScale * 2.0f};
-        DrawSkillPicture(picture, center, infoPictureScale, skill.type, WHITE);
-    }
+    DrawInfoPanel(assets, lines, bottom, side);
 }
 
 void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, const Assets &assets)
