@@ -9,7 +9,7 @@
     "target": "Self",
     "exhaust": true,
     "effects": [
-      { "type": "Heal", "value": 4 }
+      { "type": "Heal", "value": 6 }
     ]
   },
   {
@@ -21,7 +21,7 @@
     "cost": 0,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 3 },
+      { "type": "Block", "value": 4 },
       { "type": "DrawCards", "value": 1 }
     ]
   },
@@ -103,7 +103,7 @@
     "target": "Self",
     "exhaust": true,
     "effects": [
-      { "type": "GainEnergy", "value": 1 },
+      { "type": "GainEnergy", "value": 2 },
       { "type": "DrawCards", "value": 2 }
     ]
   }

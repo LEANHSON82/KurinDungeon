@@ -20,7 +20,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Block", "value": 7 },
+      { "type": "Block", "value": 9 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 }
     ]
   },
@@ -48,7 +48,7 @@
     "effects": [
       { "type": "SlowBoost", "value": 5 },
       { "type": "Damage", "value": 12 },
-      { "type": "ApplyStatus", "status": "Burn", "value": 4 }
+      { "type": "ApplyStatus", "status": "Burn", "value": 6 }
     ]
   },
   {
@@ -61,7 +61,7 @@
     "target": "SingleEnemy",
     "effects": [
       { "type": "FastBoost", "value": 4 },
-      { "type": "Damage", "value": 12 }
+      { "type": "Damage", "value": 11 }
     ]
   },
   {
@@ -73,7 +73,7 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 8 },
+      { "type": "Block", "value": 11 },
       { "type": "DrawCards", "value": 1 }
     ]
   },
@@ -140,7 +140,7 @@
     "target": "AllEnemies",
     "effects": [
       { "type": "ApplyStatus", "status": "Burn", "value": 3 },
-      { "type": "Block", "value": 9 }
+      { "type": "Block", "value": 12 }
     ]
   },
   {
@@ -165,7 +165,7 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "ApplyStatus", "status": "Strength", "value": 1 }
+      { "type": "ApplyStatus", "status": "Strength", "value": 2 }
     ]
   },
   {
@@ -178,7 +178,7 @@
     "target": "AllEnemies",
     "exhaust": true,
     "effects": [
-      { "type": "ApplyStatus", "status": "Burn", "value": 8 }
+      { "type": "ApplyStatus", "status": "Burn", "value": 12 }
     ]
   },
   {
@@ -191,7 +191,7 @@
     "target": "SingleEnemy",
     "exhaust": true,
     "effects": [
-      { "type": "Damage", "value": 34 }
+      { "type": "Damage", "value": 44 }
     ]
   },
   {
@@ -214,6 +214,7 @@
     "rarity": "Common",
     "cost": 0,
     "target": "Self",
+    "exhaust": true,
     "effects": [
       { "type": "LoseHp", "value": 2 },
       { "type": "GainEnergy", "value": 2 }
@@ -228,7 +229,7 @@
     "cost": "X",
     "target": "AllEnemies",
     "effects": [
-      { "type": "ApplyStatus", "status": "Burn", "value": 4 }
+      { "type": "ApplyStatus", "status": "Burn", "value": 6 }
     ]
   },
   {
@@ -281,7 +282,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Block", "value": 6 },
+      { "type": "Block", "value": 8 },
       { "type": "WinDraw", "value": 1 },
       { "type": "ApplyStatus", "status": "Burn", "value": 4 }
     ]

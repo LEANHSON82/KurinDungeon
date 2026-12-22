@@ -3,12 +3,12 @@
 const StatusDefinition &GetStatusDefinition(StatusType type)
 {
     static const StatusDefinition statuses[statusCount]{
-        {"Strength", "attacks deal that much more damage", false, false},
+        {"Strength", "attack dice roll that much higher (your cards: the first attack die only)", false, false},
         {"Weak", "deals 25% less damage", true, true},
         {"Vulnerable", "takes 50% more damage", true, true},
         {"Poison", "loses that much HP at the end of each turn, then 1 less", false, true},
         {"Burn", "loses that much HP at the end of each turn, then the Burn is halved", false, true},
-        {"Thorns", "attackers take that much damage for each hit", false, false},
+        {"Thorns", "an enemy loses that much HP for each die that hits you; a card of yours that hits a thorny enemy pays once", false, false},
         {"Fortress", "stored dice are kept at the start of the turn", false, false},
         {"Radiance", "end a turn in which a guard die won: every enemy loses that much HP", false, false},
         {"Rhythm", "every 2nd Attack in a turn draws that many cards", false, false},

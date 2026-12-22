@@ -21,7 +21,7 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 5 },
+      { "type": "Block", "value": 7 },
       { "type": "Counter", "value": 4 }
     ]
   },
@@ -34,7 +34,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Block", "value": 5 },
+      { "type": "Block", "value": 7 },
       { "type": "BoostNextDie", "value": 3 },
       { "type": "Damage", "value": 4 }
     ]
@@ -77,7 +77,7 @@
     "effects": [
       { "type": "FastBoost", "value": 2 },
       { "type": "Damage", "value": 6 },
-      { "type": "Block", "value": 4 }
+      { "type": "Block", "value": 5 }
     ]
   },
   {
@@ -89,7 +89,7 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 5 },
+      { "type": "Block", "value": 7 },
       { "type": "Counter", "value": 4 },
       { "type": "DrawCards", "value": 1 }
     ]
@@ -103,9 +103,9 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Block", "value": 5 },
-      { "type": "Block", "value": 3 },
-      { "type": "ApplyStatus", "status": "Weak", "value": 2 }
+      { "type": "Block", "value": 7 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 2 },
+      { "type": "Block", "value": 4 }
     ]
   },
   {
@@ -117,8 +117,8 @@
     "cost": 2,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 7 },
-      { "type": "Block", "value": 7 },
+      { "type": "Block", "value": 9 },
+      { "type": "Block", "value": 9 },
       { "type": "Counter", "value": 5 }
     ]
   },
@@ -146,7 +146,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "LoseHp", "value": 3 },
+      { "type": "LoseHp", "value": 5 },
       { "type": "Damage", "value": 11 },
       { "type": "Damage", "value": 9 }
     ]
@@ -160,8 +160,8 @@
     "cost": 2,
     "target": "AllEnemies",
     "effects": [
-      { "type": "Damage", "value": 9 },
-      { "type": "Damage", "value": 7 }
+      { "type": "Damage", "value": 11 },
+      { "type": "Damage", "value": 9 }
     ]
   },
   {
@@ -185,7 +185,7 @@
     "cost": 2,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Block", "value": 7 },
+      { "type": "Block", "value": 9 },
       { "type": "BoostNextDie", "value": 4 },
       { "type": "Damage", "value": 8 }
     ]
@@ -199,7 +199,7 @@
     "cost": 1,
     "target": "AllEnemies",
     "effects": [
-      { "type": "Block", "value": 5 },
+      { "type": "Block", "value": 7 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 }
     ]
   },
@@ -239,8 +239,8 @@
     "cost": 2,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 9 },
-      { "type": "Block", "value": 9 },
+      { "type": "Block", "value": 12 },
+      { "type": "Block", "value": 12 },
       { "type": "Counter", "value": 8 }
     ]
   },
@@ -265,7 +265,7 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 5 },
+      { "type": "Block", "value": 7 },
       { "type": "Counter", "value": 3 },
       { "type": "ApplyStatus", "status": "Thorns", "value": 1 }
     ]
@@ -330,8 +330,8 @@
     "cost": 2,
     "target": "Self",
     "effects": [
+      { "type": "Block", "value": 9 },
       { "type": "Block", "value": 7 },
-      { "type": "Block", "value": 5 },
       { "type": "ApplyStatus", "status": "Thorns", "value": 2 }
     ]
   }

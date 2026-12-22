@@ -10,6 +10,7 @@ int GetRestHeal(const RunState &run);
 void RestAtFire(RunState &run);
 void BuyItem(RunState &run, int item);
 bool CanChooseEvent(const RunState &run, int choiceIndex);
+const char *GetEventBlock(const RunState &run, int choiceIndex);
 bool ApplyEventChoice(RunState &run, int choiceIndex);
 void OpenTreasure(RunState &run);
 bool CanUpgradeDeckCard(const RunState &run, int deckIndex);

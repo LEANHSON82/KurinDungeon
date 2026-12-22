@@ -368,7 +368,7 @@ TEST(ArenaNoSkillsRuleStillAllowsGuardCards)
     CHECK(battle.PlayCard(FindCard(battle, CardId::Defend), 0, 0));
 }
 
-TEST(EnemyGuardDieTakesItsRollOffTheDuelHit)
+TEST(EnemyGuardDieStopsTheHitUnlessYourDieIsHigher)
 {
     for (std::uint32_t seed = 1; seed <= 20; seed++)
     {
@@ -386,7 +386,7 @@ TEST(EnemyGuardDieTakesItsRollOffTheDuelHit)
         BattleEvent clash;
         CHECK(FindClash(battle.TakeEvents(), clash));
         CHECK(clash.guarded);
-        CHECK_EQUAL(hpBefore - battle.GetEnemies()[0].hp, std::max(0, clash.value - clash.otherRoll));
+        CHECK_EQUAL(hpBefore - battle.GetEnemies()[0].hp, clash.value > clash.otherRoll ? clash.value : 0);
     }
 }
 

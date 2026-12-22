@@ -46,7 +46,7 @@ static void DrawChoices(const RunState &run, const Assets &assets)
         }
         else
         {
-            DrawLockedButton(assets, button, label);
+            DrawLockedButton(assets, button, TextFormat("%s (%s)", label, Tr(GetEventBlock(run, i))));
         }
     }
 }
@@ -76,6 +76,7 @@ void DrawEventScreen(const EventScreenState &state, const RunState &run, const A
     DrawStageBar(assets.screenPlants);
     DrawFireflies(assets);
     DrawRibbon(assets, event.name.c_str(), {screenWidth / 2.0f, headerY});
+    DrawRunStatus(assets, run);
 
     if (state.chosen == -1)
     {

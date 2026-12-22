@@ -317,6 +317,30 @@ bool CanChooseEvent(const RunState &run, int choiceIndex)
     return true;
 }
 
+const char *GetEventBlock(const RunState &run, int choiceIndex)
+{
+    for (const Outcome &outcome : GetEvent(run.event).choices[choiceIndex].outcomes)
+    {
+        if (CanTakeOutcome(run, outcome))
+        {
+            continue;
+        }
+        switch (outcome.type)
+        {
+        case OutcomeType::LoseHp:
+        case OutcomeType::LoseMaxHp:
+            return "not enough HP";
+        case OutcomeType::LoseGold:
+            return "not enough gold";
+        case OutcomeType::UpgradeCard:
+            return "no card to upgrade";
+        default:
+            return "no card to give";
+        }
+    }
+    return "";
+}
+
 bool ApplyEventChoice(RunState &run, int choiceIndex)
 {
     if (!CanChooseEvent(run, choiceIndex))

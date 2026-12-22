@@ -22,7 +22,7 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "Evade", "value": 5 }
+      { "type": "Evade", "value": 7 }
     ]
   },
   {
@@ -49,7 +49,7 @@
     "cost": 0,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 3 },
+      { "type": "Damage", "value": 5 },
       { "type": "DrawCards", "value": 1 }
     ]
   },
@@ -92,7 +92,7 @@
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 5 },
-      { "type": "Evade", "value": 4 },
+      { "type": "Evade", "value": 5 },
       { "type": "DrawCards", "value": 1 }
     ]
   },
@@ -119,7 +119,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Evade", "value": 4 },
+      { "type": "Evade", "value": 5 },
       { "type": "ApplyStatus", "status": "Weak", "value": 2 }
     ]
   },
@@ -158,7 +158,7 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "ApplyStatus", "status": "Poison", "value": 7 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 5 },
       { "type": "Damage", "value": 3 }
     ]
   },
@@ -171,9 +171,9 @@
     "cost": 2,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 5 }
+      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 6 }
     ]
   },
   {
@@ -185,7 +185,7 @@
     "cost": 1,
     "target": "AllEnemies",
     "effects": [
-      { "type": "Evade", "value": 6 },
+      { "type": "Evade", "value": 8 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 }
     ]
   },
@@ -198,7 +198,7 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "ApplyStatus", "status": "Strength", "value": 1 }
+      { "type": "ApplyStatus", "status": "Strength", "value": 2 }
     ]
   },
   {
@@ -210,8 +210,8 @@
     "cost": 2,
     "target": "AllEnemies",
     "effects": [
-      { "type": "Damage", "value": 7 },
-      { "type": "Damage", "value": 7 }
+      { "type": "Damage", "value": 8 },
+      { "type": "Damage", "value": 8 }
     ]
   },
   {
@@ -236,8 +236,8 @@
     "cost": "X",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 4 },
-      { "type": "Damage", "value": 4 }
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 5 }
     ]
   },
   {
@@ -324,7 +324,7 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "Evade", "value": 6 },
+      { "type": "Evade", "value": 8 },
       { "type": "AddCard", "card": "QuickShot", "value": 1 }
     ]
   }

@@ -15,8 +15,9 @@
 const Vector2 moonCenter{960.0f, 420.0f};
 const float titleY = 120.0f;
 const float faceY = 430.0f;
-const float messageY = 868.0f;
-const float statsY = 920.0f;
+const float messageY = 830.0f;
+const float statsY = 884.0f;
+const float statsLine = 44.0f;
 const float buttonY = 968.0f;
 const float menuButtonWidth = 432.0f;
 
@@ -57,6 +58,7 @@ void DrawEndScreen(const RunState &run, bool won, const Assets &assets)
     }
     DrawHeading(assets.titleFont, won ? "Victory" : "Defeat", {centerX, titleY}, bannerText, won ? goldColor : redColor);
     DrawTextOutlined(assets.font, message.c_str(), {centerX, messageY}, bigText, textColor);
-    DrawTextOutlined(assets.font, TextFormat(Tr("Gold %d      Relics %d      Cards %d"), run.gold, relicsOwned, deckSize), {centerX, statsY}, smallText, peachColor);
+    DrawTextOutlined(assets.font, TextFormat(Tr("Gold %d      Relics %d      Cards %d"), run.gold, relicsOwned, deckSize), {centerX, statsY}, smallText, textColor);
+    DrawTextOutlined(assets.font, TextFormat(Tr("Tower %d of %d      %s"), run.tower + 1, towerCount, Tr(run.hard ? "Difficulty: Hard" : "Difficulty: Normal")), {centerX, statsY + statsLine}, smallText, peachColor);
     DrawButton(assets, GetMenuButton(), "Back to menu", true);
 }

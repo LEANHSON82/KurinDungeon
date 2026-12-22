@@ -28,7 +28,7 @@ static const char *GetTriggerText(const Relic &relic)
     case RelicTrigger::FirstHpLoss:
         return "First HP loss each battle: ";
     case RelicTrigger::HpLostOnTurn:
-        return "Losing HP on your turn: ";
+        return "Losing HP, except to an enemy skill you did not answer: ";
     case RelicTrigger::ThirdTurn:
         return "Start of turn 3: ";
     case RelicTrigger::TurnEndNoBlock:

@@ -27,7 +27,7 @@ const float gridTop = 224.0f;
 const float countInset = 12.0f;
 const float buttonsY = 940.0f;
 const float tooltipGap = 8.0f;
-const unsigned char deckShade = 232;
+const unsigned char deckShade = 246;
 
 static Rectangle GetTileRect(int index, int cardsShown)
 {
@@ -89,9 +89,10 @@ void DrawDeckButton(const Assets &assets, int cardsOwned)
 static void DrawTile(const Assets &assets, const DeckEntry &entry, Rectangle tile, bool locked)
 {
     DrawCardFace(assets, entry.card, tile, locked ? unplayableTint : WHITE, textColor);
+    DrawCardInfo(assets, entry.card, tile, locked ? unplayableTint : WHITE);
     if (entry.count > 1)
     {
-        DrawTextOutlined(assets.font, TextFormat("x%d", entry.count), {tile.x + tile.width - countInset, tile.y + countInset}, bigText, goldColor);
+        DrawTextOutlined(assets.font, TextFormat("x%d", entry.count), {tile.x + tile.width - countInset, tile.y + tile.height - countInset}, bigText, goldColor);
     }
 }
 

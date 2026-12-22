@@ -138,7 +138,7 @@ TEST(VulnerableEnemyTakesMoreDamage)
     battle.PlayCard(0, 0);
     battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Brute) - 2 - 6 - 3);
-    CHECK_EQUAL(battle.GetEnemies()[0].status.vulnerable, 1);
+    CHECK_EQUAL(battle.GetEnemies()[0].status.vulnerable, 2);
 }
 
 TEST(WeakEnemyDealsLessDamage)
@@ -162,7 +162,7 @@ TEST(StrengthAddsOnlyToTheFirstDieOfACard)
     CHECK(PlayFree(battle, CardId::TripleShot, 0));
     battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 2);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Axeman) - 7 - 5 - 5);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Axeman) - 8 - 6 - 6);
 }
 
 TEST(PowerCardIsExhaustedAfterPlay)
@@ -174,7 +174,7 @@ TEST(PowerCardIsExhaustedAfterPlay)
     battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetDeck().GetExhaustPile().size(), 1u);
     CHECK_EQUAL(battle.GetDeck().GetDiscardPile().size(), 0u);
-    CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 1);
+    CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 2);
 }
 
 TEST(HealNeverGoesAboveMaxHp)
@@ -196,7 +196,7 @@ TEST(DrawAndEnergyCardsWork)
     PlayerState player = MakePlayer(80, Copies(CardId::Adrenaline, 10));
     Battle battle(player, {EnemyId::Slime}, {}, 1);
     battle.PlayCard(0, -1);
-    CHECK_EQUAL(battle.GetEnergy(), 4);
+    CHECK_EQUAL(battle.GetEnergy(), 5);
     CHECK_EQUAL(battle.GetDeck().GetHand().size(), 6u);
 }
 
@@ -682,7 +682,7 @@ TEST(LastArrowGrowsWithEveryAttackThisTurn)
     battle.EndPlayerTurn();
     int quick = GetCard(CardId::QuickShot).effects[0].value;
     int last = GetCard(CardId::LastArrow).effects[0].value;
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Axeman) - quick - last * 3);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Axeman) - quick * 2 - last * 3);
 }
 
 TEST(VenomBurstTriggersThePoisonAndKeepsIt)
@@ -756,11 +756,11 @@ TEST(HardModeMakesEnemiesTougher)
     UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
     Battle normal(player, {EnemyId::Orc}, {}, 1, BattleRule::None, true);
-    CHECK_EQUAL(normal.GetEnemies()[0].maxHp, GetEnemyMaxHp(EnemyId::Orc) * Battle::hardEnemyHpPercent / 100);
+    CHECK_EQUAL(normal.GetEnemies()[0].maxHp, (GetEnemyMaxHp(EnemyId::Orc) * Battle::hardEnemyHpPercent + 99) / 100);
     CHECK_EQUAL(normal.GetEnemies()[0].hp, normal.GetEnemies()[0].maxHp);
     CHECK_EQUAL(normal.GetEnemies()[0].status.strength, 0);
     Battle boss(player, {EnemyId::Werebear}, {}, 1, BattleRule::None, true);
-    CHECK_EQUAL(boss.GetEnemies()[0].maxHp, GetEnemyMaxHp(EnemyId::Werebear) * Battle::hardBossHpPercent / 100);
+    CHECK_EQUAL(boss.GetEnemies()[0].maxHp, (GetEnemyMaxHp(EnemyId::Werebear) * Battle::hardBossHpPercent + 99) / 100);
     CHECK_EQUAL(boss.GetEnemies()[0].status.strength, 1);
 }
 
@@ -839,6 +839,7 @@ TEST(PoisonKillsAtTheEndOfTheTurnAfterTheEnemyActed)
     Battle battle(player, {EnemyId::Bat}, {}, 1);
     CHECK(battle.PlayCard(0, 0));
     CHECK(battle.PlayCard(0, 0));
+    CHECK(battle.PlayCard(0, 0));
     CHECK(battle.GetResult() == BattleResult::InProgress);
     battle.EndPlayerTurn();
     CHECK(battle.GetResult() == BattleResult::Won);
@@ -877,7 +878,7 @@ TEST(GuardDieThatWinsBoostsTheNextDie)
         {
             if (event.type == BattleEventType::Guard && event.hitsLeft == 0)
             {
-                won = event.value > event.otherRoll;
+                won = event.value >= event.otherRoll;
             }
         }
         int dealt = hpBefore - battle.GetEnemies()[0].hp;
@@ -911,6 +912,7 @@ TEST(SlimeSplitsIntoTwoSmallSlimesWhenItDies)
     Battle battle(player, {EnemyId::Slime}, {}, 1);
     CHECK_EQUAL(battle.GetEnemySlots(), Battle::maxEnemies);
     battle.PlayCard(0, 0);
+    battle.PlayCard(0, 0);
     battle.EndPlayerTurn();
     CHECK(battle.GetResult() == BattleResult::InProgress);
     CHECK_EQUAL(static_cast<int>(battle.GetEnemies().size()), 2);
@@ -938,7 +940,8 @@ TEST(SplitChildrenDoNotActOnTheTurnTheyAppear)
     UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::RecklessBlow, 10));
     Battle battle(player, {EnemyId::Slime}, {}, 1);
-    int cost = GetCard(CardId::RecklessBlow).effects[0].value;
+    int cost = GetCard(CardId::RecklessBlow).effects[0].value * 2;
+    battle.PlayCard(0, 0);
     battle.PlayCard(0, 0);
     battle.EndPlayerTurn();
     CHECK(battle.GetEnemies()[0].id == EnemyId::SmallSlime);
@@ -954,6 +957,9 @@ TEST(TwoSlimesSplitIntoFourSmallSlimes)
     PlayerState player = MakePlayer(200, Copies(CardId::RecklessBlow, 10));
     Battle battle(player, {EnemyId::Slime, EnemyId::Slime}, {}, 1);
     CHECK_EQUAL(battle.GetEnemySlots(), 4);
+    CHECK(battle.PlayCard(0, 0));
+    CHECK(battle.PlayCard(0, 1));
+    battle.EndPlayerTurn();
     CHECK(battle.PlayCard(0, 0));
     CHECK(battle.PlayCard(0, 1));
     battle.EndPlayerTurn();
@@ -1004,12 +1010,12 @@ TEST(XCostCardRepeatsOnceForEachEnergy)
     PlayerState player = MakePlayer(80, Copies(CardId::GroundSlam, 10));
     Battle battle(player, {EnemyId::Axeman}, {}, 1);
     int die = GetCard(CardId::GroundSlam).effects[0].value;
-    int guard = battle.GetEnemies()[0].intent.die;
+    CHECK(die > battle.GetEnemies()[0].intent.die);
     CHECK(battle.PlayCard(0, -1));
     CHECK_EQUAL(battle.GetEnergy(), 0);
     CHECK_EQUAL(battle.GetPlan()[0].repeats, Battle::startingEnergy);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Axeman) - (die - guard) - die * 2);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Axeman) - die * 3);
 }
 
 TEST(RefillQuiverAddsQuickShotsToTheHand)

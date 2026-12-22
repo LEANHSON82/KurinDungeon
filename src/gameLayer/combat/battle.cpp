@@ -44,7 +44,7 @@ void Battle::StartPlayerTurn()
     }
     else
     {
-        energy = refill ? std::max(energy, GetMaxEnergy()) : std::max(energy, std::min(GetMaxEnergy(), energy + lightRegen));
+        energy = refill ? std::max(energy, GetMaxEnergy()) : std::max(energy, std::min(GetMaxEnergy(), energy + GetEnergyRegen()));
         energy += nextEnergy;
     }
     refill = false;
@@ -123,6 +123,11 @@ void Battle::RollSpeeds()
 int Battle::GetMaxEnergy() const
 {
     return std::min(maxLight, startingEnergy + emotion) + (HasRelic(RelicId::MagicBattery) ? batteryEnergy : 0);
+}
+
+int Battle::GetEnergyRegen() const
+{
+    return lightRegen + emotion / emotionPerRegen;
 }
 
 int Battle::GetEmotionNeed() const
@@ -455,7 +460,7 @@ bool Battle::CanPlayCard(int handIndex, int targetIndex, int slot, int heroSlot)
         return false;
     }
 
-    return card.cost == costX || energy >= card.cost;
+    return card.cost == costX ? energy > 0 : energy >= card.cost;
 }
 
 std::vector<int> Battle::GetTargets(const Card &card, int targetIndex) const
@@ -710,6 +715,10 @@ void Battle::LandEnemyDie(int enemyIndex, int slot, int roll)
     {
         ApplyStatus(enemyIndex, playerActor, skill.status, skill.value);
     }
+    if (skill.type == IntentType::Buff && roll > 0 && IsEnemyAlive(enemyIndex) && !IsOver())
+    {
+        ApplyStatus(enemyIndex, enemyIndex, StatusType::Strength, skill.value);
+    }
 }
 
 int Battle::BreakGuard(int enemyIndex, int slot, int mine)
@@ -723,7 +732,7 @@ int Battle::BreakGuard(int enemyIndex, int slot, int mine)
     events.back().guarded = true;
     events.back().slot = slot;
     Feel(mine, guard);
-    return std::max(0, mine - guard);
+    return mine > guard ? mine : 0;
 }
 
 bool Battle::WinClash(int enemyIndex, int slot, int mine)
@@ -756,7 +765,7 @@ bool Battle::GuardDie(int enemyIndex, int slot, int amount)
     events.back().slot = slot;
     Feel(guard, theirs);
     LandEnemyDie(enemyIndex, slot, std::max(0, theirs - guard));
-    return guard > theirs;
+    return guard >= theirs;
 }
 
 bool Battle::EvadeDice(int enemyIndex, int slot, int amount)
@@ -822,6 +831,10 @@ void Battle::RollBlock(int amount)
         StoreDie(false, amount);
         return;
     }
+    if (planTarget == -1)
+    {
+        landed.assign(enemies.size(), false);
+    }
     for (int enemyIndex : GetGuardTargets())
     {
         int slot = GetDuelSlot(enemyIndex);
@@ -842,6 +855,10 @@ void Battle::RollEvade(int amount)
     {
         RollBlock(amount);
         return;
+    }
+    if (planTarget == -1)
+    {
+        landed.assign(enemies.size(), false);
     }
     for (int enemyIndex : GetGuardTargets())
     {
@@ -1348,6 +1365,7 @@ void Battle::EndPlayerTurn()
     }
 
     enemyGave = Statuses{};
+    playerGave.assign(enemies.size(), Statuses{});
     ResolveTurn();
     CheckResult();
     if (IsOver())
@@ -1368,9 +1386,14 @@ void Battle::EndPlayerTurn()
     }
 
     TickStatuses(playerStatus, playerBefore);
-    for (Enemy &enemy : enemies)
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
     {
-        TickStatuses(enemy.status, enemy.status);
+        Statuses before = enemies[i].status;
+        for (int type = 0; type < statusCount && i < static_cast<int>(playerGave.size()); type++)
+        {
+            AddStatus(before, static_cast<StatusType>(type), -GetStatus(playerGave[i], static_cast<StatusType>(type)));
+        }
+        TickStatuses(enemies[i].status, before);
     }
     turn++;
     RaiseEmotion();
@@ -1527,6 +1550,10 @@ void Battle::ApplyStatus(int source, int target, StatusType type, int amount)
     if (source != playerActor && target == playerActor && amount > 0)
     {
         AddStatus(enemyGave, type, amount);
+    }
+    if (source == playerActor && target >= 0 && target < static_cast<int>(playerGave.size()) && amount > 0)
+    {
+        AddStatus(playerGave[target], type, amount);
     }
     AddEvent(BattleEventType::Status, source, target, amount, type);
 }

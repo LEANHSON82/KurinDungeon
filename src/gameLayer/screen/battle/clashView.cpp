@@ -8,6 +8,7 @@
 #include "characters/characterDatabase.h"
 #include "combat/damage.h"
 #include "language/language.h"
+#include "screen/cardView.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
@@ -35,34 +36,28 @@ const float resultRise = 16.0f;
 const float outcomeDown = 96.0f;
 const float brokenNumberFade = 0.7f;
 
-const float forecastCenterX = 810.0f;
-const float forecastTop = 580.0f;
+const float forecastCenterX = 640.0f;
+const float forecastTop = 172.0f;
 const float forecastWidth = 600.0f;
-const float forecastHeight = 204.0f;
-const float forecastDiceY = 46.0f;
-const float forecastBarY = 104.0f;
-const float forecastVerdictY = 162.0f;
+const float forecastHeight = 152.0f;
+const float forecastDiceY = 34.0f;
+const float forecastBarY = 76.0f;
+const float forecastVerdictY = 116.0f;
 const float forecastSide = 160.0f;
 const float forecastDieScale = 3.0f;
 const float forecastDieLeft = 78.0f;
 const float forecastTextRight = 30.0f;
 const float forecastBarWidth = 456.0f;
-const float forecastBarHeight = 30.0f;
+const float forecastBarHeight = 24.0f;
 const float forecastBarEdge = 6.0f;
-const float chipSide = 12.0f;
-const float chipTop = 146.0f;
-const float chipHeight = 36.0f;
-const float chipShade = 0.85f;
-const float chipDieScale = 2.0f;
 const float chipText = 28.0f;
-const float chipGap = 6.0f;
-const float smallDieScale = 1.0f;
-const float pairText = 24.0f;
-const float crowdText = 20.0f;
 const float guardPlateRight = 120.0f;
 const float guardDieScale = 3.0f;
 const float guardDieStep = 64.0f;
 const float guardRangeUp = 40.0f;
+const float storedLabelX = 76.0f;
+const float guardDiceRow = 842.0f;
+const float storedLabelText = 30.0f;
 const int goodOdds = 65;
 const int badOdds = 35;
 
@@ -204,7 +199,7 @@ static const char *GetClashOutcome(const BattleScreenState &state, bool heroWon)
     case ClashMode::Both:
         return heroWon ? Tr("Your hit lands") : (gap == 0 ? Tr("Both dice break") : Tr("You take the hit"));
     case ClashMode::HeroAttacks:
-        return heroWon ? TextFormat(Tr("%d gets through"), gap) : Tr("Its guard stops your hit");
+        return heroWon ? TextFormat(Tr("%d gets through"), state.clashMine) : Tr("Its guard stops your hit");
     case ClashMode::EnemyAttacks:
         if (state.clashEvade)
         {
@@ -315,42 +310,6 @@ static bool GetCardDice(const Battle &battle, const Card &card, int target, Dice
     return range.high > 0;
 }
 
-struct DieChip
-{
-    EffectType kind = EffectType::Damage;
-    DiceRange range;
-    int count = 1;
-};
-
-static void AddChip(std::vector<DieChip> &chips, EffectType kind, DiceRange range)
-{
-    if (range.high <= 0)
-    {
-        return;
-    }
-    if (!chips.empty() && chips.back().kind == kind && chips.back().range.low == range.low && chips.back().range.high == range.high)
-    {
-        chips.back().count++;
-        return;
-    }
-    chips.push_back({kind, range, 1});
-}
-
-static Texture2D GetDieIcon(const Assets &assets, EffectType kind)
-{
-    switch (kind)
-    {
-    case EffectType::Block:
-        return assets.dieBlockPips;
-    case EffectType::Evade:
-        return assets.dieEvadePips;
-    case EffectType::Counter:
-        return assets.dieCounterPips;
-    default:
-        return assets.dieHeroPips;
-    }
-}
-
 static std::vector<DieChip> GetCardChips(const Battle &battle, const Card &card, int target)
 {
     Statuses victim;
@@ -387,39 +346,9 @@ static std::vector<DieChip> GetCardChips(const Battle &battle, const Card &card,
     return chips;
 }
 
-static void DrawChip(const Assets &assets, const DieChip &chip, Vector2 center, float iconScale, float size, Color tint)
-{
-    Texture2D die = GetDieIcon(assets, chip.kind);
-    const char *text = chip.count > 1 ? TextFormat("%d-%d x%d", chip.range.low, chip.range.high, chip.count) : TextFormat("%d-%d", chip.range.low, chip.range.high);
-    float dieWidth = die.width * iconScale;
-    float gap = chipGap * iconScale / chipDieScale;
-    float textWidth = MeasureTextEx(assets.font, text, size, 0.0f).x;
-    float left = center.x - (dieWidth + gap + textWidth) / 2.0f;
-    DrawIcon(die, {left + dieWidth / 2.0f, center.y}, iconScale, tint);
-    DrawTextCenter(assets.font, text, {left + dieWidth + gap + textWidth / 2.0f, center.y}, size, tint);
-}
-
 void DrawCardDice(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Card &card, Rectangle rect, Color tint)
 {
-    std::vector<DieChip> chips = GetCardChips(battle, card, state.target);
-    if (chips.empty())
-    {
-        return;
-    }
-    Rectangle strip{rect.x + chipSide, rect.y + chipTop, rect.width - chipSide * 2.0f, chipHeight};
-    DrawRectangleRec(strip, Fade(shadeColor, chipShade));
-    float y = strip.y + strip.height / 2.0f;
-    int count = static_cast<int>(chips.size());
-    if (count == 1)
-    {
-        DrawChip(assets, chips[0], {strip.x + strip.width / 2.0f, y}, chipDieScale, chipText, tint);
-        return;
-    }
-    for (int i = 0; i < count; i++)
-    {
-        float x = strip.x + strip.width * (i + 0.5f) / count;
-        DrawChip(assets, chips[i], {x, y}, smallDieScale, count == 2 ? pairText : crowdText, tint);
-    }
+    DrawChips(assets, GetCardChips(battle, card, state.target), rect, tint);
 }
 
 void DrawGuardDice(const Battle &battle, const Assets &assets, Vector2 left)
@@ -428,8 +357,12 @@ void DrawGuardDice(const Battle &battle, const Assets &assets, Vector2 left)
     {
         DiceRange range = GetDiceRange(held.attack ? ModifyDamage(held.base, battle.GetStatuses(playerActor), Statuses{}) : held.base);
         DrawIcon(held.attack ? assets.dieCounterPips : assets.dieBlockPips, left, guardDieScale, WHITE);
-        DrawTextOutlined(assets.font, TextFormat("%d-%d", range.low, range.high), {left.x, left.y - guardRangeUp}, chipText, textColor);
+        DrawTextOutlined(assets.font, TextFormat("%d-%d", range.low, range.high), {left.x, left.y - guardRangeUp}, chipText, tealColor);
         left.x += guardDieStep;
+    }
+    if (!battle.GetHeldDice().empty())
+    {
+        DrawTextOutlined(assets.font, Tr("Stored"), {storedLabelX, guardDiceRow}, storedLabelText, peachColor);
     }
 }
 

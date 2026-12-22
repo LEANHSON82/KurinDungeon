@@ -20,14 +20,15 @@ const float slotHeight = 84.0f;
 const float slotStep = 86.0f;
 const float slotEdge = 3.0f;
 const float slotAboveFeet = 216.0f;
-const float skillDieScale = 2.0f;
+const float skillDieScale = 3.0f;
 const float skillDieOut = 6.0f;
-const float skillDieNumber = 22.0f;
-const float speedLabelLeft = 84.0f;
-const float speedLabelText = 26.0f;
+const float skillDieNumber = 32.0f;
+const float speedLabelLeft = 92.0f;
+const float speedLabelText = 30.0f;
 const float arcRise = 70.0f;
 const float arcWide = 5.0f;
-const float arcThin = 3.0f;
+const float arcThin = 4.0f;
+const float arcLayer = 16.0f;
 const float arcEdge = 2.0f;
 const float arcSpread = 22.0f;
 const float arcHead = 14.0f;
@@ -39,6 +40,9 @@ const float dockDieScale = 2.0f;
 const float dockDieStep = 34.0f;
 const int dockDiceShown = 2;
 const float slotShade = 0.55f;
+const float aimedBelow = 20.0f;
+const float aimedText = 30.0f;
+const float quietFade = 0.3f;
 const Color lockedTint{150, 154, 170, 255};
 const Color slotColor{92, 96, 120, 255};
 
@@ -206,7 +210,8 @@ static void DrawWires(const BattleScreenState &state, const Battle &battle, cons
             }
             bool hot = aim == hoveredSlot || aim == preview || (enemy == hoveredEnemy && slot == hoveredSkill);
             hot = hot || (state.selectedCard != -1 && enemy == state.target && slot == state.targetSlot);
-            DrawArc(skill, GetSlotTop(state, battle, aim), redColor, hot ? arcWide : arcThin, 1.0f, GetRise(aim));
+            bool busy = hoveredSlot != -1 || hoveredEnemy != -1 || state.selectedCard != -1;
+            DrawArc(skill, GetSlotTop(state, battle, aim), warnColor, hot ? arcWide : arcThin, hot || !busy ? 1.0f : quietFade, GetRise(aim) + (enemy * 2 + slot) * arcLayer);
         }
     }
     for (int i = 0; i < static_cast<int>(plan.size()); i++)
@@ -253,6 +258,23 @@ static int GetCardInSlot(const BattleScreenState &state, const Battle &battle, i
     return -1;
 }
 
+static int CountAimedSkills(const BattleScreenState &state, const Battle &battle, int heroSlot)
+{
+    int aimed = 0;
+    for (int enemy = 0; enemy < static_cast<int>(battle.GetEnemies().size()); enemy++)
+    {
+        for (int slot = 0; slot < CountShownSkills(state, enemy); slot++)
+        {
+            bool open = battle.CanClash(enemy, slot) && battle.GetClasher(enemy, slot) == -1;
+            if (open && GetSkill(battle.GetEnemies()[enemy], slot).aim == heroSlot)
+            {
+                aimed++;
+            }
+        }
+    }
+    return aimed;
+}
+
 static void DrawHeroSlots(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     int count = static_cast<int>(GetShownSpeeds(state, battle).size());
@@ -262,6 +284,10 @@ static void DrawHeroSlots(const BattleScreenState &state, const Battle &battle, 
     {
         Rectangle first = GetHeroSlotRect(state, battle, 0);
         DrawTextOutlined(assets.font, Tr("Speed"), {first.x - speedLabelLeft, first.y + first.height / 2.0f}, speedLabelText, peachColor);
+        if (!IsResolving(state) && !IsPlayingBack(state))
+        {
+            DrawTextOutlined(assets.font, Tr("Aimed"), {first.x - speedLabelLeft, first.y + first.height + aimedBelow}, speedLabelText, warnColor);
+        }
     }
     for (int i = 0; i < count && !IsResolving(state); i++)
     {
@@ -270,6 +296,12 @@ static void DrawHeroSlots(const BattleScreenState &state, const Battle &battle, 
             Rectangle rect = GetHeroSlotRect(state, battle, i);
             DrawRectangleRec(rect, Fade(inkColor, slotShade));
             DrawRectangleLinesEx(rect, slotEdge, i == preview || i == hovered ? goldColor : peachColor);
+        }
+        int aimed = IsPlayingBack(state) ? 0 : CountAimedSkills(state, battle, i);
+        if (aimed > 0)
+        {
+            Rectangle rect = GetHeroSlotRect(state, battle, i);
+            DrawTextOutlined(assets.font, TextFormat(Tr("%d aimed"), aimed), {rect.x + rect.width / 2.0f, rect.y + rect.height + aimedBelow}, aimedText, warnColor);
         }
     }
 }
@@ -409,6 +441,13 @@ void DrawPlan(const BattleScreenState &state, const Battle &battle, const Assets
         return;
     }
     DrawWires(state, battle, assets);
+    for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
+    {
+        if (!state.enemies[i].dead)
+        {
+            DrawEnemyIntent(state, battle, assets, i);
+        }
+    }
     DrawSkillSpeeds(state, battle, assets);
     DrawHeroSlots(state, battle, assets);
     int hovered = GetPlanUnderMouse(state, battle, assets);

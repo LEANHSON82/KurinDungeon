@@ -2,16 +2,32 @@
 #include <string>
 #include <raylib.h>
 #include "assets/assets.h"
+#include <vector>
 #include "cards/card.h"
+#include "combat/clash.h"
 
 const float cardWidth = 168.0f;
 const float cardHeight = 252.0f;
 const float cardTooltipHeight = 174.0f;
 const float bigCardWidth = 280.0f;
 const float bigCardHeight = 420.0f;
+const float cardTooltipWidth = 900.0f;
+const float cardTooltipLine = 44.0f;
+
+struct DieChip
+{
+    EffectType kind = EffectType::Damage;
+    DiceRange range;
+    int count = 1;
+};
+
+void AddChip(std::vector<DieChip> &chips, EffectType kind, DiceRange range);
+Texture2D GetDieIcon(const Assets &assets, EffectType kind);
+void DrawChips(const Assets &assets, const std::vector<DieChip> &chips, Rectangle rect, Color tint);
+void DrawCardInfo(const Assets &assets, DeckCard id, Rectangle rect, Color tint);
 
 void DrawCostBadge(const Assets &assets, Vector2 center, const Card &card);
 void DrawCardFace(const Assets &assets, DeckCard id, Rectangle rect, Color tint, Color nameColor);
 void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center);
-void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const std::string &effects);
+void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const std::string &effects, float maxWidth = cardTooltipWidth);
 void DrawCardGift(const Assets &assets, DeckCard id);

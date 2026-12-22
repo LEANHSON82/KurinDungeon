@@ -17,6 +17,10 @@ const Rectangle pileArea{1620.0f, 962.0f, 264.0f, 90.0f};
 const Rectangle endTurnButton{1598.0f, 692.0f, 308.0f, 258.0f};
 const float cardPitch = 184.0f;
 const float handCurve = 24.0f;
+const int fullHand = 8;
+const int crowdedHand = 9;
+const float fullScale = 5.0f / 6.0f;
+const float crowdedScale = 4.0f / 6.0f;
 
 Vector2 GetActorFeet(int actor, int enemyCount)
 {
@@ -65,18 +69,30 @@ Rectangle GetPileRect(int index)
     return {pileArea.x + width * index, pileArea.y, width, pileArea.height};
 }
 
+float GetHandScale(int handCount)
+{
+    if (handCount >= crowdedHand)
+    {
+        return crowdedScale;
+    }
+    return handCount >= fullHand ? fullScale : 1.0f;
+}
+
 Rectangle GetCardRect(int index, int handCount)
 {
-    float pitch = cardPitch;
+    float scale = GetHandScale(handCount);
+    float width = cardWidth * scale;
+    float height = cardHeight * scale;
+    float pitch = cardPitch * scale;
     if (handCount > 1)
     {
-        pitch = std::min(cardPitch, (handArea.width - cardWidth) / (handCount - 1));
+        pitch = std::min(pitch, (handArea.width - width) / (handCount - 1));
     }
-    float total = (handCount - 1) * pitch + cardWidth;
+    float total = (handCount - 1) * pitch + width;
     float left = handArea.x + (handArea.width - total) / 2.0f;
     float middle = (handCount - 1) / 2.0f;
     float side = (index - middle) / std::max(2.0f, middle);
-    return {left + index * pitch, handArea.y + side * side * handCurve, cardWidth, cardHeight};
+    return {left + index * pitch, handArea.y + cardHeight - height + side * side * handCurve, width, height};
 }
 
 Rectangle GetEndTurnButton()

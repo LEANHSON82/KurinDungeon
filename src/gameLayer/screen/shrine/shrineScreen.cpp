@@ -66,6 +66,7 @@ void DrawShrineScreen(const RunState &run, bool reacting, const Assets &assets)
     DrawStageBar(assets.screenPlants);
     DrawFireflies(assets);
     DrawRibbon(assets, "Shrine", {screenWidth / 2.0f, headerY});
+    DrawRunStatus(assets, run);
     DrawStageText(assets, "The old gods take an offering and give a gift.");
     DrawTalk(assets, run.player, NpcId::Maiden, GetShrineTalk(run, reacting));
 
@@ -97,7 +98,7 @@ void DrawShrineScreen(const RunState &run, bool reacting, const Assets &assets)
         }
         else
         {
-            DrawLockedButton(assets, button, labels[i]);
+            DrawLockedButton(assets, button, TextFormat("%s (%s)", labels[i], Tr(i == 0 ? "not enough HP" : "no card to give")));
         }
     }
 }

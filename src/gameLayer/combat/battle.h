@@ -58,7 +58,8 @@ public:
     static constexpr int enemySpeedHigh = 5;
     static constexpr int slowSpeedHigh = 2;
     static constexpr int lightRegen = 2;
-    static constexpr int maxLight = 6;
+    static constexpr int maxLight = 8;
+    static constexpr int emotionPerRegen = 2;
     static constexpr int maxEmotion = 5;
     static constexpr int maxHand = 8;
     static constexpr int maxRepeats = 3;
@@ -87,6 +88,7 @@ public:
     int GetAimedSkill(int heroSlot, int enemyIndex) const;
     int GetMaxEnergy() const;
     int GetEmotion() const { return emotion; }
+    int GetEnergyRegen() const;
     int GetEmotionPoints() const { return emotionPoints; }
     int GetEmotionNeed() const;
     bool TakeBack(int planIndex);
@@ -199,6 +201,7 @@ private:
     PlayerState &player;
     Statuses playerStatus;
     Statuses enemyGave;
+    std::vector<Statuses> playerGave;
 
     std::vector<Enemy> enemies;
     std::vector<RelicId> relics;

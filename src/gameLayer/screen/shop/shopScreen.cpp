@@ -141,7 +141,7 @@ static void DrawItem(const ShopStock &shop, int index, int gold, const Assets &a
             DrawSelection(assets, rect);
         }
         DrawCardFace(assets, card, rect, tint, canBuy ? textColor : peachColor);
-        DrawCostBadge(assets, {rect.x, rect.y}, GetCard(card));
+        DrawCardInfo(assets, card, rect, tint);
     }
     DrawGoldAmount(assets, TextFormat("%d", price), {centerX, priceY});
 }

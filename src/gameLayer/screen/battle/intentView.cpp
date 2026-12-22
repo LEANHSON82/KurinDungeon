@@ -28,6 +28,8 @@ const float rangeHalf = 20.0f;
 const float markSize = 32.0f;
 const float markIn = 10.0f;
 const float hotEdge = 3.0f;
+const float plateEdge = 6.0f;
+const float plateShade = 0.92f;
 const Color brokenTint{110, 114, 130, 255};
 
 static bool HasDice(const Intent &intent)
@@ -171,6 +173,13 @@ static const char *GetRangeText(const Battle &battle, const Intent &skill, int e
     return TextFormat("%d-%d", dice.low, dice.high);
 }
 
+static void DrawPlated(const Assets &assets, const char *text, Vector2 center, Color color)
+{
+    Vector2 size = MeasureTextEx(assets.font, text, smallText, 0.0f);
+    DrawRectangleRec({center.x - size.x / 2.0f - plateEdge, center.y - size.y / 2.0f, size.x + plateEdge * 2.0f, size.y}, Fade(inkColor, plateShade));
+    DrawTextOutlined(assets.font, text, center, smallText, color);
+}
+
 static bool HasRider(IntentType type)
 {
     return type != IntentType::Attack;
@@ -189,14 +198,14 @@ static void DrawDiceSide(const BattleScreenState &state, const Battle &battle, c
         float x = under.x + (i - (total - 1) / 2.0f) * step;
         DrawIcon(i < live ? die : assets.dieBroken, {x, under.y + pipDown}, pipScale, WHITE);
     }
-    DrawTextOutlined(assets.font, GetRangeText(battle, skill, enemy), {under.x, under.y + pipDown + rangeDown}, smallText, live > 0 ? textColor : peachColor);
+    DrawPlated(assets, GetRangeText(battle, skill, enemy), {under.x, under.y + pipDown + rangeDown}, live > 0 ? textColor : peachColor);
 }
 
 static void DrawValueSide(const Battle &battle, const Assets &assets, const Intent &intent, int enemy, Vector2 under)
 {
     DrawSized(GetIntentIcon(assets, intent), {under.x, under.y + pipDown}, markSize, WHITE);
     int value = intent.type == IntentType::Explode ? battle.ModifyDamage(enemy, playerActor, intent.value) : intent.value;
-    DrawTextOutlined(assets.font, TextFormat("%d", value), {under.x, under.y + pipDown + rangeDown}, smallText, textColor);
+    DrawPlated(assets, TextFormat("%d", value), {under.x, under.y + pipDown + rangeDown}, textColor);
 }
 
 static bool IsActiveSkill(const BattleScreenState &state, int enemy, int slot)

@@ -29,7 +29,7 @@ const Rectangle backButton{60.0f, confirmY, 280.0f, buttonHeight};
 const Rectangle hardButton{1420.0f, confirmY, 440.0f, buttonHeight};
 const float hintWidth = 880.0f;
 const float hintHeight = 84.0f;
-const float hintGap = 20.0f;
+const float hintTop = 140.0f;
 const float boardY = 310.0f;
 const float boardWidth = 960.0f;
 const float boardHeight = 420.0f;
@@ -151,6 +151,8 @@ static std::string DescribeHealth(const CharacterDefinition &character, int wins
     return text;
 }
 
+const float hintPadding = 60.0f;
+
 static void DrawHardButton(const CharacterSelectState &state, const Assets &assets)
 {
     if (!IsHardUnlocked(state.progress))
@@ -161,10 +163,10 @@ static void DrawHardButton(const CharacterSelectState &state, const Assets &asse
     DrawButton(assets, hardButton, state.hard ? "Difficulty: Hard" : "Difficulty: Normal", state.hard);
     if (IsHovered(hardButton))
     {
-        Rectangle hint{hardButton.x + hardButton.width - hintWidth, hardButton.y - hintGap - hintHeight, hintWidth, hintHeight};
+        Rectangle hint{(screenWidth - hintWidth) / 2.0f, hintTop, hintWidth, hintHeight};
         DrawTooltipPanel(assets, hint);
         DrawTooltipPanel(assets, hint);
-        DrawTextCenter(assets.font, "Hard: enemies have more HP, bosses hit harder, campfires heal 15 HP", {hint.x + hint.width / 2.0f, hint.y + hint.height / 2.0f}, smallText, textColor);
+        DrawTextFit(assets.font, "Hard: more enemy HP, stronger bosses, campfires heal 22 HP", {hint.x + hint.width / 2.0f, hint.y + hint.height / 2.0f}, smallText, hint.width - hintPadding, textColor);
     }
 }
 

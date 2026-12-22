@@ -7,7 +7,7 @@
 
 static std::string Format(const char *format, int value)
 {
-    char text[64];
+    char text[256];
     std::snprintf(text, sizeof(text), format, value);
     return text;
 }
@@ -15,7 +15,7 @@ static std::string Format(const char *format, int value)
 static std::string FormatRoll(const char *format, int value)
 {
     DiceRange range = GetDiceRange(value);
-    char text[64];
+    char text[256];
     std::snprintf(text, sizeof(text), format, range.low, range.high);
     return text;
 }

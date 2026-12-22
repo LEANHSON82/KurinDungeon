@@ -210,7 +210,7 @@ TEST(HolyHammerHitsWhenAGuardDieWins)
         int wins = 0;
         for (const BattleEvent &event : battle.TakeEvents())
         {
-            wins += event.type == BattleEventType::Guard && event.hitsLeft >= 0 && event.value > event.otherRoll ? 1 : 0;
+            wins += event.type == BattleEventType::Guard && event.hitsLeft >= 0 && event.value >= event.otherRoll ? 1 : 0;
         }
         CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Orc) - 4 * wins);
         hammered += wins;
@@ -236,11 +236,10 @@ TEST(LightQuiverDoublesOnlyTheFirstAttack)
     UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
     Battle battle(player, {EnemyId::Axeman}, {RelicId::LightQuiver}, 1);
-    int guard = battle.GetEnemies()[0].intent.die;
     CHECK(battle.PlayCard(0, 0, 0, 0));
     CHECK(battle.PlayCard(0, 0, 0, 1));
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Axeman) - (20 - guard) - 10);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Axeman) - 20 - 10);
 }
 
 TEST(OilLampSlowsBurnOnEnemies)

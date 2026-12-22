@@ -5,6 +5,8 @@
 #include "characters/characterDatabase.h"
 #include "gameConfig.h"
 #include "language/language.h"
+#include "relicView.h"
+#include "ui/healthBar.h"
 #include "ui/image.h"
 #include "ui/style.h"
 #include "ui/text.h"
@@ -21,6 +23,13 @@ const float propFrameTime = 0.12f;
 const float stageTextY = 176.0f;
 const float stageTextHeight = 84.0f;
 const float stageTextPadding = 60.0f;
+
+const Vector2 statusHeart{56.0f, 60.0f};
+const float statusHeartScale = 5.0f;
+const Vector2 statusHealth{220.0f, 58.0f};
+const float statusHealthWidth = 252.0f;
+const float statusHealthHeight = 48.0f;
+const Vector2 statusGold{450.0f, 58.0f};
 
 const float faceWindowMargin = -24.0f;
 const float faceWindowTop = 656.0f;
@@ -143,4 +152,13 @@ void DrawTalk(const Assets &assets, const PlayerState &player, NpcId npc, const 
     DrawNamePlate(assets, GetNpcName(npc), npcFace.x + npcFace.width / 2.0f, namePlateY);
     DrawSpeech(assets, talk.heroLine.c_str(), {heroFace.x + heroFace.width + speechGap, speechY}, false);
     DrawSpeech(assets, talk.npcLine.c_str(), {npcFace.x - speechGap, speechY}, true);
+}
+
+void DrawRunStatus(const Assets &assets, const RunState &run)
+{
+    HealthBar bar;
+    ResetHealthBar(bar, run.player.hp);
+    DrawIcon(assets.heartIcon, statusHeart, statusHeartScale, WHITE);
+    DrawHealthBar(assets, bar, statusHealth, statusHealthWidth, statusHealthHeight, run.player.maxHp);
+    DrawGoldAmount(assets, TextFormat("%d", run.gold), statusGold);
 }

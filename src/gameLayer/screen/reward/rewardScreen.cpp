@@ -91,7 +91,7 @@ void DrawRewardScreen(const std::vector<CardId> &choices, int gold, bool hasReli
         Rectangle rect = GetChoiceRect(i, count);
         bool hovered = IsHovered(rect);
         Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
-        DrawTextLines(assets.font, DescribeEffects(GetCard(card)).c_str(), {center.x, effectsY}, smallText, effectsWidth, effectsLineHeight, hovered ? goldColor : textColor);
+        DrawEffectLines(assets.font, DescribeEffects(GetCard(card)), {center.x, effectsY}, smallText, effectsWidth, effectsLineHeight, hovered ? goldColor : textColor);
         rect.y -= UpdateHover(assets, rect) * choiceLift;
         center.y = rect.y + rect.height / 2.0f;
         if (hovered)

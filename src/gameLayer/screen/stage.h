@@ -3,6 +3,7 @@
 #include "assets/assets.h"
 #include "characters/talk.h"
 #include "run/player.h"
+#include "run/runState.h"
 
 const float hudTop = 780.0f;
 const float faceWindowWidth = 420.0f;
@@ -22,4 +23,5 @@ Mood GetMoodFromHp(const PlayerState &player);
 void DrawFace(Texture2D faces, Mood mood, Rectangle window);
 void DrawGiftStone(const Assets &assets);
 void DrawNamePlate(const Assets &assets, const char *name, float centerX, float y);
+void DrawRunStatus(const Assets &assets, const RunState &run);
 void DrawTalk(const Assets &assets, const PlayerState &player, NpcId npc, const Talk &talk);

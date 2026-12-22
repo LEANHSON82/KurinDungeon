@@ -13,6 +13,7 @@ Rectangle GetHeroWindow();
 Rectangle GetHandArea();
 Rectangle GetPileArea();
 Rectangle GetPileRect(int index);
+float GetHandScale(int handCount);
 Rectangle GetCardRect(int index, int handCount);
 
 Rectangle GetEndTurnButton();

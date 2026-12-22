@@ -10,7 +10,7 @@ Enemy Battle::MakeEnemy(EnemyId id) const
     if (hard)
     {
         bool boss = IsBoss(id);
-        enemy.maxHp = enemy.maxHp * (boss ? hardBossHpPercent : hardEnemyHpPercent) / 100;
+        enemy.maxHp = (enemy.maxHp * (boss ? hardBossHpPercent : hardEnemyHpPercent) + 99) / 100;
         enemy.hp = enemy.maxHp;
         enemy.status.strength = boss ? hardBossStrength : 0;
     }
@@ -145,10 +145,6 @@ void Battle::PerformIntent(int enemyIndex, int slot)
         if (intent.hits > 0)
         {
             LandEnemyDie(enemyIndex, slot, FaceHeldDice(enemyIndex, RollDie(GetEnemyDice(enemyIndex, slot))));
-        }
-        if (IsEnemyAlive(enemyIndex) && !IsOver())
-        {
-            ApplyStatus(enemyIndex, enemyIndex, StatusType::Strength, intent.value);
         }
         break;
     case IntentType::Debuff:

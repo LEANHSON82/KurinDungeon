@@ -15,15 +15,15 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const int helpPageCount = 9;
+const int helpPageCount = 10;
 const float boardWidth = 1524.0f;
 const float boardHeight = 864.0f;
 const float boardY = 130.0f;
-const float firstLineY = 130.0f;
-const float lineGap = 68.0f;
+const float firstLineY = 118.0f;
+const float lineGap = 54.0f;
 const float iconX = 110.0f;
 const float textX = 170.0f;
-const float helpIconScale = 4.0f;
+const float helpIconScale = 3.0f;
 const float textMargin = 60.0f;
 const float buttonsY = 706.0f;
 const float pageNumberY = 670.0f;
@@ -242,9 +242,9 @@ static void DrawCardPage(const Assets &assets)
 
     const char *const steps[] = {
         "The flame in the corner of a card is its Energy cost. Your Energy is shown at the bottom left.",
-        "White dice attack, blue dice guard, gold dice are kept to guard skills you left alone. The two numbers are the lowest and highest roll.",
+        "White dice attack, blue dice guard, gold dice are kept until the turn ends to guard skills that act later. The two numbers are the lowest and highest roll.",
         "Dice are used from left to right, one against each die of the enemy skill.",
-        "Each turn you draw 2 cards and get 2 Energy back. Unused cards and Energy are kept.",
+        "Each turn you draw 2 cards and get 2 Energy back. Unused cards are kept. Energy is kept up to your maximum.",
     };
     DrawSteps(assets, steps, 4);
 }
@@ -284,9 +284,9 @@ static void DrawClashPage(const Assets &assets)
 
     const char *const steps[] = {
         "Each of your dice fights one die of the enemy skill, from left to right.",
-        "The higher roll wins and takes effect. The losing die breaks.",
-        "A guard die deals no damage: its roll is taken off the enemy hit.",
-        "Dice with nothing left to fight hit directly.",
+        "The higher roll wins and takes effect. The losing die breaks. A dodge die that wins dodges the whole hit and is used again.",
+        "A guard die deals no damage: its roll is taken off the enemy hit. An enemy guard die (blue) stops your hit unless you roll higher.",
+        "Attack dice with nothing left to fight hit directly. Guard dice with nothing to fight are wasted.",
     };
     DrawSteps(assets, steps, 4);
 }
@@ -296,20 +296,21 @@ static void DrawSpeedPage(const Assets &assets)
     Vector2 box = DrawPictureBox();
     Rectangle tile = DrawSkillTile(assets, 2, IntentType::Attack, {box.x + 500.0f, box.y + 150.0f}, 3, "2-6");
     Rectangle slots[3];
-    const int speeds[] = {5, 4, 2};
+    const int speeds[] = {5, 2, 1};
     for (int i = 0; i < 3; i++)
     {
         slots[i] = DrawSlot(assets, {box.x + 100.0f + i * slotStep, box.y + 360.0f}, speeds[i], i == 0);
     }
     DrawAimLine(tile, slots[2], redColor);
     DrawAimLine(tile, slots[0], goldColor);
+    DrawAimLine(tile, slots[1], textColor);
     DrawTextOutlined(assets.font, "Speed", {box.x + 100.0f + slotStep, box.y + 460.0f}, smallText, peachColor);
 
     const char *const steps[] = {
         "A card with dice sits in one of your speed slots. Click a slot to choose it, or let the game choose.",
         "The red line shows which slot an enemy skill aims at. A card in that slot always fights it.",
         "A card in a faster slot can fight the skill too (gold line). Here 5 is faster than 3.",
-        "If your slot is slower and not aimed at, your card hits directly and the skill still hits you.",
+        "If your slot is slower and not aimed at (white line, 2 is slower than 3), your card hits directly and the skill still hits you.",
     };
     DrawSteps(assets, steps, 4);
 }
@@ -321,29 +322,44 @@ static void DrawStatusPage(const Assets &assets)
     DrawLine(assets, 2, assets.vulnerableIcon, "Vulnerable: takes 50% more damage. The number is how many turns are left.");
     DrawLine(assets, 3, assets.poisonIcon, "Poison: loses that much HP at the end of each turn, then 1 less. Archer cards add it.");
     DrawLine(assets, 4, assets.burnIcon, "Burn: loses that much HP at the end of each turn, then it is halved. Wizard cards add it.");
-    DrawLine(assets, 5, assets.thornsIcon, "Thorns: every enemy hit on you hurts the attacker. Knight cards add it.");
+    DrawLine(assets, 5, assets.thornsIcon, "Thorns: every enemy die that hits you costs that enemy HP. Knight cards add it.");
     DrawLine(assets, 6, assets.walkedStep, "Exhaust: the card is removed from your deck until the battle ends.");
-    DrawLine(assets, 7, assets.energyFull, "Emotion: clashing raises it. Each level gives 1 more max Energy and refills it.");
+}
+
+static void DrawEnergyPage(const Assets &assets)
+{
+    DrawLine(assets, 0, assets.energyFull, "Energy: you start a battle with 3 and get 2 back each turn. You can hold at most 3, plus 1 for each Emotion level.");
+    DrawLine(assets, 1, assets.energyFull, "X cards spend up to 3 Energy and repeat once for each point.");
+    DrawLine(assets, 2, assets.dieHeroPips, "Emotion goes up each time one side wins a dice clash, even when you lose.");
+    DrawLine(assets, 3, assets.energyFull, "Each Emotion level: 1 more max Energy, and your Energy refills.");
+    DrawLine(assets, 4, assets.energyFull, "Every 2 Emotion levels: 1 more Energy back each turn.");
+    DrawLine(assets, 5, assets.dieHero, "Emotion level 3: you get a 4th speed slot.");
+    DrawLine(assets, 6, assets.walkedStep, "Emotion starts again from 0 in every battle. The highest level is 5.");
 }
 
 static void DrawMapPage(const Assets &assets)
 {
     DrawLine(assets, 0, assets.combatRoom, "Battle: win to earn gold and pick one new card.");
     DrawLine(assets, 1, assets.eliteRoom, "Elite: a harder battle that also gives a relic.");
-    DrawLine(assets, 2, assets.restRoom, "Campfire: heal HP or upgrade a card.");
-    DrawLine(assets, 3, assets.shopRoom, "Shop: spend gold on cards and a relic.");
-    DrawLine(assets, 4, assets.eventRoom, "Event: make a choice for a reward or a price.");
-    DrawLine(assets, 5, assets.treasureRoom, "Treasure: a free relic.");
-    DrawLine(assets, 6, assets.bossRoom, "Boss: the last room of a tower. Beat all three towers to win the run.");
+    DrawLine(assets, 2, assets.arenaRoom, "Arena: an elite battle with a special rule. It gives extra gold.");
+    DrawLine(assets, 3, assets.restRoom, "Campfire: heal HP or upgrade a card.");
+    DrawLine(assets, 4, assets.forgeRoom, "Forge: upgrade one card for free.");
+    DrawLine(assets, 5, assets.shopRoom, "Shop: spend gold on cards and a relic.");
+    DrawLine(assets, 6, assets.eventRoom, "Event: make a choice for a reward or a price.");
+    DrawLine(assets, 7, assets.shrineRoom, "Shrine: pay HP or a card to get a relic.");
+    DrawLine(assets, 8, assets.treasureRoom, "Treasure: a free relic.");
+    DrawLine(assets, 9, assets.bossRoom, "Boss: the last room of a tower. Beat all three towers to win the run.");
 }
 
-static void DrawSpecialRoomPage(const Assets &assets)
+static void DrawScreenPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.forgeRoom, "Forge: upgrade one card for free.");
-    DrawLine(assets, 1, assets.shrineRoom, "Shrine: pay HP or a card to get a relic.");
-    DrawLine(assets, 2, assets.arenaRoom, "Arena: an elite battle with a special rule. It gives extra gold.");
-    DrawLine(assets, 3, assets.walkedStep, "An upgraded card has a + after its name and is stronger.");
-    DrawLine(assets, 4, assets.walkedStep, "X cards spend up to 3 Energy and repeat once for each point.");
+    DrawLine(assets, 0, assets.dieEnemyPips, "Aimed (under your speed slots): how many enemy skills aim at that slot and are not answered yet.");
+    DrawLine(assets, 1, assets.dieHeroPips, "After you pick a card, a panel compares your dice with the enemy dice and shows your chance to win.");
+    DrawLine(assets, 2, assets.dieBlockPips, "Stored: guard dice you keep. They block the skills you left alone.");
+    DrawLine(assets, 3, assets.blockBadge, "Block (shield on an enemy HP bar): it stops that much damage first.");
+    DrawLine(assets, 4, assets.strengthIcon, "Icons under a character are its statuses. Move the mouse over the character to read them.");
+    DrawLine(assets, 5, assets.deckIcon, "Draw, Discard, Exhaust (bottom right) are your three piles. Click one to see its cards.");
+    DrawLine(assets, 6, assets.energyFull, "Blue flames (bottom left) are your Energy. The flame on a card is its cost.");
 }
 
 static void DrawRunPage(const Assets &assets)
@@ -355,6 +371,7 @@ static void DrawRunPage(const Assets &assets)
     DrawLine(assets, 4, assets.walkedStep, "Deck (or D) shows every card you own.");
     DrawLine(assets, 5, assets.walkedStep, "The game saves after each finished room. Use Continue on the main menu.");
     DrawLine(assets, 6, assets.walkedStep, "Guide (or H) opens this guide. Menu (or Esc) opens the pause menu.");
+    DrawLine(assets, 7, assets.walkedStep, "An upgraded card has a + after its name and is stronger.");
 }
 
 static const char *GetPageTitle(int page)
@@ -372,11 +389,13 @@ static const char *GetPageTitle(int page)
     case 4:
         return "Speed";
     case 5:
-        return "Statuses";
+        return "The battle screen";
     case 6:
-        return "The map";
+        return "Energy and Emotion";
     case 7:
-        return "Special rooms";
+        return "Statuses";
+    case 8:
+        return "The map";
     default:
         return "Your run";
     }
@@ -402,13 +421,16 @@ static void DrawPage(int page, const Assets &assets)
         DrawSpeedPage(assets);
         break;
     case 5:
-        DrawStatusPage(assets);
+        DrawScreenPage(assets);
         break;
     case 6:
-        DrawMapPage(assets);
+        DrawEnergyPage(assets);
         break;
     case 7:
-        DrawSpecialRoomPage(assets);
+        DrawStatusPage(assets);
+        break;
+    case 8:
+        DrawMapPage(assets);
         break;
     default:
         DrawRunPage(assets);

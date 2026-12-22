@@ -23,6 +23,7 @@ const Color textColor{235, 237, 233, 255};
 const Color peachColor{199, 207, 204, 255};
 const Color goldColor{232, 193, 112, 255};
 const Color redColor{207, 87, 60, 255};
+const Color warnColor{255, 150, 100, 255};
 const Color tealColor{115, 190, 211, 255};
 const Color debuffColor{223, 132, 165, 255};
 const Color unplayableTint{129, 151, 150, 255};
