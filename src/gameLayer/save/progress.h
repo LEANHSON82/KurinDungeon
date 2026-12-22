@@ -6,6 +6,7 @@ struct Progress
 {
     int wins[characterCount] = {};
     int hardWins[characterCount] = {};
+    bool guideDone = false;
 };
 
 bool WriteProgress(const Progress &progress, const std::string &path);

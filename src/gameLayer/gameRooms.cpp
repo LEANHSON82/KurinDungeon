@@ -71,6 +71,13 @@ void Game::StartBattle(const Room &room)
     battleView = BattleScreenState{};
     PrepareBattleView(battleView, *battle);
     battleView.scene = GetRoomScene(assets, room, run.tower);
+    if (!progress.guideDone)
+    {
+        progress.guideDone = true;
+        SaveProgress(progress);
+        helpPage = 0;
+        overlay = Overlay::Help;
+    }
 }
 
 void Game::StartEventBattle()

@@ -1,7 +1,13 @@
 #include <algorithm>
+#include <sstream>
+#include <string>
 #include <raylib.h>
 #include "helpScreen.h"
+#include "combat/enemies/enemy.h"
 #include "gameConfig.h"
+#include "language/language.h"
+#include "screen/battle/intentView.h"
+#include "cards/cardDatabase.h"
 #include "screen/cardView.h"
 #include "screen/ui/healthBar.h"
 #include "screen/ui/image.h"
@@ -9,7 +15,7 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const int helpPageCount = 7;
+const int helpPageCount = 9;
 const float boardWidth = 1524.0f;
 const float boardHeight = 864.0f;
 const float boardY = 130.0f;
@@ -19,119 +25,293 @@ const float iconX = 110.0f;
 const float textX = 170.0f;
 const float helpIconScale = 4.0f;
 const float textMargin = 60.0f;
-const float pictureIndent = 300.0f;
-const float pictureX = 230.0f;
-const float pictureTop = 160.0f;
-const float pipsBelowCard = 48.0f;
-const float pipGap = 72.0f;
-const float pipScale = 5.0f;
-const float enemyFeetY = 390.0f;
-const float enemyBarY = 46.0f;
-const float enemyBarWidth = 192.0f;
-const float enemyBarHeight = 36.0f;
-const float intentAboveFeet = 150.0f;
 const float buttonsY = 706.0f;
-const float clashDiceUp = 60.0f;
-const float clashDiceGap = 70.0f;
-const float clashDiceScale = 6.0f;
-const float clashSlashDown = 130.0f;
 const float pageNumberY = 670.0f;
 const unsigned char helpShade = 200;
+const Rectangle helpButton{1602.0f, 8.0f, 100.0f, 100.0f};
+const float helpButtonScale = 2.0f;
+
+const float pictureLeft = 70.0f;
+const float pictureTop = 124.0f;
+const float pictureWidth = 600.0f;
+const float pictureHeight = 520.0f;
+const float pictureShade = 0.6f;
+const float pictureEdge = 3.0f;
+const float stepLeft = 720.0f;
+const float stepNumberWidth = 56.0f;
+const float stepText = 36.0f;
+const float stepLine = 44.0f;
+const float stepGap = 30.0f;
+const float stepRight = 64.0f;
+
+const float tileScale = 4.0f;
+const float tileDieScale = 2.0f;
+const float tileDieOut = 6.0f;
+const float tileDieNumber = 22.0f;
+const float tilePipDown = 26.0f;
+const float tileRangeDown = 40.0f;
+const float slotWidth = 96.0f;
+const float slotHeight = 112.0f;
+const float slotStep = 116.0f;
+const float lineWidth = 5.0f;
+const float lineEdge = 2.0f;
+const float lineRise = 110.0f;
+const float bigDieScale = 6.0f;
+const float pointerScale = 8.0f;
 
 static Rectangle GetBoard()
 {
     return CenteredRect(boardY, boardWidth, boardHeight);
 }
 
+bool IsHelpRequested()
+{
+    return IsKeyPressed(KEY_H) || IsClicked(helpButton);
+}
+
+void DrawHelpButton(const Assets &assets)
+{
+    Vector2 center{helpButton.x + helpButton.width / 2.0f, helpButton.y + helpButton.height / 2.0f};
+    DrawIcon(assets.scrollProp, center, helpButtonScale, WHITE);
+    DrawTextOutlined(assets.font, "?", {center.x + smallText / 2.0f, center.y + smallText}, smallText, IsHovered(helpButton) ? goldColor : textColor);
+}
+
 ScreenAction UpdateHelpScreen(int &page)
 {
-    if (UpdatePageButtons(boardY + buttonsY, page, helpPageCount) || IsKeyPressed(KEY_ESCAPE))
+    if (UpdatePageButtons(boardY + buttonsY, page, helpPageCount) || IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_H))
     {
         return ScreenAction::BackPressed;
     }
     return ScreenAction::None;
 }
 
-static void DrawLine(const Assets &assets, int row, Texture2D icon, const char *text, float indent = 0.0f)
+static void DrawLine(const Assets &assets, int row, Texture2D icon, const char *text)
 {
     Rectangle board = GetBoard();
     float y = board.y + firstLineY + row * lineGap;
-    float x = board.x + indent;
     if (icon.id != 0)
     {
-        DrawIcon(icon, {x + iconX, y + smallText / 2.0f}, helpIconScale, WHITE);
+        DrawIcon(icon, {board.x + iconX, y + smallText / 2.0f}, helpIconScale, WHITE);
     }
-    DrawTextLeftFit(assets.font, text, {x + textX, y}, smallText, boardWidth - indent - textX - textMargin, textColor);
+    DrawTextLeftFit(assets.font, text, {board.x + textX, y}, smallText, boardWidth - textX - textMargin, textColor);
 }
 
-static void DrawTurnPicture(const Assets &assets)
+static float DrawWrapped(const Font &font, const char *text, Vector2 topLeft, float maxWidth)
 {
-    Rectangle board = GetBoard();
-    float centerX = board.x + pictureX;
-    Rectangle card{centerX - cardWidth / 2.0f, board.y + pictureTop, cardWidth, cardHeight};
-    DrawSelection(assets, card);
-    DrawCardFace(assets, {CardId::Strike, false}, card, WHITE, textColor);
-    for (int i = 0; i < 3; i++)
+    std::istringstream words(Tr(text));
+    std::string word;
+    std::string line;
+    float y = topLeft.y;
+    while (words >> word)
     {
-        DrawIcon(assets.energyFull, {centerX + (i - 1) * pipGap, card.y + card.height + pipsBelowCard}, pipScale, WHITE);
+        std::string longer = line.empty() ? word : line + " " + word;
+        if (!line.empty() && MeasureTextEx(font, longer.c_str(), stepText, 0.0f).x > maxWidth)
+        {
+            DrawTextEx(font, line.c_str(), {topLeft.x, y}, stepText, 0.0f, textColor);
+            y += stepLine;
+            line = word;
+        }
+        else
+        {
+            line = longer;
+        }
+    }
+    DrawTextEx(font, line.c_str(), {topLeft.x, y}, stepText, 0.0f, textColor);
+    return y + stepLine - topLeft.y;
+}
+
+static void DrawSteps(const Assets &assets, const char *const steps[], int count)
+{
+    Rectangle board = GetBoard();
+    float x = board.x + stepLeft;
+    float y = board.y + pictureTop;
+    for (int i = 0; i < count; i++)
+    {
+        DrawTextEx(assets.font, TextFormat("%d", i + 1), {x, y}, stepText, 0.0f, goldColor);
+        y += DrawWrapped(assets.font, steps[i], {x + stepNumberWidth, y}, boardWidth - stepLeft - stepNumberWidth - stepRight) + stepGap;
     }
 }
 
-static void DrawEnemyPicture(const Assets &assets)
+static Vector2 DrawPictureBox()
 {
     Rectangle board = GetBoard();
-    Vector2 feet{board.x + pictureX, board.y + enemyFeetY};
-    HealthBar bar;
-    ResetHealthBar(bar, 20);
-    DrawSprite(GetEnemySprites(assets, EnemyId::Skeleton).idle, GetLoopFrame(GetEnemySprites(assets, EnemyId::Skeleton).idle, static_cast<float>(GetTime())), feet, true, WHITE);
-    DrawHealthBar(assets, bar, {feet.x, feet.y + enemyBarY}, enemyBarWidth, enemyBarHeight, 36);
-    DrawIntentIcon(assets, assets.swordIcon, "4x2", {feet.x, feet.y - intentAboveFeet});
+    Rectangle box{board.x + pictureLeft, board.y + pictureTop, pictureWidth, pictureHeight};
+    DrawRectangleRec(box, Fade(inkColor, pictureShade));
+    DrawRectangleLinesEx(box, pictureEdge, peachColor);
+    return {box.x, box.y};
+}
+
+static void DrawNumber(const Assets &assets, int number, Vector2 center)
+{
+    DrawTextOutlined(assets.font, TextFormat("%d", number), center, bigText, goldColor);
+}
+
+static void DrawPointer(const Assets &assets, Vector2 center, float turn)
+{
+    Texture2D arrow = assets.targetArrow;
+    Rectangle from{0.0f, 0.0f, static_cast<float>(arrow.width), static_cast<float>(arrow.height)};
+    Rectangle to{center.x, center.y, arrow.width * pointerScale, arrow.height * pointerScale};
+    DrawTexturePro(arrow, from, to, {to.width / 2.0f, to.height / 2.0f}, turn, WHITE);
+}
+
+static void DrawDie(const Assets &assets, Texture2D die, Vector2 center, int value, Color color)
+{
+    DrawIcon(die, center, bigDieScale, WHITE);
+    DrawTextCenter(assets.font, TextFormat("%d", value), center, bigText, color);
+}
+
+static Rectangle DrawSkillTile(const Assets &assets, int move, IntentType type, Vector2 center, int speed, const char *range)
+{
+    Texture2D picture = assets.skills[static_cast<int>(EnemyId::Skeleton)][move];
+    Rectangle tile{center.x - picture.width * tileScale / 2.0f, center.y - picture.height * tileScale / 2.0f, picture.width * tileScale, picture.height * tileScale};
+    DrawSkillPicture(picture, center, tileScale, type, WHITE);
+    Vector2 corner{tile.x - tileDieOut + 8.0f * tileDieScale, tile.y - tileDieOut + 8.0f * tileDieScale};
+    DrawIcon(assets.dieEnemy, corner, tileDieScale, WHITE);
+    DrawTextCenter(assets.font, TextFormat("%d", speed), corner, tileDieNumber, textColor);
+    float under = tile.y + tile.height;
+    DrawIcon(type == IntentType::Defend ? assets.dieBlockPips : assets.dieEnemyPips, {center.x, under + tilePipDown}, tileDieScale, WHITE);
+    DrawTextOutlined(assets.font, range, {center.x, under + tilePipDown + tileRangeDown}, smallText, textColor);
+    return tile;
+}
+
+static Rectangle DrawSlot(const Assets &assets, Vector2 center, int speed, bool chosen)
+{
+    Rectangle slot{center.x - slotWidth / 2.0f, center.y - slotHeight / 2.0f, slotWidth, slotHeight};
+    DrawRectangleRec(slot, Fade(inkColor, pictureShade));
+    DrawRectangleLinesEx(slot, pictureEdge, chosen ? goldColor : peachColor);
+    Vector2 corner{slot.x - tileDieOut + 8.0f * tileDieScale, slot.y - tileDieOut + 8.0f * tileDieScale};
+    DrawIcon(assets.dieHero, corner, tileDieScale, WHITE);
+    DrawTextCenter(assets.font, TextFormat("%d", speed), corner, tileDieNumber, inkColor);
+    return slot;
+}
+
+static void DrawAimLine(Rectangle tile, Rectangle slot, Color color)
+{
+    Vector2 from{tile.x, tile.y + tile.height / 2.0f};
+    Vector2 to{slot.x + slot.width / 2.0f, slot.y};
+    Vector2 bend{(from.x + to.x) / 2.0f, std::min(from.y, to.y) - lineRise};
+    DrawSplineSegmentBezierQuadratic(from, bend, to, lineWidth + lineEdge * 2.0f, inkColor);
+    DrawSplineSegmentBezierQuadratic(from, bend, to, lineWidth, color);
+}
+
+static void DrawCardDie(const Assets &assets, Texture2D die, Vector2 under, const char *range)
+{
+    DrawIcon(die, {under.x, under.y + 30.0f}, tileDieScale, WHITE);
+    DrawTextOutlined(assets.font, range, {under.x, under.y + 66.0f}, stepText, textColor);
 }
 
 static void DrawTurnPage(const Assets &assets)
 {
-    DrawTurnPicture(assets);
-    DrawLine(assets, 0, assets.walkedStep, "You start with 5 cards and 3 Energy. Each turn you draw 2 cards and get 2 Energy back. Unused Energy is kept.", pictureIndent);
-    DrawLine(assets, 1, assets.walkedStep, "Click a card, then an enemy skill. Cards that only boost you play at once.", pictureIndent);
-    DrawLine(assets, 2, assets.walkedStep, "Hover over a card to see its Energy cost and what it does.", pictureIndent);
-    DrawLine(assets, 3, assets.walkedStep, "Attacks deal damage. Skills protect or help you. Powers last the whole battle.", pictureIndent);
-    DrawLine(assets, 4, assets.walkedStep, "Press End Turn (or E) when you are done. Cards left in hand stay for the next turn.", pictureIndent);
-    DrawLine(assets, 5, assets.walkedStep, "Keys: 1-9 select a card, Left/Right change target, Enter play, Esc cancel.", pictureIndent);
+    Vector2 box = DrawPictureBox();
+    Rectangle card{box.x + 56.0f, box.y + 40.0f, cardWidth, cardHeight};
+    DrawSelection(assets, card);
+    DrawCardFace(assets, {CardId::Strike, false}, card, WHITE, textColor);
+    DrawNumber(assets, 1, {card.x + card.width / 2.0f, card.y + card.height + 44.0f});
+    DrawPointer(assets, {box.x + 310.0f, box.y + 150.0f}, -90.0f);
+    Rectangle tile = DrawSkillTile(assets, 2, IntentType::Attack, {box.x + 440.0f, box.y + 130.0f}, 3, "2-6");
+    DrawNumber(assets, 2, {tile.x + tile.width / 2.0f, card.y + card.height + 44.0f});
+    DrawNumber(assets, 3, {box.x + 110.0f, box.y + 440.0f});
+    DrawButton(assets, {box.x + 170.0f, box.y + 398.0f, 320.0f, buttonHeight}, "End Turn", true);
+
+    const char *const steps[] = {
+        "Click a card in your hand.",
+        "Click the enemy skill you want to fight. You can place several cards.",
+        "Press End Turn (or E). Both sides roll their dice and the higher roll wins.",
+        "Skills you leave alone hit you directly.",
+    };
+    DrawSteps(assets, steps, 4);
+}
+
+static void DrawCardPage(const Assets &assets)
+{
+    Vector2 box = DrawPictureBox();
+    Rectangle strike{box.x + 96.0f, box.y + 36.0f, cardWidth, cardHeight};
+    Rectangle defend{box.x + 336.0f, box.y + 36.0f, cardWidth, cardHeight};
+    DrawCardFace(assets, {CardId::Strike, false}, strike, WHITE, textColor);
+    DrawCostBadge(assets, {strike.x, strike.y}, GetCard({CardId::Strike, false}));
+    DrawCardDie(assets, assets.dieHeroPips, {strike.x + 40.0f, strike.y + cardHeight}, "3-9");
+    DrawCardDie(assets, assets.dieHeroPips, {strike.x + 128.0f, strike.y + cardHeight}, "2-6");
+    DrawCardFace(assets, {CardId::Defend, false}, defend, WHITE, textColor);
+    DrawCostBadge(assets, {defend.x, defend.y}, GetCard({CardId::Defend, false}));
+    DrawCardDie(assets, assets.dieBlockPips, {defend.x + 40.0f, defend.y + cardHeight}, "3-7");
+    DrawCardDie(assets, assets.dieCounterPips, {defend.x + 128.0f, defend.y + cardHeight}, "2-6");
+    for (int i = 0; i < 5; i++)
+    {
+        DrawIcon(i < 3 ? assets.energyFull : assets.energyEmpty, {box.x + pictureWidth / 2.0f + (i - 2) * 72.0f, box.y + 450.0f}, 5.0f, WHITE);
+    }
+
+    const char *const steps[] = {
+        "The flame in the corner of a card is its Energy cost. Your Energy is shown at the bottom left.",
+        "White dice attack, blue dice guard, gold dice are kept to guard skills you left alone. The two numbers are the lowest and highest roll.",
+        "Dice are used from left to right, one against each die of the enemy skill.",
+        "Each turn you draw 2 cards and get 2 Energy back. Unused cards and Energy are kept.",
+    };
+    DrawSteps(assets, steps, 4);
 }
 
 static void DrawEnemyPage(const Assets &assets)
 {
-    DrawEnemyPicture(assets);
-    DrawLine(assets, 0, assets.walkedStep, "The pictures above each enemy are the skills it will use after you end your turn:", pictureIndent);
-    DrawLine(assets, 1, assets.swordIcon, "A red die is an attack: it rolls in that range. Two dice mean two hits.", pictureIndent);
-    DrawLine(assets, 2, assets.shieldIcon, "It gains that much Block.", pictureIndent);
-    DrawLine(assets, 3, assets.strengthIcon, "It gains Strength and hits harder from now on.", pictureIndent);
-    DrawLine(assets, 4, assets.weakIcon, "It puts a harmful status on you.", pictureIndent);
-    DrawLine(assets, 5, assets.walkedStep, "Blue die: guard, its roll is taken off the enemy hit. Green die: evade, win and it stays for the next hit. Gold die: counter, kept for skills you left alone.", pictureIndent);
-    DrawLine(assets, 6, assets.walkedStep, "Damage on cards and enemy intents already includes Strength, Weak and Vulnerable.", pictureIndent);
-}
+    Vector2 box = DrawPictureBox();
+    Vector2 feet{box.x + pictureWidth / 2.0f, box.y + 440.0f};
+    const SpriteSheet &idle = GetEnemySprites(assets, EnemyId::Skeleton).idle;
+    HealthBar bar;
+    ResetHealthBar(bar, 21);
+    DrawSprite(idle, GetLoopFrame(idle, static_cast<float>(GetTime())), feet, true, WHITE);
+    DrawHealthBar(assets, bar, {feet.x, feet.y + 40.0f}, 192.0f, 36.0f, 21);
+    DrawSkillTile(assets, 0, IntentType::Defend, {feet.x - 62.0f, box.y + 96.0f}, 3, "1-3");
+    DrawSkillTile(assets, 2, IntentType::Attack, {feet.x + 62.0f, box.y + 96.0f}, 3, "2-6");
 
-static void DrawClashPicture(const Assets &assets)
-{
-    Rectangle board = GetBoard();
-    Vector2 center{board.x + pictureX, board.y + enemyFeetY - clashDiceUp};
-    DrawIcon(assets.dieHero, {center.x - clashDiceGap, center.y}, clashDiceScale, WHITE);
-    DrawTextCenter(assets.font, "9", {center.x - clashDiceGap, center.y}, bigText, inkColor);
-    DrawIcon(assets.dieEnemy, {center.x + clashDiceGap, center.y}, clashDiceScale, WHITE);
-    DrawTextCenter(assets.font, "6", {center.x + clashDiceGap, center.y}, bigText, textColor);
-    DrawIcon(assets.slashIcon, {center.x, center.y + clashSlashDown}, clashDiceScale, WHITE);
+    const char *const steps[] = {
+        "The tiles above an enemy are the skills it will use this turn.",
+        "Under each tile are its dice: red attacks, blue guards. The numbers are the lowest and highest roll.",
+        "The number in the corner of a tile is the speed of that skill.",
+        "Move the mouse over an enemy to read its skills in words.",
+    };
+    DrawSteps(assets, steps, 4);
 }
 
 static void DrawClashPage(const Assets &assets)
 {
-    DrawClashPicture(assets);
-    DrawLine(assets, 0, assets.swordIcon, "A card can have several dice. They are used from left to right. On hit effects need that die to land.", pictureIndent);
-    DrawLine(assets, 1, assets.dieHero, "Play cards to plan your turn. Nothing happens until you end the turn.", pictureIndent);
-    DrawLine(assets, 2, assets.slashIcon, "Click a card, then an enemy skill. The dice clash: the higher roll wins.", pictureIndent);
-    DrawLine(assets, 3, assets.dieEnemy, "Guard cards also need a skill. Cards that only boost you are free. Skills left alone hit you.", pictureIndent);
-    DrawLine(assets, 4, assets.walkedStep, "The boxes beside you are your speed slots: each dice card sits in one. Every enemy skill points at one of your slots. A card in that slot always clashes with it.", pictureIndent);
-    DrawLine(assets, 5, assets.strengthIcon, "A faster slot can steal a skill aimed elsewhere (gold line). If it is not faster, your card hits freely and the skill still hits you.", pictureIndent);
-    DrawLine(assets, 6, assets.shieldIcon, "The turn runs from the fastest to the slowest. Extra cards on a skill hit freely. Clashes raise Emotion: each level gives 1 more max Energy and refills it.", pictureIndent);
+    Vector2 box = DrawPictureBox();
+    float middle = box.x + pictureWidth / 2.0f;
+    DrawDie(assets, assets.dieHero, {middle - 130.0f, box.y + 120.0f}, 7, inkColor);
+    DrawTextOutlined(assets.font, "VS", {middle, box.y + 120.0f}, bigText, textColor);
+    DrawDie(assets, assets.dieEnemy, {middle + 130.0f, box.y + 120.0f}, 4, textColor);
+    DrawPointer(assets, {middle, box.y + 250.0f}, 0.0f);
+    DrawDie(assets, assets.dieHero, {middle - 130.0f, box.y + 390.0f}, 7, inkColor);
+    DrawIcon(assets.slashIcon, {middle, box.y + 390.0f}, bigDieScale, WHITE);
+    DrawIcon(assets.dieBroken, {middle + 130.0f, box.y + 390.0f}, bigDieScale * 2.0f, WHITE);
+
+    const char *const steps[] = {
+        "Each of your dice fights one die of the enemy skill, from left to right.",
+        "The higher roll wins and takes effect. The losing die breaks.",
+        "A guard die deals no damage: its roll is taken off the enemy hit.",
+        "Dice with nothing left to fight hit directly.",
+    };
+    DrawSteps(assets, steps, 4);
+}
+
+static void DrawSpeedPage(const Assets &assets)
+{
+    Vector2 box = DrawPictureBox();
+    Rectangle tile = DrawSkillTile(assets, 2, IntentType::Attack, {box.x + 500.0f, box.y + 150.0f}, 3, "2-6");
+    Rectangle slots[3];
+    const int speeds[] = {5, 4, 2};
+    for (int i = 0; i < 3; i++)
+    {
+        slots[i] = DrawSlot(assets, {box.x + 100.0f + i * slotStep, box.y + 360.0f}, speeds[i], i == 0);
+    }
+    DrawAimLine(tile, slots[2], redColor);
+    DrawAimLine(tile, slots[0], goldColor);
+    DrawTextOutlined(assets.font, "Speed", {box.x + 100.0f + slotStep, box.y + 460.0f}, smallText, peachColor);
+
+    const char *const steps[] = {
+        "A card with dice sits in one of your speed slots. Click a slot to choose it, or let the game choose.",
+        "The red line shows which slot an enemy skill aims at. A card in that slot always fights it.",
+        "A card in a faster slot can fight the skill too (gold line). Here 5 is faster than 3.",
+        "If your slot is slower and not aimed at, your card hits directly and the skill still hits you.",
+    };
+    DrawSteps(assets, steps, 4);
 }
 
 static void DrawStatusPage(const Assets &assets)
@@ -139,10 +319,11 @@ static void DrawStatusPage(const Assets &assets)
     DrawLine(assets, 0, assets.strengthIcon, "Strength: the first die of every attack card rolls 1 higher for each point.");
     DrawLine(assets, 1, assets.weakIcon, "Weak: deals 25% less damage. The number is how many turns are left.");
     DrawLine(assets, 2, assets.vulnerableIcon, "Vulnerable: takes 50% more damage. The number is how many turns are left.");
-    DrawLine(assets, 3, assets.poisonIcon, "Poison: loses that much HP each turn, then 1 less. Archer cards add it.");
-    DrawLine(assets, 4, assets.burnIcon, "Burn: loses that much HP each turn, then it is halved. Wizard cards add it.");
+    DrawLine(assets, 3, assets.poisonIcon, "Poison: loses that much HP at the end of each turn, then 1 less. Archer cards add it.");
+    DrawLine(assets, 4, assets.burnIcon, "Burn: loses that much HP at the end of each turn, then it is halved. Wizard cards add it.");
     DrawLine(assets, 5, assets.thornsIcon, "Thorns: every enemy hit on you hurts the attacker. Knight cards add it.");
     DrawLine(assets, 6, assets.walkedStep, "Exhaust: the card is removed from your deck until the battle ends.");
+    DrawLine(assets, 7, assets.energyFull, "Emotion: clashing raises it. Each level gives 1 more max Energy and refills it.");
 }
 
 static void DrawMapPage(const Assets &assets)
@@ -173,7 +354,7 @@ static void DrawRunPage(const Assets &assets)
     DrawLine(assets, 3, assets.mapHero, "On the map, click a room joined to yours to move there.");
     DrawLine(assets, 4, assets.walkedStep, "Deck (or D) shows every card you own.");
     DrawLine(assets, 5, assets.walkedStep, "The game saves after each finished room. Use Continue on the main menu.");
-    DrawLine(assets, 6, assets.walkedStep, "Menu (or Esc) opens the pause menu with settings and this guide.");
+    DrawLine(assets, 6, assets.walkedStep, "Guide (or H) opens this guide. Menu (or Esc) opens the pause menu.");
 }
 
 static const char *GetPageTitle(int page)
@@ -183,14 +364,18 @@ static const char *GetPageTitle(int page)
     case 0:
         return "Your turn";
     case 1:
-        return "Block and enemies";
+        return "Cards";
     case 2:
-        return "Clashing";
+        return "Enemy skills";
     case 3:
-        return "Statuses";
+        return "Dice clash";
     case 4:
-        return "The map";
+        return "Speed";
     case 5:
+        return "Statuses";
+    case 6:
+        return "The map";
+    case 7:
         return "Special rooms";
     default:
         return "Your run";
@@ -205,18 +390,24 @@ static void DrawPage(int page, const Assets &assets)
         DrawTurnPage(assets);
         break;
     case 1:
-        DrawEnemyPage(assets);
+        DrawCardPage(assets);
         break;
     case 2:
-        DrawClashPage(assets);
+        DrawEnemyPage(assets);
         break;
     case 3:
-        DrawStatusPage(assets);
+        DrawClashPage(assets);
         break;
     case 4:
-        DrawMapPage(assets);
+        DrawSpeedPage(assets);
         break;
     case 5:
+        DrawStatusPage(assets);
+        break;
+    case 6:
+        DrawMapPage(assets);
+        break;
+    case 7:
         DrawSpecialRoomPage(assets);
         break;
     default:
@@ -234,5 +425,5 @@ void DrawHelpScreen(int page, const Assets &assets)
     DrawPage(page, assets);
 
     DrawTextCenter(assets.font, TextFormat("%d / %d", page + 1, helpPageCount), {centerX, board.y + pageNumberY}, smallText, peachColor);
-    DrawPageButtons(assets, boardY + buttonsY, page, helpPageCount, "Back");
+    DrawPageButtons(assets, boardY + buttonsY, page, helpPageCount, "Close");
 }

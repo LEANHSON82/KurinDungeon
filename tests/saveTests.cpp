@@ -48,6 +48,27 @@ TEST(FirstWinUnlocksHard)
     std::remove(testProgressPath);
 }
 
+TEST(PracticeBattleIsRememberedAndOldProgressFilesStillLoad)
+{
+    Progress progress;
+    CHECK(WriteProgress(progress, testProgressPath));
+    Progress loaded;
+    loaded.guideDone = true;
+    CHECK(ReadProgress(loaded, testProgressPath));
+    CHECK(!loaded.guideDone);
+    progress.guideDone = true;
+    CHECK(WriteProgress(progress, testProgressPath));
+    CHECK(ReadProgress(loaded, testProgressPath));
+    CHECK(loaded.guideDone);
+    std::ofstream old(testProgressPath);
+    old << "wins 1 0 0\nhardWins 0 0 0\n";
+    old.close();
+    CHECK(ReadProgress(loaded, testProgressPath));
+    CHECK(!loaded.guideDone);
+    CHECK_EQUAL(loaded.wins[0], 1);
+    std::remove(testProgressPath);
+}
+
 TEST(SavedRunLoadsBackTheSame)
 {
     RunState run;

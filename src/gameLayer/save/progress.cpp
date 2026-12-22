@@ -50,7 +50,7 @@ bool WriteProgress(const Progress &progress, const std::string &path)
     {
         file << " " << wins;
     }
-    file << "\n";
+    file << "\nguide " << (progress.guideDone ? 1 : 0) << "\n";
     return static_cast<bool>(file);
 }
 
@@ -61,6 +61,12 @@ bool ReadProgress(Progress &progress, const std::string &path)
     if (!file || !ReadCounts(file, "wins", loaded.wins) || !ReadCounts(file, "hardWins", loaded.hardWins))
     {
         return false;
+    }
+    std::string word;
+    int done = 0;
+    if (file >> word >> done && word == "guide")
+    {
+        loaded.guideDone = done != 0;
     }
     progress = loaded;
     return true;

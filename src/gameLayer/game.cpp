@@ -175,6 +175,12 @@ bool Game::UpdateRunButtons()
         overlay = Overlay::Deck;
         return true;
     }
+    if (IsHelpRequested() && !choosingTarget)
+    {
+        helpPage = 0;
+        overlay = Overlay::Help;
+        return true;
+    }
     if (screen == GameScreen::Battle && !choosingTarget && OpenPile())
     {
         return true;
@@ -500,6 +506,7 @@ void Game::Draw() const
     if (IsInRun())
     {
         DrawPauseButton(assets);
+        DrawHelpButton(assets);
         DrawDeckButton(assets, static_cast<int>(run.player.masterDeck.size()));
     }
 
