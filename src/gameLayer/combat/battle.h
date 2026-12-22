@@ -64,7 +64,6 @@ public:
     static constexpr int maxRepeats = 3;
 
     static constexpr int strongEnemyStrength = 3;
-    static constexpr int radianceBlock = 10;
     static constexpr int rhythmAttacks = 2;
     static constexpr int anchorBlock = 8;
     static constexpr int anchorDice = 1;
@@ -92,7 +91,6 @@ public:
     int GetEmotionNeed() const;
     bool TakeBack(int planIndex);
     void EndPlayerTurn();
-    void SetClashes(bool on);
 
     int ModifyDamage(int source, int target, int base) const;
     bool CanClash(int enemyIndex, int slot = 0) const;
@@ -140,7 +138,6 @@ private:
     void DrawCards(int count);
     void OnPlayerHurt();
     void OnEnemyKilled(int enemyIndex);
-    void ExecuteEnemyTurn();
     void PerformIntent(int enemyIndex, int slot);
     void TakeDamageOverTime(int actor);
     void TickStatuses(Statuses &statuses, const Statuses &hadAtStart);
@@ -240,7 +237,6 @@ private:
     bool playingCard = false;
     std::vector<int> duelSlots;
     std::vector<bool> landed;
-    bool clashes = true;
     bool hard = false;
     std::mt19937 rng;
     BattleRule rule = BattleRule::None;

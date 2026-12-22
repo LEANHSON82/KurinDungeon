@@ -298,6 +298,10 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
     case BattleEventType::Damage:
         StartAnimation(GetActor(state, event.target), AnimationType::Hurt);
         ShowPain(state, battle, event);
+        if (event.direct)
+        {
+            AddText(state, battle, assets, event.target, Tr(event.spent ? "Out of dice: direct hit" : "Direct hit"), peachColor);
+        }
         if (event.value > 0)
         {
             AddText(state, battle, assets, event.target, TextFormat("-%d", event.value), redColor);

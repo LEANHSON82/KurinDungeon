@@ -240,7 +240,7 @@
     "art": "relic_night_cloak.png",
     "trigger": "TurnEndNoBlock",
     "target": "Self",
-    "effect": { "type": "Block", "value": 5 }
+    "effect": { "type": "Block", "value": 3 }
   },
   {
     "id": "MagicBattery",

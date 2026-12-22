@@ -44,7 +44,7 @@ void Battle::ChooseEnemyIntents()
             left--;
         }
     }
-    for (int round = 0; round < skillsPerTurn && clashes; round++)
+    for (int round = 0; round < skillsPerTurn; round++)
     {
         for (int step = 0; step < count && left > 0; step++)
         {
@@ -62,7 +62,7 @@ void Battle::ChooseEnemyIntents()
         {
             ChooseSkills(enemies[i], enemies, skills[i]);
         }
-        for (int slot = 0; slot < CountSkills(enemies[i]) && clashes && enemies[i].hp > 0; slot++)
+        for (int slot = 0; slot < CountSkills(enemies[i]) && enemies[i].hp > 0; slot++)
         {
             Intent &skill = EditSkill(enemies[i], slot);
             const EnemyDefinition &definition = GetEnemyDefinition(enemies[i].id);
@@ -77,56 +77,6 @@ void Battle::ChooseEnemyIntents()
                 }
             }
             skill.done = false;
-        }
-    }
-}
-
-void Battle::ExecuteEnemyTurn()
-{
-    std::vector<int> actors;
-    std::vector<EnemyId> actorIds;
-    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
-    {
-        enemies[i].block = 0;
-        if (IsEnemyAlive(i))
-        {
-            actors.push_back(i);
-            actorIds.push_back(enemies[i].id);
-        }
-    }
-
-    for (int index = 0; index < static_cast<int>(actors.size()); index++)
-    {
-        int i = actors[index];
-        EnemyId actor = actorIds[index];
-        if (enemies[i].id != actor)
-        {
-            continue;
-        }
-        TakeDamageOverTime(i);
-        CheckResult();
-        if (IsOver())
-        {
-            return;
-        }
-        if (!IsEnemyAlive(i) || enemies[i].id != actor)
-        {
-            continue;
-        }
-
-        for (int slot = 0; slot < CountSkills(enemies[i]); slot++)
-        {
-            if (!IsEnemyAlive(i) || enemies[i].id != actor)
-            {
-                break;
-            }
-            AddEvent(BattleEventType::SkillStart, i, i, slot);
-            PerformIntent(i, slot);
-            CheckResult();
-            if (IsOver())
-            {
-                return;
-            }
         }
     }
 }
@@ -192,7 +142,7 @@ void Battle::PerformIntent(int enemyIndex, int slot)
         }
         break;
     case IntentType::Buff:
-        if (clashes && intent.hits > 0)
+        if (intent.hits > 0)
         {
             LandEnemyDie(enemyIndex, slot, FaceHeldDice(enemyIndex, RollDie(GetEnemyDice(enemyIndex, slot))));
         }
@@ -202,11 +152,7 @@ void Battle::PerformIntent(int enemyIndex, int slot)
         }
         break;
     case IntentType::Debuff:
-        if (!clashes)
-        {
-            ApplyStatus(enemyIndex, playerActor, intent.status, intent.value);
-        }
-        else if (intent.hits > 0)
+        if (intent.hits > 0)
         {
             LandEnemyDie(enemyIndex, slot, FaceHeldDice(enemyIndex, RollDie(GetEnemyDice(enemyIndex, slot))));
         }

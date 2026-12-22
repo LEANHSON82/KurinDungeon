@@ -7,4 +7,6 @@ struct DiceRange
 };
 
 DiceRange GetDiceRange(int damage);
+void UseEvenDice(bool on);
+bool HasEvenDice();
 int GetWinPercent(DiceRange mine, DiceRange theirs);

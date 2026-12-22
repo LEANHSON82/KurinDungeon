@@ -270,6 +270,8 @@ static const Translation translations[]{
     {"Split", "Tách đôi"},
     {"Clash", "Đấu chiêu"},
     {"Broken", "Bị phá"},
+    {"Direct hit", "Đánh thẳng"},
+    {"Out of dice: direct hit", "Địch hết xúc xắc: đánh thẳng"},
     {"Clash won!", "Thắng chiêu!"},
     {"Clash lost!", "Thua chiêu!"},
     {"Tie!", "Hoà!"},

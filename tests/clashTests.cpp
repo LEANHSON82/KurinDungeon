@@ -131,17 +131,6 @@ TEST(EveryCardWaitsForTheEndOfTheTurn)
     CHECK(battle.GetPlan().empty());
 }
 
-TEST(ClashesCanBeSwitchedOff)
-{
-    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
-    Battle battle(player, {EnemyId::Slime}, {}, 1);
-    battle.SetClashes(false);
-    CHECK(!battle.CanClash(0));
-    battle.PlayCard(0, 0);
-    CHECK(battle.GetPlan().empty());
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyDefinition(EnemyId::Slime).maxHp - 10);
-}
-
 TEST(GuardDieOnAnAttackTakesItsRollOffTheHit)
 {
     int guarded = 0;
@@ -353,19 +342,6 @@ TEST(EveryEnemySkillActsInTheEnemyTurn)
         started += event.type == BattleEventType::SkillStart ? 1 : 0;
     }
     CHECK_EQUAL(started, 3);
-}
-
-static int FindCard(const Battle &battle, CardId id)
-{
-    const std::vector<DeckCard> &hand = battle.GetDeck().GetHand();
-    for (int i = 0; i < static_cast<int>(hand.size()); i++)
-    {
-        if (hand[i].id == id)
-        {
-            return i;
-        }
-    }
-    return -1;
 }
 
 TEST(GuardCardsNeedASkillButBuffCardsDoNot)

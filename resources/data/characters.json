@@ -28,7 +28,7 @@
     "id": "Wizard",
     "name": "Wizard",
     "cardOwner": "Wizard",
-    "maxHp": 92,
+    "maxHp": 89,
     "starterRelic": "MagicStaff",
     "shot": "Fireball",
     "startingDeck": [

@@ -4,6 +4,7 @@
 #include "data/gameData.h"
 #include "language/language.h"
 #include "testing.h"
+#include "combat/clash.h"
 
 struct TestCase
 {
@@ -42,6 +43,7 @@ int main()
     for (const TestCase &test : GetTests())
     {
         int before = failures;
+        UseEvenDice(false);
         test.body();
         bool passed = failures == before;
         std::printf("%s %s\n", passed ? "ok  " : "FAIL", test.name.c_str());

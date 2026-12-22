@@ -18,109 +18,140 @@ static void PlayFirstCard(Battle &battle, int target, int times)
 
 TEST(BrawlerGlovesGiveStrengthOnTheThirdAttack)
 {
-    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    UseEvenDice(true);
+    PlayerState player = MakePlayer(200, Copies(CardId::Strike, 10));
     Battle battle(player, {EnemyId::Brute}, {RelicId::BrawlerGloves}, 1);
-    battle.SetClashes(false);
-    PlayFirstCard(battle, 0, 2);
+    PlayFirstCard(battle, 0, 3);
     CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 0);
-    PlayFirstCard(battle, 0, 1);
-    CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 1);
     battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 1);
     PlayFirstCard(battle, 0, 2);
+    battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 1);
 }
 
 TEST(OldTomeHitsEveryEnemyOnTheThirdSkill)
 {
-    PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
+    UseEvenDice(true);
+    PlayerState player = MakePlayer(80, Copies(CardId::Bandage, 10));
     Battle battle(player, {EnemyId::Brute, EnemyId::Axeman}, {RelicId::OldTome}, 1);
-    battle.SetClashes(false);
     PlayFirstCard(battle, -1, 2);
+    battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute));
     PlayFirstCard(battle, -1, 1);
+    battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 5);
     CHECK_EQUAL(battle.GetEnemies()[1].hp, GetMaxHp(EnemyId::Axeman) - 5);
 }
 
-TEST(PocketForgeReturnsEnergyForPowers)
+static int GetEnergyAfterThreePowers(std::vector<RelicId> relics)
 {
     PlayerState player = MakePlayer(80, Copies(CardId::BattleCry, 10));
-    Battle battle(player, {EnemyId::Brute}, {RelicId::PocketForge}, 1);
-    battle.SetClashes(false);
-    PlayFirstCard(battle, -1, 1);
-    CHECK_EQUAL(battle.GetEnergy(), 3);
+    Battle battle(player, {EnemyId::Brute}, relics, 1);
+    PlayFirstCard(battle, -1, 3);
+    CHECK_EQUAL(battle.GetEnergy(), 0);
+    battle.EndPlayerTurn();
+    return battle.GetEnergy();
 }
 
-TEST(AshUrnGivesBlockForExhaustedCards)
+TEST(PocketForgeReturnsEnergyForPowers)
 {
+    UseEvenDice(true);
+    CHECK_EQUAL(GetEnergyAfterThreePowers({}), Battle::lightRegen);
+    CHECK_EQUAL(GetEnergyAfterThreePowers({RelicId::PocketForge}), Battle::lightRegen + 3);
+}
+
+TEST(AshUrnStoresAGuardDieForEachExhaustedCard)
+{
+    UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::Surge, 10));
     Battle battle(player, {EnemyId::Brute}, {RelicId::AshUrn}, 1);
-    battle.SetClashes(false);
     PlayFirstCard(battle, -1, 2);
-    CHECK_EQUAL(battle.GetPlayerBlock(), 6);
+    battle.TakeEvents();
+    battle.EndPlayerTurn();
+    int stored = 0;
+    for (const BattleEvent &event : battle.TakeEvents())
+    {
+        stored += event.type == BattleEventType::Block && event.otherRoll == 3 ? 1 : 0;
+    }
+    CHECK_EQUAL(stored, 2);
+}
+
+static void KillTheBat(std::vector<RelicId> relics, int &hp, int &hand)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Execute, 20));
+    player.hp = 50;
+    Battle battle(player, {EnemyId::Bat, EnemyId::Brute}, relics, 1);
+    PlayFirstCard(battle, 0, 1);
+    battle.EndPlayerTurn();
+    CHECK(!battle.IsEnemyAlive(0));
+    hp = player.hp;
+    hand = static_cast<int>(battle.GetDeck().GetHand().size());
 }
 
 TEST(KillingAnEnemyHealsAndDrawsWithTheRightRelics)
 {
-    PlayerState player = MakePlayer(80, Copies(CardId::Execute, 10));
-    player.hp = 50;
-    Battle battle(player, {EnemyId::Bat, EnemyId::Brute}, {RelicId::BloodFang, RelicId::LootBag}, 1);
-    battle.SetClashes(false);
-    PlayFirstCard(battle, 0, 1);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, 0);
-    CHECK_EQUAL(player.hp, 52);
-    CHECK_EQUAL(battle.GetDeck().GetHand().size(), 6u);
+    UseEvenDice(true);
+    int plainHp = 0;
+    int plainHand = 0;
+    int hp = 0;
+    int hand = 0;
+    KillTheBat({}, plainHp, plainHand);
+    KillTheBat({RelicId::BloodFang, RelicId::LootBag}, hp, hand);
+    CHECK_EQUAL(hp, plainHp + 2);
+    CHECK_EQUAL(hand, plainHand + 2);
 }
 
 TEST(WarriorScarDrawsOnlyOnTheFirstHpLoss)
 {
-    PlayerState player = MakePlayer(80, Copies(CardId::RecklessBlow, 12));
-    Battle battle(player, {EnemyId::Brute}, {RelicId::WarriorScar}, 1);
-    battle.SetClashes(false);
-    PlayFirstCard(battle, 0, 1);
-    CHECK_EQUAL(battle.GetDeck().GetHand().size(), 6u);
-    PlayFirstCard(battle, 0, 1);
-    CHECK_EQUAL(battle.GetDeck().GetHand().size(), 5u);
+    UseEvenDice(true);
+    PlayerState player = MakePlayer(200, Copies(CardId::RecklessBlow, 30));
+    Battle battle(player, {EnemyId::Brute, EnemyId::Brute}, {RelicId::WarriorScar}, 1);
+    PlayFirstCard(battle, 0, 2);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(static_cast<int>(battle.GetDeck().GetHand().size()), Battle::handSize - 2 + 2 + 2);
+    PlayFirstCard(battle, 1, 2);
+    battle.EndPlayerTurn();
+    CHECK(battle.GetResult() == BattleResult::InProgress);
+    CHECK_EQUAL(static_cast<int>(battle.GetDeck().GetHand().size()), Battle::handSize - 2 + 2 + 2 - 2 + 2);
 }
 
-TEST(ThornCrownOnlyWorksOnYourOwnTurn)
+TEST(ThornCrownOnlyWorksWhenYourOwnCardCostsHp)
 {
+    UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::Channel, 10));
     Battle battle(player, {EnemyId::Brute}, {RelicId::ThornCrown}, 1);
-    battle.SetClashes(false);
     battle.EndPlayerTurn();
     CHECK(player.hp < 80);
     CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 0);
     PlayFirstCard(battle, -1, 2);
+    battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetStatuses(playerActor).strength, 2);
 }
 
 TEST(HourglassGivesEnergyOnTurnThree)
 {
+    UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
     Battle battle(player, {EnemyId::Slime}, {RelicId::Hourglass}, 1);
-    battle.SetClashes(false);
     battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetEnergy(), 3);
     battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetEnergy(), 5);
-    battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnergy(), 3);
 }
 
-TEST(NightCloakBlocksWhenYouHaveNone)
+TEST(NightCloakStoresAGuardDieAfterATurnWithoutGuarding)
 {
+    UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
     Battle battle(player, {EnemyId::Slime}, {RelicId::NightCloak}, 1);
-    battle.SetClashes(false);
-    int attack = battle.GetEnemies()[0].intent.value;
+    CHECK(battle.GetHeldDice().empty());
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, 80 - std::max(0, attack - 5));
-    PlayFirstCard(battle, -1, 1);
-    int before = player.hp;
-    attack = battle.GetEnemies()[0].intent.value;
+    CHECK_EQUAL(battle.GetHeldDice().size(), 1u);
+    CHECK_EQUAL(battle.GetHeldDice()[0].base, 3);
+    PlayFirstCard(battle, 0, 1);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.hp, before - std::max(0, attack - 5));
+    CHECK(battle.GetHeldDice().empty());
 }
 
 TEST(MagicBatteryRaisesMaxEnergy)
@@ -137,24 +168,29 @@ TEST(MagicBatteryRaisesMaxEnergy)
 
 TEST(OldCompassGivesEnergyWhenTheDeckIsShuffled)
 {
-    PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
+    UseEvenDice(true);
+    PlayerState player = MakePlayer(80, Copies(CardId::Defend, 6));
     Battle battle(player, {EnemyId::Slime}, {RelicId::OldCompass}, 1);
-    battle.SetClashes(false);
     CHECK_EQUAL(battle.GetEnergy(), 3);
-    battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnergy(), 3);
+    PlayFirstCard(battle, 0, 2);
     battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetEnergy(), 4);
 }
 
-TEST(AnchorKeepsUpToEightBlock)
+static int CountKeptDice(std::vector<RelicId> relics)
 {
     PlayerState player = MakePlayer(80, Copies(CardId::Bulwark, 10));
-    Battle battle(player, {EnemyId::Axeman}, {RelicId::Anchor}, 1);
-    battle.SetClashes(false);
-    PlayFirstCard(battle, -1, 1);
+    Battle battle(player, {EnemyId::Axeman}, relics, 1);
+    PlayFirstCard(battle, 0, 1);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetPlayerBlock(), 8);
+    return static_cast<int>(battle.GetHeldDice().size());
+}
+
+TEST(AnchorKeepsOneHeldDie)
+{
+    UseEvenDice(true);
+    CHECK_EQUAL(CountKeptDice({}), 0);
+    CHECK_EQUAL(CountKeptDice({RelicId::Anchor}), Battle::anchorDice);
 }
 
 TEST(HolyHammerHitsWhenAGuardDieWins)
@@ -184,36 +220,37 @@ TEST(HolyHammerHitsWhenAGuardDieWins)
 
 TEST(VenomJarMovesPoisonToAnotherEnemy)
 {
+    UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::PoisonArrow, 10));
     std::vector<EnemyId> enemies{EnemyId::SmallSlime, EnemyId::Brute};
     Battle battle(player, enemies, {RelicId::VenomJar}, 1);
-    battle.SetClashes(false);
-    while (battle.GetEnemies()[0].hp > 0)
-    {
-        PlayFirstCard(battle, 0, 1);
-    }
-    CHECK(battle.GetEnemies()[1].status.poison >= 2);
+    PlayFirstCard(battle, 0, 1);
+    battle.EndPlayerTurn();
+    CHECK(!battle.IsEnemyAlive(0));
+    CHECK_EQUAL(battle.GetEnemies()[1].hp, GetMaxHp(EnemyId::Brute) - 2);
+    CHECK_EQUAL(battle.GetEnemies()[1].status.poison, 1);
 }
 
 TEST(LightQuiverDoublesOnlyTheFirstAttack)
 {
+    UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
-    Battle battle(player, {EnemyId::Brute}, {RelicId::LightQuiver}, 1);
-    battle.SetClashes(false);
-    PlayFirstCard(battle, 0, 1);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 20);
-    PlayFirstCard(battle, 0, 1);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 30);
+    Battle battle(player, {EnemyId::Axeman}, {RelicId::LightQuiver}, 1);
+    int guard = battle.GetEnemies()[0].intent.die;
+    CHECK(battle.PlayCard(0, 0, 0, 0));
+    CHECK(battle.PlayCard(0, 0, 0, 1));
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Axeman) - (20 - guard) - 10);
 }
 
 TEST(OilLampSlowsBurnOnEnemies)
 {
-    PlayerState player = MakePlayer(80, Copies(CardId::Ignite, 10));
-    Battle battle(player, {EnemyId::Brute}, {RelicId::OilLamp}, 1);
-    battle.SetClashes(false);
-    PlayFirstCard(battle, 0, 1);
+    UseEvenDice(true);
+    PlayerState player = MakePlayer(900, Copies(CardId::Ignite, 10));
+    Battle battle(player, {EnemyId::Axeman}, {RelicId::OilLamp}, 1);
+    CHECK(PlayFree(battle, CardId::Ignite, 0));
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 7 - 3);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Axeman) - 7 - 3);
     CHECK_EQUAL(battle.GetEnemies()[0].status.burn, 5);
     for (int i = 0; i < 4; i++)
     {
@@ -226,10 +263,11 @@ TEST(OilLampSlowsBurnOnEnemies)
 
 TEST(BurningInkBurnsOnTheFirstSkillOnly)
 {
-    PlayerState player = MakePlayer(80, Copies(CardId::Defend, 10));
+    UseEvenDice(true);
+    PlayerState player = MakePlayer(80, Copies(CardId::Bandage, 10));
     Battle battle(player, {EnemyId::Brute, EnemyId::Axeman}, {RelicId::BurningInk}, 1);
-    battle.SetClashes(false);
     PlayFirstCard(battle, -1, 2);
-    CHECK_EQUAL(battle.GetEnemies()[0].status.burn, 3);
-    CHECK_EQUAL(battle.GetEnemies()[1].status.burn, 3);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetMaxHp(EnemyId::Brute) - 3);
+    CHECK_EQUAL(battle.GetEnemies()[1].hp, GetMaxHp(EnemyId::Axeman) - 3);
 }
