@@ -9,6 +9,7 @@
 #include "language/language.h"
 #include "run/roster.h"
 #include "screen/cardView.h"
+#include "screen/hallView.h"
 #include "screen/stage.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
@@ -33,7 +34,6 @@ const float tilePitch = 208.0f;
 const float tileWidth = 202.0f;
 const float specialGap = 24.0f;
 const int firstSpecial = 4;
-const int tileCount = firstSpecial + highestTier;
 const float pictureScale = 3.0f;
 const float pictureX = 50.0f;
 const float pictureY = 94.0f;
@@ -50,8 +50,6 @@ const float closeWidth = 360.0f;
 const float closeLeft = 540.0f;
 const float reservesWidth = 440.0f;
 const float buttonGap = 40.0f;
-const unsigned char boardShade = 246;
-const float rowShade = 0.5f;
 const float edgeWidth = 6.0f;
 
 bool IsTeamRequested()
@@ -121,7 +119,7 @@ static void DrawTile(const Assets &assets, DeckCard id, Rectangle tile, bool hov
 static void DrawHero(const Assets &assets, const HeroState &hero, Rectangle row)
 {
     const CharacterDefinition &character = GetCharacter(hero.character);
-    DrawRectangleRec(row, Fade(inkColor, rowShade));
+    DrawHallTile(assets, row, false, WHITE);
     DrawTextLeftFit(assets.font, DescribeHeroName(character).c_str(), {nameLeft, row.y + nameTop}, smallText, nameWidth, hero.hp > 0 ? goldColor : redColor);
     DrawTextLeftFit(assets.font, TextFormat(Tr("HP %d/%d   Speed %d-%d"), hero.hp, hero.maxHp, character.speedLow, character.speedHigh), {nameLeft, row.y + hpTop}, passiveText, nameWidth, textColor);
     DrawTextLeftFit(assets.font, character.role.c_str(), {nameLeft, row.y + passiveTop}, passiveText, nameWidth, peachColor);
@@ -134,19 +132,13 @@ static void DrawBoardOfSkills(const PlayerState &player, const char *title, cons
     int hoveredSkill = -1;
     GetSkillUnderMouse(player, hoveredHero, hoveredSkill);
 
-    DrawScreenShade(boardShade);
-    DrawFloorShade();
-    DrawFireflies(assets);
+    DrawHallBack(assets);
     DrawRibbon(assets, title, {screenWidth / 2.0f, titleY});
     for (int i = 0; i < count; i++)
     {
         const HeroState &hero = player.heroes[i];
         std::vector<DeckCard> skills = GetAllSkills(hero);
         DrawHero(assets, hero, GetRow(i, count));
-        for (int tile = static_cast<int>(skills.size()); tile < tileCount; tile++)
-        {
-            DrawRectangleRec(GetTile(i, count, tile), Fade(inkColor, rowShade));
-        }
         for (int tile = 0; tile < static_cast<int>(skills.size()); tile++)
         {
             DeckCard id = skills[tile];

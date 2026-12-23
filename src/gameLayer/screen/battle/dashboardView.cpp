@@ -38,15 +38,15 @@ const float cellEdge = 3.0f;
 const float energyNameX = 98.0f;
 const float energyNameRoom = 138.0f;
 const float energyNumberX = 460.0f;
-const Color cellEmpty{85, 35, 42, 255};
-const Color cellSpent{184, 138, 114, 255};
+const Color cellEmpty{62, 50, 58, 255};
+const Color cellSpent{150, 134, 142, 255};
 const float lampSize = 12.0f;
 const float lampEdge = 3.0f;
 const float lampPitch = 21.0f;
 const float dragSize = 90.0f;
 const Color holdTint{79, 143, 186, 170};
 const Color specialTint{236, 203, 132, 150};
-const Color lampOff{138, 74, 68, 255};
+const Color lampOff{92, 76, 86, 255};
 const Color darkTint{98, 98, 100, 255};
 
 static EffectType GetGuardKind(const Card &card)

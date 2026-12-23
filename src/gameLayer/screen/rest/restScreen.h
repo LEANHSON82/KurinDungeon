@@ -2,8 +2,7 @@
 #include "assets/assets.h"
 #include "run/runState.h"
 #include "screen/screenAction.h"
-#include "screen/ui/healthBar.h"
 
-ScreenAction UpdateRestScreen();
+ScreenAction UpdateRestScreen(const RunState &run, int &selected);
 
-void DrawRestScreen(const RunState &run, const HealthBar &bar, bool reacting, const Assets &assets);
+void DrawRestScreen(const RunState &run, int selected, bool reacting, const Assets &assets);

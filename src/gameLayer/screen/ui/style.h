@@ -3,7 +3,7 @@
 
 const float worldScale = 6.0f;
 const float uiScale = 6.0f;
-const float plateScale = 6.0f;
+const float plateScale = 3.0f;
 const float goldIconScale = 3.0f;
 
 const float smallText = 40.0f;
@@ -16,10 +16,10 @@ const float logoText = 240.0f;
 
 const float buttonHeight = 84.0f;
 const float headerY = 100.0f;
-const float boardTitleY = 18.0f;
+const float boardTitleY = 12.0f;
 
-const Color inkColor{15, 6, 8, 255};
-const Color shadeColor{15, 6, 8, 255};
+const Color inkColor{18, 14, 16, 255};
+const Color shadeColor{18, 14, 16, 255};
 const Color textColor{251, 241, 220, 255};
 const Color peachColor{234, 211, 176, 255};
 const Color goldColor{236, 203, 132, 255};
@@ -27,4 +27,4 @@ const Color redColor{216, 76, 72, 255};
 const Color warnColor{240, 112, 96, 255};
 const Color tealColor{115, 190, 211, 255};
 const Color debuffColor{223, 132, 165, 255};
-const Color unplayableTint{184, 138, 114, 255};
+const Color unplayableTint{150, 134, 142, 255};

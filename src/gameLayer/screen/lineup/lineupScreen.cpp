@@ -7,6 +7,7 @@
 #include "combat/enemies/enemyDatabase.h"
 #include "language/language.h"
 #include "run/roster.h"
+#include "screen/hallView.h"
 #include "screen/rosterView.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
@@ -121,8 +122,8 @@ static void DrawBossPanel(const RunState &run, const Assets &assets)
 void DrawLineupScreen(const LineupScreenState &state, const RunState &run, const Assets &assets)
 {
     int wanted = GetWantedTeamSize(run);
-    DrawSceneBackdrop(assets, assets.forest, 90, TextFormat(Tr(run.teamPick == TeamPick::Gap ? "Replace the fallen (%d/%d)" : "Choose the team (%d/%d)"), static_cast<int>(state.team.size()), wanted), titleY);
-    DrawFloorShade();
+    DrawHallBack(assets);
+    DrawRibbon(assets, TextFormat(Tr(run.teamPick == TeamPick::Gap ? "Replace the fallen (%d/%d)" : "Choose the team (%d/%d)"), static_cast<int>(state.team.size()), wanted), {screenWidth / 2.0f, titleY});
     for (int i = 0; i < GetRosterSize(run); i++)
     {
         const HeroState &hero = GetRosterHero(run, i);

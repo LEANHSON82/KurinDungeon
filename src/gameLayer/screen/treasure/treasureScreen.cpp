@@ -1,21 +1,14 @@
 #include <raylib.h>
 #include "treasureScreen.h"
-#include "gameConfig.h"
+#include "characters/characterDatabase.h"
 #include "characters/heroLines.h"
-#include "screen/relicView.h"
-#include "screen/stage.h"
-#include "screen/ui/style.h"
+#include "screen/hallView.h"
 #include "screen/ui/widget.h"
-
-const Vector2 giftCenter{960.0f, 360.0f};
 
 ScreenAction UpdateTreasureScreen()
 {
-    if (IsKeyPressed(KEY_ENTER) || IsClicked(GetShortAnswerButton(0, 1)))
-    {
-        return ScreenAction::TreasureTaken;
-    }
-    return ScreenAction::None;
+    bool taken = IsKeyPressed(KEY_ENTER) || IsClicked(hallButton);
+    return taken ? ScreenAction::TreasureTaken : ScreenAction::None;
 }
 
 static Talk GetTreasureTalk(CharacterId hero, bool reacting)
@@ -29,23 +22,13 @@ static Talk GetTreasureTalk(CharacterId hero, bool reacting)
 
 void DrawTreasureScreen(const RunState &run, bool reacting, const Assets &assets)
 {
-    DrawStageScene(assets.cave);
-    DrawProp(assets.chestProp);
-    DrawStageBar();
-    DrawFireflies(assets);
-    DrawRibbon(assets, "Treasure", {screenWidth / 2.0f, headerY});
-    DrawTalk(assets, run.player, NpcId::Chest, GetTreasureTalk(GetSpeaker(run.player), reacting));
-
-    if (run.hasRewardRelic)
-    {
-        DrawRelicGift(assets, run.rewardRelic, giftCenter);
-    }
-    else
-    {
-        DrawGoldAmount(assets, TextFormat("+%d", noRelicGold), giftCenter);
-    }
-    if (!reacting)
-    {
-        DrawButton(assets, GetShortAnswerButton(0, 1), run.hasRewardRelic ? "Take relic" : "Take gold", true);
-    }
+    CharacterId hero = GetSpeaker(run.player);
+    Talk talk = GetTreasureTalk(hero, reacting);
+    DrawHall(assets, "Inside the chest");
+    DrawHallScene(assets, assets.cave, assets.chestProp, assets.npcFaces[static_cast<int>(NpcId::Chest)], talk.npcMood, "Treasure");
+    float y = DrawHallTalk(assets, GetNpcName(NpcId::Chest), talk.npcLine.c_str(), hallTitleY, goldColor);
+    DrawHallTalk(assets, GetCharacter(hero).name.c_str(), talk.heroLine.c_str(), y, textColor);
+    DrawHallGift(assets, run, run.hasRewardRelic, run.rewardRelic, noRelicGold, hallSide);
+    DrawHallHeroes(assets, run, {}, -1);
+    DrawHallButton(assets, run.hasRewardRelic ? "Take relic" : "Take gold", !reacting);
 }

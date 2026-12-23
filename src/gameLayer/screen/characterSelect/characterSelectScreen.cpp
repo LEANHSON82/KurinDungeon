@@ -12,6 +12,7 @@
 #include "relics/relicDatabase.h"
 #include "run/runState.h"
 #include "screen/cardView.h"
+#include "screen/hallView.h"
 #include "screen/portraitView.h"
 #include "screen/relicView.h"
 #include "screen/ui/image.h"
@@ -33,9 +34,13 @@ const float cardNameText = 34.0f;
 const float pickIn = 22.0f;
 const float stageX = 1600.0f;
 const float stageY = 372.0f;
-const float nameY = 432.0f;
+const Rectangle stageRect{1320.0f, 118.0f, 560.0f, 376.0f};
+const Rectangle stagePicture{1332.0f, 130.0f, 536.0f, 270.0f};
+const float stagePartX = 140.0f;
+const float stagePartUp = 95.0f;
+const float nameY = 424.0f;
 const float nameText = 48.0f;
-const float healthY = 474.0f;
+const float healthY = 463.0f;
 const float healthText = 32.0f;
 const float healthWidth = 520.0f;
 const Rectangle infoRect{40.0f, 506.0f, 1840.0f, 260.0f};
@@ -54,7 +59,7 @@ const float skillScale = 3.0f;
 const float skillNameX = 116.0f;
 const float skillNameTop = 552.0f;
 const float skillNameText = 32.0f;
-const float skillNameWidth = 144.0f;
+const float skillNameWidth = 120.0f;
 const float skillDiceTop = 566.0f;
 const float skillKindY = 658.0f;
 const int basicCount = 4;
@@ -275,8 +280,10 @@ static void DrawStage(const CharacterSelectState &state, const Assets &assets)
     CharacterId id = static_cast<CharacterId>(state.focused);
     const CharacterDefinition &character = GetCharacter(id);
     Vector2 stone{stageX, stageY};
-    DrawIcon(assets.giftGlow, stone, uiScale, WHITE);
-    DrawIcon(assets.openStone, stone, plateScale, WHITE);
+    DrawPanel(assets, stageRect);
+    Rectangle part{stagePartX, assets.forest.backdrop.height - stagePartUp, stagePicture.width / worldScale, stagePicture.height / worldScale};
+    DrawPart(assets.forest.backdrop, part, stagePicture, WHITE);
+    DrawPart(assets.forest.ground, part, stagePicture, WHITE);
     const SpriteSheet &idle = GetHeroSprites(assets, id).idle;
     DrawSprite(idle, GetLoopFrame(idle, static_cast<float>(GetTime())), stone, false, WHITE);
     DrawTextOutlined(assets.titleFont, character.name.c_str(), {stageX, nameY}, nameText, IsPicked(state, id) ? goldColor : textColor);
@@ -371,8 +378,8 @@ static void DrawWarning(const Assets &assets)
 void DrawCharacterSelectScreen(const CharacterSelectState &state, const Assets &assets)
 {
     SetHoverEnabled(!state.askingToReplace);
-    DrawSceneBackdrop(assets, assets.forest, 70, TextFormat(Tr("Choose %d heroes (%d/%d)"), maxTeamSize, static_cast<int>(state.team.size()), maxTeamSize), titleY);
-    DrawFloorShade();
+    DrawHallBack(assets);
+    DrawRibbon(assets, TextFormat(Tr("Choose %d heroes (%d/%d)"), maxTeamSize, static_cast<int>(state.team.size()), maxTeamSize), {screenWidth / 2.0f, titleY});
     for (int i = 0; i < characterCount; i++)
     {
         DrawHero(state, assets, i);

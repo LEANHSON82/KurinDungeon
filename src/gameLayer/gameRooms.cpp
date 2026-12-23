@@ -162,11 +162,10 @@ void Game::OnBattleOver(BattleResult result)
 
 void Game::UpdateReward()
 {
-    int chosenIndex = -1;
-    ScreenAction action = UpdateRewardScreen(run.rewardChoices, chosenIndex);
+    ScreenAction action = UpdateRewardScreen(run, roomChoice);
     if (action == ScreenAction::OfferChosen)
     {
-        TakeReward(chosenIndex);
+        TakeReward(roomChoice);
     }
     else if (action == ScreenAction::RewardSkipped)
     {
@@ -183,7 +182,7 @@ void Game::TakeReward(int choiceIndex)
 
 void Game::UpdateRest()
 {
-    ScreenAction action = UpdateRestScreen();
+    ScreenAction action = UpdateRestScreen(run, roomChoice);
     if (action == ScreenAction::RestTaken)
     {
         TakeRest();
@@ -312,7 +311,7 @@ void Game::ChooseEventOption(int choiceIndex, int hero)
 
 void Game::UpdateShrine()
 {
-    ScreenAction action = UpdateShrineScreen(run);
+    ScreenAction action = UpdateShrineScreen(run, roomChoice);
     if (action == ScreenAction::BloodOffered)
     {
         PlayGameSound(assets.audio, SoundId::Offer);

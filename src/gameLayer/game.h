@@ -94,7 +94,7 @@ private:
     Progress progress;
     float fadeTime = 0.0f;
     float reactionTime = 0.0f;
-    HealthBar restBar;
+    int roomChoice = 0;
     MusicPlayer music;
     MusicPlayer ambience;
     bool hasSave = false;

@@ -31,9 +31,6 @@ const float cardPictureScale = 6.0f;
 const float cardPictureY = 96.0f;
 const float cardNameY = 198.0f;
 const float cardNameSize = 30.0f;
-const float giftCardY = 500.0f;
-const float giftTextY = 316.0f;
-const float giftGlowScale = 8.0f;
 const float cardNameWidth = 132.0f;
 const float tooltipTopLimit = 118.0f;
 const float chipSide = 12.0f;
@@ -52,6 +49,7 @@ const float pipStep = 15.0f;
 const float dieLineTop = 20.0f;
 const float dieLineHeight = 29.0f;
 const float dieLineText = 30.0f;
+const float dieRowPitch = 150.0f;
 
 static Texture2D GetCardFrame(const Assets &assets, const Card &card)
 {
@@ -231,18 +229,18 @@ void DrawSkillDice(const Assets &assets, const std::vector<DieChip> &chips, Vect
     }
 }
 
+void DrawDiceRow(const Assets &assets, const std::vector<DieChip> &chips, Vector2 firstCenter, Color tint)
+{
+    for (const DieChip &chip : chips)
+    {
+        DrawChip(assets, chip, firstCenter, chipDieScale, dieLineText, tint);
+        firstCenter.x += dieRowPitch;
+    }
+}
+
 void DrawCardInfo(const Assets &assets, DeckCard id, Rectangle rect, Color tint)
 {
     DrawChips(assets, GetCardChips(GetCard(id)), rect, tint);
-}
-
-void DrawCardFace(const Assets &assets, DeckCard id, Rectangle rect, Color tint, Color nameColor)
-{
-    const Card &card = GetCard(id);
-    float centerX = rect.x + rect.width / 2.0f;
-    DrawCardPicture(assets, id, {centerX - basicPicture.x * cardPictureScale / 2.0f, rect.y + cardPictureY - basicPicture.y * cardPictureScale / 2.0f, basicPicture.x * cardPictureScale, basicPicture.y * cardPictureScale}, tint);
-    DrawIcon(GetCardFrame(assets, card), {centerX, rect.y + rect.height / 2.0f}, cardFrameScale, tint);
-    DrawTextFit(assets.font, GetCardName(card).c_str(), {centerX, rect.y + cardNameY}, cardNameSize, cardNameWidth, nameColor);
 }
 
 void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center)
@@ -278,13 +276,3 @@ void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, co
     DrawEffectLines(assets.font, effects, {x, box.y + tooltipEffectsY}, smallText, room, cardTooltipLine, textColor);
 }
 
-void DrawCardGift(const Assets &assets, DeckCard id)
-{
-    const Card &card = GetCard(id);
-    Vector2 center{screenWidth / 2.0f, giftCardY};
-    DrawIcon(assets.giftGlow, center, giftGlowScale, WHITE);
-    Rectangle rect{center.x - cardWidth / 2.0f, center.y - cardHeight / 2.0f, cardWidth, cardHeight};
-    DrawCardFace(assets, id, rect, WHITE, textColor);
-    DrawCardInfo(assets, id, rect, WHITE);
-    DrawTextOutlined(assets.font, DescribeEffects(card).c_str(), {center.x, giftTextY}, smallText, textColor);
-}

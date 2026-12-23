@@ -90,11 +90,19 @@ const char *GetChanceName(int chance)
 {
     if (chance == 0)
     {
-        return "No chance";
+        return "None";
+    }
+    if (chance >= veryHighChance)
+    {
+        return "Very high";
     }
     if (chance >= highChance)
     {
-        return "High chance";
+        return "High";
     }
-    return chance >= mediumChance ? "Medium chance" : "Low chance";
+    if (chance >= mediumChance)
+    {
+        return "Medium";
+    }
+    return chance >= lowChance ? "Low" : "Very low";
 }

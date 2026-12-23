@@ -79,7 +79,6 @@ struct Assets
     Scene cave;
     Scene lagoon;
     Scene hell;
-    Scene heroForest;
     Texture2D menuSky{};
     Texture2D menuCastle{};
     Texture2D menuCloud{};
@@ -162,7 +161,15 @@ struct Assets
     Texture2D walkedStep{};
     Texture2D openStep{};
     Texture2D lockedStep{};
-    BoxImage shopShelf;
+    Texture2D hallBack{};
+    Texture2D hallClasp{};
+    BoxImage hallPanel;
+    BoxImage hallTitle;
+    BoxImage hallTile;
+    BoxImage hallTileLit;
+    BoxImage hallButtonNormal;
+    BoxImage hallButtonHover;
+    BoxImage hallButtonPressed;
     Texture2D giftGlow{};
     BoxImage boardBox;
     Texture2D roomStone{};

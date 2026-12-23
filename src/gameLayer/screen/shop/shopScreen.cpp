@@ -1,61 +1,62 @@
 #include <algorithm>
 #include <raylib.h>
 #include "shopScreen.h"
-#include "gameConfig.h"
 #include "cards/cardDatabase.h"
-#include "combat/energy.h"
 #include "characters/characterDatabase.h"
 #include "characters/heroLines.h"
-#include "relics/relicDatabase.h"
 #include "language/language.h"
+#include "relics/relicDatabase.h"
 #include "run/roster.h"
 #include "run/runRules.h"
 #include "screen/cardView.h"
+#include "screen/hallView.h"
 #include "screen/relicView.h"
-#include "screen/rosterView.h"
-#include "screen/stage.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float itemPitch = 204.0f;
 const int itemCount = shopSkillCount + shopRelicCount;
-const float itemY = 338.0f;
-const float ownerRise = 18.0f;
-const float ownerText = 34.0f;
-const float itemLift = 12.0f;
-const float shopTitleY = 64.0f;
-const Vector2 goldCenter{120.0f, 58.0f};
-const Rectangle shelfRect{340.0f, 572.0f, 1240.0f, 84.0f};
-const float priceY = 626.0f;
-const float relicScale = 6.0f;
-const float relicRise = 54.0f;
-const float tipBottom = 316.0f;
-const float relicTipTop = 154.0f;
-const float relicTipLeft = 106.0f;
-const float fuseTipLeft = 600.0f;
+const int columnCount = 3;
+const float columnPitch = 242.0f;
+const Vector2 serviceSize{230.0f, 108.0f};
+const Vector2 itemSize{230.0f, 255.0f};
+const float itemTop = 249.0f;
+const float itemPitch = 273.0f;
+const Vector2 pictureSpot{84.0f, 96.0f};
+const float itemPictureScale = 4.0f;
+const float itemRelicScale = 5.0f;
+const Vector2 priceSpot{177.0f, 76.0f};
+const float priceDown = 40.0f;
+const float itemNameDown = 182.0f;
+const float itemOwnerDown = 216.0f;
+const float itemRoom = 196.0f;
+const float itemNameText = 32.0f;
+const float itemOwnerText = 27.0f;
+const Vector2 serviceIcon{42.0f, 54.0f};
+const float serviceIconScale = 3.0f;
+const float serviceTextX = 146.0f;
+const float serviceNameDown = 37.0f;
+const float servicePriceDown = 73.0f;
+const float serviceRoom = 140.0f;
+const float serviceText = 29.0f;
+const float coinScale = 2.0f;
+const float coinGap = 40.0f;
+const Vector2 goldSpot{1494.0f, 60.0f};
+const float titleSize = 44.0f;
 const float thanksLength = 2.5f;
 const double lineTime = 4.0;
-const int careButton = 0;
-const int rerollButton = 1;
-const int fuseButton = 2;
-const int leaveButton = 3;
-const float shopButtonWidth = 560.0f;
-const float shopButtonLeft = 388.0f;
-const float shopButtonTop = 838.0f;
-const float shopButtonGapX = 24.0f;
-const float shopButtonGapY = 20.0f;
-const float careTitleY = 74.0f;
-const float careTop = 938.0f;
-const float careWidth = 660.0f;
-const float careBackWidth = 360.0f;
-const float careGap = 40.0f;
-const float careHintY = 872.0f;
-const float careSide = 28.0f;
-const float careLine = 44.0f;
-const float carePriceY = 80.0f;
-const float careGoldY = 560.0f;
+const int careService = 0;
+const int fuseService = 1;
+const int rerollService = 2;
+const int serviceCount = 3;
+const Rectangle carePanel{1170.0f, 123.0f, 714.0f, 480.0f};
+const Rectangle healAllTile{1170.0f, 636.0f, 714.0f, 141.0f};
+const float careSide = 45.0f;
+const float careFirst = 60.0f;
+const float careLine = 46.0f;
+const float careText = 38.0f;
+const float careParagraph = 24.0f;
 const char *const shopkeeperLines[]{
     "Welcome, traveler!",
     "Take your time!",
@@ -63,26 +64,14 @@ const char *const shopkeeperLines[]{
     "No refunds, sorry!",
 };
 
-static Rectangle GetShopButton(int index)
+static Rectangle GetServiceTile(int index)
 {
-    return {shopButtonLeft + (index % 2) * (shopButtonWidth + shopButtonGapX), shopButtonTop + (index / 2) * (buttonHeight + shopButtonGapY), shopButtonWidth, buttonHeight};
-}
-
-static Rectangle GetHealAllButton()
-{
-    return {(screenWidth - careWidth - careGap - careBackWidth) / 2.0f, careTop, careWidth, buttonHeight};
-}
-
-static Rectangle GetCareBackButton()
-{
-    Rectangle healAll = GetHealAllButton();
-    return {healAll.x + careWidth + careGap, careTop, careBackWidth, buttonHeight};
+    return {hallSide.x + index * columnPitch, hallSide.y, serviceSize.x, serviceSize.y};
 }
 
 static Rectangle GetItemRect(int index)
 {
-    float left = (screenWidth - (itemCount - 1) * itemPitch - cardWidth) / 2.0f;
-    return {left + index * itemPitch, itemY, cardWidth, cardHeight};
+    return {hallSide.x + (index % columnCount) * columnPitch, itemTop + (index / columnCount) * itemPitch, itemSize.x, itemSize.y};
 }
 
 static bool IsRelicItem(int index)
@@ -118,26 +107,26 @@ static bool CanFuseNow(const RunState &run)
 
 static ScreenAction UpdateCare(ShopScreenState &state, const RunState &run, int &chosenItem)
 {
-    if (IsKeyPressed(KEY_BACKSPACE) || IsClicked(GetCareBackButton()))
+    if (IsKeyPressed(KEY_BACKSPACE) || IsKeyPressed(KEY_ENTER) || IsClicked(hallButton))
     {
         state.healing = false;
         return ScreenAction::None;
     }
-    if (CanHealAll(run) && IsClicked(GetHealAllButton()))
+    if (CanHealAll(run) && IsClicked(healAllTile))
     {
         return ScreenAction::EveryoneHealed;
     }
-    CharacterId id = CharacterId::Knight;
-    if (!GetClickedHero(id))
+    int hero = GetClickedSlot(run);
+    if (hero == -1)
     {
         return ScreenAction::None;
     }
-    chosenItem = FindRosterHero(run, id);
-    if (CanReviveHero(run, chosenItem))
+    chosenItem = hero;
+    if (CanReviveHero(run, hero))
     {
         return ScreenAction::HeroRevived;
     }
-    return CanHealHero(run, chosenItem) ? ScreenAction::HeroHealed : ScreenAction::None;
+    return CanHealHero(run, hero) ? ScreenAction::HeroHealed : ScreenAction::None;
 }
 
 ScreenAction UpdateShopScreen(ShopScreenState &state, const RunState &run, int &chosenItem, float deltaTime)
@@ -147,21 +136,21 @@ ScreenAction UpdateShopScreen(ShopScreenState &state, const RunState &run, int &
     {
         return UpdateCare(state, run, chosenItem);
     }
-    if (IsClicked(GetShopButton(careButton)))
+    if (IsClicked(GetServiceTile(careService)))
     {
         state.healing = true;
         return ScreenAction::None;
     }
-    if (IsKeyPressed(KEY_ENTER) || IsClicked(GetShopButton(leaveButton)))
+    if (IsKeyPressed(KEY_ENTER) || IsClicked(hallButton))
     {
         return ScreenAction::ShopLeft;
     }
-    if (CanFuseNow(run) && (IsKeyPressed(KEY_F) || IsClicked(GetShopButton(fuseButton))))
+    if (CanFuseNow(run) && (IsKeyPressed(KEY_F) || IsClicked(GetServiceTile(fuseService))))
     {
         state.thanksTime = 0.0f;
         return ScreenAction::RelicsFused;
     }
-    if (CanRerollShop(run) && (IsKeyPressed(KEY_N) || IsClicked(GetShopButton(rerollButton))))
+    if (CanRerollShop(run) && (IsKeyPressed(KEY_N) || IsClicked(GetServiceTile(rerollService))))
     {
         state.thanksTime = 0.0f;
         return ScreenAction::ShopRerolled;
@@ -179,66 +168,76 @@ ScreenAction UpdateShopScreen(ShopScreenState &state, const RunState &run, int &
     return ScreenAction::None;
 }
 
+static void DrawPrice(const Assets &assets, int price, Vector2 center, Color color)
+{
+    const char *text = TextFormat("%d", price);
+    float width = MeasureTextEx(assets.font, text, itemNameText, 0.0f).x;
+    float left = center.x - (coinGap + width) / 2.0f;
+    DrawIcon(assets.goldIcon, {left + coinGap / 2.0f, center.y}, coinScale, WHITE);
+    DrawTextCenter(assets.font, text, {left + coinGap + width / 2.0f, center.y}, itemNameText, color);
+}
+
 static void DrawItem(const RunState &run, int index, const Assets &assets)
 {
     const ShopStock &shop = run.shop;
-    if (!IsStocked(shop, index))
-    {
-        return;
-    }
     Rectangle rect = GetItemRect(index);
-    float centerX = rect.x + rect.width / 2.0f;
-    if (IsSold(shop, index))
+    Vector2 middle{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
+    if (!IsStocked(shop, index) || IsSold(shop, index))
     {
-        DrawTextOutlined(assets.font, "Sold", {centerX, priceY}, smallText, peachColor);
+        DrawHallTile(assets, rect, false, unplayableTint);
+        DrawTextCenter(assets.font, "Sold", middle, smallText, unplayableTint);
         return;
     }
 
     bool canBuy = CanBuy(run, index);
     Color tint = canBuy ? WHITE : unplayableTint;
-    rect.y -= UpdateHover(assets, rect) * itemLift;
+    if (canBuy)
+    {
+        UpdateHover(assets, rect);
+    }
+    DrawHallTile(assets, rect, canBuy && IsHovered(rect), WHITE);
+    Vector2 picture{rect.x + pictureSpot.x, rect.y + pictureSpot.y};
+    std::string name;
+    std::string owner;
     if (IsRelicItem(index))
     {
-        Vector2 center{centerX, rect.y + rect.height - relicRise};
-        DrawIcon(assets.giftGlow, center, uiScale, tint);
-        DrawIcon(assets.relicArt[static_cast<int>(shop.relics[index - shopSkillCount])], center, relicScale, tint);
+        const Relic &relic = GetRelic(shop.relics[index - shopSkillCount]);
+        DrawIcon(assets.relicArt[static_cast<int>(relic.id)], picture, itemRelicScale, tint);
+        name = Tr(relic.name.c_str());
+        owner = Tr("Relic");
     }
     else
     {
         const SkillOffer &offer = shop.skills[index];
         DeckCard card{offer.card, offer.upgrade};
-        if (canBuy && IsHovered(GetItemRect(index)))
-        {
-            DrawSelection(assets, rect);
-        }
-        DrawCardFace(assets, card, rect, tint, canBuy ? textColor : peachColor);
-        DrawCardInfo(assets, card, rect, tint);
-        const char *owner = GetCharacter(GetRosterHero(run, offer.hero).character).name.c_str();
-        DrawTextOutlined(assets.font, owner, {centerX, rect.y - ownerRise}, ownerText, canBuy ? goldColor : peachColor);
+        DrawSkillPicture(assets, card, picture, itemPictureScale, tint);
+        name = GetCardName(GetCard(card));
+        owner = GetCharacter(GetRosterHero(run, offer.hero).character).name;
     }
-    DrawGoldAmount(assets, TextFormat("%d", GetPrice(shop, index)), {centerX, priceY});
+    Vector2 price{rect.x + priceSpot.x, rect.y + priceSpot.y};
+    DrawIcon(assets.goldIcon, price, coinScale, WHITE);
+    DrawTextCenter(assets.font, TextFormat("%d", GetPrice(shop, index)), {price.x, price.y + priceDown}, itemNameText, canBuy ? goldColor : unplayableTint);
+    DrawTextFit(assets.font, name.c_str(), {middle.x, rect.y + itemNameDown}, itemNameText, itemRoom, canBuy ? textColor : unplayableTint);
+    DrawTextFit(assets.font, owner.c_str(), {middle.x, rect.y + itemOwnerDown}, itemOwnerText, itemRoom, canBuy ? goldColor : unplayableTint);
 }
 
-static void DrawItemInfo(const RunState &run, int index, const Assets &assets)
+static void DrawService(const Assets &assets, int index, Texture2D icon, const char *name, int price, bool open)
 {
-    if (index == -1 || IsSold(run.shop, index))
+    Rectangle rect = GetServiceTile(index);
+    if (open)
     {
+        UpdateHover(assets, rect);
+    }
+    DrawHallTile(assets, rect, open && IsHovered(rect), WHITE);
+    DrawIcon(icon, {rect.x + serviceIcon.x, rect.y + serviceIcon.y}, serviceIconScale, open ? WHITE : unplayableTint);
+    float middle = rect.x + serviceTextX;
+    if (price == 0)
+    {
+        DrawTextFit(assets.font, name, {middle, rect.y + rect.height / 2.0f}, serviceText, serviceRoom, textColor);
         return;
     }
-    Rectangle rect = GetItemRect(index);
-    if (IsRelicItem(index))
-    {
-        DrawRelicTooltip(assets, run.shop.relics[index - shopSkillCount], run.relics, {rect.x - relicTipLeft, relicTipTop});
-        return;
-    }
-    const SkillOffer &offer = run.shop.skills[index];
-    DeckCard card{offer.card, offer.upgrade};
-    std::string effects = DescribeEffects(GetCard(card));
-    if (!offer.upgrade)
-    {
-        effects = DescribeCost(GetCard(card)) + ", " + effects;
-    }
-    DrawCardTooltip(assets, card, {rect.x + rect.width / 2.0f, tipBottom}, effects);
+    DrawTextFit(assets.font, name, {middle, rect.y + serviceNameDown}, serviceText, serviceRoom, open ? textColor : unplayableTint);
+    DrawPrice(assets, price, {middle, rect.y + servicePriceDown}, open ? goldColor : unplayableTint);
 }
 
 static const char *GetShopkeeperLine()
@@ -268,15 +267,15 @@ static Talk GetShopTalk(const ShopScreenState &state, const RunState &run)
     {
         return {"I will take it!", Mood::Happy, "Thank you so much!", Mood::Happy};
     }
-    if (IsHovered(GetShopButton(careButton)))
+    if (IsHovered(GetServiceTile(careService)))
     {
         return {"My friends are hurt.", Mood::Sad, "I can even wake the fallen!", Mood::Happy};
     }
-    if (IsHovered(GetShopButton(leaveButton)))
+    if (IsHovered(hallButton))
     {
         return {"Goodbye!", Mood::Happy, "Come back soon!", Mood::Happy};
     }
-    if (IsHovered(GetShopButton(rerollButton)))
+    if (IsHovered(GetServiceTile(rerollService)))
     {
         if (!CanRerollShop(run))
         {
@@ -284,7 +283,7 @@ static Talk GetShopTalk(const ShopScreenState &state, const RunState &run)
         }
         return {"Show me something else.", Mood::Normal, "Fresh stock, coming up!", Mood::Happy};
     }
-    if (IsHovered(GetShopButton(fuseButton)))
+    if (IsHovered(GetServiceTile(fuseService)))
     {
         if (GetFuseChoices(run).empty())
         {
@@ -315,94 +314,92 @@ static Talk GetShopTalk(const ShopScreenState &state, const RunState &run)
     return {"This one looks useful.", Mood::Normal, "You have a good eye!", Mood::Happy};
 }
 
-static void DrawCarePanel(const RunState &run, const Assets &assets)
+static void DrawShopTalk(const Assets &assets, const RunState &run, const Talk &talk)
 {
-    float middle = rosterPanel.x + rosterPanel.width / 2.0f;
-    float width = rosterPanel.width - careSide * 2.0f;
-    DrawTooltipPanel(assets, rosterPanel);
-    DrawTextLines(assets.font, TextFormat(Tr("Click a hurt hero: heal %d%% HP for %d gold."), healHeroPercent, healHeroPrice), {middle, rosterPanel.y + carePriceY}, smallText, width, careLine, textColor);
-    DrawTextLines(assets.font, TextFormat(Tr("Click a fallen hero: wake them with %d%% HP for %d gold."), reviveHpPercent, revivePrice), {middle, rosterPanel.y + carePriceY + careLine * 5.0f}, smallText, width, careLine, textColor);
-    DrawGoldAmount(assets, TextFormat("%d", run.gold), {middle, rosterPanel.y + careGoldY});
+    float y = DrawHallTalk(assets, GetNpcName(NpcId::Shopkeeper), talk.npcLine.c_str(), hallTitleY, goldColor);
+    DrawHallTalk(assets, GetCharacter(GetSpeaker(run.player)).name.c_str(), talk.heroLine.c_str(), y, textColor);
 }
 
 static void DrawCare(const RunState &run, const Assets &assets)
 {
-    DrawSceneBackdrop(assets, assets.desert, 140, "Heal and revive", careTitleY);
-    DrawFloorShade();
+    std::vector<HeroNote> notes;
     for (int i = 0; i < GetRosterSize(run); i++)
     {
         const HeroState &hero = GetRosterHero(run, i);
-        RosterCell cell;
-        cell.open = CanHealHero(run, i) || CanReviveHero(run, i);
-        cell.noteColor = cell.open ? goldColor : unplayableTint;
-        cell.note = TextFormat(Tr("Heal: %d gold"), healHeroPrice);
-        if (hero.hp <= 0)
-        {
-            cell.note = TextFormat(Tr("Revive: %d gold"), revivePrice);
-        }
-        else if (hero.hp == hero.maxHp)
-        {
-            cell.note = Tr("Healthy");
-        }
-        DrawRosterHero(assets, hero, cell);
+        HeroNote note;
+        note.open = CanHealHero(run, i) || CanReviveHero(run, i);
+        note.color = note.open ? goldColor : unplayableTint;
+        bool healthy = hero.hp == hero.maxHp;
+        note.text = healthy ? Tr("Healthy") : TextFormat(Tr("%d gold"), hero.hp <= 0 ? revivePrice : healHeroPrice);
+        notes.push_back(note);
     }
-    DrawCarePanel(run, assets);
-    DrawTextFit(assets.font, "Heroes who fall stay down until the next tower.", {screenWidth / 2.0f, careHintY}, smallText, screenWidth - careSide * 4.0f, peachColor);
-    const char *label = TextFormat(Tr("Heal everyone %d%%: %d gold"), healAllPercent, healAllPrice);
-    if (CanHealAll(run))
+    float middle = carePanel.x + carePanel.width / 2.0f;
+    float width = carePanel.width - careSide * 2.0f;
+    float left = carePanel.x + careSide;
+    DrawHallPanel(assets, carePanel);
+    float y = carePanel.y + careFirst;
+    y = DrawTextLinesLeft(assets.font, TextFormat(Tr("Click a hurt hero: heal %d%% HP for %d gold."), healHeroPercent, healHeroPrice), {left, y}, careText, width, careLine, textColor);
+    y = DrawTextLinesLeft(assets.font, TextFormat(Tr("Click a fallen hero: wake them with %d%% HP for %d gold."), reviveHpPercent, revivePrice), {left, y + careParagraph}, careText, width, careLine, textColor);
+    DrawTextLinesLeft(assets.font, "Heroes who fall stay down until the next tower.", {left, y + careParagraph}, careText, width, careLine, peachColor);
+    bool canHeal = CanHealAll(run);
+    if (canHeal)
     {
-        DrawButton(assets, GetHealAllButton(), label, true);
+        UpdateHover(assets, healAllTile);
     }
-    else
-    {
-        DrawLockedButton(assets, GetHealAllButton(), label);
-    }
-    DrawButton(assets, GetCareBackButton(), "Back", false);
+    DrawHallTile(assets, healAllTile, canHeal && IsHovered(healAllTile), WHITE);
+    DrawTextFit(assets.font, TextFormat(Tr("Heal everyone %d%%: %d gold"), healAllPercent, healAllPrice), {middle, healAllTile.y + healAllTile.height / 2.0f}, titleSize, width, canHeal ? goldColor : unplayableTint);
+    DrawHallHeroes(assets, run, notes, -1);
+    DrawHallButton(assets, "Back", true);
 }
 
-void DrawShopScreen(const ShopScreenState &state, const RunState &run, const Assets &assets)
+static void DrawShelf(const ShopScreenState &state, const RunState &run, const Assets &assets)
 {
-    if (state.healing)
-    {
-        DrawCare(run, assets);
-        return;
-    }
-    const ShopStock &shop = run.shop;
-    DrawStageScene(assets.desert);
-    DrawStageBar();
-    DrawBox(assets.shopShelf, shelfRect, WHITE);
-    DrawRibbon(assets, "Shop", {screenWidth / 2.0f, shopTitleY});
-    DrawGoldAmount(assets, TextFormat("%d", run.gold), goldCenter);
+    std::vector<Keyword> choices = GetFuseChoices(run);
+    DrawService(assets, careService, assets.heartIcon, "Heal and revive", 0, true);
+    DrawService(assets, fuseService, assets.forgeRoom, "Fuse relics", fusePrice, CanFuseNow(run));
+    DrawService(assets, rerollService, assets.relicArt[static_cast<int>(RelicId::Hourglass)], "New skills", GetRerollPrice(run), CanRerollShop(run));
     for (int i = 0; i < itemCount; i++)
     {
         DrawItem(run, i, assets);
     }
-    DrawItemInfo(run, GetHoveredItem(shop), assets);
-    DrawTalk(assets, run.player, NpcId::Shopkeeper, GetShopTalk(state, run));
-    DrawButton(assets, GetShopButton(careButton), "Heal and revive", false);
-    const char *rerollLabel = TextFormat(Tr("New skills: %d gold"), GetRerollPrice(run));
-    if (CanRerollShop(run))
+
+    int item = GetHoveredItem(run.shop);
+    int owner = -1;
+    if (item != -1 && !IsSold(run.shop, item))
     {
-        DrawButton(assets, GetShopButton(rerollButton), rerollLabel, false);
+        if (IsRelicItem(item))
+        {
+            DrawHallRelic(assets, run.relics, run.shop.relics[item - shopSkillCount]);
+        }
+        else
+        {
+            owner = run.shop.skills[item].hero;
+            DrawHallSkill(assets, run, run.shop.skills[item]);
+        }
+    }
+    else if (!choices.empty() && IsHovered(GetServiceTile(fuseService)))
+    {
+        DrawHallRelic(assets, run.relics, GetFusedRelic(choices[0]));
     }
     else
     {
-        DrawLockedButton(assets, GetShopButton(rerollButton), rerollLabel);
+        DrawShopTalk(assets, run, GetShopTalk(state, run));
     }
-    std::vector<Keyword> choices = GetFuseChoices(run);
-    const char *keyword = Tr(choices.empty() ? "relics" : GetKeywordName(choices[0]));
-    const char *fuseLabel = TextFormat(Tr("Fuse 2 %s: %d gold"), keyword, fusePrice);
-    if (CanFuseNow(run))
+    DrawHallHeroes(assets, run, {}, owner);
+    DrawHallButton(assets, "Leave", true);
+}
+
+void DrawShopScreen(const ShopScreenState &state, const RunState &run, const Assets &assets)
+{
+    Talk talk = GetShopTalk(state, run);
+    DrawHall(assets, state.healing ? "Heal and revive" : "Goods");
+    DrawHallScene(assets, assets.desert, {}, assets.npcFaces[static_cast<int>(NpcId::Shopkeeper)], talk.npcMood, "Shop");
+    DrawGoldAmount(assets, TextFormat("%d", run.gold), goldSpot);
+    if (state.healing)
     {
-        DrawButton(assets, GetShopButton(fuseButton), fuseLabel, false);
+        DrawShopTalk(assets, run, {"My friends are hurt.", Mood::Sad, "I can even wake the fallen!", Mood::Happy});
+        DrawCare(run, assets);
+        return;
     }
-    else
-    {
-        DrawLockedButton(assets, GetShopButton(fuseButton), fuseLabel);
-    }
-    if (!choices.empty() && IsHovered(GetShopButton(fuseButton)))
-    {
-        DrawRelicTooltip(assets, GetFusedRelic(choices[0]), run.relics, {fuseTipLeft, relicTipTop});
-    }
-    DrawButton(assets, GetShopButton(leaveButton), "Leave", true);
+    DrawShelf(state, run, assets);
 }

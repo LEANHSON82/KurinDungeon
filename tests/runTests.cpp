@@ -384,7 +384,7 @@ static EventResult TryUntil(RunState &run, const RunState &start, int choice, in
         run = start;
         run.rng.seed(static_cast<unsigned>(seed));
         result = ApplyEventChoice(run, choice, hero);
-        if (result.won == won)
+        if (result.done && result.won == won)
         {
             return result;
         }
@@ -419,20 +419,21 @@ TEST(AWonCheckRewardsAndALostOneHurtsTheChosenHero)
     StartTeamRun(start, 100);
     start.event = EventId::OldShrine;
     int choice = FindCheck(EventId::OldShrine);
-    int reserve = FindRosterHero(start, CharacterId::Monk);
-    int hp = GetRosterHero(start, reserve).hp;
+    int fielded = 1;
+    CharacterId id = start.player.heroes[fielded].character;
+    int hp = GetRosterHero(start, fielded).hp;
     RunState run;
-    EventResult result = TryUntil(run, start, choice, reserve, true);
+    EventResult result = TryUntil(run, start, choice, fielded, true);
     CHECK(result.done && result.checked);
     CHECK(result.total >= result.target);
-    CHECK(result.hero == CharacterId::Monk);
+    CHECK(result.hero == id);
     CHECK_EQUAL(static_cast<int>(run.relics.size()), 2);
-    CHECK_EQUAL(GetRosterHero(run, reserve).hp, hp);
+    CHECK_EQUAL(GetRosterHero(run, fielded).hp, hp);
 
-    result = TryUntil(run, start, choice, reserve, false);
+    result = TryUntil(run, start, choice, fielded, false);
     CHECK(result.total < result.target);
     CHECK_EQUAL(static_cast<int>(run.relics.size()), 1);
-    CHECK_EQUAL(GetRosterHero(run, reserve).hp, hp - GetEvent(run.event).choices[choice].loseOutcomes[0].value);
+    CHECK_EQUAL(GetRosterHero(run, fielded).hp, hp - GetEvent(run.event).choices[choice].loseOutcomes[0].value);
 }
 
 TEST(AMatchingKeywordLowersTheTarget)
@@ -457,7 +458,7 @@ TEST(TheShownChanceIsTheRealChance)
     run.event = EventId::Crossroads;
     int choice = FindCheck(EventId::Crossroads);
     const int tries = 2000;
-    for (int hero = 0; hero < characterCount; hero++)
+    for (int hero = 0; hero < maxTeamSize; hero++)
     {
         int wins = 0;
         for (int i = 0; i < tries; i++)
@@ -470,7 +471,14 @@ TEST(TheShownChanceIsTheRealChance)
     }
 }
 
-TEST(TiredOrFallenHeroesCannotTryACheck)
+TEST(ReservesCanStillUpgradeTheirSkills)
+{
+    RunState run;
+    StartTeamRun(run, 100);
+    CHECK(CanUpgradeSkill(run, maxTeamSize, 0));
+}
+
+TEST(TiredFallenOrReserveHeroesCannotTryACheck)
 {
     RunState run;
     StartTeamRun(run, 100);
@@ -482,8 +490,9 @@ TEST(TiredOrFallenHeroesCannotTryACheck)
     CHECK(!CanTryCheck(run, choice, 0));
     run.player.heroes[0].hp = cost + 1;
     CHECK(CanTryCheck(run, choice, 0));
-    run.bench[0].hp = 0;
+    CHECK(run.bench[0].hp > cost);
     CHECK(!CanTryCheck(run, choice, maxTeamSize));
+    CHECK(!ApplyEventChoice(run, choice, maxTeamSize).done);
     for (int i = 0; i < characterCount; i++)
     {
         GetRosterHero(run, i).hp = 1;
@@ -518,15 +527,16 @@ TEST(ALessonIsForTheHeroWhoWonTheCheck)
     StartTeamRun(start, 100);
     start.event = EventId::LostScroll;
     int choice = FindCheck(start.event);
-    int reserve = FindRosterHero(start, CharacterId::Monk);
+    int fielded = 1;
+    CardOwner owner = GetCharacter(start.player.heroes[fielded].character).cardOwner;
     RunState run;
-    TryUntil(run, start, choice, reserve, true);
+    TryUntil(run, start, choice, fielded, true);
     CHECK_EQUAL(static_cast<int>(run.rewardChoices.size()), 1);
     for (const SkillOffer &offer : run.rewardChoices)
     {
         CHECK(!offer.upgrade);
-        CHECK_EQUAL(offer.hero, reserve);
-        CHECK(GetCard(offer.card).owner == CardOwner::Monk);
+        CHECK_EQUAL(offer.hero, fielded);
+        CHECK(GetCard(offer.card).owner == owner);
     }
     CHECK(TakeReward(run, 0));
 }

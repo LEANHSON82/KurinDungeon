@@ -4,6 +4,7 @@
 #include "gameConfig.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "language/language.h"
+#include "screen/hallView.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
@@ -76,9 +77,8 @@ static void DrawTheme(const Assets &assets, const Theme &theme, Rectangle panel,
 
 void DrawThemeScreen(const RunState &run, const Assets &assets)
 {
-    DrawSceneBackdrop(assets, assets.cave, 130, TextFormat(Tr("Tower %d of %d: choose the way"), run.tower + 1, towerCount));
-    DrawFloorShade();
-    DrawFireflies(assets);
+    DrawHallBack(assets);
+    DrawRibbon(assets, TextFormat(Tr("Tower %d of %d: choose the way"), run.tower + 1, towerCount), {screenWidth / 2.0f, headerY});
     int count = static_cast<int>(run.themeChoices.size());
     for (int i = 0; i < count; i++)
     {

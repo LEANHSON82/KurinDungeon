@@ -250,7 +250,7 @@ static void DrawPath(Texture2D step, Vector2 from, Vector2 to, float toWidth)
         Vector2 position{from.x + (to.x - from.x) * part, from.y + (to.y - from.y) * part + wave};
         if (!IsOnStone(position, from, stoneWidth) && !IsOnStone(position, to, toWidth))
         {
-            DrawIcon(step, position, plateScale, WHITE);
+            DrawIcon(step, position, uiScale, WHITE);
         }
     }
 }
@@ -303,7 +303,7 @@ static void DrawBossRoom(const Room &room, bool open, Vector2 position, float wa
 {
     Vector2 center{position.x, position.y - roomAreaRise};
     float bob = open ? wave * uiScale : 0.0f;
-    DrawIcon(open ? assets.openBossGate : assets.bossGate, center, plateScale, WHITE);
+    DrawIcon(open ? assets.openBossGate : assets.bossGate, center, uiScale, WHITE);
     DrawIcon(assets.bossRoom, {center.x, center.y + gateIconDrop + bob}, gateIconScale, room.cleared ? clearedTint : WHITE);
 }
 

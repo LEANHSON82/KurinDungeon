@@ -31,7 +31,7 @@ const Color enemyPip{207, 87, 60, 255};
 const Color guardPip{115, 190, 211, 255};
 const Color evadePip{168, 202, 88, 255};
 const Color counterPip{222, 158, 65, 255};
-const Color brokenPip{85, 35, 42, 255};
+const Color brokenPip{62, 50, 58, 255};
 
 void DrawPipRow(const std::vector<Color> &pips, Vector2 center, Color tint);
 void AddChip(std::vector<DieChip> &chips, EffectType kind, DiceRange range);
@@ -46,10 +46,9 @@ void DrawCardPicture(const Assets &assets, DeckCard id, Rectangle rect, Color ti
 void DrawSkillTile(const Assets &assets, DeckCard id, Vector2 center, Color tint);
 void DrawSkillPicture(const Assets &assets, DeckCard id, Vector2 center, float scale, Color tint);
 void DrawSkillDice(const Assets &assets, const std::vector<DieChip> &chips, Vector2 topCenter, Color tint);
+void DrawDiceRow(const Assets &assets, const std::vector<DieChip> &chips, Vector2 firstCenter, Color tint);
 void DrawCardInfo(const Assets &assets, DeckCard id, Rectangle rect, Color tint);
 
-void DrawCardFace(const Assets &assets, DeckCard id, Rectangle rect, Color tint, Color nameColor);
 void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center);
 float GetCardTooltipHeight(const Assets &assets, const std::string &effects, float maxWidth = cardTooltipWidth);
 void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const std::string &effects, float maxWidth = cardTooltipWidth);
-void DrawCardGift(const Assets &assets, DeckCard id);

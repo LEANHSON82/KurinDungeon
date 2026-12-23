@@ -21,10 +21,6 @@ const float tooltipHeight = 162.0f;
 const float tooltipLine = 44.0f;
 const float tooltipGap = 12.0f;
 const float relicTipGap = 54.0f;
-const float giftIconScale = 6.0f;
-const float giftBobSpeed = 2.5f;
-const float giftNameRise = 150.0f;
-const float giftTextRise = 98.0f;
 
 static Vector2 GetRelicCenter(Vector2 topLeft, int index)
 {
@@ -43,7 +39,7 @@ std::string GetRelicTitle(const Relic &relic)
     return title;
 }
 
-static std::string DescribeSet(Keyword keyword, const std::vector<RelicId> &owned)
+std::string DescribeSet(Keyword keyword, const std::vector<RelicId> &owned)
 {
     const char *name = Tr(GetKeywordName(keyword));
     std::string start = TextFormat(Tr("%s set %d/%d: "), name, CountKeyword(owned, keyword), setSize);
@@ -98,16 +94,6 @@ void DrawRelicBar(const Assets &assets, const std::vector<RelicId> &relics, Vect
     {
         DrawRelicTooltip(assets, relics[hovered], relics, {topLeft.x + tooltipGap, topLeft.y + rows * relicRowHeight + tooltipGap + relicTipGap});
     }
-}
-
-void DrawRelicGift(const Assets &assets, RelicId id, Vector2 center)
-{
-    const Relic &relic = GetRelic(id);
-    float bob = std::sin(static_cast<float>(GetTime()) * giftBobSpeed) * uiScale;
-    DrawIcon(assets.giftGlow, center, uiScale, WHITE);
-    DrawIcon(assets.relicArt[static_cast<int>(id)], {center.x, center.y + bob}, giftIconScale, WHITE);
-    DrawTextOutlined(assets.font, GetRelicTitle(relic).c_str(), {center.x, center.y - giftNameRise}, bigText, goldColor);
-    DrawTextOutlined(assets.font, DescribeRelic(relic).c_str(), {center.x, center.y - giftTextRise}, smallText, textColor);
 }
 
 void DrawGoldAmount(const Assets &assets, const char *text, Vector2 center)

@@ -6,8 +6,10 @@
 
 const int keywordHelp = 7;
 const int targetPerTower = 2;
-const int highChance = 65;
-const int mediumChance = 35;
+const int veryHighChance = 80;
+const int highChance = 60;
+const int mediumChance = 40;
+const int lowChance = 20;
 
 bool HasKeyword(CharacterId id, Keyword keyword);
 DeckCard GetStrongestSkill(const HeroState &hero);

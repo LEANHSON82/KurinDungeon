@@ -79,7 +79,7 @@ void Game::ChangeScreen(GameScreen nextScreen)
     screen = nextScreen;
     fadeTime = fadeDuration;
     reactionTime = 0.0f;
-    ResetHealthBar(restBar, GetTeamHp(run.player));
+    roomChoice = 0;
 }
 
 void Game::StartRun()
@@ -301,7 +301,6 @@ void Game::UpdateCharacterSelect()
 
 void Game::UpdateScreen(float deltaTime)
 {
-    UpdateHealthBar(restBar, GetTeamHp(run.player), deltaTime);
     if (reactionTime > 0.0f)
     {
         UpdateReaction(deltaTime);
@@ -384,14 +383,6 @@ void Game::UpdateScreen(float deltaTime)
 
 void Game::DrawSkillPick() const
 {
-    if (pickReturn == GameScreen::Rest)
-    {
-        DrawRestScreen(run, restBar, reactionTime > 0.0f, assets);
-    }
-    else
-    {
-        DrawSceneBackdrop(assets, GetRoomScene(assets, GetCurrentRoom(), run.theme), 90);
-    }
     DrawSkillPickScreen(run.player, pickReturn == GameScreen::Map ? "Forge: upgrade a skill" : "Upgrade a skill", assets);
 }
 
@@ -425,10 +416,10 @@ void Game::DrawScreen() const
         }
         break;
     case GameScreen::Reward:
-        DrawRewardScreen(run, GetRoomScene(assets, GetCurrentRoom(), run.theme), assets);
+        DrawRewardScreen(run, roomChoice, GetRoomScene(assets, GetCurrentRoom(), run.theme), assets);
         break;
     case GameScreen::Rest:
-        DrawRestScreen(run, restBar, reactionTime > 0.0f, assets);
+        DrawRestScreen(run, roomChoice, reactionTime > 0.0f, assets);
         break;
     case GameScreen::Shop:
         DrawShopScreen(shopView, run, assets);
@@ -440,7 +431,7 @@ void Game::DrawScreen() const
         DrawTreasureScreen(run, reactionTime > 0.0f, assets);
         break;
     case GameScreen::Shrine:
-        DrawShrineScreen(run, reactionTime > 0.0f, assets);
+        DrawShrineScreen(run, roomChoice, reactionTime > 0.0f, assets);
         break;
     case GameScreen::SkillPick:
         DrawSkillPick();

@@ -10,6 +10,8 @@ struct EventScreenState
 {
     int chosen = -1;
     int picking = -1;
+    int choice = 0;
+    int hero = -1;
     float rollTime = 0.0f;
     bool gotRelic = false;
     bool gotSkill = false;

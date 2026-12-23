@@ -60,9 +60,10 @@ void DrawTextLeftFit(const Font &font, const char *text, Vector2 topLeft, float 
     DrawTextLeft(font, text, {topLeft.x, topLeft.y + (size - fitSize) / 2.0f}, fitSize, color);
 }
 
-void DrawTextLines(const Font &font, const char *text, Vector2 firstLine, float size, float maxWidth, float lineHeight, Color color)
+static std::vector<std::string> SplitLines(const Font &font, const char *text, float size, float maxWidth)
 {
     std::istringstream words(Tr(text));
+    std::vector<std::string> lines;
     std::string word;
     std::string line;
     while (words >> word)
@@ -70,8 +71,7 @@ void DrawTextLines(const Font &font, const char *text, Vector2 firstLine, float 
         std::string longer = line.empty() ? word : line + " " + word;
         if (!line.empty() && MeasureTextEx(font, longer.c_str(), size, 0.0f).x > maxWidth)
         {
-            DrawCentered(font, line.c_str(), firstLine, size, color);
-            firstLine.y += lineHeight;
+            lines.push_back(line);
             line = word;
         }
         else
@@ -79,29 +79,32 @@ void DrawTextLines(const Font &font, const char *text, Vector2 firstLine, float 
             line = longer;
         }
     }
-    DrawCentered(font, line.c_str(), firstLine, size, color);
+    lines.push_back(line);
+    return lines;
+}
+
+void DrawTextLines(const Font &font, const char *text, Vector2 firstLine, float size, float maxWidth, float lineHeight, Color color)
+{
+    for (const std::string &line : SplitLines(font, text, size, maxWidth))
+    {
+        DrawCentered(font, line.c_str(), firstLine, size, color);
+        firstLine.y += lineHeight;
+    }
+}
+
+float DrawTextLinesLeft(const Font &font, const char *text, Vector2 topLeft, float size, float maxWidth, float lineHeight, Color color)
+{
+    for (const std::string &line : SplitLines(font, text, size, maxWidth))
+    {
+        DrawTextEx(font, line.c_str(), topLeft, size, 0.0f, color);
+        topLeft.y += lineHeight;
+    }
+    return topLeft.y;
 }
 
 int CountTextLines(const Font &font, const char *text, float size, float maxWidth)
 {
-    std::istringstream words(Tr(text));
-    std::string word;
-    std::string line;
-    int lines = 1;
-    while (words >> word)
-    {
-        std::string longer = line.empty() ? word : line + " " + word;
-        if (!line.empty() && MeasureTextEx(font, longer.c_str(), size, 0.0f).x > maxWidth)
-        {
-            lines++;
-            line = word;
-        }
-        else
-        {
-            line = longer;
-        }
-    }
-    return lines;
+    return static_cast<int>(SplitLines(font, text, size, maxWidth).size());
 }
 
 static std::vector<std::string> SplitEffects(const std::string &effects)

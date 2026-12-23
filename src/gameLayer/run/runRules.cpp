@@ -742,7 +742,7 @@ static const char *GetOutcomeBlock(const RunState &run, const Outcome &outcome)
 
 bool CanTryCheck(const RunState &run, int choiceIndex, int hero)
 {
-    if (hero < 0 || hero >= GetRosterSize(run))
+    if (hero < 0 || hero >= GetTeamSize(run))
     {
         return false;
     }
@@ -759,7 +759,7 @@ bool CanTryCheck(const RunState &run, int choiceIndex, int hero)
 
 static bool CanAnyoneTry(const RunState &run, int choiceIndex)
 {
-    for (int i = 0; i < GetRosterSize(run); i++)
+    for (int i = 0; i < GetTeamSize(run); i++)
     {
         if (CanTryCheck(run, choiceIndex, i))
         {
