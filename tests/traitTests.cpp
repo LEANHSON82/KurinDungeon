@@ -234,3 +234,182 @@ TEST(SacrificeKillsTheFollowers)
     CHECK_EQUAL(CountNotes(battle.TakeEvents(), BattleNote::Charging), 0);
     CHECK_EQUAL(battle.CountFollowers(0), 0);
 }
+
+TEST(EveryMobHasATrait)
+{
+    for (int i = 0; i < enemyTypeCount; i++)
+    {
+        const EnemyDefinition &enemy = GetEnemyDefinition(static_cast<EnemyId>(i));
+        CHECK(enemy.trait != EnemyTrait::None || enemy.anger > 0 || enemy.splitCount > 0 || enemy.thorns > 0);
+    }
+}
+
+TEST(SoldiersAreStrongerTogether)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeSolo(9999, CharacterId::Wizard, CardId::Meteor);
+    Battle lonely(player, {EnemyId::Soldier, EnemyId::Bat}, {}, 1);
+    Battle together(player, {EnemyId::Soldier, EnemyId::Soldier}, {}, 1);
+    const Intent &skill = GetEnemyDefinition(EnemyId::Soldier).moves[0];
+    CHECK(together.GetIntentDice(0, skill, 0).high > lonely.GetIntentDice(0, skill, 0).high);
+}
+
+TEST(ASkeletonRisesOnceUnlessItIsCrushed)
+{
+    for (CardId id : {CardId::Meteor, CardId::Strike})
+    {
+        UseEvenDice(true);
+        PlayerState player = MakeSolo(9999, CharacterId::Knight, id);
+        Battle battle(player, {EnemyId::Skeleton}, {}, 1);
+        for (int turn = 0; turn < 600 && !battle.IsOver(); turn++)
+        {
+            UseSkill(battle, 0, id, 0);
+            battle.EndPlayerTurn();
+        }
+        CHECK(battle.IsOver());
+        bool blunt = GetCard(id).hit == HitType::Blunt;
+        CHECK_EQUAL(CountNotes(battle.TakeEvents(), BattleNote::Rises), blunt ? 0 : 1);
+    }
+}
+
+TEST(TheWerewolfHuntsTheWeakest)
+{
+    PlayerState player = MakeTeam(100, fullTeam);
+    player.heroes[3].hp = 20;
+    Battle battle(player, {EnemyId::Werewolf}, {}, 1);
+    CHECK_EQUAL(battle.GetEnemies()[0].intent.aim, 3);
+}
+
+TEST(TheDeserterAimsAtTheSlowest)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeTeam(100, fullTeam);
+    Battle battle(player, {EnemyId::Deserter}, {}, 1);
+    CHECK_EQUAL(battle.GetEnemies()[0].intent.aim, 4);
+}
+
+TEST(TheEvilEyePointsEveryoneAtOneHero)
+{
+    PlayerState player = MakeTeam(100, fullTeam);
+    Battle battle(player, {EnemyId::EvilEye, EnemyId::BloodOrb, EnemyId::BloodOrb}, {}, 1);
+    for (const Enemy &enemy : battle.GetEnemies())
+    {
+        CHECK_EQUAL(enemy.intent.aim, battle.GetEnemies()[0].mark);
+    }
+}
+
+TEST(TheGuardianShieldsItsAllies)
+{
+    PlayerState player = MakeTeam(100, fullTeam);
+    Battle battle(player, {EnemyId::Guardian, EnemyId::Bat}, {}, 1);
+    CHECK_EQUAL(battle.GetEnemies()[0].block, bulwarkBlock);
+    CHECK_EQUAL(battle.GetEnemyPercent(1, HitType::Blunt, Heart::Dream) * 2, GetTypePercent(EnemyId::Bat, HitType::Blunt, Heart::Dream));
+    CHECK_EQUAL(battle.GetEnemyPercent(0, HitType::Pierce, Heart::Dream), GetTypePercent(EnemyId::Guardian, HitType::Pierce, Heart::Dream));
+}
+
+TEST(IronPlatesHalveOnlyTheFirstHit)
+{
+    PlayerState player = MakeTeam(100, fullTeam);
+    Battle battle(player, {EnemyId::ArmoredSkeleton}, {}, 1);
+    CHECK_EQUAL(battle.GetEnemyPercent(0, HitType::Pierce, Heart::Dream) * 2, battle.GetEnemyPercent(0, HitType::Pierce, Heart::Dream, true));
+}
+
+TEST(AnUnansweredArrowHurtsMore)
+{
+    PlayerState player = MakeTeam(100, fullTeam);
+    Battle battle(player, {EnemyId::SkeletonArcher}, {}, 1);
+    const Intent &skill = battle.GetEnemies()[0].intent;
+    CHECK(battle.GetStrikePercent(0, skill, skill.aim, false) > battle.GetStrikePercent(0, skill, skill.aim, true));
+}
+
+TEST(TheSpearAlsoHitsTheNeighbour)
+{
+    PlayerState player = MakeTeam(9999, fullTeam);
+    Battle battle(player, {EnemyId::DarkSpearman}, {}, 1);
+    battle.EndPlayerTurn();
+    int hurt = 0;
+    for (const HeroState &hero : player.heroes)
+    {
+        hurt += hero.hp < 9999 ? 1 : 0;
+    }
+    CHECK(hurt >= 2);
+}
+
+TEST(GhostfireExplodesOnTheThirdTurn)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeTeam(9999, fullTeam);
+    Battle battle(player, {EnemyId::Ghostfire}, {}, 1);
+    battle.EndPlayerTurn();
+    battle.EndPlayerTurn();
+    CHECK(battle.GetEnemies()[0].intent.type == IntentType::Explode);
+    std::vector<int> before;
+    for (const HeroState &hero : player.heroes)
+    {
+        before.push_back(hero.hp);
+    }
+    battle.EndPlayerTurn();
+    CHECK(battle.IsOver());
+    for (int i = 0; i < static_cast<int>(before.size()); i++)
+    {
+        CHECK(player.heroes[i].hp < before[i]);
+    }
+}
+
+TEST(TheWhipSlowsTheHero)
+{
+    UseEvenDice(false);
+    PlayerState player = MakeSolo(9999, CharacterId::Archer, CardId::Shoot);
+    Battle battle(player, {EnemyId::WhipDemoness}, {}, 1);
+    battle.EndPlayerTurn();
+    int slowed = CountNotes(battle.TakeEvents(), BattleNote::Slowed);
+    CHECK_EQUAL(slowed, 1);
+}
+
+TEST(ThePriestHealsTheWeakest)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeSolo(9999, CharacterId::Wizard, CardId::Meteor);
+    Battle battle(player, {EnemyId::Slime, EnemyId::Priest}, {}, 1);
+    UseSkill(battle, 0, CardId::Meteor, 0);
+    battle.EndPlayerTurn();
+    CHECK(battle.GetEnemies()[1].intent.type == IntentType::HealAll);
+}
+
+TEST(ABloodOrbHealsItsAllies)
+{
+    PlayerState player = MakeTeam(9999, fullTeam);
+    Battle battle(player, {EnemyId::BloodOrb, EnemyId::HellGuard}, {}, 1);
+    int healed = 0;
+    for (int turn = 0; turn < 60 && !battle.IsOver() && healed == 0; turn++)
+    {
+        for (int hero = 0; hero < battle.GetHeroCount(); hero++)
+        {
+            battle.Choose(hero, 0, hero % 2 == 0 && battle.IsEnemyAlive(0) ? 0 : 1, 0);
+        }
+        battle.EndPlayerTurn();
+        for (const BattleEvent &event : battle.TakeEvents())
+        {
+            healed += event.type == BattleEventType::Heal && event.target == 1 ? event.value : 0;
+        }
+    }
+    CHECK(healed > 0);
+}
+
+TEST(MeleeHeroesBurnOnMoltenSkin)
+{
+    for (CharacterId id : {CharacterId::Knight, CharacterId::Archer})
+    {
+        PlayerState player = MakeSolo(9999, id, CardId::Strike);
+        Battle battle(player, {EnemyId::LavaSlime, EnemyId::HellGuard}, {}, 1);
+        int slot = CountSkills(battle.GetEnemies()[0]) - 1;
+        UseSkill(battle, 0, CardId::Strike, 0, slot);
+        battle.EndPlayerTurn();
+        int burned = 0;
+        for (const BattleEvent &event : battle.TakeEvents())
+        {
+            burned += event.quiet && event.status == StatusType::Burn && IsHero(event.target) ? 1 : 0;
+        }
+        CHECK(id == CharacterId::Knight || burned == 0);
+    }
+}

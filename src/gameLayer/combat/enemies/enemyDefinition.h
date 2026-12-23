@@ -5,6 +5,7 @@
 #include "combat/hitType.h"
 #include "combat/shots/shot.h"
 #include "combat/status.h"
+#include "combat/strikeStyle.h"
 #include "enemyTrait.h"
 
 enum class EnemyId
@@ -91,6 +92,7 @@ struct Intent
     int hits = 1;
     StatusType status = StatusType::Weak;
     int attack = 1;
+    StrikeStyle strike = StrikeStyle::None;
     ShotId shot = ShotId::None;
     int picture = 0;
     std::string name;
@@ -103,6 +105,7 @@ struct Intent
     int extra = 0;
     int aim = 0;
     bool done = false;
+    bool met = false;
 };
 
 struct EnemyDefinition

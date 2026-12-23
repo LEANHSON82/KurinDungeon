@@ -6,6 +6,7 @@
     "kind": "Guard",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Palm",
     "effects": [
       { "type": "Evade", "value": 5 },
       { "type": "Counter", "value": 4 }
@@ -20,6 +21,7 @@
     "heart": "Valor",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Flurry",
     "effects": [
       { "type": "Damage", "value": 3 },
       { "type": "Damage", "value": 3 },
@@ -35,6 +37,7 @@
     "heart": "Valor",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Quake",
     "effects": [
       { "type": "Damage", "value": 4 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 },
@@ -51,6 +54,7 @@
     "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Crush",
     "effects": [
       { "type": "Damage", "value": 6 },
       { "type": "Damage", "value": 8 }
@@ -65,6 +69,7 @@
     "heart": "Valor",
     "tier": 1,
     "target": "SingleEnemy",
+    "strike": "Crush",
     "effects": [
       { "type": "Counter", "value": 7 },
       { "type": "Damage", "value": 8 },
@@ -80,6 +85,7 @@
     "heart": "Dream",
     "tier": 2,
     "target": "SingleEnemy",
+    "strike": "Palm",
     "effects": [
       { "type": "Damage", "value": 8 },
       { "type": "Damage", "value": 8 },
@@ -96,6 +102,7 @@
     "heart": "Valor",
     "tier": 3,
     "target": "SingleEnemy",
+    "strike": "Flurry",
     "effects": [
       { "type": "Damage", "value": 7 },
       { "type": "Damage", "value": 7 },

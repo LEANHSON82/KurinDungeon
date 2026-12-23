@@ -6,6 +6,7 @@
     "kind": "Guard",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Melody",
     "effects": [
       { "type": "Block", "value": 6 },
       { "type": "TeamBlock", "value": 2 }
@@ -20,6 +21,7 @@
     "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Melody",
     "effects": [
       { "type": "Damage", "value": 5 },
       { "type": "Damage", "value": 4 }
@@ -34,6 +36,7 @@
     "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Holy",
     "effects": [
       { "type": "TeamMorale", "value": 1 },
       { "type": "Damage", "value": 3 },
@@ -49,6 +52,7 @@
     "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Soul",
     "effects": [
       { "type": "Damage", "value": 5 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 },
@@ -65,6 +69,7 @@
     "heart": "Dream",
     "tier": 1,
     "target": "SingleEnemy",
+    "strike": "Melody",
     "effects": [
       { "type": "Damage", "value": 5 },
       { "type": "Damage", "value": 7 },

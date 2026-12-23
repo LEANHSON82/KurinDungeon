@@ -6,6 +6,7 @@
     "kind": "Guard",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Stab",
     "effects": [
       { "type": "Counter", "value": 5 },
       { "type": "Counter", "value": 3 }
@@ -20,6 +21,7 @@
     "heart": "Valor",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Cross",
     "effects": [
       { "type": "Damage", "value": 5 },
       { "type": "Damage", "value": 5 }
@@ -34,6 +36,7 @@
     "heart": "Valor",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Slash",
     "effects": [
       { "type": "Damage", "value": 6 },
       { "type": "BoostNextDie", "value": 3 },
@@ -49,6 +52,7 @@
     "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Flurry",
     "effects": [
       { "type": "GainStatus", "status": "Momentum", "value": 2 },
       { "type": "Damage", "value": 7 },
@@ -64,6 +68,7 @@
     "heart": "Valor",
     "tier": 1,
     "target": "SingleEnemy",
+    "strike": "Slash",
     "effects": [
       { "type": "SlowBoost", "value": 4 },
       { "type": "Damage", "value": 11 },
@@ -94,6 +99,7 @@
     "heart": "Guile",
     "tier": 3,
     "target": "SingleEnemy",
+    "strike": "Cross",
     "effects": [
       { "type": "Damage", "value": 14 },
       { "type": "DamageFromMomentum", "value": 6 }

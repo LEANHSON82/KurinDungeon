@@ -58,11 +58,11 @@ static bool HasAlly(const Enemy &enemy, const std::vector<Enemy> &group)
     return false;
 }
 
-static bool HasHurtAlly(const Enemy &enemy, const std::vector<Enemy> &group)
+static bool HasHurtAlly(const Enemy &enemy, const std::vector<Enemy> &group, bool slightly)
 {
     for (const Enemy &other : group)
     {
-        if (&other != &enemy && other.hp > 0 && IsBelowHalfHp(other))
+        if (&other != &enemy && other.hp > 0 && (IsBelowHalfHp(other) || (slightly && other.hp < other.maxHp)))
         {
             return true;
         }
@@ -101,7 +101,8 @@ void ChooseNextIntent(Enemy &enemy, const std::vector<Enemy> &group)
         enemy.step = 0;
     }
 
-    enemy.helped = definition.canHelp && !enemy.helped && HasHurtAlly(enemy, group);
+    bool heals = definition.trait == EnemyTrait::Healer;
+    enemy.helped = definition.canHelp && (heals || !enemy.helped) && HasHurtAlly(enemy, group, heals);
     if (enemy.helped)
     {
         enemy.intent = definition.helpMove;
@@ -152,7 +153,7 @@ static bool PrepareSpecial(Enemy &enemy, Intent &big)
 static void FillSkills(Enemy &enemy, const std::vector<Enemy> &group, int count)
 {
     ChooseNextIntent(enemy, group);
-    if (enemy.helped)
+    if (enemy.helped && !HasTrait(enemy, EnemyTrait::Healer))
     {
         return;
     }

@@ -14,6 +14,8 @@ const float challengeWorth = 7.0f;
 const float lockWorth = 6.0f;
 const float stopPart = 0.6f;
 const float leastStop = 14.0f;
+const int fairPercent = 50;
+const float riskWeight = 2.0f;
 const float lowestScore = -1000.0f;
 
 struct Odds
@@ -199,7 +201,7 @@ static float GetBreakWorth(const Battle &battle, const Intent &skill, int target
 static float GetEnemyDieWorth(const Battle &battle, int enemy, int slot, int hero)
 {
     const Intent &skill = GetSkill(battle.GetEnemies()[enemy], slot);
-    float worth = GetAverage(battle.GetEnemyDice(enemy, slot, hero)) * static_cast<float>(battle.GetHeroPercent(hero, skill.hit, skill.heart)) / 100.0f;
+    float worth = GetAverage(battle.GetEnemyDice(enemy, slot, hero)) * static_cast<float>(battle.GetStrikePercent(enemy, skill, skill.aim, false)) / 100.0f;
     if (skill.type == IntentType::Debuff || skill.type == IntentType::Buff)
     {
         worth += static_cast<float>(skill.value) * 2.5f;
@@ -212,14 +214,14 @@ static float GetEnemyDieWorth(const Battle &battle, int enemy, int slot, int her
     return worth;
 }
 
-static float GetTargetPower(const Battle &battle, const Card &card, int target)
+static float GetTargetPower(const Battle &battle, const Card &card, int target, bool struck)
 {
     int percent = 0;
     for (int i = 0; i < static_cast<int>(battle.GetEnemies().size()); i++)
     {
         if (battle.IsEnemyAlive(i) && (i == target || card.target == Target::AllEnemies))
         {
-            percent += battle.GetEnemyPercent(i, card.hit, card.heart);
+            percent += battle.GetEnemyPercent(i, card.hit, card.heart, struck);
         }
     }
     return static_cast<float>(percent) / 100.0f;
@@ -235,7 +237,9 @@ SkillGuess GuessSkill(const Battle &battle, int hero, int choice, int target, in
     int left = guess.clashing ? skill.hits : 0;
     int boost = 0;
     int others = card.target == Target::AllEnemies ? CountEnemiesAlive(battle) - 1 : 0;
-    float power = GetTargetPower(battle, card, target);
+    float freshPower = GetTargetPower(battle, card, target, false);
+    float laterPower = GetTargetPower(battle, card, target, true);
+    float power = freshPower;
     float landed = 1.0f;
     float winTotal = 0.0f;
     int clashes = 0;
@@ -261,6 +265,7 @@ SkillGuess GuessSkill(const Battle &battle, int hero, int choice, int target, in
             {
                 landed = hits ? 1.0f : 0.0f;
                 guess.damage += hits ? average * power : 0.0f;
+                power = hits ? laterPower : power;
                 bool useful = !hits && effect.type != EffectType::Evade && IsAimed(battle, hero);
                 guess.saved += useful ? average * 0.7f : 0.0f;
                 continue;
@@ -277,11 +282,13 @@ SkillGuess GuessSkill(const Battle &battle, int hero, int choice, int target, in
             if (guards)
             {
                 guess.damage += odds.win * average * power;
+                power = odds.win >= 0.5f ? laterPower : power;
                 guess.extra += left == 0 ? odds.win * GetBreakWorth(battle, skill, target, hero) : 0.0f;
             }
             else if (hits)
             {
                 guess.damage += odds.win * average * power;
+                power = odds.win >= 0.5f ? laterPower : power;
                 guess.saved += (1.0f - odds.lose) * worth;
             }
             else if (effect.type == EffectType::Evade)
@@ -363,7 +370,17 @@ static float ScoreChoice(const Battle &battle, int hero, int choice, int target,
     return score + guess.extra - spent;
 }
 
-static bool FindBestSpot(const Battle &battle, int hero, int choice, const std::vector<float> &planned, PlannedSkill &best, float &bestScore)
+static float GetRisk(const Battle &battle, int hero, int choice, int target, int slot)
+{
+    SkillGuess guess = GuessSkill(battle, hero, choice, target, slot);
+    if (choice == guardChoice || !guess.clashing || guess.winPercent >= fairPercent)
+    {
+        return 0.0f;
+    }
+    return static_cast<float>(fairPercent - guess.winPercent) * riskWeight;
+}
+
+static bool FindBestSpot(const Battle &battle, int hero, int choice, const std::vector<float> &planned, bool careful, PlannedSkill &best, float &bestScore)
 {
     const std::vector<Enemy> &enemies = battle.GetEnemies();
     bool found = false;
@@ -376,6 +393,7 @@ static bool FindBestSpot(const Battle &battle, int hero, int choice, const std::
                 continue;
             }
             float score = ScoreChoice(battle, hero, choice, target, slot, planned);
+            score -= careful ? GetRisk(battle, hero, choice, target, slot) : 0.0f;
             if (score > bestScore)
             {
                 bestScore = score;
@@ -393,7 +411,7 @@ static void PlanHero(Battle &battle, int hero, std::vector<float> &planned)
     float bestScore = lowestScore;
     for (int choice = 0; choice < choiceCount; choice++)
     {
-        FindBestSpot(battle, hero, choice, planned, best, bestScore);
+        FindBestSpot(battle, hero, choice, planned, false, best, bestScore);
     }
     if (best.choice != noChoice)
     {
@@ -415,7 +433,7 @@ PlannedSkill FindTarget(const Battle &battle, int hero, int choice)
     }
     PlannedSkill best{choice, battle.GetChoice(hero, choice), battle.GetFirstEnemyAlive(), 0};
     float bestScore = lowestScore;
-    FindBestSpot(battle, hero, choice, planned, best, bestScore);
+    FindBestSpot(battle, hero, choice, planned, true, best, bestScore);
     return best;
 }
 

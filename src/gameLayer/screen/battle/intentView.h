@@ -11,4 +11,6 @@ bool GetSkillUnderMouse(const BattleScreenState &state, const Battle &battle, co
 void DrawEnemyIntent(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, const Focus &focus);
 Color GetOddsColor(int winPercent);
 bool ShowsSpecialName(const Battle &battle, const Intent &skill, int enemy);
+bool IsUnanswered(const Battle &battle, int enemy, int slot);
+void DrawTab(Rectangle tile, const std::vector<Color> &colors);
 void DrawPlated(const Assets &assets, const char *text, Vector2 center, float textSize, Color color);

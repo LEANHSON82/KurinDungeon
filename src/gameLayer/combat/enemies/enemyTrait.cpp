@@ -15,6 +15,30 @@ static const TraitDefinition traits[traitCount]{
     {"Followers", "Takes half damage while another enemy is alive"},
     {"Charm", "Its hits also take 1 Morale from the hero"},
     {"Armour breaker", "Its hits destroy the Block of your whole team"},
+    {"Strength in numbers", "Dice +1 for each other living enemy of its kind"},
+    {"Swift", "Dice +2 against heroes slower than the skill it uses"},
+    {"Rises again", "The first time it falls it stands up again with 30% HP. A last hit with Blunt stops that"},
+    {"Healer", "Heals its weakest ally whenever one is hurt. Win a clash against that skill to stop it"},
+    {"Hunter", "Its first skill always aims at the hero with the least HP"},
+    {"Bulwark", "Gains 10 Block every turn. While it has Block, its allies take half damage"},
+    {"Sniper", "Its attacks deal 50% more when nobody clashes with them"},
+    {"Quick draw", "Its attacks have 1 more die when they are faster than the hero they aim at"},
+    {"Long spell", "If it loses no clash this turn, its dice are +3 next turn"},
+    {"Protector", "Gives 5 Block to every ally at the start of each turn"},
+    {"Poisoned knives", "Its first skill always aims at the slowest hero. Every hit adds 1 Poison"},
+    {"Brawler", "The first clash it wins each turn gives it 1 Strength"},
+    {"Iron plates", "The first hit it takes each turn deals half damage"},
+    {"Last gift", "Heals every ally 12 HP when it dies"},
+    {"Vampire", "Every hit heals it by half the HP it takes"},
+    {"Evil gaze", "Marks one hero each turn. The first skill of every enemy aims at that hero"},
+    {"Piercing trident", "Its hits ignore Block"},
+    {"Lash", "A hero it hits has 2 less speed next turn"},
+    {"Skewer", "Its attacks also hit the hero next to the target for half damage"},
+    {"Thief", "The first clash it wins each turn steals 1 energy"},
+    {"Molten skin", "Heroes who hit it in melee gain 2 Burn, once per skill"},
+    {"Fuse", "Explodes on your whole team when the count ends. Kill it or stop Gather Power first"},
+    {"Kindler", "Deals 50% more damage to heroes with Burn"},
+    {"Pack hunt", "After one Hellhound bites a hero, the others have dice +3 against that hero this turn"},
 };
 
 static const char *const notes[noteCount]{
@@ -31,6 +55,9 @@ static const char *const notes[noteCount]{
     "Block broken",
     "Special next turn!",
     "Special stopped!",
+    "Rises again!",
+    "Slowed",
+    "-1 energy",
 };
 
 const TraitDefinition &GetTraitDefinition(EnemyTrait trait)

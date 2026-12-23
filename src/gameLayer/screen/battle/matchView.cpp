@@ -14,6 +14,7 @@
 #include "combat/enemies/enemyDatabase.h"
 #include "language/language.h"
 #include "screen/cardView.h"
+#include "screen/heroColor.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
@@ -38,6 +39,8 @@ const int effectRows = 3;
 const float reasonY = 34.0f;
 const float reasonText = 40.0f;
 const float percentY = 80.0f;
+const float openY = 62.0f;
+const float victimY = 116.0f;
 const float barY = 122.0f;
 const float worthY = 155.0f;
 const float oddsRoom = 540.0f;
@@ -177,6 +180,22 @@ static const char *GetVerdict(int winPercent)
     return winPercent < badOdds ? "Risky: %d%% to win" : "Even: %d%% to win";
 }
 
+static void DrawVictim(const Battle &battle, const Assets &assets, const Focus &focus, Vector2 center)
+{
+    if (!IsUnanswered(battle, focus.enemy, focus.slot))
+    {
+        return;
+    }
+    const Intent &skill = GetSkill(battle.GetEnemies()[focus.enemy], focus.slot);
+    CharacterId aim = battle.GetPlayer().heroes[skill.aim].character;
+    if (skill.wide)
+    {
+        DrawTextFit(assets.font, "It will hit the whole team", center, bigText, oddsRoom, textColor);
+        return;
+    }
+    DrawTextFit(assets.font, TextFormat(Tr("It will hit %s"), GetCharacter(aim).name.c_str()), center, bigText, oddsRoom, GetHeroColor(aim));
+}
+
 static void DrawOdds(const Battle &battle, const Assets &assets, const Focus &focus)
 {
     float middle = oddsBox.x + oddsBox.width / 2.0f;
@@ -188,7 +207,8 @@ static void DrawOdds(const Battle &battle, const Assets &assets, const Focus &fo
     }
     if (focus.hero == -1)
     {
-        DrawTextFit(assets.font, "Nobody clashes with this skill yet", {middle, oddsBox.y + oddsBox.height / 2.0f}, smallText, oddsRoom, warnColor);
+        DrawTextFit(assets.font, "Nobody clashes with this skill yet", {middle, oddsBox.y + openY}, smallText, oddsRoom, warnColor);
+        DrawVictim(battle, assets, focus, {middle, oddsBox.y + victimY});
         return;
     }
     SkillGuess guess = GuessSkill(battle, focus.hero, focus.choice, focus.enemy, focus.slot);

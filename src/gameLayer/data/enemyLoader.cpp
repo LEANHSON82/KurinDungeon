@@ -5,7 +5,7 @@
 
 const std::set<std::string> enemyFields{"id", "name", "folder", "idle", "attacks", "appear", "canBlock", "maxHp", "weakHit", "resistHit", "heart", "skills", "speedLow", "speedHigh", "thorns", "anger", "summon",
                                         "splitCount", "splitInto", "moves", "rageMoves", "aloneMoves", "helpMove", "stanceMoves", "specials", "rhythm", "chargeDie", "trait"};
-const std::set<std::string> moveFields{"name", "die", "type", "status", "value", "hit", "heart", "hits", "attack", "shot", "slow", "wide", "twist", "extra"};
+const std::set<std::string> moveFields{"name", "die", "type", "status", "value", "hit", "heart", "hits", "attack", "strike", "shot", "slow", "wide", "twist", "extra"};
 
 static Intent ReadMove(const Json &data, Heart heart)
 {
@@ -42,6 +42,10 @@ static Intent ReadMove(const Json &data, Heart heart)
     if (data.contains("attack"))
     {
         move.attack = ReadPositiveNumber(data, "attack");
+    }
+    if (data.contains("strike"))
+    {
+        move.strike = ReadName(data, "strike", strikeStyleNames);
     }
     if (data.contains("shot"))
     {

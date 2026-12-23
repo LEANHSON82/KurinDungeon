@@ -206,6 +206,11 @@ void DrawSkillTile(const Assets &assets, DeckCard id, Vector2 center, Color tint
     DrawCardHit(GetCard(id), center, {smallTile, smallTile}, tint);
 }
 
+void DrawPlainTile(const Assets &assets, DeckCard id, Vector2 center, Color tint)
+{
+    DrawEdgedPicture(assets, id, center, {smallTile, smallTile}, tint);
+}
+
 void DrawSkillPicture(const Assets &assets, DeckCard id, Vector2 center, float scale, Color tint)
 {
     Vector2 size{basicPicture.x * scale, basicPicture.y * scale};

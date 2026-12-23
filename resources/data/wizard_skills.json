@@ -6,6 +6,7 @@
     "kind": "Guard",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Frost",
     "effects": [
       { "type": "Block", "value": 8 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 }
@@ -20,6 +21,7 @@
     "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Flurry",
     "effects": [
       { "type": "Damage", "value": 4 },
       { "type": "Damage", "value": 5 },
@@ -35,6 +37,7 @@
     "heart": "Fury",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Flame",
     "effects": [
       { "type": "Damage", "value": 5 },
       { "type": "ApplyStatus", "status": "Burn", "value": 3 },
@@ -51,6 +54,7 @@
     "heart": "Fury",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Blast",
     "effects": [
       { "type": "Damage", "value": 8 },
       { "type": "ApplyStatus", "status": "Burn", "value": 2 },
@@ -67,6 +71,7 @@
     "heart": "Dream",
     "tier": 1,
     "target": "SingleEnemy",
+    "strike": "Frost",
     "effects": [
       { "type": "Damage", "value": 10 },
       { "type": "ApplyStatus", "status": "Weak", "value": 2 },
@@ -97,6 +102,7 @@
     "heart": "Fury",
     "tier": 3,
     "target": "SingleEnemy",
+    "strike": "Blast",
     "effects": [
       { "type": "Damage", "value": 28 },
       { "type": "DamageFromBurn" },

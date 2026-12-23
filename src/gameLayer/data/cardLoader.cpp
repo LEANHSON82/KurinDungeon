@@ -5,7 +5,7 @@
 
 const std::string cardPictureFolder = "images/cards/pictures/";
 const std::string specialPictureFolder = "images/cards/specials/";
-const std::set<std::string> cardFields{"id", "name", "art", "kind", "hit", "heart", "tier", "target", "area", "effects"};
+const std::set<std::string> cardFields{"id", "name", "art", "kind", "hit", "heart", "tier", "target", "area", "strike", "effects"};
 
 static Card ReadCard(const Json &data)
 {
@@ -30,6 +30,10 @@ static Card ReadCard(const Json &data)
     if (card.target == Target::AllEnemies)
     {
         card.area = ReadName(data, "area", areaStyleNames);
+    }
+    if (data.contains("strike"))
+    {
+        card.strike = ReadName(data, "strike", strikeStyleNames);
     }
     for (const Json &effect : data.at("effects"))
     {

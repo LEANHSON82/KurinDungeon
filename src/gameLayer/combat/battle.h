@@ -42,6 +42,8 @@ struct HeroFighter
     int block = 0;
     int speed = 1;
     int morale = 0;
+    int slowed = 0;
+    int bitten = -1;
 };
 
 class Battle
@@ -106,7 +108,8 @@ public:
     bool CanTakeClash(int hero, int enemyIndex, int slot) const;
     DiceRange GetHeroDice(int hero, const Effect &effect, int enemyIndex, int bonus = 0) const;
     int GetHeroPercent(int hero, HitType hit, Heart heart) const;
-    int GetEnemyPercent(int enemyIndex, HitType hit, Heart heart) const;
+    int GetEnemyPercent(int enemyIndex, HitType hit, Heart heart, bool struck = false) const;
+    int GetStrikePercent(int enemyIndex, const Intent &skill, int hero, bool met) const;
     DiceRange GetEnemyDice(int enemyIndex, int slot, int hero) const;
     DiceRange GetIntentDice(int enemyIndex, const Intent &skill, int hero) const;
     int CountFollowers(int enemyIndex) const;
@@ -163,7 +166,9 @@ private:
     void BreakSkill(int enemyIndex, int slot);
     void LandEnemyDie(int enemyIndex, int slot, int hero, int roll);
     int HitHero(int enemyIndex, const Intent &skill, int hero, int roll);
+    std::vector<int> GetStruck(int enemyIndex, const Intent &skill, int hero) const;
     void MarkHero(int enemyIndex, const Intent &skill, int hero);
+    void ApplyTraitHit(int enemyIndex, int hero);
     void UseTwist(int enemyIndex, int slot);
     void RaiseEnemies(int summoner, const Intent &skill);
     int SummonEnemy(int summoner);
@@ -173,6 +178,16 @@ private:
     void HealEnemy(int healer, int enemyIndex, int amount);
 
     int GetTraitDie(int enemyIndex, const Intent &skill, int hero) const;
+    int GetReach(int enemyIndex, const Intent &skill, int hero) const;
+    int GetNeighbour(int hero) const;
+    bool IsShielded(int enemyIndex) const;
+    int PickTarget(int enemyIndex, int slot, const std::vector<int> &aimed);
+    int FindMarked() const;
+    int FindWeakHero(bool slowest) const;
+    void HealWeakest(int healer, int amount);
+    void WinEnemyClash(int enemyIndex);
+    void BurnAttacker(int enemyIndex);
+    bool TryRise(int enemyIndex);
     void AddNote(int source, int target, BattleNote note);
     void ApplyQuietly(int source, int target, StatusType type, int amount);
     void BurnTeam(int enemyIndex, int amount);
@@ -228,6 +243,7 @@ private:
     bool landed = false;
     bool pricked = false;
     bool angered = false;
+    bool scorched = false;
     bool wasHurt = false;
     bool enemyTurn = false;
     int enemySlots = 0;

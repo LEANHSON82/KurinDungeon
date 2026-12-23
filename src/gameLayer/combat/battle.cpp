@@ -86,6 +86,8 @@ void Battle::RollSpeeds()
     {
         const CharacterDefinition &definition = GetCharacter(player.heroes[i].character);
         heroes[i].speed = HasEvenDice() ? evenSpeeds[i % maxTeamSize] : RollDie({definition.speedLow, definition.speedHigh}) + bonus;
+        heroes[i].speed = std::max(1, heroes[i].speed - heroes[i].slowed);
+        heroes[i].slowed = 0;
     }
 }
 
@@ -485,6 +487,7 @@ void Battle::ResolveSkill(int hero, const PlannedSkill &plan, bool clashing)
     landed = true;
     pricked = false;
     angered = false;
+    scorched = false;
     charged = !EarnsEnergy(card);
     counted = false;
     for (const Effect &effect : card.effects)
@@ -552,7 +555,9 @@ void Battle::ApplySkillEffect(const Card &card, const Effect &effect)
 
 void Battle::SpendEnemyDie()
 {
-    EditSkill(enemies[duelEnemy], duelSlot).hits--;
+    Intent &skill = EditSkill(enemies[duelEnemy], duelSlot);
+    skill.hits--;
+    skill.met = true;
 }
 
 void Battle::RollHeroDie(const Card &card, const Effect &effect)
@@ -645,8 +650,10 @@ void Battle::LandHeroDie(const Card &card, int roll, bool direct, bool spent)
     int main = duelEnemy;
     std::size_t next = events.size();
     crushing = card.hit == HitType::Blunt;
-    DealTyped(hero, main, roll, GetEnemyPercent(main, card.hit, card.heart));
+    DealTyped(hero, main, roll, GetEnemyPercent(main, card.hit, card.heart, enemies[main].struck));
+    enemies[main].struck = true;
     HeatCore(main, card.heart);
+    BurnAttacker(main);
     if (direct && next < events.size())
     {
         events[next].direct = true;
@@ -661,7 +668,8 @@ void Battle::LandHeroDie(const Card &card, int roll, bool direct, bool spent)
     {
         if (i != main && IsEnemyAlive(i))
         {
-            DealTyped(hero, i, roll, GetEnemyPercent(i, card.hit, card.heart));
+            DealTyped(hero, i, roll, GetEnemyPercent(i, card.hit, card.heart, enemies[i].struck));
+            enemies[i].struck = true;
             HeatCore(i, card.heart);
         }
     }
@@ -958,6 +966,13 @@ void Battle::TriggerRelics(RelicTrigger trigger, int count)
 void Battle::OnEnemyKilled(int enemyIndex)
 {
     LeaveGrave(enemyIndex, crushing);
+    for (int i = 0; i < static_cast<int>(enemies.size()) && HasTrait(enemies[enemyIndex], EnemyTrait::LastGift); i++)
+    {
+        if (i != enemyIndex && IsEnemyAlive(i))
+        {
+            HealEnemy(i, i, lastGiftHeal);
+        }
+    }
     int poison = enemies[enemyIndex].status.poison;
     int next = PickRandomEnemy();
     if (poison > 0 && next != -1 && HasRelic(RelicId::VenomJar))
@@ -1130,6 +1145,10 @@ int Battle::DealRoll(int source, int target, int amount, bool pierce)
     ApplyDamage(amount, EditHp(target), pierce ? noBlock : EditBlock(target));
     int hpAfter = EditHp(target);
     AddEvent(BattleEventType::Damage, source, target, hpBefore - hpAfter);
+    if (hpAfter == 0 && TryRise(target))
+    {
+        return hpBefore;
+    }
     if (hpAfter == 0)
     {
         AddEvent(BattleEventType::Death, source, target, 0);
@@ -1191,7 +1210,7 @@ void Battle::LoseHp(int target, int amount, bool bleed)
     int hpAfter = EditHp(target);
     AddEvent(BattleEventType::HpLoss, target, target, hpBefore - hpAfter);
     events.back().bleed = bleed;
-    if (hpAfter == 0)
+    if (hpAfter == 0 && !TryRise(target))
     {
         AddEvent(BattleEventType::Death, target, target, 0);
         if (!IsHero(target))

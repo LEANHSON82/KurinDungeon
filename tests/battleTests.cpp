@@ -330,7 +330,7 @@ TEST(BossesRageBelowHalfHpAndLonelyEnemiesChangeMoves)
     CHECK(alone > 0);
 }
 
-TEST(PriestHelpsAHurtFriendButNotTwiceInARow)
+TEST(PriestHelpsAHurtFriendEveryTurn)
 {
     std::vector<Enemy> group{CreateEnemy(EnemyId::Priest), CreateEnemy(EnemyId::Soldier)};
     ChooseNextIntent(group[0], group);
@@ -339,7 +339,7 @@ TEST(PriestHelpsAHurtFriendButNotTwiceInARow)
     ChooseNextIntent(group[0], group);
     CHECK(group[0].helped);
     ChooseNextIntent(group[0], group);
-    CHECK(!group[0].helped);
+    CHECK(group[0].helped);
 }
 
 TEST(CopiesOfAnEnemyOpenWithDifferentMoves)

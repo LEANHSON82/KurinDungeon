@@ -33,7 +33,7 @@ static std::string DescribeGuard(DiceRange dice, bool broken)
 static std::string DescribeMove(const Battle &battle, int index, const Intent &intent)
 {
     const Enemy &enemy = battle.GetEnemies()[index];
-    DiceRange dice = intent.type == IntentType::Explode ? DiceRange{} : battle.GetIntentDice(index, intent, intent.aim);
+    DiceRange dice = battle.GetIntentDice(index, intent, intent.aim);
     bool broken = intent.hits <= 0;
     switch (intent.type)
     {
@@ -68,6 +68,10 @@ static std::string DescribeMove(const Battle &battle, int index, const Intent &i
     case IntentType::DefendAll:
         return DescribeGuard(dice, broken) + TextFormat(Tr("On use: gives %d Block to every enemy"), intent.value);
     case IntentType::HealAll:
+        if (HasTrait(enemy, EnemyTrait::Healer))
+        {
+            return DescribeGuard(dice, broken) + TextFormat(Tr("On use: heals its weakest ally %d HP"), intent.value);
+        }
         return DescribeGuard(dice, broken) + TextFormat(Tr("On use: heals every enemy %d HP"), intent.value);
     case IntentType::Charge:
         if (IsCharging(enemy, intent))
@@ -78,7 +82,7 @@ static std::string DescribeMove(const Battle &battle, int index, const Intent &i
     case IntentType::Summon:
         return DescribeGuard(dice, broken) + TextFormat(Tr("On use: summons %d %s"), intent.value, Tr(GetEnemyDefinition(GetEnemyDefinition(enemy.id).summon).name.c_str()));
     case IntentType::Explode:
-        return TextFormat(Tr("Explodes for %d damage, then dies"), battle.ModifyDamage(index, GetHeroActor(intent.aim), intent.value));
+        return TextFormat(Tr("Explodes for %d-%d damage, then dies"), dice.low, dice.high);
     }
     return "";
 }
@@ -148,7 +152,7 @@ static void AddTraitLines(std::vector<std::string> &lines, const Battle &battle,
     {
         lines.push_back(Tr("Uses other moves once it is alone"));
     }
-    if (definition.canHelp)
+    if (definition.canHelp && definition.trait != EnemyTrait::Healer)
     {
         lines.push_back(Tr("Heals everyone when an ally drops to half HP"));
     }

@@ -17,6 +17,7 @@ extern const std::map<std::string, HitType> hitTypeNames;
 extern const std::map<std::string, Heart> heartNames;
 extern const std::map<std::string, Target> targetNames;
 extern const std::map<std::string, AreaStyle> areaStyleNames;
+extern const std::map<std::string, StrikeStyle> strikeStyleNames;
 extern const std::map<std::string, EffectType> effectTypeNames;
 extern const std::map<std::string, StatusType> statusNames;
 extern const std::map<std::string, EnemyId> enemyIdNames;

@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include "combat/heart.h"
+#include "combat/strikeStyle.h"
 #include "combat/hitType.h"
 #include "combat/status.h"
 
@@ -171,6 +172,7 @@ struct Card
     int tier = 0;
     Target target = Target::SingleEnemy;
     AreaStyle area = AreaStyle::None;
+    StrikeStyle strike = StrikeStyle::None;
     std::vector<Effect> effects;
     bool upgraded = false;
 };

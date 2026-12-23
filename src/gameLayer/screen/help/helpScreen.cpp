@@ -338,17 +338,18 @@ static void DrawEnemyPage(const Assets &assets)
     HealthBar bar;
     ResetHealthBar(bar, 21);
     DrawSprite(idle, GetLoopFrame(idle, static_cast<float>(GetTime())), feet, true, WHITE);
-    DrawHealthBar(assets, bar, {feet.x, feet.y + 40.0f}, 192.0f, 36.0f, 21);
+    DrawFighterBar(assets, bar, {feet.x, feet.y + 40.0f}, 126.0f, 21);
     DrawEnemyTile(assets, 0, IntentType::Defend, {feet.x - 62.0f, box.y + 96.0f}, 3, "1-3");
     DrawEnemyTile(assets, 2, IntentType::Attack, {feet.x + 62.0f, box.y + 96.0f}, 3, "2-6");
 
     const char *const steps[] = {
         "The tiles above an enemy are the skills it will use this turn.",
-        "Under each tile are its dice: red attacks, blue guards. The numbers are the lowest and highest roll.",
-        "The arrow in the corner is its speed. Elites and bosses use more skills than you have heroes.",
-        "Hold the mouse on an enemy or a hero to read everything about them.",
+        "The small squares are its dice: red attacks, blue guards. The numbers are the lowest and highest roll.",
+        "The arrow in the corner is its speed. Elites and bosses use several skills in one turn.",
+        "Elites and bosses announce a special skill one turn early: look for Next above them.",
+        "Every enemy has its own trait. Hold the mouse on it to read the trait and its weak points.",
     };
-    DrawSteps(assets, steps, 4);
+    DrawSteps(assets, steps, 5);
 }
 
 static void DrawClashPage(const Assets &assets)
@@ -393,7 +394,7 @@ static void DrawSpeedPage(const Assets &assets)
 
     const char *const steps[] = {
         "Every hero and every enemy skill rolls a speed each turn (the number in the small arrow).",
-        "Each hero has an arrow colour. Solid: the dice clash. Broken: a free hit. Red: an enemy attack nobody has answered.",
+        "The strip on an enemy skill has the colour of the hero it fights. Red numbers: nobody stops that attack.",
         "The hero it aims at can always clash with it. Another hero must be faster: 5 is above 3.",
         "A slower hero hits freely, but the enemy skill still hits its target.",
     };

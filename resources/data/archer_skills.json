@@ -6,6 +6,7 @@
     "kind": "Guard",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Stab",
     "effects": [
       { "type": "Evade", "value": 7 }
     ]
@@ -19,6 +20,7 @@
     "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Stab",
     "effects": [
       { "type": "Damage", "value": 5 },
       { "type": "Damage", "value": 6 }
@@ -33,6 +35,7 @@
     "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Venom",
     "effects": [
       { "type": "Damage", "value": 5 },
       { "type": "ApplyStatus", "status": "Poison", "value": 2 },
@@ -49,6 +52,7 @@
     "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Flurry",
     "effects": [
       { "type": "FastBoost", "value": 3 },
       { "type": "Damage", "value": 8 },
@@ -64,6 +68,7 @@
     "heart": "Dream",
     "tier": 1,
     "target": "SingleEnemy",
+    "strike": "Flurry",
     "effects": [
       { "type": "Damage", "value": 7 },
       { "type": "Damage", "value": 8 },
@@ -95,6 +100,7 @@
     "heart": "Guile",
     "tier": 3,
     "target": "SingleEnemy",
+    "strike": "Venom",
     "effects": [
       { "type": "Damage", "value": 10 },
       { "type": "ApplyStatus", "status": "Poison", "value": 4 },

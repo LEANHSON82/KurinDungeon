@@ -10,6 +10,8 @@ const float barBorder = uiScale;
 const float whiteTime = 0.3f;
 const float barSpeed = 5.0f;
 const float slowestBar = 8.0f;
+const float fighterBarHeight = 24.0f;
+const float fighterBarText = 30.0f;
 
 void ResetHealthBar(HealthBar &bar, int hp)
 {
@@ -34,7 +36,7 @@ void UpdateHealthBar(HealthBar &bar, int hp, float deltaTime)
     bar.shownHp = MoveToward(bar.shownHp, static_cast<float>(bar.hp), (distance * barSpeed + slowestBar) * deltaTime);
 }
 
-void DrawHealthBar(const Assets &assets, const HealthBar &bar, Vector2 center, float width, float height, int maxHp)
+static void DrawFill(const Assets &assets, const HealthBar &bar, Vector2 center, float width, float height, int maxHp)
 {
     Rectangle frame{center.x - width / 2.0f, center.y - height / 2.0f, width, height};
     DrawBox(assets.healthFrame, frame, WHITE);
@@ -47,7 +49,16 @@ void DrawHealthBar(const Assets &assets, const HealthBar &bar, Vector2 center, f
     float white = std::clamp(whiteHp * hpWidth, 0.0f, channel.width);
     DrawBox(assets.healthChange, {channel.x + red, channel.y, white - red, channel.height}, WHITE);
     DrawBox(assets.healthFill, {channel.x, channel.y, red, channel.height}, WHITE);
+}
 
-    Vector2 textCenter{center.x, channel.y + channel.height / 2.0f};
-    DrawTextOutlined(assets.font, TextFormat("%d/%d", bar.hp, maxHp), textCenter, smallText, textColor);
+void DrawHealthBar(const Assets &assets, const HealthBar &bar, Vector2 center, float width, float height, int maxHp)
+{
+    DrawFill(assets, bar, center, width, height, maxHp);
+    DrawTextOutlined(assets.font, TextFormat("%d/%d", bar.hp, maxHp), center, smallText, textColor);
+}
+
+void DrawFighterBar(const Assets &assets, const HealthBar &bar, Vector2 center, float width, int maxHp)
+{
+    DrawFill(assets, bar, center, width, fighterBarHeight, maxHp);
+    DrawTextOutlined(assets.font, TextFormat("%d", bar.hp), center, fighterBarText, textColor);
 }

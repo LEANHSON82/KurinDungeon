@@ -128,12 +128,14 @@ void Battle::ChooseEnemyIntents()
         {
             Intent &skill = EditSkill(enemies[i], slot);
             skill.speed = skill.slow > 0 ? RollDie({speedLow, slowSpeedHigh}) : RollDie({definition.speedLow, definition.speedHigh});
-            skill.aim = PickAim(aimed);
-            if (HasTrait(enemies[i], EnemyTrait::Challenge) && slot == 0)
-            {
-                skill.aim = enemies[i].mark;
-            }
+            skill.aim = PickTarget(i, slot, aimed);
             skill.done = false;
+            skill.met = false;
+            bool quick = HasTrait(enemies[i], EnemyTrait::QuickDraw) && skill.speed > heroes[skill.aim].speed;
+            if (quick && IsAttack(skill.type))
+            {
+                skill.hits += quickDrawDice;
+            }
             aimed[skill.aim]++;
         }
     }
@@ -170,8 +172,8 @@ void Battle::RunSkill(int enemyIndex, int slot, int hero)
 
 int Battle::HitHero(int enemyIndex, const Intent &skill, int hero, int roll)
 {
-    bool pierces = skill.type == IntentType::Pierce || HasTrait(enemies[enemyIndex], EnemyTrait::Lance);
-    return DealTyped(enemyIndex, GetHeroActor(hero), roll, GetHeroPercent(hero, skill.hit, skill.heart), pierces);
+    bool pierces = skill.type == IntentType::Pierce || HasTrait(enemies[enemyIndex], EnemyTrait::Lance) || HasTrait(enemies[enemyIndex], EnemyTrait::Piercer);
+    return DealTyped(enemyIndex, GetHeroActor(hero), roll, GetStrikePercent(enemyIndex, skill, hero, skill.met), pierces);
 }
 
 void Battle::MarkHero(int enemyIndex, const Intent &skill, int hero)
@@ -214,14 +216,8 @@ void Battle::LandEnemyDie(int enemyIndex, int slot, int hero, int roll)
     {
         BreakBlocks(enemyIndex);
     }
-    std::vector<int> struck{hero};
-    for (int i = 0; i < GetHeroCount() && skill.wide; i++)
-    {
-        if (i != hero && IsHeroAlive(i))
-        {
-            struck.push_back(i);
-        }
-    }
+    skill.aim = hero;
+    std::vector<int> struck = GetStruck(enemyIndex, skill, hero);
     int dealt = 0;
     for (int victim : struck)
     {
@@ -240,7 +236,12 @@ void Battle::LandEnemyDie(int enemyIndex, int slot, int hero, int roll)
         if (IsHeroAlive(victim))
         {
             MarkHero(enemyIndex, skill, victim);
+            ApplyTraitHit(enemyIndex, victim);
         }
+    }
+    if (skill.type != IntentType::Drain && HasTrait(enemies[enemyIndex], EnemyTrait::Vampire))
+    {
+        HealEnemy(enemyIndex, enemyIndex, dealt * vampirePercent / 100);
     }
     if (skill.type == IntentType::Drain)
     {
@@ -301,6 +302,11 @@ void Battle::PerformIntent(int enemyIndex, int slot, int hero)
         }
         break;
     case IntentType::HealAll:
+        if (HasTrait(enemies[enemyIndex], EnemyTrait::Healer))
+        {
+            HealWeakest(enemyIndex, intent.value);
+            break;
+        }
         for (int i = 0; i < static_cast<int>(enemies.size()); i++)
         {
             HealEnemy(enemyIndex, i, intent.value);
@@ -317,7 +323,10 @@ void Battle::PerformIntent(int enemyIndex, int slot, int hero)
         RaiseEnemies(enemyIndex, intent);
         break;
     case IntentType::Explode:
-        DealTyped(enemyIndex, GetHeroActor(hero), RollDie(GetEnemyDice(enemyIndex, slot, hero)), GetHeroPercent(hero, intent.hit, intent.heart));
+        for (int victim : GetStruck(enemyIndex, intent, hero))
+        {
+            DealTyped(enemyIndex, GetHeroActor(victim), RollDie(GetEnemyDice(enemyIndex, slot, victim)), GetHeroPercent(victim, intent.hit, intent.heart));
+        }
         LoseHp(enemyIndex, enemies[enemyIndex].hp);
         break;
     }
@@ -379,6 +388,7 @@ void Battle::RaiseEnemies(int summoner, const Intent &skill)
         enemies[summoner].stack--;
         if (skill.twist != Twist::RaiseAll)
         {
+            enemies[raised].risen = true;
             enemies[raised].hp = enemies[raised].maxHp * raisedHpPercent / 100;
             events.back().hpAfter = enemies[raised].hp;
         }

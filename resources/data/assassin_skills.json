@@ -6,6 +6,7 @@
     "kind": "Guard",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Soul",
     "effects": [
       { "type": "Evade", "value": 7 }
     ]
@@ -19,6 +20,7 @@
     "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Stab",
     "effects": [
       { "type": "Damage", "value": 4 },
       { "type": "Damage", "value": 5 },
@@ -34,6 +36,7 @@
     "heart": "Fury",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Blood",
     "effects": [
       { "type": "Damage", "value": 4 },
       { "type": "ApplyStatus", "status": "Bleed", "value": 2 },
@@ -50,6 +53,7 @@
     "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Venom",
     "effects": [
       { "type": "Damage", "value": 7 },
       { "type": "ApplyStatus", "status": "Poison", "value": 2 },
@@ -66,6 +70,7 @@
     "heart": "Guile",
     "tier": 1,
     "target": "SingleEnemy",
+    "strike": "Stab",
     "effects": [
       { "type": "FastBoost", "value": 5 },
       { "type": "Damage", "value": 10 },
@@ -96,6 +101,7 @@
     "heart": "Guile",
     "tier": 3,
     "target": "SingleEnemy",
+    "strike": "Blood",
     "effects": [
       { "type": "Damage", "value": 12 },
       { "type": "ApplyStatus", "status": "Bleed", "value": 4 },

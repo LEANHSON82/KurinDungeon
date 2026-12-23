@@ -6,6 +6,7 @@
     "kind": "Guard",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Slash",
     "effects": [
       { "type": "Block", "value": 7 },
       { "type": "Counter", "value": 4 }
@@ -20,6 +21,7 @@
     "heart": "Valor",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Slash",
     "effects": [
       { "type": "Damage", "value": 4 },
       { "type": "BoostNextDie", "value": 2 },
@@ -35,6 +37,7 @@
     "heart": "Valor",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Crush",
     "effects": [
       { "type": "Block", "value": 6 },
       { "type": "BoostNextDie", "value": 3 },
@@ -50,6 +53,7 @@
     "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Claw",
     "effects": [
       { "type": "GainStatus", "status": "Thorns", "value": 2 },
       { "type": "Damage", "value": 7 },
@@ -66,6 +70,7 @@
     "heart": "Valor",
     "tier": 1,
     "target": "SingleEnemy",
+    "strike": "Quake",
     "effects": [
       { "type": "Counter", "value": 8 },
       { "type": "Damage", "value": 7 },
@@ -82,6 +87,7 @@
     "heart": "Dream",
     "tier": 2,
     "target": "SingleEnemy",
+    "strike": "Holy",
     "effects": [
       { "type": "TeamBlock", "value": 5 },
       { "type": "Damage", "value": 11 },
@@ -97,6 +103,7 @@
     "heart": "Valor",
     "tier": 3,
     "target": "SingleEnemy",
+    "strike": "Cross",
     "effects": [
       { "type": "Damage", "value": 12 },
       { "type": "Damage", "value": 12 },

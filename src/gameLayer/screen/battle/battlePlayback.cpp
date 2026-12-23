@@ -12,6 +12,7 @@
 #include "heroTalk.h"
 #include "language/language.h"
 #include "shotMotion.h"
+#include "strikeView.h"
 #include "screen/ui/style.h"
 #include "screen/ui/widget.h"
 
@@ -370,6 +371,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
     switch (event.type)
     {
     case BattleEventType::Damage:
+        AddImpact(state, event);
         StartAnimation(GetActor(state, event.target), AnimationType::Hurt);
         if (!IsWideHit(state, event) || event.target == state.duelHero)
         {
@@ -402,7 +404,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         PlayGameSound(assets.audio, SoundId::BodyHit);
         break;
     case BattleEventType::Heal:
-        if (!IsHero(event.source) && event.source != state.lastAttacker && !state.attackStarted && GetActor(state, event.source).animation != AnimationType::Attack)
+        if (!IsHero(event.source) && event.source != event.target && event.source != state.lastAttacker && !state.attackStarted && GetActor(state, event.source).animation != AnimationType::Attack)
         {
             StartAttack(state, event.source);
         }
@@ -446,8 +448,13 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
     case BattleEventType::Note:
     {
         BattleNote note = static_cast<BattleNote>(event.value);
-        bool danger = IsHero(event.target) || note == BattleNote::FloorBurns || note == BattleNote::CoreErupts || note == BattleNote::Charging || note == BattleNote::Stronger;
+        bool danger = IsHero(event.target) || note == BattleNote::FloorBurns || note == BattleNote::CoreErupts || note == BattleNote::Charging || note == BattleNote::Stronger || note == BattleNote::EnergyStolen;
         AddText(state, battle, assets, event.target, Tr(GetNoteText(note)), danger ? warnColor : goldColor);
+        if (note == BattleNote::EnergyStolen)
+        {
+            state.energy = std::max(0, state.energy - thiefEnergy);
+            state.energyLeft = state.energy;
+        }
         if (note == BattleNote::FloorBurns || note == BattleNote::CoreErupts)
         {
             StartAttack(state, event.source);
@@ -985,6 +992,7 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
         AdvanceActor(state.enemies[i], GetActorSprites(battle, assets, i), deltaTime);
     }
     UpdateShots(state, assets, deltaTime);
+    UpdateImpacts(state, deltaTime);
     UpdateClash(state, battle, assets, deltaTime);
     UpdateMotion(state, battle, deltaTime);
     UpdateArea(state, deltaTime);

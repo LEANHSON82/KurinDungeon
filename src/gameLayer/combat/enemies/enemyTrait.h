@@ -16,6 +16,30 @@ enum class EnemyTrait
     Followers,
     Charm,
     BlockBreaker,
+    Pack,
+    Swift,
+    Rises,
+    Healer,
+    Hunter,
+    Bulwark,
+    Sniper,
+    QuickDraw,
+    Casting,
+    Protector,
+    Ambusher,
+    Brawler,
+    Plated,
+    LastGift,
+    Vampire,
+    Marker,
+    Piercer,
+    Lash,
+    Skewer,
+    Thief,
+    MoltenSkin,
+    Fuse,
+    Kindler,
+    PackHunt,
     Count,
 };
 
@@ -41,6 +65,26 @@ const int followerPercent = 50;
 const int sacrificeDie = 5;
 const int sacrificeHeal = 30;
 const int lockTurns = 2;
+const int packDie = 1;
+const int swiftDie = 2;
+const int riseHpPercent = 30;
+const int bulwarkBlock = 10;
+const int bulwarkPercent = 50;
+const int sniperPercent = 150;
+const int quickDrawDice = 1;
+const int castingDie = 3;
+const int protectorBlock = 5;
+const int ambusherPoison = 1;
+const int brawlerStrength = 1;
+const int platedPercent = 50;
+const int lastGiftHeal = 12;
+const int vampirePercent = 50;
+const int lashSlow = 2;
+const int skewerPercent = 50;
+const int thiefEnergy = 1;
+const int moltenBurn = 2;
+const int kindlerPercent = 150;
+const int packHuntDie = 3;
 
 struct TraitDefinition
 {
@@ -63,6 +107,9 @@ enum class BattleNote
     BlockBroken,
     Charging,
     Stopped,
+    Rises,
+    Slowed,
+    EnergyStolen,
     Count,
 };
 

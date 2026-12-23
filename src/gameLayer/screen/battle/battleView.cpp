@@ -17,6 +17,7 @@
 #include "planView.h"
 #include "shotMotion.h"
 #include "specialView.h"
+#include "strikeView.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
@@ -29,13 +30,11 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float barWidth = 192.0f;
-const float crowdBarWidth = 150.0f;
-const float heroBarWidth = 132.0f;
-const float barHeight = 36.0f;
-const float blockInset = 20.0f;
-const float blockAbove = 32.0f;
-const float markOut = 10.0f;
+const float barWidth = 126.0f;
+const float crowdBarWidth = 90.0f;
+const float heroBarWidth = 84.0f;
+const float blockOut = 9.0f;
+const float markOut = 18.0f;
 const float markStep = 30.0f;
 const float blockScale = 4.0f;
 const float blockText = 40.0f;
@@ -47,8 +46,8 @@ const float statusIconOffset = 17.0f;
 const float statusValueOffset = 47.0f;
 const float statusIconScale = 2.0f;
 const float statusText = 40.0f;
-const float infoBelowFeet = 40.0f;
-const float statusBelowFeet = 78.0f;
+const float infoBelowFeet = 36.0f;
+const float statusBelowFeet = 72.0f;
 const float traitBelowFeet = 2.0f;
 
 const float longestText = 280.0f;
@@ -165,12 +164,24 @@ static void DrawStatuses(const Assets &assets, const Statuses &statuses, Vector2
     }
 }
 
-static void DrawActorInfo(const Assets &assets, const ActorView &view, Vector2 feet, float cut, float fullWidth, int maxHp)
+static Vector2 GetBarCenter(Vector2 feet)
 {
-    float width = fullWidth - cut;
-    Vector2 center{feet.x - cut / 2.0f, feet.y + infoBelowFeet};
-    DrawHealthBar(assets, view.bar, center, width, barHeight, maxHp);
-    DrawBlockBadge(assets, {center.x - width / 2.0f + blockInset, center.y - blockAbove}, view.block);
+    return {feet.x - markStep, feet.y + infoBelowFeet};
+}
+
+static void DrawWeakMarks(Heart heart, HitType hit, Vector2 feet, float width, Color heartEdge, Color hitEdge)
+{
+    Vector2 bar = GetBarCenter(feet);
+    float left = bar.x + width / 2.0f + markOut;
+    DrawHeartMark(heart, {left + markStep, bar.y}, heartEdge, WHITE);
+    DrawHitMark(hit, {left, bar.y}, hitEdge, WHITE);
+}
+
+static void DrawActorInfo(const Assets &assets, const ActorView &view, Vector2 feet, float width, int maxHp)
+{
+    Vector2 center = GetBarCenter(feet);
+    DrawFighterBar(assets, view.bar, center, width, maxHp);
+    DrawBlockBadge(assets, {center.x - width / 2.0f - blockOut, center.y}, view.block);
     DrawStatuses(assets, view.status, {feet.x, feet.y + statusBelowFeet});
 }
 
@@ -191,9 +202,7 @@ static void DrawHeroWeakMark(const BattleScreenState &state, const Battle &battl
             heartDanger = heartDanger || (aimed && skill.heart == feared);
         }
     }
-    Vector2 center{feet.x + heroBarWidth / 2.0f + markOut + markStep, feet.y + infoBelowFeet};
-    DrawHeartMark(feared, center, heartDanger ? warnColor : inkColor, WHITE);
-    DrawHitMark(character.weakHit, {center.x - markStep, center.y}, hitDanger ? warnColor : inkColor, WHITE);
+    DrawWeakMarks(feared, character.weakHit, feet, heroBarWidth, heartDanger ? warnColor : inkColor, hitDanger ? warnColor : inkColor);
 }
 
 static void DrawWeakMark(const Battle &battle, int enemy, Vector2 feet, float width, const Focus &focus)
@@ -207,9 +216,20 @@ static void DrawWeakMark(const Battle &battle, int enemy, Vector2 feet, float wi
         hitFits = card.kind == CardKind::Attack && card.hit == definition.weakHit;
         heartFits = card.kind == CardKind::Attack && card.heart == GetFearedHeart(definition.heart);
     }
-    Vector2 center{feet.x + width / 2.0f + markOut, feet.y + infoBelowFeet};
-    DrawHeartMark(GetFearedHeart(definition.heart), center, heartFits ? goldColor : inkColor, WHITE);
-    DrawHitMark(definition.weakHit, {center.x - markStep, center.y}, hitFits ? goldColor : inkColor, WHITE);
+    DrawWeakMarks(GetFearedHeart(definition.heart), definition.weakHit, feet, width, heartFits ? goldColor : inkColor, hitFits ? goldColor : inkColor);
+}
+
+static int CountFuse(const Enemy &enemy)
+{
+    const std::vector<Intent> &moves = GetEnemyDefinition(enemy.id).moves;
+    int count = static_cast<int>(moves.size());
+    int now = (enemy.step + count - 1) % count;
+    int left = 0;
+    while (left < count && moves[(now + left) % count].type != IntentType::Explode)
+    {
+        left++;
+    }
+    return left;
 }
 
 static std::string GetTraitPlate(const Battle &battle, const Enemy &enemy)
@@ -226,6 +246,14 @@ static std::string GetTraitPlate(const Battle &battle, const Enemy &enemy)
         return enemy.stack >= floorTurns ? TextFormat(Tr("Win %d clashes!"), floorWins) : TextFormat(Tr("Floor heat %d/%d"), enemy.stack, floorTurns);
     case EnemyTrait::Momentum:
         return enemy.stack > 0 ? TextFormat(Tr("Momentum %d"), enemy.stack) : "";
+    case EnemyTrait::Bulwark:
+        return enemy.block > 0 ? Tr("Block up: allies -50%") : "";
+    case EnemyTrait::Marker:
+        return TextFormat(Tr("Marks %s"), GetCharacter(battle.GetPlayer().heroes[enemy.mark].character).name.c_str());
+    case EnemyTrait::Casting:
+        return enemy.stack > 0 ? TextFormat(Tr("Dice +%d"), castingDie) : "";
+    case EnemyTrait::Fuse:
+        return CountFuse(enemy) > 0 ? TextFormat(Tr("Explodes in %d"), CountFuse(enemy)) : Tr("Explodes now!");
     case EnemyTrait::HotCore:
         return TextFormat(Tr("Core %d/%d"), enemy.stack, coreLimit);
     default:
@@ -249,7 +277,7 @@ static void DrawInfo(const BattleScreenState &state, const Battle &battle, const
     {
         if (!state.heroes[i].dead)
         {
-            DrawActorInfo(assets, state.heroes[i], GetActorSpot(state, battle, GetHeroActor(i)), 0.0f, heroBarWidth, battle.GetPlayer().heroes[i].maxHp);
+            DrawActorInfo(assets, state.heroes[i], GetActorSpot(state, battle, GetHeroActor(i)), heroBarWidth, battle.GetPlayer().heroes[i].maxHp);
             DrawHeroWeakMark(state, battle, i, GetActorSpot(state, battle, GetHeroActor(i)));
         }
     }
@@ -258,7 +286,7 @@ static void DrawInfo(const BattleScreenState &state, const Battle &battle, const
     {
         if (!state.enemies[i].dead)
         {
-            DrawActorInfo(assets, state.enemies[i], GetActorSpot(state, battle, i), markStep, width, battle.GetEnemies()[i].maxHp);
+            DrawActorInfo(assets, state.enemies[i], GetActorSpot(state, battle, i), width, battle.GetEnemies()[i].maxHp);
             DrawWeakMark(battle, i, GetActorSpot(state, battle, i), width, focus);
             if (!IsPlayingBack(state))
             {
@@ -307,6 +335,22 @@ static void DrawFloatingTexts(const BattleScreenState &state, const Battle &batt
     }
 }
 
+static bool IsAnyUnanswered(const Battle &battle)
+{
+    for (int enemy = 0; enemy < static_cast<int>(battle.GetEnemies().size()); enemy++)
+    {
+        int count = battle.IsEnemyAlive(enemy) ? CountSkills(battle.GetEnemies()[enemy]) : 0;
+        for (int slot = 0; slot < count; slot++)
+        {
+            if (IsUnanswered(battle, enemy, slot))
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 static void DrawHint(const Battle &battle, const Assets &assets)
 {
     int planned = 0;
@@ -317,7 +361,11 @@ static void DrawHint(const Battle &battle, const Assets &assets)
     const char *hint = "Click a skill or drag it onto an enemy skill. Hold it to defend";
     if (planned > 0)
     {
-        hint = planned >= battle.CountHeroesAlive() ? "Everyone is ready: press End Turn" : "Plan the other heroes, or press End Turn";
+        hint = "Plan the other heroes, or press End Turn";
+    }
+    if (planned > 0 && planned >= battle.CountHeroesAlive())
+    {
+        hint = IsAnyUnanswered(battle) ? "Ready. Red numbers: nobody stops that attack" : "Everyone is ready: press End Turn";
     }
     if (GetFaceUnderMouse(battle) != -1)
     {
@@ -403,6 +451,7 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
 
     DrawPlan(state, battle, assets, focus);
     DrawAreaShow(state, assets);
+    DrawImpacts(state, battle, assets);
     DrawClash(state, battle, assets);
     DrawHeroSpeech(state, battle, assets);
     DrawFloatingTexts(state, battle, assets);

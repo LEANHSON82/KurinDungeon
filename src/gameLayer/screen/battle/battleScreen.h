@@ -79,6 +79,15 @@ struct HeroPanel
     int morale = 0;
 };
 
+struct Impact
+{
+    StrikeStyle style = StrikeStyle::None;
+    int target = noActor;
+    int source = noActor;
+    float time = 0.0f;
+    bool strong = false;
+};
+
 struct FlyingShot
 {
     ShotId id = ShotId::None;
@@ -168,6 +177,7 @@ struct BattleScreenState
     std::vector<ActorView> heroes;
     std::vector<ActorView> enemies;
     std::vector<FlyingShot> shots;
+    std::vector<Impact> impacts;
     std::vector<FloatingText> texts;
 };
 

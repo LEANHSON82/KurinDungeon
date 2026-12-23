@@ -6,6 +6,7 @@
     "kind": "Guard",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Soul",
     "effects": [
       { "type": "Block", "value": 6 },
       { "type": "HealAlly", "value": 1 }
@@ -20,6 +21,7 @@
     "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Venom",
     "effects": [
       { "type": "Damage", "value": 3 },
       { "type": "Damage", "value": 4 },
@@ -35,6 +37,7 @@
     "heart": "Fury",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Holy",
     "effects": [
       { "type": "Damage", "value": 4 },
       { "type": "Damage", "value": 4 },
@@ -50,6 +53,7 @@
     "heart": "Fury",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Flame",
     "effects": [
       { "type": "Damage", "value": 7 },
       { "type": "ApplyStatus", "status": "Burn", "value": 4 },
@@ -65,6 +69,7 @@
     "heart": "Fury",
     "tier": 1,
     "target": "SingleEnemy",
+    "strike": "Venom",
     "effects": [
       { "type": "GiveStatus", "status": "Strength", "value": 1 },
       { "type": "Damage", "value": 7 },
@@ -95,6 +100,7 @@
     "heart": "Fury",
     "tier": 3,
     "target": "SingleEnemy",
+    "strike": "Holy",
     "effects": [
       { "type": "HealTeam", "value": 5 },
       { "type": "GiveStatus", "status": "Strength", "value": 2 },

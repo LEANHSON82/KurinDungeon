@@ -44,6 +44,7 @@ std::string DescribeTypes(const Card &card);
 void DrawPicture(Texture2D picture, Rectangle rect, Color tint);
 void DrawCardPicture(const Assets &assets, DeckCard id, Rectangle rect, Color tint);
 void DrawSkillTile(const Assets &assets, DeckCard id, Vector2 center, Color tint);
+void DrawPlainTile(const Assets &assets, DeckCard id, Vector2 center, Color tint);
 void DrawSkillPicture(const Assets &assets, DeckCard id, Vector2 center, float scale, Color tint);
 void DrawSkillDice(const Assets &assets, const std::vector<DieChip> &chips, Vector2 topCenter, Color tint);
 void DrawDiceRow(const Assets &assets, const std::vector<DieChip> &chips, Vector2 firstCenter, Color tint);

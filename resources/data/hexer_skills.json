@@ -6,6 +6,7 @@
     "kind": "Guard",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Soul",
     "effects": [
       { "type": "Evade", "value": 6 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 }
@@ -20,6 +21,7 @@
     "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Soul",
     "effects": [
       { "type": "Damage", "value": 3 },
       { "type": "Damage", "value": 5 },
@@ -35,6 +37,7 @@
     "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Doom",
     "effects": [
       { "type": "Damage", "value": 4 },
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 },
@@ -50,6 +53,7 @@
     "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
+    "strike": "Venom",
     "effects": [
       { "type": "Damage", "value": 6 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 },
@@ -66,6 +70,7 @@
     "heart": "Guile",
     "tier": 1,
     "target": "SingleEnemy",
+    "strike": "Soul",
     "effects": [
       { "type": "HealAlly", "value": 4 },
       { "type": "Damage", "value": 9 },
@@ -96,6 +101,7 @@
     "heart": "Dream",
     "tier": 3,
     "target": "SingleEnemy",
+    "strike": "Doom",
     "effects": [
       { "type": "Damage", "value": 14 },
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 3 },
