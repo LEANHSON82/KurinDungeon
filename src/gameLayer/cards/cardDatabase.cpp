@@ -5,7 +5,7 @@
 const int dicePerUpgrade = 4;
 const int statusUpgrade = 1;
 const int healUpgrade = 3;
-const int tierPrices[highestTier + 1] = {50, 60, 95, 150};
+const int tierPrices[highestTier + 1] = {50, 25, 45, 70};
 
 static std::vector<Card> cards;
 static std::vector<Card> upgradedCards;

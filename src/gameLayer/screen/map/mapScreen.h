@@ -4,6 +4,13 @@
 #include "run/runState.h"
 #include "screen/screenAction.h"
 
-ScreenAction UpdateMapScreen(const DungeonMap &map, int currentRoom, int &chosenRoom);
+struct MapScreenState
+{
+    float look = 0.0f;
+    float camera = 0.0f;
+};
 
-void DrawMapScreen(const RunState &run, const Assets &assets);
+void OpenMapView(MapScreenState &view, const DungeonMap &map, int currentRoom);
+ScreenAction UpdateMapScreen(MapScreenState &view, const DungeonMap &map, int currentRoom, int &chosenRoom, float deltaTime);
+
+void DrawMapScreen(const MapScreenState &view, const RunState &run, const Assets &assets);

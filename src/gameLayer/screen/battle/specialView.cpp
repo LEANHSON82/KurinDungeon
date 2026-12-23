@@ -49,12 +49,6 @@ int GetSpecialUnderMouse()
     return -1;
 }
 
-static const char *GetLesson(int tier)
-{
-    const char *const lessons[highestTier + 1] = {"", "Learn it after a battle", "Learn it from an elite", "Learn it from a boss"};
-    return lessons[tier];
-}
-
 static void DrawSpecial(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index, CardId id)
 {
     int hero = state.specialHero;
@@ -84,7 +78,7 @@ static void DrawSpecial(const BattleScreenState &state, const Battle &battle, co
     }
     else if (!usable)
     {
-        text = known ? "Not enough energy yet" : GetLesson(card.tier);
+        text = known ? "Not enough energy yet" : "Find it in shops and events";
     }
     DrawTextFit(assets.font, text, {middle, specialStateY}, smallText, specialTextRoom, usable ? tealColor : (known ? warnColor : unplayableTint));
     DrawEffectLines(assets.font, DescribeChoice(battle, hero, {id}, -1), {middle, specialTextY}, smallText, specialTextRoom, specialTextLine, known ? textColor : unplayableTint);
@@ -109,6 +103,6 @@ void DrawSpecials(const BattleScreenState &state, const Battle &battle, const As
     {
         DrawSpecial(state, battle, assets, i, cards[i]);
     }
-    DrawTextOutlined(assets.font, "Click a card to use it. Click outside to go back", {screenWidth / 2.0f, specialHintY}, smallText, peachColor);
+    DrawTextOutlined(assets.font, "Each card works once, then it is gone. Click outside to go back", {screenWidth / 2.0f, specialHintY}, smallText, peachColor);
     DrawEnergy(state, assets);
 }

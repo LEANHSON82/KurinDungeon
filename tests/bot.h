@@ -29,7 +29,7 @@ struct BotOptions
     std::vector<CharacterId> team;
 };
 
-bool PlayBattle(Battle &battle, int &specials);
+bool PlayBattle(Battle &battle, int &specials, bool useSpecials);
 int GetFloorsBelow(int tower);
 std::vector<CharacterId> RollTeam(std::uint32_t seed, CharacterId first);
 RunReport PlayRun(std::uint32_t seed);

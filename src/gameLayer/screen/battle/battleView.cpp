@@ -68,7 +68,7 @@ const float ruleLabelY = 78.0f;
 const float ruleText = 40.0f;
 
 const float autoScale = 5.0f;
-const float autoTextDown = 36.0f;
+const float autoTextUp = 36.0f;
 const float resultY = 400.0f;
 
 static float GetLunge(const ActorView &actor)
@@ -395,9 +395,9 @@ static void DrawHeroSpeech(const BattleScreenState &state, const Battle &battle,
     DrawSpeech(assets, state.heroLine.c_str(), {feet.x + heroSpeechRight, headY}, false);
 }
 
-static void DrawAutoButton(const BattleScreenState &state, const Battle &battle, const Assets &assets)
+static void DrawAutoButton(const BattleScreenState &state, const Assets &assets)
 {
-    Rectangle rect = GetAutoButton(battle.GetHeroCount());
+    Rectangle rect = GetAutoButton();
     bool locked = IsPlayingBack(state);
     bool hovered = !locked && UpdateHover(assets, rect) > 0.0f;
     bool held = hovered && IsMouseButtonDown(MOUSE_BUTTON_LEFT);
@@ -405,7 +405,7 @@ static void DrawAutoButton(const BattleScreenState &state, const Battle &battle,
     DrawIcon(assets.autoIcon, {rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f}, autoScale, locked ? unplayableTint : WHITE);
     if (hovered)
     {
-        DrawPlated(assets, "Auto (A): picks for the whole team", {rect.x + rect.width / 2.0f, rect.y + rect.height + autoTextDown}, smallText, goldColor);
+        DrawPlated(assets, "Auto (A): picks for the whole team", {rect.x + rect.width / 2.0f, rect.y - autoTextUp}, smallText, goldColor);
     }
 }
 
@@ -424,7 +424,7 @@ static void DrawHud(const BattleScreenState &state, const Battle &battle, const 
     DrawFireflies(assets);
     DrawDashboard(state, battle, assets, focus);
     DrawTurnSigns(state, assets);
-    DrawAutoButton(state, battle, assets);
+    DrawAutoButton(state, assets);
 }
 
 void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, const Assets &assets)

@@ -6,6 +6,7 @@
 #include <string>
 #include "gameConfig.h"
 #include "cards/cardDatabase.h"
+#include "combat/energy.h"
 #include "language/language.h"
 #include "ui/image.h"
 #include "ui/style.h"
@@ -23,9 +24,15 @@ const float hitIn = 9.0f;
 const float tooltipEffectsY = 142.0f;
 const float bigCardScale = 10.0f;
 const float bigPictureY = 160.0f;
-const float bigNameY = 114.0f;
+const float bigNameY = 148.0f;
 const float bigNameWidth = 216.0f;
 const float bigNameSize = 44.0f;
+const float smallMarkIn = 22.0f;
+const float smallNameY = 90.0f;
+const float smallNamePart = 0.6f;
+const float smallNameText = 30.0f;
+const float smallNameRoom = 142.0f;
+const float smallNameLine = 27.0f;
 const float tooltipTopLimit = 118.0f;
 const float chipSide = 12.0f;
 const float chipTop = 146.0f;
@@ -242,14 +249,44 @@ void DrawCardInfo(const Assets &assets, DeckCard id, Rectangle rect, Color tint)
     DrawChips(assets, GetCardChips(GetCard(id)), rect, tint);
 }
 
+static void DrawCardBody(const Assets &assets, DeckCard id, Vector2 center, float scale)
+{
+    Vector2 size{basicPicture.x * scale, basicPicture.y * scale};
+    float pictureY = center.y + (bigPictureY - bigCardHeight / 2.0f) * scale / bigCardScale;
+    DrawCardPicture(assets, id, {center.x - size.x / 2.0f, pictureY - size.y / 2.0f, size.x, size.y}, WHITE);
+    DrawIcon(GetCardFrame(assets, GetCard(id)), center, scale, WHITE);
+}
+
 void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center)
 {
-    const Card &card = GetCard(id);
-    float pictureY = center.y - bigCardHeight / 2.0f + bigPictureY;
-    DrawCardPicture(assets, id, {center.x - basicPicture.x * bigCardScale / 2.0f, pictureY - basicPicture.y * bigCardScale / 2.0f, basicPicture.x * bigCardScale, basicPicture.y * bigCardScale}, WHITE);
-    DrawIcon(GetCardFrame(assets, card), center, bigCardScale, WHITE);
-    DrawTextFit(assets.font, GetCardName(card).c_str(), {center.x, center.y + bigNameY}, bigNameSize, bigNameWidth, textColor);
+    DrawCardBody(assets, id, center, bigCardScale);
+    DrawTextFit(assets.font, GetCardName(GetCard(id)).c_str(), {center.x, center.y + bigNameY}, bigNameSize, bigNameWidth, textColor);
     DrawCardInfo(assets, id, {center.x - bigCardWidth / 2.0f, center.y - bigCardHeight / 2.0f, bigCardWidth, bigCardHeight}, WHITE);
+}
+
+void DrawSmallCard(const Assets &assets, DeckCard id, Vector2 center, float scale, bool detailed)
+{
+    const Card &card = GetCard(id);
+    float part = scale / bigCardScale;
+    Rectangle rect{center.x - bigCardWidth * part / 2.0f, center.y - bigCardHeight * part / 2.0f, bigCardWidth * part, bigCardHeight * part};
+    DrawCardBody(assets, id, center, scale);
+    if (card.kind == CardKind::Attack)
+    {
+        DrawHitMark(card.hit, {rect.x + smallMarkIn, rect.y + smallMarkIn}, inkColor, WHITE);
+    }
+    if (card.tier > 0)
+    {
+        DrawTextCenter(assets.font, TextFormat("%d", GetEnergyCost(card)), {center.x, center.y + smallNameY * part / smallNamePart}, smallText, goldColor);
+    }
+    if (!detailed)
+    {
+        return;
+    }
+    DrawCardInfo(assets, id, rect, WHITE);
+    std::string name = GetCardName(card);
+    int lines = CountTextLines(assets.font, name.c_str(), smallNameText, smallNameRoom);
+    float top = center.y + smallNameY - (lines - 1) * smallNameLine / 2.0f;
+    DrawTextLines(assets.font, name.c_str(), {center.x, top}, smallNameText, smallNameRoom, smallNameLine, id.upgraded ? goldColor : textColor);
 }
 
 float GetCardTooltipHeight(const Assets &assets, const std::string &effects, float maxWidth)

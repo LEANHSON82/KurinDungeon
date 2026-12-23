@@ -31,24 +31,22 @@ const float holdShown = 0.08f;
 const float holdIconScale = 4.0f;
 const float deadShade = 0.7f;
 const float costIn = 12.0f;
-const float cellsX = 180.0f;
+const float cellsX = 25.0f;
+const float cellsDown = 98.0f;
+const float energyLineDown = 42.0f;
 const float cellPitch = 24.0f;
 const float cellWidth = 24.0f;
 const float cellHeight = 42.0f;
 const float cellEdge = 3.0f;
-const float energyNameX = 98.0f;
-const float energyNameRoom = 138.0f;
-const float energyNumberX = 460.0f;
+const float energyNameX = 104.0f;
+const float energyNameRoom = 160.0f;
+const float energyNumberX = 236.0f;
 const Color cellEmpty{62, 50, 58, 255};
 const Color cellSpent{150, 134, 142, 255};
 const float faceLine = 6.0f;
-const float lampSize = 12.0f;
-const float lampEdge = 3.0f;
-const float lampPitch = 21.0f;
-const float dragSize = 114.0f;
+const float dragSize = 94.0f;
 const Color holdTint{79, 143, 186, 170};
 const Color specialTint{236, 203, 132, 150};
-const Color lampOff{92, 76, 86, 255};
 const Color darkTint{98, 98, 100, 255};
 
 static EffectType GetGuardKind(const Card &card)
@@ -161,10 +159,10 @@ void DrawEnergyCells(Vector2 left, int energy, int kept)
 void DrawEnergy(const BattleScreenState &state, const Assets &assets)
 {
     Rectangle box = GetEnergyBox();
-    float y = box.y + box.height / 2.0f;
+    float y = box.y + energyLineDown;
     DrawPanel(assets, box);
     DrawTextFit(assets.font, "Energy", {box.x + energyNameX, y}, smallText, energyNameRoom, peachColor);
-    DrawEnergyCells({box.x + cellsX, y}, state.energy, state.energyLeft);
+    DrawEnergyCells({box.x + cellsX, box.y + cellsDown}, state.energy, state.energyLeft);
     DrawTextOutlined(assets.font, TextFormat("%d", state.energyLeft), {box.x + energyNumberX, y}, bigText, state.energyLeft > 0 ? goldColor : unplayableTint);
 }
 
@@ -176,21 +174,6 @@ static void DrawFaceHold(const BattleScreenState &state, int hero, Rectangle fac
     }
     float part = std::min(1.0f, state.holdActorTime / guardHoldTime);
     DrawRectangleRec({face.x, face.y + face.height * (1.0f - part), face.width, face.height * part}, specialTint);
-}
-
-static void DrawSpecialPips(const HeroPanel &panel, Rectangle face)
-{
-    for (int i = 0; i < highestTier; i++)
-    {
-        if (!panel.known[firstSpecial + i])
-        {
-            continue;
-        }
-        float x = face.x + face.width / 2.0f + (i - 1) * lampPitch - lampSize / 2.0f;
-        float y = face.y + face.height - lampSize - lampEdge;
-        DrawRectangleRec({x - lampEdge, y - lampEdge, lampSize + lampEdge * 2.0f, lampSize + lampEdge * 2.0f}, inkColor);
-        DrawRectangleRec({x, y, lampSize, lampSize}, panel.usable[firstSpecial + i] ? goldColor : lampOff);
-    }
 }
 
 static void DrawChoice(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero, int tile)
@@ -263,7 +246,6 @@ void DrawDashboard(const BattleScreenState &state, const Battle &battle, const A
         }
         else
         {
-            DrawSpecialPips(state.panels[hero], face);
             DrawFaceHold(state, hero, face);
         }
         for (int tile = 0; tile < offerSize; tile++)

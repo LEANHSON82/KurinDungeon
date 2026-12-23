@@ -65,10 +65,16 @@ int GetHealthyHero(const PlayerState &player)
     return best;
 }
 
+std::vector<DeckCard> GetBasicSkills(const HeroState &hero)
+{
+    std::vector<DeckCard> basics = hero.skills;
+    basics.push_back(hero.guard);
+    return basics;
+}
+
 std::vector<DeckCard> GetAllSkills(const HeroState &hero)
 {
-    std::vector<DeckCard> all = hero.skills;
-    all.push_back(hero.guard);
+    std::vector<DeckCard> all = GetBasicSkills(hero);
     all.insert(all.end(), hero.specials.begin(), hero.specials.end());
     return all;
 }
@@ -122,6 +128,18 @@ void LearnSpecial(HeroState &hero, CardId id)
         place++;
     }
     hero.specials.insert(hero.specials.begin() + static_cast<std::ptrdiff_t>(place), {id, false});
+}
+
+void ForgetSpecial(HeroState &hero, CardId id)
+{
+    for (std::size_t i = 0; i < hero.specials.size(); i++)
+    {
+        if (hero.specials[i].id == id)
+        {
+            hero.specials.erase(hero.specials.begin() + static_cast<std::ptrdiff_t>(i));
+            return;
+        }
+    }
 }
 
 void HealHero(HeroState &hero, int amount)

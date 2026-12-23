@@ -405,11 +405,12 @@ static bool FindBestSpot(const Battle &battle, int hero, int choice, const std::
     return found;
 }
 
-static void PlanHero(Battle &battle, int hero, std::vector<float> &planned)
+static void PlanHero(Battle &battle, int hero, bool useSpecials, std::vector<float> &planned)
 {
+    int count = useSpecials ? choiceCount : firstSpecial;
     PlannedSkill best;
     float bestScore = lowestScore;
-    for (int choice = 0; choice < choiceCount; choice++)
+    for (int choice = 0; choice < count; choice++)
     {
         FindBestSpot(battle, hero, choice, planned, false, best, bestScore);
     }
@@ -448,27 +449,40 @@ bool PlanChoice(Battle &battle, int hero, int choice)
     return battle.Choose(hero, choice, best.target, best.slot);
 }
 
-void PlanTurn(Battle &battle)
+static bool KeepsSpecial(const Battle &battle, int hero, bool useSpecials)
+{
+    return !useSpecials && battle.GetPlan(hero).choice >= firstSpecial;
+}
+
+void PlanTurn(Battle &battle, bool useSpecials)
 {
     std::vector<float> planned(battle.GetEnemies().size(), 0.0f);
     std::vector<float> guessed(static_cast<std::size_t>(battle.GetHeroCount()), 0.0f);
     std::vector<int> targets(static_cast<std::size_t>(battle.GetHeroCount()), 0);
     for (int hero = 0; hero < battle.GetHeroCount(); hero++)
     {
-        battle.ClearChoice(hero);
+        const PlannedSkill &plan = battle.GetPlan(hero);
+        if (!KeepsSpecial(battle, hero, useSpecials))
+        {
+            battle.ClearChoice(hero);
+        }
+        else if (battle.IsEnemyAlive(plan.target))
+        {
+            planned[plan.target] += GuessSkill(battle, hero, plan.choice, plan.target, plan.slot).damage;
+        }
     }
     for (int pass = 0; pass < planPasses; pass++)
     {
         for (int hero = 0; hero < battle.GetHeroCount(); hero++)
         {
-            if (!battle.IsHeroAlive(hero))
+            if (!battle.IsHeroAlive(hero) || KeepsSpecial(battle, hero, useSpecials))
             {
                 continue;
             }
             battle.ClearChoice(hero);
             planned[targets[hero]] -= guessed[hero];
             std::vector<float> before = planned;
-            PlanHero(battle, hero, planned);
+            PlanHero(battle, hero, useSpecials, planned);
             targets[hero] = std::max(0, battle.GetPlan(hero).target);
             guessed[hero] = planned[targets[hero]] - before[targets[hero]];
         }

@@ -158,9 +158,6 @@ struct Assets
     Texture2D firefly{};
     BoxImage panelBox;
     BoxImage selectFrame;
-    Texture2D walkedStep{};
-    Texture2D openStep{};
-    Texture2D lockedStep{};
     Texture2D hallBack{};
     Texture2D hallClasp{};
     BoxImage hallPanel;
@@ -174,7 +171,6 @@ struct Assets
     BoxImage boardBox;
     Texture2D roomStone{};
     Texture2D openStone{};
-    Texture2D oldStone{};
     Texture2D bossGate{};
     Texture2D openBossGate{};
     BoxImage buttonNormal;

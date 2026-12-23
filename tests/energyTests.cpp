@@ -70,6 +70,9 @@ TEST(ASpecialSkillIsPaidOnceAndKeepsTheBag)
     battle.EndPlayerTurn();
     CHECK(battle.GetBag(0).GetOffer() == offer);
     CHECK_EQUAL(battle.GetEnergy(), 1 + turnEnergy);
+    CHECK(player.heroes[0].specials.empty());
+    CHECK(!battle.HasChoice(0, firstSpecial));
+    CHECK(battle.HasChoice(1, firstSpecial));
 }
 
 TEST(AutoPlanUsesASpecialSkillWhenItCanPay)
@@ -78,9 +81,13 @@ TEST(AutoPlanUsesASpecialSkillWhenItCanPay)
     PlayerState player = MakeTeam(200, {CharacterId::Knight});
     LearnSpecial(player.heroes[0], CardId::Execute);
     Battle battle(player, {EnemyId::Brute}, {}, 1);
-    PlanTurn(battle);
+    PlanTurn(battle, true);
     CHECK(battle.GetPlan(0).choice < firstSpecial);
     battle.GainEnergy(6);
+    PlanTurn(battle);
+    CHECK(battle.GetPlan(0).choice < firstSpecial);
+    PlanTurn(battle, true);
+    CHECK_EQUAL(battle.GetPlan(0).choice, firstSpecial + highestTier - 1);
     PlanTurn(battle);
     CHECK_EQUAL(battle.GetPlan(0).choice, firstSpecial + highestTier - 1);
 }

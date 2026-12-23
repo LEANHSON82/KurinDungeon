@@ -434,7 +434,7 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
         EndTurn(state, battle, assets);
         return ScreenAction::None;
     }
-    if (IsKeyPressed(KEY_A) || IsClicked(GetAutoButton(battle.GetHeroCount())))
+    if (IsKeyPressed(KEY_A) || IsClicked(GetAutoButton()))
     {
         AutoPlan(state, battle, assets);
         return ScreenAction::None;

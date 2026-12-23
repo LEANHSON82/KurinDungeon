@@ -51,5 +51,6 @@ void DrawDiceRow(const Assets &assets, const std::vector<DieChip> &chips, Vector
 void DrawCardInfo(const Assets &assets, DeckCard id, Rectangle rect, Color tint);
 
 void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center);
+void DrawSmallCard(const Assets &assets, DeckCard id, Vector2 center, float scale, bool detailed);
 float GetCardTooltipHeight(const Assets &assets, const std::string &effects, float maxWidth = cardTooltipWidth);
 void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const std::string &effects, float maxWidth = cardTooltipWidth);

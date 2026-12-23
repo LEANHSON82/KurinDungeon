@@ -261,9 +261,9 @@ RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, ThemeId theme) 
     const RoomType types[roomKindCount] = {RoomType::Combat, RoomType::Event, RoomType::Shop, RoomType::Elite, RoomType::Treasure,
                                            RoomType::Rest, RoomType::Forge, RoomType::Shrine, RoomType::Arena};
     const int towerWeights[towerCount][roomKindCount] = {
-        {42, 21, 5, 12, 5, 14, 5, 4, 3},
-        {38, 19, 5, 12, 5, 14, 6, 5, 7},
-        {38, 19, 5, 12, 5, 14, 6, 5, 7},
+        {32, 29, 10, 10, 5, 14, 6, 4, 3},
+        {29, 27, 10, 11, 5, 14, 6, 5, 6},
+        {29, 27, 10, 11, 5, 14, 6, 5, 6},
     };
     const int *weights = towerWeights[GetTheme(theme).tower];
     std::vector<RoomType> allowed;

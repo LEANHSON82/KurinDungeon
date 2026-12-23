@@ -328,9 +328,6 @@ void LoadAssets(Assets &assets)
     assets.firefly = LoadGameTexture(assets, "images/ui/kurin/firefly.png");
     assets.panelBox = LoadBox(assets, "images/ui/kurin/panel.png", {0, 0, 60, 60}, 12, 12, 3.0f);
     assets.selectFrame = LoadBox(assets, "images/ui/kurin/select.png", {0, 0, 40, 40}, 12, 12, 3.0f);
-    assets.walkedStep = LoadGameTexture(assets, "images/ui/kurin/step_walked.png");
-    assets.openStep = LoadGameTexture(assets, "images/ui/kurin/step_open.png");
-    assets.lockedStep = LoadGameTexture(assets, "images/ui/kurin/step_locked.png");
     assets.hallBack = LoadGameTexture(assets, "images/ui/kurin/hall_back.png");
     assets.hallClasp = LoadGameTexture(assets, "images/ui/kurin/hall_clasp.png");
     assets.hallPanel = LoadBox(assets, "images/ui/kurin/hall_panel.png", {0, 0, 126, 126}, 27, 27, 3.0f);
@@ -344,7 +341,6 @@ void LoadAssets(Assets &assets)
     assets.boardBox = assets.hallPanel;
     assets.roomStone = LoadGameTexture(assets, "images/ui/kurin/room_stone.png");
     assets.openStone = LoadGameTexture(assets, "images/ui/kurin/room_stone_open.png");
-    assets.oldStone = LoadGameTexture(assets, "images/ui/kurin/room_stone_old.png");
     assets.bossGate = LoadGameTexture(assets, "images/ui/kurin/boss_gate.png");
     assets.openBossGate = LoadGameTexture(assets, "images/ui/kurin/boss_gate_open.png");
     assets.targetArrow = LoadGameTexture(assets, "images/ui/cursors/Tick02_Down.png");

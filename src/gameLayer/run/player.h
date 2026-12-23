@@ -32,6 +32,8 @@ int GetHealthyHero(const PlayerState &player);
 int CountTeamSkills(const PlayerState &player);
 bool KnowsSkill(const HeroState &hero, CardId id);
 void LearnSpecial(HeroState &hero, CardId id);
+void ForgetSpecial(HeroState &hero, CardId id);
+std::vector<DeckCard> GetBasicSkills(const HeroState &hero);
 std::vector<DeckCard> GetAllSkills(const HeroState &hero);
 DeckCard *FindSkill(HeroState &hero, CardId id);
 void HealHero(HeroState &hero, int amount);

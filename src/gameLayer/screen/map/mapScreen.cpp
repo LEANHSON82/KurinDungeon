@@ -8,6 +8,7 @@
 #include "gameConfig.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "run/runRules.h"
+#include "screen/hallView.h"
 #include "screen/relicView.h"
 #include "screen/ui/healthBar.h"
 #include "screen/ui/image.h"
@@ -15,27 +16,35 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const int shortTowerFloors = 7;
-const float shortTowerGap = 190.0f;
-const float longTowerGap = 176.0f;
-const float gateGap = 70.0f;
-const float columnGap = 155.0f;
-const float mapLeft = 130.0f;
-const float mapCenterY = 590.0f;
-const float roomShift = 10.0f;
-const Vector2 roomArea{138.0f, 156.0f};
-const Vector2 gateArea{222.0f, 252.0f};
-const float roomAreaRise = 24.0f;
-const float stoneWidth = 85.0f;
-const float stoneHeight = 55.0f;
-const float gateWidth = 130.0f;
-const float stepGap = 42.0f;
-const float stepWave = 8.0f;
-const float iconRise = 48.0f;
-const float iconLift = 12.0f;
+const float floorGap = 430.0f;
+const float gateGap = 60.0f;
+const float columnGap = 208.0f;
+const float walkerX = 260.0f;
+const float mapCenterY = 556.0f;
+const float mapMargin = 140.0f;
+const float tileSize = 132.0f;
+const Vector2 gateArea{294.0f, 294.0f};
+const float iconLift = 9.0f;
 const float gateIconDrop = 24.0f;
 const float gateIconScale = 6.0f;
-const float mapRightMargin = 20.0f;
+const float gateReach = 120.0f;
+const float labelDrop = 96.0f;
+const float gateLabelDrop = 176.0f;
+const float walkerDrop = 45.0f;
+const float pathGap = 12.0f;
+const float pathThick = 9.0f;
+const float openPathThick = 15.0f;
+const float pathEdge = 3.0f;
+const float lookStep = 1.0f;
+const float cameraSpeed = 6.0f;
+const float cameraStop = 0.004f;
+
+const float stripY = 1006.0f;
+const float stripPitch = 42.0f;
+const float stripSquare = 24.0f;
+const float stripEdge = 3.0f;
+const float stripBossScale = 3.0f;
+const float lookHintY = 1050.0f;
 
 const Vector2 heartCenter{56.0f, 60.0f};
 const float heartScale = 5.0f;
@@ -47,68 +56,63 @@ const float towerLabelY = 72.0f;
 const float roomIconScale = 5.0f;
 
 const Color clearedTint{115, 115, 118, 255};
+const Color laterTint{196, 188, 192, 255};
+const Color pathColor{132, 116, 126, 255};
 
-static float GetMiddleColumn(const DungeonMap &map)
+static int GetLastLook(const DungeonMap &map, int currentRoom)
 {
-    int lowest = mapColumns;
-    int highest = -1;
-    for (int id = 0; id < map.GetRoomCount(); id++)
-    {
-        const Room &room = map.GetRoom(id);
-        if (room.IsOnGrid())
-        {
-            lowest = std::min(lowest, room.column);
-            highest = std::max(highest, room.column);
-        }
-    }
-    return (lowest + highest) / 2.0f;
+    return std::max(0, map.GetFloorCount() - 1 - map.GetRoom(currentRoom).floor);
 }
 
-static float GetMapShift(const DungeonMap &map, int currentRoom, float floorGap)
+static float GetFloorX(const MapScreenState &view, int floor)
 {
-    float gateX = mapLeft + (map.GetFloorCount() + 1) * floorGap + gateGap;
-    float hidden = std::max(0.0f, gateX + gateArea.x / 2.0f + mapRightMargin - screenWidth);
-    float walked = static_cast<float>(map.GetRoom(currentRoom).floor + 1) / map.GetFloorCount();
-    return hidden * std::min(1.0f, walked);
+    return walkerX + (static_cast<float>(floor) - view.camera) * floorGap;
 }
 
-static std::vector<Vector2> GetRoomPositions(const DungeonMap &map, int currentRoom)
+static Vector2 GetRoomPosition(const MapScreenState &view, const Room &room)
 {
-    int count = map.GetRoomCount();
-    std::vector<Vector2> positions(count);
-    float middleColumn = GetMiddleColumn(map);
-    float floorGap = map.GetFloorCount() > shortTowerFloors ? longTowerGap : shortTowerGap;
-    float shift = GetMapShift(map, currentRoom, floorGap);
-    for (int id = 0; id < count; id++)
+    float x = GetFloorX(view, room.floor);
+    if (!room.IsOnGrid())
     {
-        const Room &room = map.GetRoom(id);
-        float x = mapLeft + (room.floor + 1) * floorGap - shift;
-        float y = mapCenterY;
-        if (room.IsOnGrid())
-        {
-            x += (id * 5 % 3 - 1) * roomShift;
-            y += (room.column - middleColumn) * columnGap + (id * 7 % 3 - 1) * roomShift;
-        }
-        if (room.type == RoomType::Boss)
-        {
-            x += gateGap;
-        }
-        positions[id] = {x, y};
+        return {x + (room.type == RoomType::Boss ? gateGap : 0.0f), mapCenterY};
     }
-    return positions;
+    return {x, mapCenterY + (room.column - (mapColumns - 1) / 2.0f) * columnGap};
+}
+
+static std::vector<bool> GetRoomsAhead(const DungeonMap &map, int currentRoom)
+{
+    std::vector<bool> ahead(map.GetRoomCount(), false);
+    std::vector<int> open{currentRoom};
+    ahead[currentRoom] = true;
+    while (!open.empty())
+    {
+        int room = open.back();
+        open.pop_back();
+        for (int next : map.GetRoom(room).next)
+        {
+            if (!ahead[next])
+            {
+                ahead[next] = true;
+                open.push_back(next);
+            }
+        }
+    }
+    return ahead;
 }
 
 static Rectangle GetRoomRect(const Room &room, Vector2 position)
 {
-    Vector2 size = room.type == RoomType::Boss ? gateArea : roomArea;
-    return {position.x - size.x / 2.0f, position.y - roomAreaRise - size.y / 2.0f, size.x, size.y};
+    Vector2 size = room.type == RoomType::Boss ? gateArea : Vector2{tileSize, tileSize};
+    return {position.x - size.x / 2.0f, position.y - size.y / 2.0f, size.x, size.y};
 }
 
-static int GetRoomAtMouse(const DungeonMap &map, const std::vector<Vector2> &positions)
+static int GetRoomAtMouse(const MapScreenState &view, const DungeonMap &map, int currentRoom)
 {
+    std::vector<bool> ahead = GetRoomsAhead(map, currentRoom);
     for (int id = 0; id < map.GetRoomCount(); id++)
     {
-        if (IsHovered(GetRoomRect(map.GetRoom(id), positions[id])))
+        const Room &room = map.GetRoom(id);
+        if (ahead[id] && IsHovered(GetRoomRect(room, GetRoomPosition(view, room))))
         {
             return id;
         }
@@ -116,20 +120,48 @@ static int GetRoomAtMouse(const DungeonMap &map, const std::vector<Vector2> &pos
     return -1;
 }
 
-ScreenAction UpdateMapScreen(const DungeonMap &map, int currentRoom, int &chosenRoom)
+void OpenMapView(MapScreenState &view, const DungeonMap &map, int currentRoom)
 {
+    view.look = 0.0f;
+    view.camera = static_cast<float>(map.GetRoom(currentRoom).floor);
+}
+
+static void MoveCamera(MapScreenState &view, const DungeonMap &map, int currentRoom, float deltaTime)
+{
+    float wheel = -GetMouseWheelMove();
+    if (IsKeyPressed(KEY_RIGHT) || wheel > 0.0f)
+    {
+        view.look += lookStep;
+    }
+    if (IsKeyPressed(KEY_LEFT) || wheel < 0.0f)
+    {
+        view.look -= lookStep;
+    }
+    view.look = std::clamp(view.look, 0.0f, static_cast<float>(GetLastLook(map, currentRoom)));
+    float goal = static_cast<float>(map.GetRoom(currentRoom).floor) + view.look;
+    view.camera += (goal - view.camera) * std::min(1.0f, deltaTime * cameraSpeed);
+    if (std::abs(goal - view.camera) < cameraStop)
+    {
+        view.camera = goal;
+    }
+}
+
+ScreenAction UpdateMapScreen(MapScreenState &view, const DungeonMap &map, int currentRoom, int &chosenRoom, float deltaTime)
+{
+    MoveCamera(view, map, currentRoom, deltaTime);
     if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         return ScreenAction::None;
     }
 
-    int room = GetRoomAtMouse(map, GetRoomPositions(map, currentRoom));
+    int room = GetRoomAtMouse(view, map, currentRoom);
     if (!map.CanVisit(currentRoom, room))
     {
         return ScreenAction::None;
     }
 
     chosenRoom = room;
+    view.look = 0.0f;
     return ScreenAction::RoomChosen;
 }
 
@@ -233,97 +265,94 @@ static const char *DescribeState(const DungeonMap &map, int currentRoom, int roo
     return "Not reachable yet";
 }
 
-static bool IsOnStone(Vector2 position, Vector2 room, float width)
+static void DrawPath(Vector2 from, Vector2 to, bool open)
 {
-    return std::hypot((position.x - room.x) / width, (position.y - room.y) / stoneHeight) < 1.0f;
+    float thick = open ? openPathThick : pathThick;
+    DrawLineEx(from, to, thick + pathEdge * 2.0f, inkColor);
+    DrawLineEx(from, to, thick, open ? goldColor : pathColor);
 }
 
-static void DrawPath(Texture2D step, Vector2 from, Vector2 to, float toWidth)
+static bool IsOnScreen(float x)
 {
-    float distance = std::hypot(to.x - from.x, to.y - from.y);
-    int count = static_cast<int>(distance / stepGap);
-    for (int i = 1; i < count; i++)
+    return x > -mapMargin && x < screenWidth + mapMargin;
+}
+
+static void DrawPaths(const MapScreenState &view, const DungeonMap &map, int currentRoom, const std::vector<bool> &ahead)
+{
+    for (int pass = 0; pass < 2; pass++)
     {
-        float part = static_cast<float>(i) / count;
-        float wave = i % 2 == 0 ? stepWave : -stepWave;
-        Vector2 position{from.x + (to.x - from.x) * part, from.y + (to.y - from.y) * part + wave};
-        if (!IsOnStone(position, from, stoneWidth) && !IsOnStone(position, to, toWidth))
+        for (int id = 0; id < map.GetRoomCount(); id++)
         {
-            DrawIcon(step, position, uiScale, WHITE);
+            const Room &room = map.GetRoom(id);
+            bool open = id == currentRoom;
+            if (!ahead[id] || open != (pass == 1))
+            {
+                continue;
+            }
+            Vector2 from = GetRoomPosition(view, room);
+            for (int next : room.next)
+            {
+                Vector2 to = GetRoomPosition(view, map.GetRoom(next));
+                float reach = map.GetRoom(next).type == RoomType::Boss ? gateReach : tileSize / 2.0f + pathGap;
+                if (IsOnScreen(from.x) || IsOnScreen(to.x))
+                {
+                    DrawPath({from.x + tileSize / 2.0f + pathGap, from.y}, {to.x - reach, to.y}, open && map.CanVisit(currentRoom, next));
+                }
+            }
         }
     }
-}
-
-static bool IsWalked(const DungeonMap &map, int from, int to)
-{
-    return map.GetRoom(from).cleared && map.GetRoom(to).cleared;
-}
-
-static bool IsChoice(const DungeonMap &map, int currentRoom, int from, int to)
-{
-    return from == currentRoom && map.CanVisit(currentRoom, to);
-}
-
-static Texture2D GetStep(const DungeonMap &map, int currentRoom, int from, int to, const Assets &assets)
-{
-    if (IsWalked(map, from, to))
-    {
-        return assets.walkedStep;
-    }
-    if (IsChoice(map, currentRoom, from, to))
-    {
-        return assets.openStep;
-    }
-    return assets.lockedStep;
-}
-
-static void DrawPaths(const DungeonMap &map, int currentRoom, const std::vector<Vector2> &positions, const Assets &assets)
-{
-    for (int id = 0; id < map.GetRoomCount(); id++)
-    {
-        for (int next : map.GetRoom(id).next)
-        {
-            float width = map.GetRoom(next).type == RoomType::Boss ? gateWidth : stoneWidth;
-            DrawPath(GetStep(map, currentRoom, id, next, assets), positions[id], positions[next], width);
-        }
-    }
-}
-
-static Texture2D GetStone(const Assets &assets, const Room &room, bool lit)
-{
-    if (lit)
-    {
-        return assets.openStone;
-    }
-    return room.cleared ? assets.oldStone : assets.roomStone;
 }
 
 static void DrawBossRoom(const Room &room, bool open, Vector2 position, float wave, const Assets &assets)
 {
-    Vector2 center{position.x, position.y - roomAreaRise};
     float bob = open ? wave * uiScale : 0.0f;
-    DrawIcon(open ? assets.openBossGate : assets.bossGate, center, uiScale, WHITE);
-    DrawIcon(assets.bossRoom, {center.x, center.y + gateIconDrop + bob}, gateIconScale, room.cleared ? clearedTint : WHITE);
+    DrawIcon(open ? assets.openBossGate : assets.bossGate, position, uiScale, WHITE);
+    DrawIcon(assets.bossRoom, {position.x, position.y + gateIconDrop + bob}, gateIconScale, room.cleared ? clearedTint : WHITE);
 }
 
-static void DrawRoom(const DungeonMap &map, int currentRoom, int id, Vector2 position, float wave, const Assets &assets)
+static void DrawRoom(const MapScreenState &view, const DungeonMap &map, int currentRoom, int id, float wave, const Assets &assets)
 {
     const Room &room = map.GetRoom(id);
+    Vector2 position = GetRoomPosition(view, room);
+    if (!IsOnScreen(position.x))
+    {
+        return;
+    }
     bool open = map.CanVisit(currentRoom, id);
-    if (room.type == RoomType::Boss)
+    bool boss = room.type == RoomType::Boss;
+    float lift = UpdateHover(assets, GetRoomRect(room, position)) * iconLift;
+    if (boss)
     {
         DrawBossRoom(room, open, position, wave, assets);
-        return;
     }
-    DrawIcon(GetStone(assets, room, open), position, plateScale, WHITE);
-    if (id == currentRoom)
+    else
     {
-        return;
+        DrawHallTile(assets, GetRoomRect(room, position), open, open || id == currentRoom ? WHITE : laterTint);
     }
-    float lift = UpdateHover(assets, GetRoomRect(room, position)) * iconLift;
-    float bob = open ? wave * uiScale : 0.0f;
-    Color tint = room.cleared && !open ? clearedTint : WHITE;
-    DrawIcon(GetRoomIcon(assets, room.type), {position.x, position.y - iconRise - lift + bob}, roomIconScale, tint);
+    if (!boss && id != currentRoom)
+    {
+        float bob = open ? wave * plateScale : 0.0f;
+        DrawIcon(GetRoomIcon(assets, room.type), {position.x, position.y - lift + bob}, roomIconScale, open ? WHITE : laterTint);
+    }
+    if (open)
+    {
+        DrawTextOutlined(assets.font, GetRoomName(room.type), {position.x, position.y + (boss ? gateLabelDrop : labelDrop)}, smallText, goldColor);
+    }
+}
+
+static void DrawFloorStrip(const RunState &run, const Assets &assets)
+{
+    int floors = run.map.GetFloorCount();
+    int here = run.map.GetRoom(run.currentRoom).floor;
+    float left = screenWidth / 2.0f - floors * stripPitch / 2.0f;
+    for (int floor = 0; floor < floors; floor++)
+    {
+        Rectangle square{left + floor * stripPitch - stripSquare / 2.0f, stripY - stripSquare / 2.0f, stripSquare, stripSquare};
+        DrawRectangleRec({square.x - stripEdge, square.y - stripEdge, square.width + stripEdge * 2.0f, square.height + stripEdge * 2.0f}, inkColor);
+        DrawRectangleRec(square, floor == here ? goldColor : (floor < here ? peachColor : pathColor));
+    }
+    DrawIcon(assets.bossRoom, {left + floors * stripPitch, stripY}, stripBossScale, here >= floors ? goldColor : WHITE);
+    DrawTextOutlined(assets.font, "Scroll the mouse to look ahead", {screenWidth / 2.0f, lookHintY}, smallText, peachColor);
 }
 
 static void DrawRoomInfo(const RunState &run, int room, Vector2 position, const Assets &assets)
@@ -331,7 +360,7 @@ static void DrawRoomInfo(const RunState &run, int room, Vector2 position, const 
     const DungeonMap &map = run.map;
     const float infoPadding = 48.0f;
     const float ruleLine = 44.0f;
-    const float gap = 130.0f;
+    const float gap = 100.0f;
     const float screenMargin = 20.0f;
     bool hasRule = map.GetRoom(room).rule != BattleRule::None;
     float width = hasRule ? 690.0f : 470.0f;
@@ -368,30 +397,34 @@ static void DrawRunPanel(const RunState &run, const Assets &assets)
     DrawGoldAmount(assets, TextFormat("%d", run.gold), goldCenter);
 }
 
-void DrawMapScreen(const RunState &run, const Assets &assets)
+void DrawMapScreen(const MapScreenState &view, const RunState &run, const Assets &assets)
 {
     const DungeonMap &map = run.map;
     int currentRoom = run.currentRoom;
-    std::vector<Vector2> positions = GetRoomPositions(map, currentRoom);
-    int pointed = GetRoomAtMouse(map, positions);
+    int pointed = GetRoomAtMouse(view, map, currentRoom);
     float wave = std::sin(static_cast<float>(GetTime()) * 5.0f);
+    std::vector<bool> ahead = GetRoomsAhead(map, currentRoom);
 
     DrawSceneBackdrop(assets, GetMapScene(assets, run.theme), 130);
-    DrawRibbon(assets, TextFormat(Tr(run.hard ? "Tower %d: %s - Hard" : "Tower %d: %s"), run.tower + 1, Tr(GetTheme(run.theme).name.c_str())), {screenWidth / 2.0f, towerLabelY});
-    DrawPaths(map, currentRoom, positions, assets);
+    DrawFloorShade();
+    DrawPaths(view, map, currentRoom, ahead);
     for (int id = 0; id < map.GetRoomCount(); id++)
     {
-        DrawRoom(map, currentRoom, id, positions[id], wave, assets);
+        if (ahead[id])
+        {
+            DrawRoom(view, map, currentRoom, id, wave, assets);
+        }
     }
     const SpriteSheet &hero = GetHeroSprites(assets, GetSpeaker(run.player)).idle;
-    Vector2 feet{positions[currentRoom].x, positions[currentRoom].y};
-    DrawSprite(hero, GetLoopFrame(hero, static_cast<float>(GetTime())), feet, false, WHITE);
-    DrawFloorShade();
+    Vector2 here = GetRoomPosition(view, map.GetRoom(currentRoom));
+    DrawSprite(hero, GetLoopFrame(hero, static_cast<float>(GetTime())), {here.x, here.y + walkerDrop}, false, WHITE);
     DrawFireflies(assets);
+    DrawRibbon(assets, TextFormat(Tr(run.hard ? "Tower %d: %s - Hard" : "Tower %d: %s"), run.tower + 1, Tr(GetTheme(run.theme).name.c_str())), {screenWidth / 2.0f, towerLabelY});
     DrawRunPanel(run, assets);
+    DrawFloorStrip(run, assets);
 
     if (pointed != -1)
     {
-        DrawRoomInfo(run, pointed, positions[pointed], assets);
+        DrawRoomInfo(run, pointed, GetRoomPosition(view, map.GetRoom(pointed)), assets);
     }
 }

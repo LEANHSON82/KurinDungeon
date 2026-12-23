@@ -5,11 +5,13 @@
 #include "gameConfig.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
+#include "cards/skillBag.h"
 #include "combat/energy.h"
 #include "language/language.h"
 #include "run/roster.h"
 #include "screen/cardView.h"
 #include "screen/hallView.h"
+#include "screen/heroColor.h"
 #include "screen/stage.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
@@ -18,39 +20,23 @@
 
 const Rectangle deckButton{1822.0f, 8.0f, 92.0f, 100.0f};
 const float titleY = 72.0f;
-const float rowsCenterY = 548.0f;
-const float rowPitch = 158.0f;
-const float rowHeight = 148.0f;
-const float rowLeft = 24.0f;
-const float rowWidth = 1872.0f;
-const float nameLeft = 48.0f;
-const float nameWidth = 330.0f;
-const float nameTop = 14.0f;
-const float hpTop = 60.0f;
-const float passiveTop = 98.0f;
-const float passiveText = 30.0f;
-const float tilesLeft = 400.0f;
-const float tilePitch = 208.0f;
-const float tileWidth = 202.0f;
-const float specialGap = 24.0f;
-const int firstSpecial = 4;
-const float pictureScale = 3.0f;
-const float pictureX = 50.0f;
-const float pictureY = 94.0f;
-const float diceX = 144.0f;
-const float costX = 86.0f;
-const float costY = 60.0f;
-const float textRoom = 190.0f;
-const float skillNameY = 28.0f;
-const float skillNameText = 30.0f;
-const float diceTop = 44.0f;
+const float columnPitch = 372.0f;
+const float nameY = 146.0f;
+const float nameRoom = 350.0f;
+const float cardsTop = 178.0f;
+const float cardGap = 12.0f;
+const float basicScale = 6.0f;
+const float specialScale = 4.0f;
+const float specialWidth = 112.0f;
+const float specialHeight = 168.0f;
+const float specialsTop = 718.0f;
+const float lockedShade = 0.65f;
 const float buttonsY = 972.0f;
 const float tooltipGap = 8.0f;
 const float closeWidth = 360.0f;
 const float closeLeft = 540.0f;
 const float reservesWidth = 440.0f;
 const float buttonGap = 40.0f;
-const float edgeWidth = 6.0f;
 
 bool IsDeckRequested()
 {
@@ -67,27 +53,42 @@ static Rectangle GetCloseButton()
     return CenteredRect(buttonsY, closeWidth, buttonHeight);
 }
 
-static Rectangle GetRow(int hero, int heroCount)
+static float GetColumnCenter(int hero, int heroCount)
 {
-    float top = rowsCenterY - heroCount * rowPitch / 2.0f;
-    return {rowLeft, top + hero * rowPitch, rowWidth, rowHeight};
+    return screenWidth / 2.0f + (hero - (heroCount - 1) / 2.0f) * columnPitch;
 }
 
-static Rectangle GetTile(int hero, int heroCount, int skill)
+static bool IsSpecial(int skill)
 {
-    Rectangle row = GetRow(hero, heroCount);
-    float gap = skill >= firstSpecial ? specialGap : 0.0f;
-    return {tilesLeft + skill * tilePitch + gap, row.y, tileWidth, row.height};
+    return skill > baseSkillCount;
 }
 
-static bool GetSkillUnderMouse(const PlayerState &player, int &hero, int &skill)
+static Rectangle GetTile(const HeroState &hero, float center, int skill)
+{
+    if (IsSpecial(skill))
+    {
+        int place = skill - baseSkillCount - 1;
+        float pitch = specialWidth + cardGap;
+        float left = center - (static_cast<int>(hero.specials.size()) * pitch - cardGap) / 2.0f;
+        return {left + place * pitch, specialsTop, specialWidth, specialHeight};
+    }
+    float left = center - cardGap / 2.0f - cardWidth;
+    return {left + (skill % 2) * (cardWidth + cardGap), cardsTop + (skill / 2) * (cardHeight + cardGap), cardWidth, cardHeight};
+}
+
+static std::vector<DeckCard> GetShownSkills(const HeroState &hero, bool upgrading)
+{
+    return upgrading ? GetBasicSkills(hero) : GetAllSkills(hero);
+}
+
+static bool GetSkillUnderMouse(const PlayerState &player, bool upgrading, int &hero, int &skill)
 {
     int count = static_cast<int>(player.heroes.size());
     for (int i = 0; i < count; i++)
     {
-        for (int tile = 0; tile < static_cast<int>(GetAllSkills(player.heroes[i]).size()); tile++)
+        for (int tile = 0; tile < static_cast<int>(GetShownSkills(player.heroes[i], upgrading).size()); tile++)
         {
-            if (IsHovered(GetTile(i, count, tile)))
+            if (IsHovered(GetTile(player.heroes[i], GetColumnCenter(i, count), tile)))
             {
                 hero = i;
                 skill = tile;
@@ -98,31 +99,17 @@ static bool GetSkillUnderMouse(const PlayerState &player, int &hero, int &skill)
     return false;
 }
 
-static void DrawTile(const Assets &assets, DeckCard id, Rectangle tile, bool hovered, bool locked)
+static void DrawTile(const Assets &assets, DeckCard id, Rectangle tile, bool special, bool hovered, bool locked)
 {
-    const Card &card = GetCard(id);
-    Color tint = locked ? unplayableTint : WHITE;
     if (hovered)
     {
-        DrawRectangleLinesEx(tile, edgeWidth, goldColor);
+        DrawSelection(assets, tile);
     }
-    DrawSkillPicture(assets, id, {tile.x + pictureX, tile.y + pictureY}, pictureScale, tint);
-    Vector2 name{tile.x + tile.width / 2.0f, tile.y + skillNameY};
-    DrawTextFit(assets.font, GetCardName(card).c_str(), name, skillNameText, textRoom, id.upgraded ? goldColor : textColor);
-    DrawSkillDice(assets, GetCardChips(card), {tile.x + diceX, tile.y + diceTop}, locked ? unplayableTint : textColor);
-    if (card.tier > 0)
+    DrawSmallCard(assets, id, {tile.x + tile.width / 2.0f, tile.y + tile.height / 2.0f}, special ? specialScale : basicScale, !special);
+    if (locked)
     {
-        DrawTextOutlined(assets.font, TextFormat("%d", GetEnergyCost(card)), {tile.x + costX, tile.y + costY}, smallText, locked ? unplayableTint : goldColor);
+        DrawRectangleRec(tile, Fade(inkColor, lockedShade));
     }
-}
-
-static void DrawHero(const Assets &assets, const HeroState &hero, Rectangle row)
-{
-    const CharacterDefinition &character = GetCharacter(hero.character);
-    DrawHallTile(assets, row, false, WHITE);
-    DrawTextLeftFit(assets.font, DescribeHeroName(character).c_str(), {nameLeft, row.y + nameTop}, smallText, nameWidth, hero.hp > 0 ? goldColor : redColor);
-    DrawTextLeftFit(assets.font, TextFormat(Tr("HP %d/%d   Speed %d-%d"), hero.hp, hero.maxHp, character.speedLow, character.speedHigh), {nameLeft, row.y + hpTop}, passiveText, nameWidth, textColor);
-    DrawTextLeftFit(assets.font, character.role.c_str(), {nameLeft, row.y + passiveTop}, passiveText, nameWidth, peachColor);
 }
 
 static void DrawBoardOfSkills(const PlayerState &player, const char *title, const char *backLabel, bool upgrading, Rectangle back, const Assets &assets)
@@ -130,27 +117,28 @@ static void DrawBoardOfSkills(const PlayerState &player, const char *title, cons
     int count = static_cast<int>(player.heroes.size());
     int hoveredHero = -1;
     int hoveredSkill = -1;
-    GetSkillUnderMouse(player, hoveredHero, hoveredSkill);
+    GetSkillUnderMouse(player, upgrading, hoveredHero, hoveredSkill);
 
     DrawHallBack(assets);
     DrawRibbon(assets, title, {screenWidth / 2.0f, titleY});
     for (int i = 0; i < count; i++)
     {
         const HeroState &hero = player.heroes[i];
-        std::vector<DeckCard> skills = GetAllSkills(hero);
-        DrawHero(assets, hero, GetRow(i, count));
+        float center = GetColumnCenter(i, count);
+        std::vector<DeckCard> skills = GetShownSkills(hero, upgrading);
+        DrawTextFit(assets.font, GetCharacter(hero.character).name.c_str(), {center, nameY}, smallText, nameRoom, GetHeroColor(hero.character));
         for (int tile = 0; tile < static_cast<int>(skills.size()); tile++)
         {
             DeckCard id = skills[tile];
             bool locked = upgrading && id.upgraded;
-            DrawTile(assets, id, GetTile(i, count, tile), !locked && i == hoveredHero && tile == hoveredSkill, locked);
+            DrawTile(assets, id, GetTile(hero, center, tile), IsSpecial(tile), !locked && i == hoveredHero && tile == hoveredSkill, locked);
         }
     }
     DrawButton(assets, back, backLabel, true);
 
     if (hoveredHero != -1)
     {
-        Rectangle tile = GetTile(hoveredHero, count, hoveredSkill);
+        Rectangle tile = GetTile(player.heroes[hoveredHero], GetColumnCenter(hoveredHero, count), hoveredSkill);
         DeckCard shown = GetAllSkills(player.heroes[hoveredHero])[hoveredSkill];
         shown.upgraded = shown.upgraded || upgrading;
         std::string effects = DescribeEffects(GetCard(shown));
@@ -195,7 +183,7 @@ void DrawDeckScreen(const RunState &run, int page, const Assets &assets)
     {
         shown.heroes.push_back(GetRosterHero(run, i));
     }
-    DrawBoardOfSkills(shown, page == 0 ? "Team skills" : "Reserve skills", "Close", false, GetTeamCloseButton(), assets);
+    DrawBoardOfSkills(shown, page == 0 ? "Team cards" : "Reserve cards", "Close", false, GetTeamCloseButton(), assets);
     DrawButton(assets, GetReservesButton(), page == 0 ? "Show reserves" : "Show the team", false);
 }
 
@@ -205,8 +193,8 @@ ScreenAction UpdateSkillPickScreen(const PlayerState &player, int &hero, int &sk
     {
         return ScreenAction::BackPressed;
     }
-    bool pointed = GetSkillUnderMouse(player, hero, skill);
-    if (pointed && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !GetAllSkills(player.heroes[hero])[skill].upgraded)
+    bool pointed = GetSkillUnderMouse(player, true, hero, skill);
+    if (pointed && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !GetBasicSkills(player.heroes[hero])[skill].upgraded)
     {
         return ScreenAction::SkillPicked;
     }

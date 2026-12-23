@@ -10,12 +10,12 @@
 #include "player.h"
 
 const int startingGold = 99;
-const int minCombatGold = 10;
-const int maxCombatGold = 18;
-const int minEliteGold = 25;
-const int maxEliteGold = 35;
+const int minCombatGold = 26;
+const int maxCombatGold = 38;
+const int minEliteGold = 45;
+const int maxEliteGold = 60;
 const int relicPrice = 140;
-const int upgradePrice = 60;
+const int upgradePrice = 40;
 const int fusePrice = 40;
 const int shopSkillCount = 4;
 const int shopRelicCount = 2;

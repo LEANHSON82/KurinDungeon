@@ -13,6 +13,7 @@
 #include "screen/logo/logoScreen.h"
 #include "screen/screen.h"
 #include "screen/shop/shopScreen.h"
+#include "screen/map/mapScreen.h"
 #include "screen/team/teamScreen.h"
 #include "settings/settings.h"
 
@@ -90,6 +91,7 @@ private:
     bool paused = false;
     Overlay overlay = Overlay::None;
     TeamScreenState teamView;
+    MapScreenState mapView;
     int helpPage = 0;
     int deckPage = 0;
     GameScreen pickReturn = GameScreen::Map;

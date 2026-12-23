@@ -457,6 +457,10 @@ void Battle::PlayHero(int hero, std::vector<bool> &played)
     {
         heroes[hero].bag.Use(plan.choice == guardChoice ? heroes[hero].guardSlot : plan.choice);
     }
+    else
+    {
+        ForgetSpecial(player.heroes[hero], plan.card.id);
+    }
     AddEvent(BattleEventType::CardStart, GetHeroActor(hero), GetHeroActor(hero), hero);
     bool clashing = Meets(hero, plan.target, plan.slot);
     if (!IsEnemyAlive(plan.target))

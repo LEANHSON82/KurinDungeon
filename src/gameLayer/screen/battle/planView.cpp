@@ -29,9 +29,9 @@ const float matchCeiling = 306.0f;
 const float arcEdge = 2.0f;
 const float softEdge = 2.0f;
 const float softShade = 0.4f;
-const float quietThick = 6.0f;
+const float quietThick = 5.0f;
 const float brightThick = 10.0f;
-const float quietHead = 24.0f;
+const float quietHead = 22.0f;
 const float brightHead = 32.0f;
 const float headWide = 0.55f;
 const float curveSteps = 64.0f;
@@ -40,10 +40,12 @@ const float dashPitch = 40.0f;
 const float dashPart = 0.62f;
 const Color teamArrow{232, 164, 20, 255};
 const Color enemyArrow{196, 24, 28, 255};
+const Color teamCalm{214, 190, 138, 255};
+const Color enemyCalm{208, 132, 126, 255};
 const float arcAbove = 21.0f;
 const float nameLift = 60.0f;
 const float landSpread = 15.0f;
-const float quietFade = 0.9f;
+const float quietFade = 0.75f;
 const float hiddenFade = 0.16f;
 const float heroTileAboveFeet = 200.0f;
 const float speedScale = 3.0f;
@@ -232,9 +234,9 @@ static void AddEnemyArcs(std::vector<Arc> &arcs, const BattleScreenState &state,
             arc.from = GetSkillTop(state, battle, assets, enemy, slot, battle.GetHeroCount() / 2);
             arc.to = GetHeroTop(state, battle, aim);
             arc.to.x += (landed[aim] + 2) / 2 * landSpread * (landed[aim] % 2 == 0 ? 1.0f : -1.0f);
-            arc.color = enemyArrow;
             bool quiet = aim == watched || (watched == -1 && focus.enemy == -1);
             arc.fade = hot ? 1.0f : (quiet ? quietFade : hiddenFade);
+            arc.color = hot ? enemyArrow : enemyCalm;
             arcs.push_back(arc);
             landed[aim]++;
             for (int hero = 0; hero < battle.GetHeroCount(); hero++)
@@ -244,6 +246,7 @@ static void AddEnemyArcs(std::vector<Arc> &arcs, const BattleScreenState &state,
                 {
                     arc.to = GetHeroTop(state, battle, hero);
                     arc.fade = 1.0f;
+                    arc.color = enemyArrow;
                     arc.solid = false;
                     arcs.push_back(arc);
                 }
@@ -257,7 +260,7 @@ static void AddHeroArc(std::vector<Arc> &arcs, const BattleScreenState &state, c
     Arc arc;
     arc.from = GetHeroTop(state, battle, hero);
     arc.to = GetSkillTop(state, battle, assets, target, slot, hero);
-    arc.color = teamArrow;
+    arc.color = fade >= 1.0f ? teamArrow : teamCalm;
     arc.fade = fade;
     arc.solid = clashes;
     arcs.push_back(arc);

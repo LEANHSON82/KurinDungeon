@@ -22,15 +22,16 @@ const float actorTop = 145.0f;
 const float actorBottom = 90.0f;
 const float heroTop = 232.0f;
 
-const float panelWidth = 132.0f;
-const float panelTop = 768.0f;
-const float tileSize = 114.0f;
-const float tileTop = 766.0f;
-const float tileGap = 6.0f;
-const float faceTop = 1010.0f;
-const float faceHeight = 64.0f;
-const Rectangle energyBox{12.0f, 984.0f, 504.0f, 84.0f};
-const Rectangle endTurnButton{1602.0f, 984.0f, 304.0f, buttonHeight};
+const float panelWidth = 168.0f;
+const float panelTop = 758.0f;
+const float tileSize = 94.0f;
+const float tileTop = 764.0f;
+const float tileGap = 8.0f;
+const float panelSide = 37.0f;
+const float faceTop = 972.0f;
+const float faceSize = 94.0f;
+const Rectangle energyBox{12.0f, 930.0f, 290.0f, 138.0f};
+const Rectangle endTurnButton{1618.0f, 984.0f, 290.0f, buttonHeight};
 const float autoGap = 18.0f;
 
 Vector2 GetHeroFeet(int hero, int heroCount)
@@ -85,13 +86,13 @@ Rectangle GetHeroPanel(int hero, int heroCount)
 Rectangle GetHeroFace(int hero, int heroCount)
 {
     Rectangle panel = GetHeroPanel(hero, heroCount);
-    return {panel.x + (panel.width - tileSize) / 2.0f, faceTop, tileSize, faceHeight};
+    return {panel.x + panelSide, faceTop, faceSize, faceSize};
 }
 
 Rectangle GetChoiceTile(int hero, int tile, int heroCount)
 {
     Rectangle panel = GetHeroPanel(hero, heroCount);
-    return {panel.x + (panel.width - tileSize) / 2.0f, tileTop + tile * (tileSize + tileGap), tileSize, tileSize};
+    return {panel.x + panelSide, tileTop + tile * (tileSize + tileGap), tileSize, tileSize};
 }
 
 int GetTileChoice(const Battle &battle, int hero, int tile)
@@ -114,10 +115,9 @@ Rectangle GetEndTurnButton()
     return endTurnButton;
 }
 
-Rectangle GetAutoButton(int heroCount)
+Rectangle GetAutoButton()
 {
-    float right = (screenWidth + panelWidth * heroCount) / 2.0f;
-    return {right + autoGap, tileTop, tileSize, tileSize};
+    return {endTurnButton.x - autoGap - faceSize, faceTop, faceSize, faceSize};
 }
 
 Rectangle GetContinueButton()

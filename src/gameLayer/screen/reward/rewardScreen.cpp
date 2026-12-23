@@ -28,12 +28,8 @@ const float offerOwnerDown = 74.0f;
 const float offerOwnerText = 32.0f;
 const float offerDiceX = 60.0f;
 const float offerDiceDown = 132.0f;
-const Vector2 goldSpot{170.0f, 160.0f};
-const Vector2 relicSpot{120.0f, 250.0f};
-const float relicScale = 4.0f;
-const float relicTextX = 180.0f;
-const float relicTextRoom = 560.0f;
-const float relicRow = 22.0f;
+const Rectangle goldPanel{1170.0f, 123.0f, 714.0f, 315.0f};
+const Rectangle relicPanel{1170.0f, 462.0f, 714.0f, 315.0f};
 
 static Rectangle GetOfferTile(int index)
 {
@@ -60,25 +56,13 @@ ScreenAction UpdateRewardScreen(const RunState &run, int &selected)
 
 static void DrawLoot(const RunState &run, const Assets &assets)
 {
-    if (run.rewardGold == 0)
-    {
-        return;
-    }
-    DrawGoldAmount(assets, TextFormat("+%d", run.rewardGold), goldSpot);
     if (!run.hasRewardRelic)
     {
+        DrawHallGift(assets, run, false, run.rewardRelic, run.rewardGold, hallSide);
         return;
     }
-    const Relic &relic = GetRelic(run.rewardRelic);
-    std::string title = GetRelicTitle(relic);
-    std::string text = DescribeRelic(relic);
-    float titleSize = FitSize(assets.font, title.c_str(), smallText, relicTextRoom);
-    float textSize = FitSize(assets.font, text.c_str(), hallText, relicTextRoom);
-    float titleWidth = MeasureTextEx(assets.font, title.c_str(), titleSize, 0.0f).x;
-    float textWidth = MeasureTextEx(assets.font, text.c_str(), textSize, 0.0f).x;
-    DrawIcon(assets.relicArt[static_cast<int>(relic.id)], relicSpot, relicScale, WHITE);
-    DrawTextOutlined(assets.font, title.c_str(), {relicTextX + titleWidth / 2.0f, relicSpot.y - relicRow}, titleSize, goldColor);
-    DrawTextOutlined(assets.font, text.c_str(), {relicTextX + textWidth / 2.0f, relicSpot.y + relicRow}, textSize, textColor);
+    DrawHallGift(assets, run, false, run.rewardRelic, run.rewardGold, goldPanel);
+    DrawHallGift(assets, run, true, run.rewardRelic, 0, relicPanel);
 }
 
 static void DrawOffer(const RunState &run, int index, bool lit, const Assets &assets)
@@ -102,12 +86,12 @@ void DrawRewardScreen(const RunState &run, int selected, const Scene &scene, con
     int count = static_cast<int>(run.rewardChoices.size());
     int shown = selected;
     CharacterId speaker = GetSpeaker(run.player);
-    DrawHall(assets, "Choose a skill");
+    DrawHall(assets, count > 0 ? "Special" : "You won");
     DrawHallScene(assets, scene, {}, assets.heroFaces[static_cast<int>(speaker)], Mood::Happy, "Reward");
-    DrawLoot(run, assets);
     if (count == 0)
     {
-        DrawTextLinesLeft(assets.font, "Your heroes have nothing left to learn", {hallTextLeft, hallTitleY}, hallText, hallTextWidth, hallLine, textColor);
+        DrawLoot(run, assets);
+        DrawTextLinesLeft(assets.font, "Learn special skills and upgrade in shops and events", {hallTextLeft, hallTitleY}, hallText, hallTextWidth, hallLine, textColor);
         DrawHallHeroes(assets, run, {}, -1);
         DrawHallButton(assets, "Continue", true);
         return;

@@ -64,6 +64,10 @@ void Game::ChangeScreen(GameScreen nextScreen)
         characterSelect = CharacterSelectState{};
         characterSelect.progress = progress;
     }
+    if (nextScreen == GameScreen::Map)
+    {
+        OpenMapView(mapView, run.map, run.currentRoom);
+    }
     if (nextScreen == GameScreen::Shop)
     {
         shopView = ShopScreenState{};
@@ -338,7 +342,7 @@ void Game::UpdateScreen(float deltaTime)
     case GameScreen::Map:
     {
         int chosenRoom = -1;
-        if (UpdateMapScreen(run.map, run.currentRoom, chosenRoom) == ScreenAction::RoomChosen)
+        if (UpdateMapScreen(mapView, run.map, run.currentRoom, chosenRoom, deltaTime) == ScreenAction::RoomChosen)
         {
             EnterRoom(chosenRoom);
         }
@@ -421,7 +425,7 @@ void Game::DrawScreen() const
         DrawCharacterSelectScreen(characterSelect, assets);
         break;
     case GameScreen::Map:
-        DrawMapScreen(run, assets);
+        DrawMapScreen(mapView, run, assets);
         break;
     case GameScreen::Battle:
         if (battle)

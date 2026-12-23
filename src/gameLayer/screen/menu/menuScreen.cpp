@@ -10,7 +10,7 @@
 #include "screen/ui/widget.h"
 
 const float menuLeft = 132.0f;
-const float menuLogoWidth = 720.0f;
+const float menuLogoWidth = 680.0f;
 const float menuLogoHeight = 192.0f;
 const float menuLogoY = 190.0f;
 const float menuTextY = 330.0f;

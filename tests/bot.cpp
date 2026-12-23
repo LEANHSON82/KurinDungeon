@@ -16,11 +16,11 @@ const int upgradeWorth = 15;
 const int worthReviving = 3;
 const int goodChance = 55;
 
-bool PlayBattle(Battle &battle, int &specials)
+bool PlayBattle(Battle &battle, int &specials, bool useSpecials)
 {
     for (int i = 0; i < maxBattleTurns && !battle.IsOver(); i++)
     {
-        PlanTurn(battle);
+        PlanTurn(battle, useSpecials);
         for (int hero = 0; hero < battle.GetHeroCount(); hero++)
         {
             specials += battle.GetPlan(hero).choice >= firstSpecial ? 1 : 0;
@@ -171,6 +171,13 @@ static void BuyCare(RunState &run, RunReport &report)
 static void VisitShop(RunState &run, RunReport &report)
 {
     BuyCare(run, report);
+    for (int i = 0; i < static_cast<int>(run.shop.skills.size()); i++)
+    {
+        if (!run.shop.skills[i].upgrade)
+        {
+            BuySkill(run, i);
+        }
+    }
     for (int i = 0; i < static_cast<int>(run.shop.relics.size()); i++)
     {
         BuyRelic(run, i);
@@ -229,7 +236,7 @@ static bool FightRoom(RunState &run, RunReport &report)
         PickTeam(run, {});
     }
     Battle battle(run.player, room.enemies, run.relics, static_cast<std::uint32_t>(run.rng()), room.rule, run.hard);
-    bool won = PlayBattle(battle, report.specials);
+    bool won = PlayBattle(battle, report.specials, room.type != RoomType::Combat);
     report.turns += battle.GetTurn();
     if (!won)
     {
@@ -240,7 +247,6 @@ static bool FightRoom(RunState &run, RunReport &report)
     if (room.type != RoomType::Boss || !IsLastTower(run))
     {
         GiveBattleRewards(run);
-        TakeBestReward(run);
     }
     return true;
 }
@@ -308,7 +314,7 @@ static bool VisitEvent(RunState &run, RunReport &report)
     if (!run.eventEnemies.empty())
     {
         Battle battle(run.player, run.eventEnemies, run.relics, static_cast<std::uint32_t>(run.rng()), BattleRule::None, run.hard);
-        if (!PlayBattle(battle, report.specials))
+        if (!PlayBattle(battle, report.specials, true))
         {
             return false;
         }

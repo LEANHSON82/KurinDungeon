@@ -238,28 +238,29 @@ TEST(SpecialSkillsAreAddedInOrderAndTheLeaderStartsWithOne)
     CHECK(!TakeOffer(run, {0, CardId::Meteor, false}));
     CHECK(!TakeOffer(run, {0, CardId::Strike, false}));
     CHECK(!TakeOffer(run, {characterCount, CardId::Execute, false}));
-    CHECK(UpgradeSkill(run, 0, baseSkillCount + 3));
-    CHECK(knight.specials[2].upgraded);
+    CHECK(!UpgradeSkill(run, 0, baseSkillCount + 3));
+    CHECK(!TakeOffer(run, {0, CardId::Execute, true}));
+    ForgetSpecial(knight, CardId::GuardianBlade);
+    CHECK_EQUAL(static_cast<int>(knight.specials.size()), 2);
+    CHECK(TakeOffer(run, {0, CardId::GuardianBlade, false}));
     CHECK_EQUAL(static_cast<int>(knight.skills.size()), baseSkillCount);
 }
 
-static void CheckRewardTier(RoomType room, int tier)
+TEST(NoBattleTeachesOrUpgradesASkill)
 {
-    RunState run;
-    CHECK(StartRunInRoom(run, room));
-    GiveBattleRewards(run);
-    CHECK(!run.rewardChoices.empty());
-    for (const SkillOffer &offer : run.rewardChoices)
+    const RoomType rooms[] = {RoomType::Combat, RoomType::Elite, RoomType::Boss};
+    for (RoomType room : rooms)
     {
-        CHECK(offer.upgrade || GetCard(offer.card).tier == tier);
+        RunState run;
+        CHECK(StartRunInRoom(run, room));
+        int skills = CountTeamSkills(run.player);
+        GiveBattleRewards(run);
+        CHECK(run.rewardChoices.empty());
+        CHECK(run.rewardGold > 0);
+        CHECK_EQUAL(run.hasRewardRelic, room != RoomType::Combat);
+        CHECK_EQUAL(CountTeamSkills(run.player), skills);
+        CHECK_EQUAL(CountUpgraded(run), 0);
     }
-}
-
-TEST(HarderBattlesGiveHigherSpecialSkills)
-{
-    CheckRewardTier(RoomType::Combat, 1);
-    CheckRewardTier(RoomType::Elite, 2);
-    CheckRewardTier(RoomType::Boss, 3);
 }
 
 TEST(SkillsAndTheGuardCanBeUpgradedOnlyOnce)
@@ -294,7 +295,7 @@ TEST(RestHealsButNotAboveMaxHp)
     CHECK_EQUAL(run.player.heroes[1].hp, run.player.heroes[1].maxHp);
 }
 
-TEST(BattleRewardsGiveGoldAndSkills)
+TEST(BattleRewardsGiveGoldAndHealing)
 {
     RunState run;
     CHECK(StartRunInRoom(run, RoomType::Combat));
@@ -304,13 +305,10 @@ TEST(BattleRewardsGiveGoldAndSkills)
     GiveBattleRewards(run);
     CHECK(run.rewardGold >= minCombatGold && run.rewardGold <= maxCombatGold);
     CHECK_EQUAL(run.gold, startingGold + run.rewardGold);
-    CHECK_EQUAL(static_cast<int>(run.rewardChoices.size()), rewardChoiceCount);
     CHECK(!run.hasRewardRelic);
     CHECK_EQUAL(run.player.heroes[0].hp, 34);
     CHECK_EQUAL(run.player.heroes[1].hp, 0);
     CHECK(run.player.heroes[1].fought);
-    CHECK(!TakeReward(run, 5));
-    CHECK(TakeReward(run, 0));
     CHECK(!TakeReward(run, 0));
 }
 

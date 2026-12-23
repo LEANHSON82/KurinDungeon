@@ -235,7 +235,7 @@ static void DrawTurnPage(const Assets &assets)
         "Or drag it onto an enemy skill. Hold a skill to defend, a portrait for specials.",
         "The boxes at the top show your skill, the chance to win and the enemy skill.",
         "Press End Turn (E). The faster side acts first and the dice are rolled.",
-        "Auto (A) picks for the whole team. You can still change it.",
+        "Auto (A) picks basic skills for the team. Special skills are left to you.",
     };
     DrawSteps(assets, steps, 5);
 }
@@ -282,8 +282,8 @@ static void DrawSpecialPage(const Assets &assets)
         "Your team gets 2 energy every turn, and 1 more for each skill that wins a clash.",
         "Attack, guard, dodge and counter all count, once per skill. A free hit gives none.",
         "Special skills cost 3, 5 or 8 energy by tier. The team shares it and keeps up to 10.",
-        "Hold a portrait to open them. One replaces the lower skill. Gold dot: ready.",
-        "Battles teach tier I, elites II, bosses III. Your first hero starts with tier I.",
+        "Hold a portrait to open them. The chosen one replaces the lower skill.",
+        "A special skill works once, then it is gone. Get more in shops and events.",
     };
     DrawSteps(assets, steps, 5);
 }
@@ -437,12 +437,12 @@ static void DrawStatusPage(const Assets &assets)
 
 static void DrawMapPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.combatRoom, "Battle: win to earn gold and a new or better skill.");
+    DrawLine(assets, 0, assets.combatRoom, "Battle: win to earn gold for the shops.");
     DrawLine(assets, 1, assets.eliteRoom, "Elite: a harder battle that also gives a relic.");
     DrawLine(assets, 2, assets.arenaRoom, "Arena: an elite battle with a special rule. It gives extra gold.");
     DrawLine(assets, 3, assets.restRoom, "Campfire: heal HP or upgrade a skill.");
     DrawLine(assets, 4, assets.forgeRoom, "Forge: upgrade one skill for free.");
-    DrawLine(assets, 5, assets.shopRoom, "Shop: buy skills and relics, fuse relics, heal and revive heroes.");
+    DrawLine(assets, 5, assets.shopRoom, "Shop: buy special skills, upgrades and relics, fuse relics, heal and revive heroes.");
     DrawLine(assets, 6, assets.eventRoom, "Event: send a hero to roll their dice for a reward, or take the safe choice.");
     DrawLine(assets, 7, assets.shrineRoom, "Shrine: pay HP to get a relic.");
     DrawLine(assets, 8, assets.treasureRoom, "Treasure: a free relic.");

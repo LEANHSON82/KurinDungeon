@@ -1,4 +1,5 @@
 #include "portraitView.h"
+#include <algorithm>
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 
@@ -28,6 +29,6 @@ void DrawFaceBadge(const Assets &assets, CharacterId hero, Rectangle rect, Color
     DrawRectangleRec(rect, portraitBack);
     float width = rect.width / portraitScale;
     float height = rect.height / portraitScale;
-    Rectangle face{portraitCenterX - width / 2.0f, badgeBottom - height, width, height};
+    Rectangle face{portraitCenterX - width / 2.0f, std::max(0.0f, badgeBottom - height), width, height};
     DrawPart(assets.heroFaces[static_cast<int>(hero)], face, rect, WHITE);
 }

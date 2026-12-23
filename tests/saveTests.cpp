@@ -74,7 +74,7 @@ TEST(SavedRunLoadsBackTheSame)
     run.player.heroes[2].hp = 12;
     run.gold = 123;
     TakeOffer(run, {0, CardId::Execute, false});
-    TakeOffer(run, {0, CardId::Execute, true});
+    FindSkill(run.player.heroes[0], CardId::Execute)->upgraded = true;
     run.player.heroes[1].guard.upgraded = true;
     run.relics.push_back(RelicId::WolfFang);
     run.relics.push_back(RelicId::BurningInk);

@@ -6,7 +6,7 @@
 #include "theme.h"
 
 const int mapColumns = 4;
-const int mapPaths = 3;
+const int mapPaths = 5;
 
 enum class RoomType
 {

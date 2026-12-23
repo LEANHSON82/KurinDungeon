@@ -9,7 +9,7 @@
 #include "run/roster.h"
 #include "run/runRules.h"
 
-const int saveVersion = 13;
+const int saveVersion = 14;
 
 static std::string GetSaveFolder()
 {

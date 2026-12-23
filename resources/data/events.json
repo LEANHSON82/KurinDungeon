@@ -138,7 +138,7 @@
     },
     "choices": [
       {
-        "label": "Burn off the seal: learn a skill or lose 10 HP",
+        "label": "Burn off the seal: learn a special skill or lose 10 HP",
         "talk": {
           "heroLine": "I learned something new!",
           "heroMood": "Happy",
@@ -466,7 +466,7 @@
     },
     "choices": [
       {
-        "label": "Look into the pool: learn a skill or lose 12 HP",
+        "label": "Look into the pool: learn a special skill or lose 12 HP",
         "talk": {
           "heroLine": "I remember it all now.",
           "heroMood": "Happy",
@@ -792,7 +792,7 @@
     },
     "choices": [
       {
-        "label": "Open the poisoned book: upgrade 2 skills or lose 12 HP",
+        "label": "Open the poisoned book: learn a special skill or lose 12 HP",
         "talk": {
           "heroLine": "This one looks useful!",
           "heroMood": "Happy",
@@ -803,7 +803,7 @@
         "target": 22,
         "heart": "Dream",
         "winOutcomes": [
-          { "type": "UpgradeSkill", "value": 2 }
+          { "type": "LearnSkill" }
         ],
         "loseOutcomes": [
           { "type": "LoseHp", "value": 12 }
