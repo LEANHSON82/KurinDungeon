@@ -65,7 +65,6 @@
     "hit": "Blunt",
     "damage": "Physical",
     "tier": 1,
-    "need": "Physical",
     "target": "SingleEnemy",
     "effects": [
       { "type": "Counter", "value": 8 },
@@ -82,7 +81,6 @@
     "hit": "Slash",
     "damage": "Magic",
     "tier": 2,
-    "need": "Physical",
     "target": "SingleEnemy",
     "effects": [
       { "type": "TeamBlock", "value": 5 },
@@ -98,7 +96,6 @@
     "hit": "Slash",
     "damage": "Physical",
     "tier": 3,
-    "need": "Physical",
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 12 },

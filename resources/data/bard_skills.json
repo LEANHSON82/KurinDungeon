@@ -64,7 +64,6 @@
     "hit": "Blunt",
     "damage": "Magic",
     "tier": 1,
-    "need": "Magic",
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 5 },
@@ -80,7 +79,6 @@
     "hit": "Slash",
     "damage": "Magic",
     "tier": 2,
-    "need": "Magic",
     "target": "AllEnemies",
     "area": "Rings",
     "effects": [
@@ -96,7 +94,6 @@
     "hit": "Pierce",
     "damage": "Magic",
     "tier": 3,
-    "need": "Magic",
     "target": "AllEnemies",
     "area": "Notes",
     "effects": [

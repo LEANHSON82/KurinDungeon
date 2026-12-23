@@ -4,7 +4,7 @@
 #include "style.h"
 
 const float animationFrameTime = 0.1f;
-const Color shadowTint{60, 45, 70, 120};
+const Color shadowTint{52, 21, 26, 120};
 
 void DrawPart(Texture2D texture, Rectangle fromImage, Rectangle toScreen, Color tint)
 {

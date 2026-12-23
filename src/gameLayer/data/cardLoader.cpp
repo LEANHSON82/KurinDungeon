@@ -4,7 +4,8 @@
 #include "jsonReader.h"
 
 const std::string cardPictureFolder = "images/cards/pictures/";
-const std::set<std::string> cardFields{"id", "name", "art", "kind", "hit", "damage", "tier", "need", "target", "area", "effects"};
+const std::string specialPictureFolder = "images/cards/specials/";
+const std::set<std::string> cardFields{"id", "name", "art", "kind", "hit", "damage", "tier", "target", "area", "effects"};
 
 static Card ReadCard(const Json &data)
 {
@@ -13,7 +14,6 @@ static Card ReadCard(const Json &data)
     Card card;
     card.id = ReadName(data, "id", cardIdNames);
     card.name = data.at("name").get<std::string>();
-    card.picture = cardPictureFolder + data.at("art").get<std::string>();
     card.kind = ReadName(data, "kind", cardKindNames);
     if (card.kind == CardKind::Attack)
     {
@@ -25,10 +25,7 @@ static Card ReadCard(const Json &data)
     {
         throw std::runtime_error("tier must be from 0 to " + std::to_string(highestTier));
     }
-    if (card.tier > 0)
-    {
-        card.need = ReadName(data, "need", damageTypeNames);
-    }
+    card.picture = (card.tier > 0 ? specialPictureFolder : cardPictureFolder) + data.at("art").get<std::string>();
     card.target = ReadName(data, "target", targetNames);
     if (card.target == Target::AllEnemies)
     {

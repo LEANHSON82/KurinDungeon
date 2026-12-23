@@ -22,7 +22,7 @@ const float barHeight = 42.0f;
 const float noteDown = 276.0f;
 const float noteText = 34.0f;
 const float numberIn = 26.0f;
-const Color fallenTint{70, 78, 92, 255};
+const Color fallenTint{78, 78, 80, 255};
 
 Rectangle GetRosterCell(CharacterId id)
 {

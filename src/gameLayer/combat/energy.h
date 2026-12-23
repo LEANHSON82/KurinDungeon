@@ -1,20 +1,12 @@
 #pragma once
 #include <string>
-#include <vector>
 #include "cards/card.h"
 
-const int energyLimit = 9;
-
-struct EnergyPool
-{
-    int amounts[damageTypeCount] = {};
-};
+const int energyLimit = 10;
+const int turnEnergy = 2;
+const int clashEnergy = 1;
 
 int GetEnergyCost(const Card &card);
-int GetEnergyNeed(const Card &card);
-int CountEnergy(const EnergyPool &pool);
-int GetEnergy(const EnergyPool &pool, DamageType type);
-void AddEnergy(EnergyPool &pool, DamageType type, int amount);
-bool GivesEnergy(const Card &card);
+int AddEnergy(int energy, int amount);
+bool EarnsEnergy(const Card &card);
 std::string DescribeCost(const Card &card);
-bool PayEnergy(EnergyPool &pool, const std::vector<CardId> &cards);

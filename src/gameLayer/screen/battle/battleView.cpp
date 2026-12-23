@@ -51,7 +51,7 @@ const float infoBelowFeet = 40.0f;
 const float statusBelowFeet = 78.0f;
 
 const float longestText = 280.0f;
-const Color waitingTint{168, 170, 188, 255};
+const Color waitingTint{172, 172, 176, 255};
 const float lungeDistance = 40.0f;
 const float lungeTime = 0.35f;
 const float speechRoom = 340.0f;

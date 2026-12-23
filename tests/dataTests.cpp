@@ -47,14 +47,8 @@ TEST(EveryHeroHasOneGuardThreeSkillsAndThreeSpecials)
         for (int tier = 1; tier <= highestTier; tier++)
         {
             const Card &special = GetCard(specials[tier - 1]);
-            bool canMake = false;
-            for (CardId skill : hero.skills)
-            {
-                canMake = canMake || GetCard(skill).damage == special.need;
-            }
             CHECK_EQUAL(special.tier, tier);
             CHECK(special.kind == CardKind::Attack);
-            CHECK(canMake);
         }
         CHECK(!hero.passiveName.empty() && !hero.passiveText.empty() && !hero.role.empty());
     }

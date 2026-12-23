@@ -16,8 +16,6 @@ const Color toneColors[skillToneCount][toneSteps] = {
     {{16, 20, 31, 255}, {23, 32, 56, 255}, {37, 58, 94, 255}, {60, 94, 139, 255}, {79, 143, 186, 255}, {164, 221, 219, 255}},
 };
 
-const Color graySteps[toneSteps] = {{14, 14, 18, 255}, {44, 45, 50, 255}, {84, 86, 92, 255}, {132, 134, 140, 255}, {186, 188, 192, 255}, {240, 240, 238, 255}};
-
 static float GetLight(Color color)
 {
     return color.r * 0.3f + color.g * 0.59f + color.b * 0.11f;
@@ -58,11 +56,6 @@ static void PaintSteps(Image &image, const Color *steps)
 void PaintInTone(Image &image, SkillTone tone)
 {
     PaintSteps(image, toneColors[static_cast<int>(tone)]);
-}
-
-void PaintGray(Image &image)
-{
-    PaintSteps(image, graySteps);
 }
 
 Color GetToneColor(SkillTone tone)

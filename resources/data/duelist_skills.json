@@ -63,7 +63,6 @@
     "hit": "Blunt",
     "damage": "Physical",
     "tier": 1,
-    "need": "Physical",
     "target": "SingleEnemy",
     "effects": [
       { "type": "SlowBoost", "value": 4 },
@@ -79,7 +78,6 @@
     "hit": "Slash",
     "damage": "Physical",
     "tier": 2,
-    "need": "Physical",
     "target": "AllEnemies",
     "area": "Spin",
     "effects": [
@@ -95,7 +93,6 @@
     "hit": "Pierce",
     "damage": "Physical",
     "tier": 3,
-    "need": "Physical",
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 14 },

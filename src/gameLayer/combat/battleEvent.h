@@ -47,6 +47,7 @@ struct BattleEvent
     int hitsLeft = 0;
     bool guarded = false;
     int slot = 0;
+    int energy = 0;
     bool evade = false;
     bool counter = false;
     bool bleed = false;

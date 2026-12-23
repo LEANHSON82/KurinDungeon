@@ -282,7 +282,7 @@ void StartRush(BattleScreenState &state)
 void ShowPanels(BattleScreenState &state, const Battle &battle)
 {
     state.turn = battle.GetTurn();
-    state.energy = battle.GetEnergyPool();
+    state.energy = battle.GetEnergy();
     state.energyLeft = battle.GetEnergyLeft();
     state.panels.assign(battle.GetHeroCount(), HeroPanel{});
     for (int i = 0; i < battle.GetHeroCount(); i++)
@@ -349,13 +349,11 @@ static const char *GetHitText(const BattleEvent &event)
     return TextFormat(event.resisted ? Tr("-%d resisted") : "-%d", event.value);
 }
 
-static void ShowNewEnergy(BattleScreenState &state, const Card &card)
+static void ShowNewEnergy(BattleScreenState &state)
 {
-    if (GivesEnergy(card))
-    {
-        AddEnergy(state.energy, card.damage, 1);
-        AddEnergy(state.energyLeft, card.damage, 1);
-    }
+    state.energy = AddEnergy(state.energy, state.energyWon);
+    state.energyLeft = state.energy;
+    state.energyWon = 0;
 }
 
 static void PlayEvent(BattleScreenState &state, const Battle &battle, const Assets &assets, const BattleEvent &event)
@@ -444,6 +442,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         state.clashMine = event.value;
         state.clashTheirs = event.otherRoll;
         state.clashLanded = false;
+        state.energyWon = event.energy;
         state.clashStruck = false;
         state.shotsMet = false;
         state.clashDashed = false;
@@ -467,6 +466,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         state.clashMine = event.value;
         state.clashTheirs = event.otherRoll;
         state.clashLanded = false;
+        state.energyWon = event.energy;
         state.clashStruck = false;
         state.shotsMet = false;
         state.clashDashed = false;
@@ -492,7 +492,6 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         state.activeHero = -1;
         state.activeHero = event.value;
         ShoutCardName(state, GetCard(state.panels[event.value].plan.card), event.value);
-        ShowNewEnergy(state, GetCard(state.panels[event.value].plan.card));
         PlayGameSound(assets.audio, SoundId::CardPlay);
         break;
     case BattleEventType::Death:
@@ -631,6 +630,7 @@ static void UpdateClash(BattleScreenState &state, const Battle &battle, const As
     if (state.clashTime >= clashHit && !state.clashLanded)
     {
         state.clashLanded = true;
+        ShowNewEnergy(state);
         PushLoser(state);
         if (state.clashMode != ClashMode::Both)
         {

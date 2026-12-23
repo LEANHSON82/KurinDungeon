@@ -5,17 +5,9 @@
 #include "combat/clash.h"
 #include "run/runRules.h"
 
-static EnergyPool MakePool(int physical, int fire)
-{
-    EnergyPool pool;
-    AddEnergy(pool, DamageType::Physical, physical);
-    AddEnergy(pool, DamageType::Fire, fire);
-    return pool;
-}
-
 TEST(EnergyStopsAtTheLimit)
 {
-    CHECK_EQUAL(GetEnergy(MakePool(energyLimit + 5, 0), DamageType::Physical), energyLimit);
+    CHECK_EQUAL(AddEnergy(energyLimit - 1, 5), energyLimit);
 }
 
 TEST(HigherTiersCostMore)
@@ -26,39 +18,35 @@ TEST(HigherTiersCostMore)
     CHECK_EQUAL(GetEnergyCost(GetCard(CardId::Execute)), 8);
 }
 
-TEST(PayingNeedsTheRightElementAndTheFullCost)
+TEST(EveryTurnGivesEnergy)
 {
-    EnergyPool noFire = MakePool(9, 0);
-    CHECK(!PayEnergy(noFire, {CardId::IceLance}));
-    CHECK_EQUAL(CountEnergy(noFire), 9);
-    EnergyPool tooFew = MakePool(1, 1);
-    CHECK(!PayEnergy(tooFew, {CardId::IceLance}));
-    EnergyPool enough = MakePool(4, 1);
-    CHECK(PayEnergy(enough, {CardId::IceLance}));
-    CHECK_EQUAL(GetEnergy(enough, DamageType::Physical), 2);
-    CHECK_EQUAL(GetEnergy(enough, DamageType::Fire), 0);
-}
-
-TEST(TwoCardsShareOnePool)
-{
-    EnergyPool pool = MakePool(4, 1);
-    CHECK(!PayEnergy(pool, {CardId::IceLance, CardId::ShieldCharge}));
-    AddEnergy(pool, DamageType::Fire, 1);
-    CHECK(PayEnergy(pool, {CardId::IceLance, CardId::ShieldCharge}));
-    CHECK_EQUAL(CountEnergy(pool), 0);
-}
-
-TEST(BasicAttacksGiveEnergyAndGuardsDoNot)
-{
-    UseEvenDice(true);
-    PlayerState player = MakeTeam(200, {CharacterId::Knight, CharacterId::Wizard});
+    PlayerState player = MakeTeam(200, {CharacterId::Knight});
     Battle battle(player, {EnemyId::Brute}, {}, 1);
-    CHECK_EQUAL(CountEnergy(battle.GetEnergyPool()), 0);
-    CHECK(battle.Choose(0, 0, 0, 0));
-    CHECK(battle.Choose(1, guardChoice, 0, 0));
-    battle.EndPlayerTurn();
-    CHECK_EQUAL(GetEnergy(battle.GetEnergyPool(), DamageType::Physical), 1);
-    CHECK_EQUAL(CountEnergy(battle.GetEnergyPool()), 1);
+    CHECK_EQUAL(battle.GetEnergy(), turnEnergy);
+}
+
+TEST(OnlyASkillThatWinsAClashEarnsEnergyOnce)
+{
+    for (int choice : {0, 1, guardChoice})
+    {
+        for (std::uint32_t seed = 1; seed <= 20; seed++)
+        {
+            PlayerState player = MakeTeam(200, {CharacterId::Knight});
+            Battle battle(player, {EnemyId::Brute}, {}, seed);
+            CHECK(battle.Choose(0, choice, 0, 0));
+            battle.EndPlayerTurn();
+            int won = 0;
+            int earned = 0;
+            for (const BattleEvent &event : battle.TakeEvents())
+            {
+                bool clash = event.type == BattleEventType::Clash || event.type == BattleEventType::Guard;
+                won += clash && event.value > event.otherRoll ? 1 : 0;
+                earned += event.energy;
+            }
+            CHECK_EQUAL(earned, won > 0 ? clashEnergy : 0);
+            CHECK_EQUAL(battle.GetEnergy(), turnEnergy * 2 + earned);
+        }
+    }
 }
 
 TEST(ASpecialSkillIsPaidOnceAndKeepsTheBag)
@@ -71,17 +59,17 @@ TEST(ASpecialSkillIsPaidOnceAndKeepsTheBag)
     CHECK(battle.HasChoice(0, firstSpecial));
     CHECK(!battle.HasChoice(0, firstSpecial + 1));
     CHECK(!battle.CanUse(0, firstSpecial));
-    battle.GainEnergy(DamageType::Physical, 4);
+    battle.GainEnergy(2);
     CHECK(battle.CanUse(1, firstSpecial));
     CHECK(battle.Choose(0, firstSpecial, 0, 0));
     CHECK(battle.CanUse(0, firstSpecial));
     CHECK(!battle.CanUse(1, firstSpecial));
-    CHECK_EQUAL(CountEnergy(battle.GetEnergyLeft()), 1);
-    CHECK_EQUAL(CountEnergy(battle.GetEnergyPool()), 4);
+    CHECK_EQUAL(battle.GetEnergyLeft(), 1);
+    CHECK_EQUAL(battle.GetEnergy(), 4);
     std::vector<DeckCard> offer = battle.GetBag(0).GetOffer();
     battle.EndPlayerTurn();
     CHECK(battle.GetBag(0).GetOffer() == offer);
-    CHECK_EQUAL(CountEnergy(battle.GetEnergyPool()), 1);
+    CHECK_EQUAL(battle.GetEnergy(), 1 + turnEnergy);
 }
 
 TEST(AutoPlanUsesASpecialSkillWhenItCanPay)
@@ -92,7 +80,7 @@ TEST(AutoPlanUsesASpecialSkillWhenItCanPay)
     Battle battle(player, {EnemyId::Brute}, {}, 1);
     PlanTurn(battle);
     CHECK(battle.GetPlan(0).choice < firstSpecial);
-    battle.GainEnergy(DamageType::Physical, 8);
+    battle.GainEnergy(6);
     PlanTurn(battle);
     CHECK_EQUAL(battle.GetPlan(0).choice, firstSpecial + highestTier - 1);
 }

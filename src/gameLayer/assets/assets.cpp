@@ -27,17 +27,6 @@ static Texture2D LoadGameTexture(Assets &assets, const char *file)
 }
 
 
-static Texture2D LoadGrayTexture(Assets &assets, const char *file)
-{
-    Image image = LoadImage(ResourcePath(file));
-    PaintGray(image);
-    Texture2D texture = LoadTextureFromImage(image);
-    UnloadImage(image);
-    SetTextureFilter(texture, TEXTURE_FILTER_POINT);
-    assets.textures.push_back(texture);
-    return texture;
-}
-
 static Texture2D LoadTonedTexture(Assets &assets, const char *file, SkillTone tone)
 {
     Image image = LoadImage(ResourcePath(file));
@@ -126,7 +115,7 @@ static void LoadSkills(Assets &assets, const std::string &name, EnemyId id)
         {
             return;
         }
-        assets.skills[static_cast<int>(id)].push_back(LoadGrayTexture(assets, file));
+        assets.skills[static_cast<int>(id)].push_back(LoadGameTexture(assets, file));
     }
 }
 
@@ -299,7 +288,7 @@ void LoadAssets(Assets &assets)
     for (int i = 0; i < cardCount; i++)
     {
         const Card &card = GetCard(static_cast<CardId>(i));
-        assets.cardPictures[i] = LoadGrayTexture(assets, card.picture.c_str());
+        assets.cardPictures[i] = LoadGameTexture(assets, card.picture.c_str());
     }
     for (int i = 0; i < relicCount; i++)
     {

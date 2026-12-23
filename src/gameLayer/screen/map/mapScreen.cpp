@@ -47,7 +47,7 @@ const Vector2 relicBarPosition{12.0f, 84.0f};
 const float towerLabelY = 72.0f;
 const float roomIconScale = 5.0f;
 
-const Color clearedTint{110, 115, 125, 255};
+const Color clearedTint{115, 115, 118, 255};
 
 static float GetMiddleColumn(const DungeonMap &map)
 {

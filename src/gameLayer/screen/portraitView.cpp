@@ -8,7 +8,7 @@ const float portraitBottom = 83.0f;
 const float portraitEdge = 3.0f;
 const float badgeBottom = 78.0f;
 const float badgeEdge = 3.0f;
-const Color portraitBack{38, 44, 66, 255};
+const Color portraitBack{52, 21, 26, 255};
 
 void DrawPortrait(const Assets &assets, CharacterId hero, Rectangle rect, Color tint, Color edge)
 {

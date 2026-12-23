@@ -114,8 +114,9 @@ struct BattleScreenState
     int specialHero = -1;
     float specialShow = 0.0f;
     std::vector<HeroPanel> panels;
-    EnergyPool energy;
-    EnergyPool energyLeft;
+    int energy = 0;
+    int energyLeft = 0;
+    int energyWon = 0;
     int activeHero = -1;
 
     std::vector<BattleEvent> pending;

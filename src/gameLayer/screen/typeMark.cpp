@@ -7,7 +7,7 @@
 const int glyphSize = 7;
 const float glyphCell = 3.0f;
 const float markEdge = 3.0f;
-const Color hitBack{199, 207, 204, 255};
+const Color hitBack{247, 230, 191, 255};
 
 static const char *const *GetHitGlyph(HitType hit)
 {

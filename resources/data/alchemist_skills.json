@@ -64,7 +64,6 @@
     "hit": "Pierce",
     "damage": "Fire",
     "tier": 1,
-    "need": "Physical",
     "target": "SingleEnemy",
     "effects": [
       { "type": "GiveStatus", "status": "Strength", "value": 1 },
@@ -80,7 +79,6 @@
     "hit": "Blunt",
     "damage": "Poison",
     "tier": 2,
-    "need": "Poison",
     "target": "AllEnemies",
     "area": "Throw",
     "effects": [
@@ -96,7 +94,6 @@
     "hit": "Blunt",
     "damage": "Magic",
     "tier": 3,
-    "need": "Poison",
     "target": "SingleEnemy",
     "effects": [
       { "type": "HealTeam", "value": 5 },

@@ -66,7 +66,6 @@
     "hit": "Pierce",
     "damage": "Magic",
     "tier": 1,
-    "need": "Fire",
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 10 },
@@ -82,7 +81,6 @@
     "hit": "Slash",
     "damage": "Fire",
     "tier": 2,
-    "need": "Fire",
     "target": "AllEnemies",
     "area": "Flames",
     "effects": [
@@ -98,7 +96,6 @@
     "hit": "Blunt",
     "damage": "Fire",
     "tier": 3,
-    "need": "Fire",
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 28 },

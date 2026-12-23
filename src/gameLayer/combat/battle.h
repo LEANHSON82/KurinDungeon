@@ -84,9 +84,9 @@ public:
     int GetGuardSlot(int hero) const { return heroes[hero].guardSlot; }
     void EndPlayerTurn();
 
-    const EnergyPool &GetEnergyPool() const { return energy; }
-    EnergyPool GetEnergyLeft() const;
-    void GainEnergy(DamageType type, int amount);
+    int GetEnergy() const { return energy; }
+    int GetEnergyLeft() const;
+    void GainEnergy(int amount);
     bool HasPlan(int hero) const { return heroes[hero].plan.choice != noChoice; }
     const PlannedSkill &GetPlan(int hero) const { return heroes[hero].plan; }
     const SkillBag &GetBag(int hero) const { return heroes[hero].bag; }
@@ -125,7 +125,7 @@ public:
 private:
     Enemy MakeEnemy(EnemyId id) const;
     int FindSpecial(int hero, int choice) const;
-    std::vector<CardId> GetPlannedSpecials(int except) const;
+    int GetPlannedCost(int except) const;
     void StaggerCopies();
     void ChooseEnemyIntents();
     int CountWantedSkills() const;
@@ -147,6 +147,7 @@ private:
     void PlaceRider(const Effect &effect, int enemyIndex);
     void ApplyTeamEffect(const Effect &effect, int hero);
     void SpendEnemyDie();
+    void EarnEnergy(int mine, int theirs);
     void Feel(int hero, int mine, int theirs);
     void WinGuard(int hero);
     void CheerTeam(int hero);
@@ -205,7 +206,8 @@ private:
     bool wasHurt = false;
     bool enemyTurn = false;
     int enemySlots = 0;
-    EnergyPool energy;
+    int energy = 0;
+    bool charged = true;
     int attacksUsed = 0;
     int turn = 1;
     bool hard = false;

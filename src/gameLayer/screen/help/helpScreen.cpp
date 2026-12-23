@@ -9,6 +9,7 @@
 #include "assets/toneImage.h"
 #include "gameConfig.h"
 #include "language/language.h"
+#include "screen/battle/dashboardView.h"
 #include "screen/battle/intentView.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
@@ -179,7 +180,7 @@ static void DrawDie(const Assets &assets, Texture2D die, Vector2 center, int val
 static Rectangle DrawEnemyTile(const Assets &assets, int move, IntentType type, Vector2 center, int speed, const char *range)
 {
     Texture2D picture = assets.skills[static_cast<int>(EnemyId::Skeleton)][move];
-    Rectangle tile{center.x - picture.width * tileScale / 2.0f, center.y - picture.height * tileScale / 2.0f, picture.width * tileScale, picture.height * tileScale};
+    Rectangle tile{center.x - basicPicture.x * tileScale / 2.0f, center.y - basicPicture.y * tileScale / 2.0f, basicPicture.x * tileScale, basicPicture.y * tileScale};
     Intent skill;
     skill.type = type;
     DrawIntentPicture(picture, center, tileScale, GetIntentTone(skill), WHITE);
@@ -205,8 +206,7 @@ static Rectangle DrawHeroTile(const Assets &assets, CardId card, Vector2 center)
 {
     DeckCard id{card, false};
     DrawSkillPicture(assets, id, center, tileScale, WHITE);
-    Texture2D picture = assets.cardPictures[static_cast<int>(card)];
-    Rectangle tile{center.x - picture.width * tileScale / 2.0f, center.y - picture.height * tileScale / 2.0f, picture.width * tileScale, picture.height * tileScale};
+    Rectangle tile{center.x - basicPicture.x * tileScale / 2.0f, center.y - basicPicture.y * tileScale / 2.0f, basicPicture.x * tileScale, basicPicture.y * tileScale};
     DrawSkillDice(assets, GetCardChips(GetCard(id)), {center.x, tile.y + tile.height}, textColor);
     return tile;
 }
@@ -268,18 +268,20 @@ static void DrawSpecialPage(const Assets &assets)
         Rectangle tile = DrawHeroTile(assets, shown[i], {box.x + 120.0f + i * 180.0f, box.y + 130.0f});
         DrawTextOutlined(assets.font, TextFormat("%d", GetEnergyCost(GetCard(shown[i]))), {tile.x + tile.width, tile.y}, bigText, goldColor);
     }
+    DrawEnergyCells({box.x + 180.0f, box.y + 344.0f}, 8, 5);
     for (int i = 0; i < damageTypeCount; i++)
     {
         DamageType type = static_cast<DamageType>(i);
-        float y = box.y + 356.0f + i * 40.0f;
-        DrawElementMark(type, {box.x + 190.0f, y}, inkColor, WHITE);
-        DrawTextLeft(assets.font, GetToneName(GetDamageTone(type)), {box.x + 226.0f, y - stepText / 2.0f}, stepText, GetToneColor(GetDamageTone(type)));
+        float x = box.x + 110.0f + (i % 2) * 230.0f;
+        float y = box.y + 420.0f + (i / 2) * 44.0f;
+        DrawElementMark(type, {x, y}, inkColor, WHITE);
+        DrawTextLeft(assets.font, GetToneName(GetDamageTone(type)), {x + 36.0f, y - stepText / 2.0f}, stepText, GetToneColor(GetDamageTone(type)));
     }
 
     const char *const steps[] = {
-        "Each basic attack gives the team 1 energy of its element. Guards give none.",
-        "Tier I costs 3 energy, tier II 5, tier III 8. A part must be the right element.",
-        "The team shares the energy, up to 9 of each. Every battle starts at 0.",
+        "Your team gets 2 energy every turn, and 1 more for each skill that wins a clash.",
+        "Attack, guard, dodge and counter all count, once per skill. A free hit gives none.",
+        "Special skills cost 3, 5 or 8 energy by tier. The team shares it and keeps up to 10.",
         "Hold a portrait to open them. One replaces the lower skill. Gold dot: ready.",
         "Battles teach tier I, elites II, bosses III. Your first hero starts with tier I.",
     };

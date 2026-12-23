@@ -12,6 +12,9 @@
 #include "ui/text.h"
 #include "ui/widget.h"
 
+const float pictureTop = 7.0f;
+const Vector2 fullPicture{40.0f, 47.0f};
+const float smallPicture = 27.0f;
 const float tooltipWideWidth = 640.0f;
 const float tooltipPadding = 84.0f;
 const float tooltipNameY = 46.0f;
@@ -144,16 +147,33 @@ void DrawPipRow(const std::vector<Color> &pips, Vector2 center, Color tint)
     }
 }
 
-void DrawToneTile(Texture2D picture, Vector2 center, Vector2 size, float scale, Color edge, Color tint)
+static void DrawToneEdge(Vector2 center, Vector2 size, Color edge, Color tint)
 {
     Rectangle rect{std::round(center.x - size.x / 2.0f), std::round(center.y - size.y / 2.0f), size.x, size.y};
     Color ink = Fade(inkColor, tint.a / 255.0f);
     DrawRectangleRec({rect.x - tileRim - tileInk, rect.y - tileRim, rect.width + (tileRim + tileInk) * 2.0f, rect.height + tileRim * 2.0f}, ink);
     DrawRectangleRec({rect.x - tileRim, rect.y - tileRim - tileInk, rect.width + tileRim * 2.0f, rect.height + (tileRim + tileInk) * 2.0f}, ink);
     DrawRectangleRec({rect.x - tileRim, rect.y - tileRim, rect.width + tileRim * 2.0f, rect.height + tileRim * 2.0f}, ColorTint(edge, tint));
-    float width = size.x / scale;
-    float height = size.y / scale;
-    DrawPart(picture, {(picture.width - width) / 2.0f, (picture.height - height) / 2.0f, width, height}, rect, tint);
+}
+
+void DrawPicture(Texture2D picture, Rectangle rect, Color tint)
+{
+    if (rect.width <= smallTile)
+    {
+        DrawPart(picture, {fullPicture.x, 0.0f, smallPicture, smallPicture}, rect, tint);
+        return;
+    }
+    float scale = std::max(std::ceil(rect.width / fullPicture.x), std::ceil(rect.height / fullPicture.y));
+    float width = rect.width / scale;
+    float height = rect.height / scale;
+    float top = std::min((fullPicture.y - height) / 2.0f, pictureTop);
+    DrawPart(picture, {(fullPicture.x - width) / 2.0f, top, width, height}, rect, tint);
+}
+
+void DrawToneTile(Texture2D picture, Vector2 center, Vector2 size, Color edge, Color tint)
+{
+    DrawToneEdge(center, size, edge, tint);
+    DrawPicture(picture, {std::round(center.x - size.x / 2.0f), std::round(center.y - size.y / 2.0f), size.x, size.y}, tint);
 }
 
 void DrawTileHit(HitType hit, Vector2 center, Vector2 size, Color tint)
@@ -178,17 +198,27 @@ std::string DescribeTypes(const Card &card)
     return std::string(Tr(GetHitName(card.hit))) + " - " + Tr(GetToneName(GetDamageTone(card.damage)));
 }
 
+void DrawCardPicture(const Assets &assets, DeckCard id, Rectangle rect, Color tint)
+{
+    DrawPicture(assets.cardPictures[static_cast<int>(id.id)], rect, tint);
+}
+
+static void DrawEdgedPicture(const Assets &assets, DeckCard id, Vector2 center, Vector2 size, Color tint)
+{
+    DrawToneTile(assets.cardPictures[static_cast<int>(id.id)], center, size, GetToneColor(GetSkillTone(GetCard(id))), tint);
+}
+
 void DrawSkillTile(const Assets &assets, DeckCard id, Vector2 center, Color tint)
 {
-    DrawToneTile(assets.cardPictures[static_cast<int>(id.id)], center, {smallTile, smallTile}, tileArtScale, GetToneColor(GetSkillTone(GetCard(id))), tint);
+    DrawEdgedPicture(assets, id, center, {smallTile, smallTile}, tint);
     DrawCardHit(GetCard(id), center, {smallTile, smallTile}, tint);
 }
 
 void DrawSkillPicture(const Assets &assets, DeckCard id, Vector2 center, float scale, Color tint)
 {
-    Texture2D picture = assets.cardPictures[static_cast<int>(id.id)];
-    DrawToneTile(picture, center, {picture.width * scale, picture.height * scale}, scale, GetToneColor(GetSkillTone(GetCard(id))), tint);
-    DrawCardHit(GetCard(id), center, {picture.width * scale, picture.height * scale}, tint);
+    Vector2 size{basicPicture.x * scale, basicPicture.y * scale};
+    DrawEdgedPicture(assets, id, center, size, tint);
+    DrawCardHit(GetCard(id), center, size, tint);
 }
 
 void DrawSkillDice(const Assets &assets, const std::vector<DieChip> &chips, Vector2 topCenter, Color tint)
@@ -210,7 +240,7 @@ void DrawCardFace(const Assets &assets, DeckCard id, Rectangle rect, Color tint,
 {
     const Card &card = GetCard(id);
     float centerX = rect.x + rect.width / 2.0f;
-    DrawIcon(assets.cardPictures[static_cast<int>(id.id)], {centerX, rect.y + cardPictureY}, cardPictureScale, tint);
+    DrawCardPicture(assets, id, {centerX - basicPicture.x * cardPictureScale / 2.0f, rect.y + cardPictureY - basicPicture.y * cardPictureScale / 2.0f, basicPicture.x * cardPictureScale, basicPicture.y * cardPictureScale}, tint);
     DrawIcon(GetCardFrame(assets, card), {centerX, rect.y + rect.height / 2.0f}, cardFrameScale, tint);
     DrawTextFit(assets.font, GetCardName(card).c_str(), {centerX, rect.y + cardNameY}, cardNameSize, cardNameWidth, nameColor);
 }
@@ -219,7 +249,7 @@ void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center)
 {
     const Card &card = GetCard(id);
     float pictureY = center.y - bigCardHeight / 2.0f + bigPictureY;
-    DrawIcon(assets.cardPictures[static_cast<int>(id.id)], {center.x, pictureY}, bigCardScale, WHITE);
+    DrawCardPicture(assets, id, {center.x - basicPicture.x * bigCardScale / 2.0f, pictureY - basicPicture.y * bigCardScale / 2.0f, basicPicture.x * bigCardScale, basicPicture.y * bigCardScale}, WHITE);
     DrawIcon(GetCardFrame(assets, card), center, bigCardScale, WHITE);
     DrawTextFit(assets.font, GetCardName(card).c_str(), {center.x, center.y + bigNameY}, bigNameSize, bigNameWidth, textColor);
     DrawCardInfo(assets, id, {center.x - bigCardWidth / 2.0f, center.y - bigCardHeight / 2.0f, bigCardWidth, bigCardHeight}, WHITE);

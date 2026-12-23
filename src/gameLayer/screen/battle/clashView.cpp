@@ -116,7 +116,7 @@ static void DrawClashTiles(const BattleScreenState &state, const Battle &battle,
     if (view.active < static_cast<int>(view.skills.size()) && view.skills[view.active].picture < static_cast<int>(pictures.size()))
     {
         const Intent &skill = view.skills[view.active];
-        DrawToneTile(pictures[skill.picture], {enemyDie.x, enemyDie.y - tileUp}, {smallTile, smallTile}, tileArtScale, GetToneColor(GetIntentTone(skill)), tint);
+        DrawToneTile(pictures[skill.picture], {enemyDie.x, enemyDie.y - tileUp}, {smallTile, smallTile}, GetToneColor(GetIntentTone(skill)), tint);
         if (DealsDamage(skill.type))
         {
             DrawTileHit(skill.hit, {enemyDie.x, enemyDie.y - tileUp}, {smallTile, smallTile}, tint);

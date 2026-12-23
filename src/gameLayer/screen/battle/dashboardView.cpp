@@ -16,7 +16,6 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float squareSource = 24.0f;
 const float squareRim = 9.0f;
 const float squareStep = 3.0f;
 const float chosenEdge = 6.0f;
@@ -31,17 +30,24 @@ const float holdShown = 0.08f;
 const float holdIconScale = 4.0f;
 const float deadShade = 0.7f;
 const float costIn = 12.0f;
-const float gemPitch = 117.0f;
-const float gemIn = 48.0f;
-const float gemNumberIn = 42.0f;
+const float cellsX = 180.0f;
+const float cellPitch = 24.0f;
+const float cellWidth = 24.0f;
+const float cellHeight = 42.0f;
+const float cellEdge = 3.0f;
+const float energyNameX = 98.0f;
+const float energyNameRoom = 138.0f;
+const float energyNumberX = 460.0f;
+const Color cellEmpty{85, 35, 42, 255};
+const Color cellSpent{184, 138, 114, 255};
 const float lampSize = 12.0f;
 const float lampEdge = 3.0f;
 const float lampPitch = 21.0f;
 const float dragSize = 90.0f;
 const Color holdTint{79, 143, 186, 170};
-const Color specialTint{232, 193, 112, 150};
-const Color lampOff{87, 114, 119, 255};
-const Color darkTint{90, 94, 112, 255};
+const Color specialTint{236, 203, 132, 150};
+const Color lampOff{138, 74, 68, 255};
+const Color darkTint{98, 98, 100, 255};
 
 static EffectType GetGuardKind(const Card &card)
 {
@@ -92,11 +98,9 @@ static void DrawSkillDie(const Assets &assets, DeckCard id, Rectangle rect, Colo
 {
     const Card &card = GetCard(id);
     Color rim = ColorTint(GetToneColor(GetSkillTone(card)), tint);
-    Texture2D picture = assets.cardPictures[static_cast<int>(id.id)];
-    Rectangle source{0.0f, (picture.height - squareSource) / 2.0f, squareSource, squareSource};
     DrawDieShape(rect, inkColor);
     DrawRectangleRec({rect.x + squareStep, rect.y + squareStep, rect.width - squareStep * 2.0f, rect.height - squareStep * 2.0f}, rim);
-    DrawPart(picture, source, {rect.x + squareRim, rect.y + squareRim, rect.width - squareRim * 2.0f, rect.height - squareRim * 2.0f}, tint);
+    DrawCardPicture(assets, id, {rect.x + squareRim, rect.y + squareRim, rect.width - squareRim * 2.0f, rect.height - squareRim * 2.0f}, tint);
     if (card.kind == CardKind::Attack)
     {
         DrawHitMark(card.hit, {rect.x + hitIn, rect.y + hitIn}, inkColor, tint);
@@ -137,20 +141,29 @@ static void DrawCost(const Assets &assets, const Card &card, Rectangle rect, Col
     DrawTextOutlined(assets.font, TextFormat("%d", GetEnergyCost(card)), center, cornerText, ColorTint(goldColor, tint));
 }
 
+void DrawEnergyCells(Vector2 left, int energy, int kept)
+{
+    for (int i = 0; i < energyLimit; i++)
+    {
+        Rectangle cell{left.x + i * cellPitch, left.y - cellHeight / 2.0f, cellWidth, cellHeight};
+        Rectangle inside{cell.x + cellEdge, cell.y + cellEdge, cell.width - cellEdge * 2.0f, cell.height - cellEdge * 2.0f};
+        DrawRectangleRec(cell, inkColor);
+        DrawRectangleRec(inside, i < kept ? goldColor : cellEmpty);
+        if (i >= kept && i < energy)
+        {
+            DrawRectangleRec({inside.x, inside.y + inside.height / 2.0f, inside.width, inside.height / 2.0f}, cellSpent);
+        }
+    }
+}
+
 void DrawEnergy(const BattleScreenState &state, const Assets &assets)
 {
     Rectangle box = GetEnergyBox();
     float y = box.y + box.height / 2.0f;
     DrawPanel(assets, box);
-    for (int i = 0; i < damageTypeCount; i++)
-    {
-        DamageType type = static_cast<DamageType>(i);
-        int left = GetEnergy(state.energyLeft, type);
-        bool spent = left < GetEnergy(state.energy, type);
-        float x = box.x + gemIn + i * gemPitch;
-        DrawElementMark(type, {x, y}, inkColor, WHITE);
-        DrawTextOutlined(assets.font, TextFormat("%d", left), {x + gemNumberIn, y}, bigText, spent ? goldColor : (left > 0 ? textColor : unplayableTint));
-    }
+    DrawTextFit(assets.font, "Energy", {box.x + energyNameX, y}, smallText, energyNameRoom, peachColor);
+    DrawEnergyCells({box.x + cellsX, y}, state.energy, state.energyLeft);
+    DrawTextOutlined(assets.font, TextFormat("%d", state.energyLeft), {box.x + energyNumberX, y}, bigText, state.energyLeft > 0 ? goldColor : unplayableTint);
 }
 
 static void DrawFaceHold(const BattleScreenState &state, int hero, Rectangle face)

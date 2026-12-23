@@ -65,7 +65,6 @@
     "hit": "Blunt",
     "damage": "Magic",
     "tier": 1,
-    "need": "Magic",
     "target": "SingleEnemy",
     "effects": [
       { "type": "HealAlly", "value": 4 },
@@ -81,7 +80,6 @@
     "hit": "Slash",
     "damage": "Magic",
     "tier": 2,
-    "need": "Magic",
     "target": "AllEnemies",
     "area": "Rise",
     "effects": [
@@ -97,7 +95,6 @@
     "hit": "Blunt",
     "damage": "Magic",
     "tier": 3,
-    "need": "Magic",
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 14 },

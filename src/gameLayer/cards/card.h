@@ -168,7 +168,6 @@ struct Card
     HitType hit = HitType::Slash;
     DamageType damage = DamageType::Physical;
     int tier = 0;
-    DamageType need = DamageType::Physical;
     Target target = Target::SingleEnemy;
     AreaStyle area = AreaStyle::None;
     std::vector<Effect> effects;

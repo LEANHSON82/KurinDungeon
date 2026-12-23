@@ -69,6 +69,7 @@ void Battle::StartPlayerTurn()
         hero.guardSlot = 0;
         hero.bag.Fill();
     }
+    GainEnergy(turnEnergy);
     TriggerRelics(RelicTrigger::TurnStart);
     if (turn == 3)
     {
@@ -126,37 +127,43 @@ DeckCard Battle::GetChoice(int hero, int choice) const
     return heroes[hero].bag.GetOffer()[choice];
 }
 
-std::vector<CardId> Battle::GetPlannedSpecials(int except) const
+int Battle::GetPlannedCost(int except) const
 {
-    std::vector<CardId> cards;
+    int cost = 0;
     for (int i = 0; i < GetHeroCount(); i++)
     {
         if (i != except && heroes[i].plan.choice >= firstSpecial)
         {
-            cards.push_back(heroes[i].plan.card.id);
+            cost += GetEnergyCost(GetCard(heroes[i].plan.card));
         }
     }
-    return cards;
+    return cost;
 }
 
 bool Battle::CanAfford(int hero, int choice) const
 {
-    std::vector<CardId> cards = GetPlannedSpecials(hero);
-    cards.push_back(GetChoice(hero, choice).id);
-    EnergyPool left = energy;
-    return PayEnergy(left, cards);
+    return GetPlannedCost(hero) + GetEnergyCost(GetCard(GetChoice(hero, choice))) <= energy;
 }
 
-EnergyPool Battle::GetEnergyLeft() const
+int Battle::GetEnergyLeft() const
 {
-    EnergyPool left = energy;
-    PayEnergy(left, GetPlannedSpecials(-1));
-    return left;
+    return energy - GetPlannedCost(-1);
 }
 
-void Battle::GainEnergy(DamageType type, int amount)
+void Battle::GainEnergy(int amount)
 {
-    AddEnergy(energy, type, amount);
+    energy = AddEnergy(energy, amount);
+}
+
+void Battle::EarnEnergy(int mine, int theirs)
+{
+    if (charged || mine <= theirs)
+    {
+        return;
+    }
+    charged = true;
+    GainEnergy(clashEnergy);
+    events.back().energy = clashEnergy;
 }
 
 bool Battle::CanUse(int hero, int choice) const
@@ -443,10 +450,6 @@ void Battle::PlayHero(int hero, std::vector<bool> &played)
     {
         heroes[hero].bag.Use(plan.choice == guardChoice ? heroes[hero].guardSlot : plan.choice);
     }
-    if (GivesEnergy(GetCard(plan.card)))
-    {
-        GainEnergy(GetCard(plan.card).damage, 1);
-    }
     AddEvent(BattleEventType::CardStart, GetHeroActor(hero), GetHeroActor(hero), hero);
     bool clashing = Meets(hero, plan.target, plan.slot);
     if (!IsEnemyAlive(plan.target))
@@ -477,6 +480,7 @@ void Battle::ResolveSkill(int hero, const PlannedSkill &plan, bool clashing)
     landed = true;
     pricked = false;
     angered = false;
+    charged = !EarnsEnergy(card);
     for (const Effect &effect : card.effects)
     {
         ApplySkillEffect(card, effect);
@@ -576,6 +580,7 @@ void Battle::RollHeroDie(const Card &card, const Effect &effect)
     events.back().hitsLeft = GetSkill(enemies[duelEnemy], duelSlot).hits;
     events.back().slot = duelSlot;
     events.back().guarded = guards;
+    EarnEnergy(roll, theirs);
     int enemy = duelEnemy;
     int slot = duelSlot;
     if (!guards)
@@ -667,6 +672,7 @@ bool Battle::FaceEnemyDie(const Effect &effect, DiceRange dice)
     events.back().slot = slot;
     events.back().evade = effect.type == EffectType::Evade;
     events.back().counter = effect.type == EffectType::Counter;
+    EarnEnergy(mine, theirs);
     Bleed(enemy);
     Feel(hero, mine, theirs);
     if (!IsEnemyAlive(enemy))

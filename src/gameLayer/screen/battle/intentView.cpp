@@ -37,7 +37,7 @@ const float markSize = 32.0f;
 const float hotEdge = 6.0f;
 const float plateEdge = 6.0f;
 const float plateShade = 0.92f;
-const Color brokenTint{110, 114, 130, 255};
+const Color brokenTint{114, 114, 118, 255};
 
 static bool HasDice(const Intent &intent)
 {
@@ -76,7 +76,7 @@ static Texture2D GetIntentIcon(const Assets &assets, const Intent &intent)
 
 void DrawIntentPicture(Texture2D picture, Vector2 center, float scale, SkillTone tone, Color tint)
 {
-    DrawToneTile(picture, center, {picture.width * scale, picture.height * scale}, scale, GetToneColor(tone), tint);
+    DrawToneTile(picture, center, {basicPicture.x * scale, basicPicture.y * scale}, GetToneColor(tone), tint);
 }
 
 static void DrawSized(Texture2D texture, Vector2 center, float size, Color tint)
@@ -228,7 +228,7 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
     }
     if (skill.picture < static_cast<int>(tiles.size()))
     {
-        DrawToneTile(tiles[skill.picture], center, {smallTile, smallTile}, tileArtScale, GetToneColor(GetIntentTone(skill)), dice && skill.hits <= 0 ? brokenTint : WHITE);
+        DrawToneTile(tiles[skill.picture], center, {smallTile, smallTile}, GetToneColor(GetIntentTone(skill)), dice && skill.hits <= 0 ? brokenTint : WHITE);
         if (DealsDamage(skill.type))
         {
             DrawTileHit(skill.hit, center, {smallTile, smallTile}, WHITE);
