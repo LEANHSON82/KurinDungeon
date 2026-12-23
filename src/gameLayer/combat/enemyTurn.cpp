@@ -58,12 +58,31 @@ int Battle::PickAim(const std::vector<int> &aimed)
     return aims.empty() ? 0 : aims[RollDie({0, static_cast<int>(aims.size()) - 1})];
 }
 
-void Battle::ChooseEnemyIntents()
+int Battle::CountWantedSkills() const
+{
+    int extra = 0;
+    for (const Enemy &enemy : enemies)
+    {
+        if (enemy.hp <= 0)
+        {
+            continue;
+        }
+        int cap = GetEnemyDefinition(enemy.id).skills;
+        int own = cap >= eliteSkillCap ? 1 : 0;
+        if (cap >= bossSkillCap && IsBelowHalfHp(enemy))
+        {
+            own++;
+        }
+        extra = std::max(extra, own);
+    }
+    return std::max(leastSkills, CountHeroesAlive() + extra);
+}
+
+std::vector<int> Battle::ShareSkills() const
 {
     int count = static_cast<int>(enemies.size());
-    int wanted = std::max(leastSkills, CountHeroesAlive());
     std::vector<int> skills(count, 0);
-    int left = wanted;
+    int left = CountWantedSkills();
     for (int i = 0; i < count; i++)
     {
         if (enemies[i].hp > 0)
@@ -72,7 +91,16 @@ void Battle::ChooseEnemyIntents()
             left--;
         }
     }
-    for (int round = 0; round < wanted; round++)
+    for (int i = 0; i < count; i++)
+    {
+        int cap = GetEnemyDefinition(enemies[i].id).skills;
+        while (enemies[i].hp > 0 && left > 0 && cap >= eliteSkillCap && skills[i] < cap - 1)
+        {
+            skills[i]++;
+            left--;
+        }
+    }
+    for (int round = 0; round < bossSkillCap; round++)
     {
         for (int step = 0; step < count && left > 0; step++)
         {
@@ -84,7 +112,13 @@ void Battle::ChooseEnemyIntents()
             }
         }
     }
+    return skills;
+}
 
+void Battle::ChooseEnemyIntents()
+{
+    int count = static_cast<int>(enemies.size());
+    std::vector<int> skills = ShareSkills();
     std::vector<int> aimed(heroes.size(), 0);
     for (int i = 0; i < count; i++)
     {

@@ -96,6 +96,25 @@ static void PickChoice(BattleScreenState &state, Battle &battle, const Assets &a
     PlayGameSound(assets.audio, SoundId::CardPick);
 }
 
+static void SwitchGuard(BattleScreenState &state, Battle &battle, const Assets &assets, int hero, int tile)
+{
+    if (GetTileChoice(battle, hero, tile) == guardChoice)
+    {
+        ClearPlan(state, battle, assets, hero);
+        return;
+    }
+    bool guarding = battle.GetPlan(hero).choice == guardChoice;
+    if (!guarding && !PlanChoice(battle, hero, guardChoice))
+    {
+        PlayGameSound(assets.audio, SoundId::Denied);
+        return;
+    }
+    battle.SetGuardSlot(hero, tile);
+    SelectPlan(state, battle, hero);
+    ShowPanels(state, battle);
+    PlayGameSound(assets.audio, SoundId::Block);
+}
+
 static void PlaceChoice(BattleScreenState &state, Battle &battle, const Assets &assets, int target, int slot)
 {
     if (!battle.Choose(state.selectedHero, state.selectedChoice, target, slot))
@@ -109,7 +128,7 @@ static void PlaceChoice(BattleScreenState &state, Battle &battle, const Assets &
 
 static void PickNextChoice(BattleScreenState &state, Battle &battle, const Assets &assets, int hero)
 {
-    const int order[choiceCount] = {1, 0, guardChoice};
+    const int order[choiceCount] = {0, 1, guardChoice};
     int from = 0;
     for (int i = 0; i < choiceCount; i++)
     {
@@ -180,7 +199,42 @@ static bool UpdateKeyboard(BattleScreenState &state, Battle &battle, const Asset
     return false;
 }
 
-static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &assets)
+static void UpdateHold(BattleScreenState &state, Battle &battle, const Assets &assets, float deltaTime)
+{
+    int hero = -1;
+    int tile = -1;
+    bool onTile = GetChoiceUnderMouse(battle, hero, tile);
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    {
+        state.holdHero = onTile ? hero : -1;
+        state.holdTile = tile;
+        state.holdTime = 0.0f;
+        return;
+    }
+    if (state.holdHero == -1)
+    {
+        return;
+    }
+    if (hero != state.holdHero || tile != state.holdTile)
+    {
+        state.holdHero = -1;
+        return;
+    }
+    if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT))
+    {
+        state.holdHero = -1;
+        PickChoice(state, battle, assets, hero, GetTileChoice(battle, hero, tile));
+        return;
+    }
+    state.holdTime += deltaTime;
+    if (state.holdTime >= guardHoldTime)
+    {
+        state.holdHero = -1;
+        SwitchGuard(state, battle, assets, hero, tile);
+    }
+}
+
+static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &assets, float deltaTime)
 {
     Vector2 delta = GetMouseDelta();
     int enemy = GetEnemyUnderMouse(battle);
@@ -199,17 +253,9 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
     {
         SelectPlan(state, battle, state.selectedHero);
     }
-    if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    UpdateHold(state, battle, assets, deltaTime);
+    if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || state.holdHero != -1)
     {
-        return;
-    }
-
-    int hero = -1;
-    int choice = -1;
-    Rectangle tile{};
-    if (GetChoiceUnderMouse(battle, hero, choice, tile))
-    {
-        PickChoice(state, battle, assets, hero, choice);
         return;
     }
     if (enemy != -1 && state.selectedHero != -1)
@@ -249,6 +295,7 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
     KeepTargetAlive(state, battle);
     if (IsPlayingBack(state))
     {
+        state.holdHero = -1;
         return ScreenAction::None;
     }
 
@@ -274,7 +321,7 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
     }
     if (!UpdateKeyboard(state, battle, assets))
     {
-        UpdateMouse(state, battle, assets);
+        UpdateMouse(state, battle, assets, deltaTime);
     }
     return ScreenAction::None;
 }

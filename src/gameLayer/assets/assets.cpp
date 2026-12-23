@@ -248,6 +248,8 @@ void LoadAssets(Assets &assets)
     assets.defendAllIcon = LoadGameTexture(assets, "images/icons/base/159_defense_buff.png");
     assets.chargeIcon = LoadGameTexture(assets, "images/icons/base/238_exclamation_mark_red.png");
     assets.slashIcon = LoadGameTexture(assets, "images/icons/base/153_sword_slash_yellow.png");
+    assets.speedHero = LoadGameTexture(assets, "images/ui/kurin/speed_hero.png");
+    assets.speedEnemy = LoadGameTexture(assets, "images/ui/kurin/speed_enemy.png");
     assets.dieHero = LoadGameTexture(assets, "images/ui/kurin/die_hero.png");
     assets.dieEnemy = LoadGameTexture(assets, "images/ui/kurin/die_enemy.png");
     assets.dieBlock = LoadGameTexture(assets, "images/ui/kurin/die_block.png");

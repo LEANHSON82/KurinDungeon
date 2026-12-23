@@ -7,6 +7,7 @@
 #include "screen/ui/healthBar.h"
 
 const int noActor = -100;
+const float guardHoldTime = 0.4f;
 
 enum class ClashMode
 {
@@ -35,6 +36,7 @@ struct HeroPanel
 {
     std::vector<DeckCard> choices;
     PlannedSkill plan;
+    int guardSlot = 0;
     int speed = 0;
     int morale = 0;
 };
@@ -62,6 +64,9 @@ struct BattleScreenState
     int selectedChoice = -1;
     int target = 0;
     int targetSlot = 0;
+    int holdHero = -1;
+    int holdTile = 0;
+    float holdTime = 0.0f;
     std::vector<HeroPanel> panels;
     int activeHero = -1;
 

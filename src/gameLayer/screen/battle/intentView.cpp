@@ -17,17 +17,19 @@ const float soloScale = 3.0f;
 const float groupScale = 2.0f;
 const float tileWidth = 24.0f;
 const float tileHeight = 28.0f;
-const float tileUp = 20.0f;
-const float soloStep = 86.0f;
-const float groupStep = 78.0f;
-const float pipScale = 2.0f;
-const float pipStep = 34.0f;
-const float pipRoom = 12.0f;
-const float pipDown = 22.0f;
-const float rangeDown = 34.0f;
-const float rangeHalf = 20.0f;
-const float markSize = 32.0f;
-const float markIn = 10.0f;
+const float soloStep = 92.0f;
+const float groupStep = 64.0f;
+const float columnTop = 66.0f;
+const float columnDown = 24.0f;
+const float tileLeft = 34.0f;
+const float sideGap = 6.0f;
+const float sideWidth = 74.0f;
+const float pipScale = 1.5f;
+const float pipStep = 25.0f;
+const float pipUp = 14.0f;
+const float rangeDown = 15.0f;
+const float markSize = 28.0f;
+const float markIn = 8.0f;
 const float hotEdge = 3.0f;
 const float plateEdge = 6.0f;
 const float plateShade = 0.92f;
@@ -134,16 +136,18 @@ Rectangle GetSkillTileRect(const BattleScreenState &state, const Battle &battle,
 {
     float scale = GetSkillScale(battle);
     Vector2 point = GetIntentPoint(battle, assets, enemy);
-    float x = point.x + (slot - (CountShownSkills(state, enemy) - 1) / 2.0f) * GetSkillStep(battle);
-    float y = point.y - tileUp * scale;
-    return {x - tileWidth * scale / 2.0f, y - tileHeight * scale / 2.0f, tileWidth * scale, tileHeight * scale};
+    float step = GetSkillStep(battle);
+    int count = CountShownSkills(state, enemy);
+    float bottom = std::max(point.y + columnDown, columnTop + step * count);
+    float y = bottom - step * (count - slot) + (step - tileHeight * scale) / 2.0f;
+    return {point.x - tileLeft - tileWidth * scale / 2.0f, y, tileWidth * scale, tileHeight * scale};
 }
 
 static Rectangle GetColumnRect(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, int slot)
 {
     Rectangle tile = GetSkillTileRect(state, battle, assets, enemy, slot);
     float step = GetSkillStep(battle);
-    return {tile.x + tile.width / 2.0f - step / 2.0f, tile.y, step, tile.height + pipDown + rangeDown + rangeHalf};
+    return {tile.x, tile.y + tile.height / 2.0f - step / 2.0f, tile.width + sideGap + sideWidth, step};
 }
 
 bool GetSkillUnderMouse(const BattleScreenState &state, const Battle &battle, const Assets &assets, int &enemy, int &slot)
@@ -186,27 +190,27 @@ static bool HasRider(IntentType type)
     return type != IntentType::Attack;
 }
 
-static void DrawDiceSide(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, int slot, Vector2 under)
+static void DrawDiceSide(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, int slot, Vector2 side)
 {
     const ActorView &view = state.enemies[enemy];
     const Intent &skill = view.skills[slot];
     int live = std::max(0, skill.hits);
     int total = live + view.broken[slot];
-    float step = total > 1 ? std::min(pipStep, (GetSkillStep(battle) - pipRoom) / total) : 0.0f;
+    float step = total > 1 ? std::min(pipStep, sideWidth / total) : 0.0f;
     Texture2D die = HasGuardDie(skill.type) ? assets.dieBlockPips : assets.dieEnemyPips;
     for (int i = 0; i < total; i++)
     {
-        float x = under.x + (i - (total - 1) / 2.0f) * step;
-        DrawIcon(i < live ? die : assets.dieBroken, {x, under.y + pipDown}, pipScale, WHITE);
+        float x = side.x + (i - (total - 1) / 2.0f) * step;
+        DrawIcon(i < live ? die : assets.dieBroken, {x, side.y - pipUp}, pipScale, WHITE);
     }
-    DrawPlated(assets, GetRangeText(battle, skill, enemy), {under.x, under.y + pipDown + rangeDown}, live > 0 ? textColor : peachColor);
+    DrawPlated(assets, GetRangeText(battle, skill, enemy), {side.x, side.y + rangeDown}, live > 0 ? textColor : peachColor);
 }
 
-static void DrawValueSide(const Battle &battle, const Assets &assets, const Intent &intent, int enemy, Vector2 under)
+static void DrawValueSide(const Battle &battle, const Assets &assets, const Intent &intent, int enemy, Vector2 side)
 {
-    DrawSized(GetIntentIcon(assets, intent), {under.x, under.y + pipDown}, markSize, WHITE);
+    DrawSized(GetIntentIcon(assets, intent), {side.x, side.y - pipUp}, markSize, WHITE);
     int value = intent.type == IntentType::Explode ? battle.ModifyDamage(enemy, GetHeroActor(intent.aim), intent.value) : intent.value;
-    DrawPlated(assets, TextFormat("%d", value), {under.x, under.y + pipDown + rangeDown}, textColor);
+    DrawPlated(assets, TextFormat("%d", value), {side.x, side.y + rangeDown}, textColor);
 }
 
 static bool IsActiveSkill(const BattleScreenState &state, int enemy, int slot)
@@ -234,16 +238,16 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
         DrawIntentPicture(tiles[skill.picture], center, scale, skill.type, dice && skill.hits <= 0 ? brokenTint : WHITE);
     }
     DrawSpeedDie(assets, rect, skill.speed, false);
-    Vector2 under{center.x, rect.y + rect.height};
+    Vector2 side{rect.x + rect.width + sideGap + sideWidth / 2.0f, center.y};
     if (dice)
     {
-        DrawDiceSide(state, battle, assets, enemy, slot, under);
+        DrawDiceSide(state, battle, assets, enemy, slot, side);
     }
     else
     {
-        DrawValueSide(battle, assets, skill, enemy, under);
+        DrawValueSide(battle, assets, skill, enemy, side);
     }
-    if (dice && HasRider(skill.type) && scale >= soloScale)
+    if (dice && HasRider(skill.type))
     {
         DrawSized(GetIntentIcon(assets, skill), {rect.x + rect.width - markIn, rect.y + rect.height - markIn}, markSize, WHITE);
     }

@@ -35,6 +35,7 @@ struct HeroFighter
     Statuses status;
     Statuses fresh;
     PlannedSkill plan;
+    int guardSlot = 0;
     int block = 0;
     int speed = 1;
     int morale = 0;
@@ -45,6 +46,8 @@ class Battle
 public:
     static constexpr int maxEnemies = 5;
     static constexpr int leastSkills = 3;
+    static constexpr int eliteSkillCap = 3;
+    static constexpr int bossSkillCap = 5;
     static constexpr int speedLow = 1;
     static constexpr int slowSpeedHigh = 2;
     static constexpr int moraleLimit = 2;
@@ -73,6 +76,8 @@ public:
     bool CanChoose(int hero, int choice, int target, int slot) const;
     bool Choose(int hero, int choice, int target, int slot);
     void ClearChoice(int hero);
+    void SetGuardSlot(int hero, int slot);
+    int GetGuardSlot(int hero) const { return heroes[hero].guardSlot; }
     void EndPlayerTurn();
 
     bool HasPlan(int hero) const { return heroes[hero].plan.choice != noChoice; }
@@ -113,6 +118,8 @@ private:
     Enemy MakeEnemy(EnemyId id) const;
     void StaggerCopies();
     void ChooseEnemyIntents();
+    int CountWantedSkills() const;
+    std::vector<int> ShareSkills() const;
     int PickAim(const std::vector<int> &aimed);
     void RollSpeeds();
     void StartPlayerTurn();

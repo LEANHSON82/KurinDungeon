@@ -12,15 +12,19 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float heroTileAboveFeet = 208.0f;
+const float heroTileAboveFeet = 226.0f;
 const float heroTileScale = 2.0f;
 const float tileWidth = 24.0f;
 const float tileHeight = 28.0f;
-const float speedDieScale = 3.0f;
 const float cornerDieScale = 2.0f;
-const float speedNumber = 40.0f;
 const float cornerNumber = 28.0f;
-const float cornerOut = 10.0f;
+const float cornerOut = 4.0f;
+const float emptyTop = 150.0f;
+const float dangerAboveFeet = 174.0f;
+const float dangerIcon = 2.0f;
+const float dangerText = 32.0f;
+const float dangerEdge = 6.0f;
+const float dangerShade = 0.9f;
 const float arcRise = 60.0f;
 const float arcWide = 5.0f;
 const float arcThin = 4.0f;
@@ -28,6 +32,7 @@ const float arcEdge = 2.0f;
 const float arcSpread = 14.0f;
 const float arcHead = 14.0f;
 const float quietFade = 0.25f;
+const int crowdedSkills = 3;
 const float arcRight = 9.0f;
 const float arcAbove = 3.0f;
 
@@ -60,7 +65,7 @@ int GetPlanUnderMouse(const BattleScreenState &state, const Battle &battle, cons
 void DrawSpeedDie(const Assets &assets, Rectangle tile, int speed, bool hero)
 {
     Vector2 center{tile.x + cornerOut / 2.0f, tile.y + cornerOut / 2.0f};
-    DrawIcon(hero ? assets.dieHero : assets.dieEnemy, center, cornerDieScale, WHITE);
+    DrawIcon(hero ? assets.speedHero : assets.speedEnemy, center, cornerDieScale, WHITE);
     DrawTextOutlined(assets.font, TextFormat("%d", speed), center, cornerNumber, textColor);
 }
 
@@ -87,6 +92,11 @@ static float GetRise(int order)
 
 static Vector2 GetHeroTop(const Battle &battle, int hero)
 {
+    if (!battle.HasPlan(hero))
+    {
+        Vector2 feet = GetActorFeet(battle, GetHeroActor(hero));
+        return {feet.x, feet.y - emptyTop};
+    }
     Rectangle tile = GetHeroTileRect(battle, hero);
     return {tile.x + tile.width / 2.0f + arcRight, tile.y - arcAbove};
 }
@@ -104,6 +114,12 @@ static void DrawEnemyArcs(const BattleScreenState &state, const Battle &battle, 
     GetSkillUnderMouse(state, battle, assets, hoveredEnemy, hoveredSkill);
     int hoveredHero = GetHeroUnderMouse(battle);
     bool busy = hoveredEnemy != -1 || hoveredHero != -1 || state.selectedHero != -1;
+    int shown = 0;
+    for (int enemy = 0; enemy < static_cast<int>(battle.GetEnemies().size()); enemy++)
+    {
+        shown += CountShownSkills(state, enemy);
+    }
+    busy = busy || shown > crowdedSkills;
     int order = 0;
     for (int enemy = 0; enemy < static_cast<int>(battle.GetEnemies().size()); enemy++)
     {
@@ -124,11 +140,11 @@ static void DrawEnemyArcs(const BattleScreenState &state, const Battle &battle, 
     }
 }
 
-static void DrawHeroArc(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero, int target, int slot, bool clashes)
+static void DrawHeroArc(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero, int target, int slot, bool clashes, float fade)
 {
     Vector2 from = GetHeroTop(battle, hero);
     Vector2 to = GetSkillTop(state, battle, assets, target, slot);
-    DrawArc(from, to, clashes ? goldColor : textColor, clashes ? arcWide : arcThin, 1.0f, GetRise(hero));
+    DrawArc(from, to, clashes ? goldColor : textColor, clashes ? arcWide : arcThin, fade, GetRise(hero));
 }
 
 void DrawArcs(const BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -143,14 +159,60 @@ void DrawArcs(const BattleScreenState &state, const Battle &battle, const Assets
         const PlannedSkill &plan = battle.GetPlan(hero);
         if (battle.HasPlan(hero) && battle.IsEnemyAlive(plan.target) && hero != state.selectedHero)
         {
-            DrawHeroArc(state, battle, assets, hero, plan.target, plan.slot, battle.GetClasher(plan.target, plan.slot) == hero);
+            DrawHeroArc(state, battle, assets, hero, plan.target, plan.slot, battle.GetClasher(plan.target, plan.slot) == hero, state.selectedHero != -1 ? quietFade : 1.0f);
         }
     }
     if (state.selectedHero != -1 && battle.IsEnemyAlive(state.target))
     {
         bool clashes = battle.CanTakeClash(state.selectedHero, state.target, state.targetSlot);
-        DrawHeroArc(state, battle, assets, state.selectedHero, state.target, state.targetSlot, clashes);
+        DrawHeroArc(state, battle, assets, state.selectedHero, state.target, state.targetSlot, clashes, 1.0f);
     }
+}
+
+static DiceRange GetDanger(const Battle &battle, int hero)
+{
+    DiceRange danger;
+    for (int enemy = 0; enemy < static_cast<int>(battle.GetEnemies().size()); enemy++)
+    {
+        int count = battle.IsEnemyAlive(enemy) ? CountSkills(battle.GetEnemies()[enemy]) : 0;
+        for (int slot = 0; slot < count; slot++)
+        {
+            const Intent &skill = GetSkill(battle.GetEnemies()[enemy], slot);
+            bool strikes = HasAttackDice(skill.type) || skill.type == IntentType::Explode;
+            if (!strikes || skill.aim != hero || battle.GetClasher(enemy, slot) != -1)
+            {
+                continue;
+            }
+            DiceRange dice = battle.GetEnemyDice(enemy, slot, hero);
+            int hits = std::max(1, skill.hits);
+            danger.low += dice.low * hits;
+            danger.high += dice.high * hits;
+        }
+    }
+    int block = battle.GetHeroBlock(hero);
+    danger.low = std::max(0, danger.low - block);
+    danger.high = std::max(0, danger.high - block);
+    return danger;
+}
+
+static void DrawDanger(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero)
+{
+    DiceRange danger = GetDanger(battle, hero);
+    if (state.heroes[hero].dead || danger.high <= 0)
+    {
+        return;
+    }
+    const char *text = TextFormat("%d-%d", danger.low, danger.high);
+    float width = MeasureTextEx(assets.font, text, dangerText, 0.0f).x;
+    Vector2 feet = GetActorFeet(battle, GetHeroActor(hero));
+    Vector2 point{feet.x, feet.y - dangerAboveFeet};
+    float iconRoom = assets.swordIcon.width * dangerIcon;
+    float room = width + iconRoom + dangerEdge * 2.0f;
+    float left = point.x - room / 2.0f;
+    Rectangle plate{left, point.y - dangerText / 2.0f, room, dangerText};
+    DrawRectangleRec(plate, Fade(inkColor, dangerShade));
+    DrawIcon(assets.swordIcon, {left + dangerEdge + iconRoom / 2.0f, point.y}, dangerIcon, WHITE);
+    DrawTextOutlined(assets.font, text, {left + dangerEdge + iconRoom + width / 2.0f, point.y}, dangerText, warnColor);
 }
 
 static void DrawHeroTile(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero)
@@ -164,8 +226,6 @@ static void DrawHeroTile(const BattleScreenState &state, const Battle &battle, c
     Vector2 center = GetHeroTilePoint(battle, hero);
     if (panel.plan.choice == noChoice)
     {
-        DrawIcon(assets.dieHero, center, speedDieScale, WHITE);
-        DrawTextOutlined(assets.font, TextFormat("%d", panel.speed), center, speedNumber, textColor);
         return;
     }
     DrawSkillPicture(assets, panel.plan.card, center, heroTileScale, WHITE);
@@ -181,5 +241,6 @@ void DrawPlan(const BattleScreenState &state, const Battle &battle, const Assets
     for (int hero = 0; hero < static_cast<int>(state.panels.size()); hero++)
     {
         DrawHeroTile(state, battle, assets, hero);
+        DrawDanger(state, battle, assets, hero);
     }
 }

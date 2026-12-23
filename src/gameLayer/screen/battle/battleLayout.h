@@ -9,15 +9,13 @@ Vector2 GetActorFeet(const Battle &battle, int actor);
 Rectangle GetActorRect(const Battle &battle, int actor);
 
 Rectangle GetHeroPanel(int hero, int heroCount);
-Rectangle GetUpperTile(int hero, int heroCount);
-Rectangle GetLowerTile(int hero, int heroCount);
-Rectangle GetPortraitTile(int hero, int heroCount);
-int GetLowerChoice(const Battle &battle, int hero);
+Rectangle GetChoiceTile(int hero, int tile, int heroCount);
+int GetTileChoice(const Battle &battle, int hero, int tile);
 
 Rectangle GetEndTurnButton();
 Rectangle GetAutoButton();
 Rectangle GetContinueButton();
 
-bool GetChoiceUnderMouse(const Battle &battle, int &hero, int &choice, Rectangle &tile);
+bool GetChoiceUnderMouse(const Battle &battle, int &hero, int &tile);
 int GetEnemyUnderMouse(const Battle &battle);
 int GetHeroUnderMouse(const Battle &battle);

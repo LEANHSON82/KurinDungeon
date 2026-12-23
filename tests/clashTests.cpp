@@ -183,7 +183,7 @@ TEST(OnlyTheFastestHeroClashesAndTheOthersHitFreely)
     }
     CHECK_EQUAL(battle.GetClasher(0, 0), 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(CountEvents(battle.TakeEvents(), BattleEventType::Clash), 1);
+    CHECK_EQUAL(CountEvents(battle.TakeEvents(), BattleEventType::Clash), 2);
 }
 
 TEST(AiPlansAValidSkillForEveryLivingHero)

@@ -215,7 +215,7 @@ static void DrawHint(const BattleScreenState &state, const Battle &battle, const
     {
         planned += battle.HasPlan(i) ? 1 : 0;
     }
-    const char *hint = "Pick a skill for each hero, or click a portrait to defend";
+    const char *hint = "Click a skill to use it, hold it to defend";
     if (planned > 0)
     {
         hint = planned >= battle.CountHeroesAlive() ? "Everyone is ready: press End Turn" : "Plan the other heroes, or press End Turn";
@@ -438,6 +438,11 @@ static void DrawHeroTooltip(const BattleScreenState &state, const Battle &battle
     std::vector<std::string> lines{Tr(character.name.c_str())};
     lines.push_back(TextFormat(Tr("HP %d/%d"), hero.hp, hero.maxHp));
     lines.push_back(std::string(Tr(character.passiveName.c_str())) + ": " + Tr(character.passiveText.c_str()));
+    if (battle.GetMorale(index) != 0)
+    {
+        lines.push_back(TextFormat(Tr("Morale %+d: added to every die"), battle.GetMorale(index)));
+    }
+    lines.push_back(TextFormat(Tr("Speed %d: faster heroes act first"), battle.GetSpeed(index)));
     AddStatusLines(lines, state.heroes[index].status, battle.GetHeroBlock(index));
     Vector2 tile = GetHeroTilePoint(battle, index);
     DrawInfoPanel(assets, lines, {tile.x, tile.y - infoGap * 2.0f});

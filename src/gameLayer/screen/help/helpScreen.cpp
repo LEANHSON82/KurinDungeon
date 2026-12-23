@@ -177,7 +177,7 @@ static Rectangle DrawEnemyTile(const Assets &assets, int move, IntentType type, 
     Rectangle tile{center.x - picture.width * tileScale / 2.0f, center.y - picture.height * tileScale / 2.0f, picture.width * tileScale, picture.height * tileScale};
     DrawIntentPicture(picture, center, tileScale, type, WHITE);
     Vector2 corner{tile.x - tileDieOut + 8.0f * tileDieScale, tile.y - tileDieOut + 8.0f * tileDieScale};
-    DrawIcon(assets.dieEnemy, corner, tileDieScale, WHITE);
+    DrawIcon(assets.speedEnemy, corner, tileDieScale, WHITE);
     DrawTextCenter(assets.font, TextFormat("%d", speed), corner, tileDieNumber, textColor);
     float under = tile.y + tile.height;
     DrawIcon(type == IntentType::Defend ? assets.dieBlockPips : assets.dieEnemyPips, {center.x, under + tilePipDown}, tileDieScale, WHITE);
@@ -217,7 +217,7 @@ static void DrawTurnPage(const Assets &assets)
 
     const char *const steps[] = {
         "Click 1 of the 2 skills of each hero. It aims at the best enemy skill by itself.",
-        "Click another enemy skill to change the target. Click the hero portrait to defend instead.",
+        "Click another enemy skill to change the target. Hold a skill to defend instead.",
         "Press End Turn (E). The faster side acts first and the dice are rolled.",
         "Auto (A) picks for the whole team. You can still change it.",
     };
@@ -244,7 +244,7 @@ static void DrawSkillPage(const Assets &assets)
     const char *const steps[] = {
         "Each hero has exactly 3 attack skills. Every turn 2 random ones come from the bag.",
         "The bag holds 3 copies of the first skill, 2 of the second and 1 of the third, which is the strongest.",
-        "Click the portrait: the lower skill turns into the defence skill (guard, dodge or counter) and is spent. Click again to undo.",
+        "Hold a skill: it turns into the defence skill (guard, dodge or counter) and is spent. Hold again to undo.",
         "A newly learned skill replaces an old one of the same slot.",
     };
     DrawSteps(assets, steps, 4);
@@ -265,7 +265,7 @@ static void DrawEnemyPage(const Assets &assets)
     const char *const steps[] = {
         "The tiles above an enemy are the skills it will use this turn.",
         "Under each tile are its dice: red attacks, blue guards. The numbers are the lowest and highest roll.",
-        "The number in the corner of a tile is the speed of that skill.",
+        "The arrow in the corner is its speed. Elites and bosses use more skills than you have heroes.",
         "Move the mouse over an enemy to read its skills in words.",
     };
     DrawSteps(assets, steps, 4);
@@ -304,12 +304,12 @@ static void DrawSpeedPage(const Assets &assets)
         Rectangle tile = DrawHeroTile(assets, shown[i], {box.x + 100.0f + i * 170.0f, box.y + 300.0f});
         DrawAimLine(i == 0 ? tile : enemy, i == 0 ? enemy : tile, i == 0 ? goldColor : warnColor);
         Vector2 corner{tile.x + tileDieOut, tile.y + tileDieOut};
-        DrawIcon(assets.dieHero, corner, tileDieScale, WHITE);
+        DrawIcon(assets.speedHero, corner, tileDieScale, WHITE);
         DrawTextOutlined(assets.font, TextFormat("%d", speeds[i]), corner, stepText, textColor);
     }
 
     const char *const steps[] = {
-        "Every hero and every enemy skill rolls a speed each turn (the small die in the corner).",
+        "Every hero and every enemy skill rolls a speed each turn (the number in the small arrow).",
         "The orange line shows which hero an enemy skill aims at. That hero can always clash with it.",
         "Another hero can take the clash only when faster (gold line): 5 is above 3.",
         "A slower hero hits freely, but the enemy skill still hits its target.",

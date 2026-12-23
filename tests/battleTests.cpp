@@ -39,6 +39,17 @@ TEST(EnemiesGetOneSkillForEachHeroAndAtLeastThree)
     CHECK_EQUAL(CountAllSkills(Battle(five, group, {}, 1)), 4);
 }
 
+TEST(ElitesAndBossesUseMoreSkillsThanTheTeam)
+{
+    PlayerState three = MakeTeam(100, {CharacterId::Knight, CharacterId::Archer, CharacterId::Wizard});
+    Battle elite(three, {EnemyId::Brute, EnemyId::Bat, EnemyId::Bat}, {}, 1);
+    CHECK_EQUAL(CountAllSkills(elite), 4);
+    CHECK_EQUAL(CountSkills(elite.GetEnemies()[0]), 2);
+    Battle boss(three, {EnemyId::Warden, EnemyId::Slime}, {}, 1);
+    CHECK_EQUAL(CountAllSkills(boss), 4);
+    CHECK_EQUAL(CountSkills(boss.GetEnemies()[0]), 3);
+}
+
 TEST(EnemiesSpreadTheirAimOverTheTeam)
 {
     for (std::uint32_t seed = 1; seed <= 50; seed++)
@@ -95,7 +106,7 @@ TEST(HeroSpeedStaysInTheirOwnRange)
 TEST(BattleGoesOnUntilTheWholeTeamFalls)
 {
     UseEvenDice(true);
-    PlayerState player = MakeTeam(7, {CharacterId::Knight, CharacterId::Archer});
+    PlayerState player = MakeTeam(14, {CharacterId::Knight, CharacterId::Archer});
     Battle battle(player, {EnemyId::Brute}, {}, 1);
     int alone = 0;
     for (int turn = 0; turn < 20 && !battle.IsOver(); turn++)
@@ -230,6 +241,19 @@ TEST(PoisonBurnAndBleedFadeInTheirOwnWay)
     CHECK_EQUAL(battle.GetStatuses(0).poison, 2);
     CHECK_EQUAL(battle.GetStatuses(0).burn, 2);
     CHECK_EQUAL(battle.GetStatuses(0).bleed, 1);
+}
+
+TEST(DefendingSpendsTheHeldSkill)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeTeam(200, {CharacterId::Knight});
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    DeckCard kept = battle.GetChoice(0, 0);
+    CHECK(battle.Choose(0, guardChoice, 0, 0));
+    battle.SetGuardSlot(0, 1);
+    battle.EndPlayerTurn();
+    CHECK(battle.GetChoice(0, 0) == kept);
+    CHECK_EQUAL(battle.GetGuardSlot(0), 0);
 }
 
 TEST(TeamSkillsHelpEveryHero)

@@ -269,6 +269,7 @@ void ShowPanels(BattleScreenState &state, const Battle &battle)
             }
         }
         panel.plan = battle.GetPlan(i);
+        panel.guardSlot = battle.GetGuardSlot(i);
         panel.speed = battle.GetSpeed(i);
         panel.morale = battle.GetMorale(i);
     }

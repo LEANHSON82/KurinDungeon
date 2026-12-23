@@ -104,6 +104,8 @@ struct Assets
     Texture2D chargeIcon{};
     Texture2D slashIcon{};
     Texture2D dieHero{};
+    Texture2D speedHero{};
+    Texture2D speedEnemy{};
     Texture2D dieEnemy{};
     Texture2D dieBlock{};
     Texture2D dieHeroPips{};

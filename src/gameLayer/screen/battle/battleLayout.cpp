@@ -24,16 +24,12 @@ const float actorBottom = 90.0f;
 const float panelsLeft = 12.0f;
 const float panelsRight = 1592.0f;
 const float panelTop = 782.0f;
-const float widestPanel = 380.0f;
-const float tileInset = 16.0f;
-const float tileWidth = 72.0f;
-const float tileHeight = 84.0f;
-const float upperTileTop = 792.0f;
-const float lowerTileTop = 886.0f;
-const float portraitTop = 982.0f;
-const float portraitWidth = 88.0f;
-const float portraitHeight = 88.0f;
-const float rowGrow = 4.0f;
+const float widestPanel = 232.0f;
+const float tileWidth = 96.0f;
+const float tileHeight = 112.0f;
+const float tileTop = 826.0f;
+const float tileGap = 16.0f;
+const float tileInset = 20.0f;
 const Rectangle endTurnButton{1602.0f, 690.0f, 304.0f, 262.0f};
 const Rectangle autoButton{1602.0f, 974.0f, 304.0f, buttonHeight};
 
@@ -87,30 +83,16 @@ Rectangle GetHeroPanel(int hero, int heroCount)
     return {left + hero * width, panelTop, width, screenHeight - panelTop};
 }
 
-Rectangle GetUpperTile(int hero, int heroCount)
-{
-    return {GetHeroPanel(hero, heroCount).x + tileInset, upperTileTop, tileWidth, tileHeight};
-}
-
-Rectangle GetLowerTile(int hero, int heroCount)
-{
-    return {GetHeroPanel(hero, heroCount).x + tileInset, lowerTileTop, tileWidth, tileHeight};
-}
-
-Rectangle GetPortraitTile(int hero, int heroCount)
-{
-    return {GetHeroPanel(hero, heroCount).x + tileInset, portraitTop, portraitWidth, portraitHeight};
-}
-
-int GetLowerChoice(const Battle &battle, int hero)
-{
-    return battle.GetPlan(hero).choice == guardChoice ? guardChoice : 0;
-}
-
-static bool IsRowHovered(Rectangle tile, int hero, int heroCount)
+Rectangle GetChoiceTile(int hero, int tile, int heroCount)
 {
     Rectangle panel = GetHeroPanel(hero, heroCount);
-    return IsHovered({panel.x + rowGrow, tile.y - rowGrow, panel.width - rowGrow * 2.0f, tile.height + rowGrow * 2.0f});
+    return {panel.x + tileInset, tileTop + tile * (tileHeight + tileGap), tileWidth, tileHeight};
+}
+
+int GetTileChoice(const Battle &battle, int hero, int tile)
+{
+    bool guarding = battle.GetPlan(hero).choice == guardChoice && battle.GetGuardSlot(hero) == tile;
+    return guarding ? guardChoice : tile;
 }
 
 Rectangle GetEndTurnButton()
@@ -128,20 +110,17 @@ Rectangle GetContinueButton()
     return CenteredRect(500.0f, 336.0f, buttonHeight);
 }
 
-bool GetChoiceUnderMouse(const Battle &battle, int &hero, int &choice, Rectangle &tile)
+bool GetChoiceUnderMouse(const Battle &battle, int &hero, int &tile)
 {
     int count = battle.GetHeroCount();
     for (int i = 0; i < count; i++)
     {
-        const Rectangle tiles[] = {GetUpperTile(i, count), GetLowerTile(i, count), GetPortraitTile(i, count)};
-        const int choices[] = {1, GetLowerChoice(battle, i), guardChoice};
-        for (int row = 0; row < choiceCount; row++)
+        for (int j = 0; j < offerSize; j++)
         {
-            if (battle.IsHeroAlive(i) && IsRowHovered(tiles[row], i, count))
+            if (battle.IsHeroAlive(i) && IsHovered(GetChoiceTile(i, j, count)))
             {
                 hero = i;
-                choice = choices[row];
-                tile = tiles[row];
+                tile = j;
                 return true;
             }
         }

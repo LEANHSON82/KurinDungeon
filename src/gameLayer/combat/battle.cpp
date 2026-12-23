@@ -66,6 +66,7 @@ void Battle::StartPlayerTurn()
     for (HeroFighter &hero : heroes)
     {
         hero.plan = PlannedSkill{};
+        hero.guardSlot = 0;
         hero.bag.Fill();
     }
     TriggerRelics(RelicTrigger::TurnStart);
@@ -120,6 +121,10 @@ bool Battle::Choose(int hero, int choice, int target, int slot)
         return false;
     }
     heroes[hero].plan = {choice, GetChoice(hero, choice), target, slot};
+    if (choice != guardChoice)
+    {
+        heroes[hero].guardSlot = 0;
+    }
     return true;
 }
 
@@ -128,6 +133,15 @@ void Battle::ClearChoice(int hero)
     if (hero >= 0 && hero < GetHeroCount())
     {
         heroes[hero].plan = PlannedSkill{};
+        heroes[hero].guardSlot = 0;
+    }
+}
+
+void Battle::SetGuardSlot(int hero, int slot)
+{
+    if (hero >= 0 && hero < GetHeroCount() && slot >= 0 && slot < offerSize)
+    {
+        heroes[hero].guardSlot = slot;
     }
 }
 
@@ -358,7 +372,7 @@ void Battle::PlayHero(int hero, std::vector<bool> &played)
     {
         return;
     }
-    heroes[hero].bag.Use(plan.choice == guardChoice ? 0 : plan.choice);
+    heroes[hero].bag.Use(plan.choice == guardChoice ? heroes[hero].guardSlot : plan.choice);
     AddEvent(BattleEventType::CardStart, GetHeroActor(hero), GetHeroActor(hero), hero);
     bool clashing = Meets(hero, plan.target, plan.slot);
     if (!IsEnemyAlive(plan.target))
