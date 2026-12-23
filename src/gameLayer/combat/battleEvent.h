@@ -32,6 +32,7 @@ enum class BattleEventType
     Guard,
     CardStart,
     SkillStart,
+    Note,
 };
 
 struct BattleEvent
@@ -55,4 +56,6 @@ struct BattleEvent
     bool spent = false;
     bool weak = false;
     bool resisted = false;
+    bool quiet = false;
+    bool tieLost = false;
 };

@@ -10,3 +10,5 @@ Rectangle GetSkillTileRect(const BattleScreenState &state, const Battle &battle,
 bool GetSkillUnderMouse(const BattleScreenState &state, const Battle &battle, const Assets &assets, int &enemy, int &slot);
 void DrawEnemyIntent(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, const Focus &focus);
 Color GetOddsColor(int winPercent);
+bool ShowsSpecialName(const Battle &battle, const Intent &skill, int enemy);
+void DrawPlated(const Assets &assets, const char *text, Vector2 center, float textSize, Color color);

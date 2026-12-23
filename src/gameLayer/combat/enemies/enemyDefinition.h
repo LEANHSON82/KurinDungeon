@@ -5,6 +5,7 @@
 #include "combat/hitType.h"
 #include "combat/shots/shot.h"
 #include "combat/status.h"
+#include "enemyTrait.h"
 
 enum class EnemyId
 {
@@ -71,6 +72,16 @@ enum class IntentType
     Explode,
 };
 
+enum class Twist
+{
+    None,
+    RaiseAll,
+    ExtraDie,
+    Lock,
+    Sacrifice,
+    SpendMomentum,
+};
+
 struct Intent
 {
     IntentType type = IntentType::Attack;
@@ -86,6 +97,10 @@ struct Intent
     int die = 0;
     int speed = 0;
     int slow = 0;
+    bool special = false;
+    bool wide = false;
+    Twist twist = Twist::None;
+    int extra = 0;
     int aim = 0;
     bool done = false;
 };
@@ -109,6 +124,11 @@ struct EnemyDefinition
     std::vector<Intent> moves;
     std::vector<Intent> rageMoves;
     std::vector<Intent> aloneMoves;
+    std::vector<Intent> stanceMoves;
+    std::vector<Intent> specials;
+    int rhythm = 0;
+    int chargeDie = 0;
+    EnemyTrait trait = EnemyTrait::None;
     bool canHelp = false;
     Intent helpMove;
     int thorns = 0;

@@ -78,7 +78,11 @@ static void DrawSpecial(const BattleScreenState &state, const Battle &battle, co
     }
     DrawTextFit(assets.font, DescribeCost(card).c_str(), {middle, specialCostY}, smallText, specialTextRoom, usable ? goldColor : peachColor);
     const char *text = panel.plan.choice == choice ? "Chosen" : "Ready";
-    if (!usable)
+    if (known && battle.IsLocked(hero))
+    {
+        text = "Locked this turn";
+    }
+    else if (!usable)
     {
         text = known ? "Not enough energy yet" : GetLesson(card.tier);
     }

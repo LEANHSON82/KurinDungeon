@@ -389,3 +389,29 @@ const std::map<std::string, ThemeId> themeIdNames{
     {"BloodPit", ThemeId::BloodPit},
     {"BurningThrone", ThemeId::BurningThrone},
 };
+
+const std::map<std::string, EnemyTrait> enemyTraitNames{
+    {"None", EnemyTrait::None},
+    {"Graves", EnemyTrait::Graves},
+    {"Stances", EnemyTrait::Stances},
+    {"Challenge", EnemyTrait::Challenge},
+    {"HotFloor", EnemyTrait::HotFloor},
+    {"Headsman", EnemyTrait::Headsman},
+    {"Lance", EnemyTrait::Lance},
+    {"Momentum", EnemyTrait::Momentum},
+    {"HeavyBlade", EnemyTrait::HeavyBlade},
+    {"Frenzy", EnemyTrait::Frenzy},
+    {"HotCore", EnemyTrait::HotCore},
+    {"Followers", EnemyTrait::Followers},
+    {"Charm", EnemyTrait::Charm},
+    {"BlockBreaker", EnemyTrait::BlockBreaker},
+};
+
+const std::map<std::string, Twist> twistNames{
+    {"None", Twist::None},
+    {"RaiseAll", Twist::RaiseAll},
+    {"ExtraDie", Twist::ExtraDie},
+    {"Lock", Twist::Lock},
+    {"Sacrifice", Twist::Sacrifice},
+    {"SpendMomentum", Twist::SpendMomentum},
+};

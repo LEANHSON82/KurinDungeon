@@ -1,4 +1,5 @@
 #include <string>
+#include "combat/enemies/enemy.h"
 #include "testing.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
@@ -132,13 +133,24 @@ TEST(EveryEnemyMoveHasVietnamese)
     for (int i = 0; i < enemyTypeCount; i++)
     {
         const EnemyDefinition &enemy = GetEnemyDefinition(static_cast<EnemyId>(i));
-        for (const std::vector<Intent> &moves : {enemy.moves, enemy.rageMoves, enemy.aloneMoves})
+        for (const Intent &move : GetAllMoves(enemy))
         {
-            for (const Intent &move : moves)
-            {
-                CHECK(HasVietnamese(move.name));
-            }
+            CHECK(HasVietnamese(move.name));
         }
+    }
+}
+
+TEST(EveryTraitAndBattleNoteHasVietnamese)
+{
+    for (int i = 1; i < traitCount; i++)
+    {
+        const TraitDefinition &trait = GetTraitDefinition(static_cast<EnemyTrait>(i));
+        CHECK(HasVietnamese(trait.name));
+        CHECK(HasVietnamese(trait.text));
+    }
+    for (int i = 0; i < noteCount; i++)
+    {
+        CHECK(HasVietnamese(GetNoteText(static_cast<BattleNote>(i))));
     }
 }
 

@@ -1,4 +1,5 @@
 #include "enemyAi.h"
+#include <algorithm>
 #include "enemyDatabase.h"
 
 bool IsBelowHalfHp(const Enemy &enemy)
@@ -21,7 +22,7 @@ static bool HasSummon(const std::vector<Intent> &moves)
 bool CanSummon(EnemyId id)
 {
     const EnemyDefinition &definition = GetEnemyDefinition(id);
-    return HasSummon(definition.moves) || HasSummon(definition.rageMoves);
+    return HasSummon(definition.moves) || HasSummon(definition.rageMoves) || HasSummon(definition.specials);
 }
 
 bool AddsEnemies(EnemyId id)
@@ -72,6 +73,10 @@ static bool HasHurtAlly(const Enemy &enemy, const std::vector<Enemy> &group)
 static const std::vector<Intent> &GetMoves(const Enemy &enemy)
 {
     const EnemyDefinition &definition = GetEnemyDefinition(enemy.id);
+    if (enemy.stance)
+    {
+        return definition.stanceMoves;
+    }
     if (enemy.raging)
     {
         return definition.rageMoves;
@@ -108,7 +113,43 @@ void ChooseNextIntent(Enemy &enemy, const std::vector<Enemy> &group)
     enemy.step++;
 }
 
-void ChooseSkills(Enemy &enemy, const std::vector<Enemy> &group, int count)
+static int PickSpecial(const Enemy &enemy)
+{
+    bool both = GetEnemyDefinition(enemy.id).specials.size() > 1 && IsBelowHalfHp(enemy);
+    return both ? 1 - enemy.special : 0;
+}
+
+static bool PrepareSpecial(Enemy &enemy, Intent &big)
+{
+    const EnemyDefinition &definition = GetEnemyDefinition(enemy.id);
+    if (definition.specials.empty())
+    {
+        return false;
+    }
+    if (enemy.ready)
+    {
+        enemy.ready = false;
+        big = GetComingSpecial(enemy);
+        return true;
+    }
+    if (enemy.wait > 0)
+    {
+        enemy.wait--;
+        return false;
+    }
+    enemy.special = PickSpecial(enemy);
+    enemy.wait = definition.rhythm - 2;
+    big = Intent{};
+    big.type = IntentType::Charge;
+    big.name = "Gather Power";
+    big.die = definition.chargeDie;
+    big.heart = definition.heart;
+    big.slow = 1;
+    big.picture = GetComingSpecial(enemy).picture;
+    return true;
+}
+
+static void FillSkills(Enemy &enemy, const std::vector<Enemy> &group, int count)
 {
     ChooseNextIntent(enemy, group);
     if (enemy.helped)
@@ -126,4 +167,20 @@ void ChooseSkills(Enemy &enemy, const std::vector<Enemy> &group, int count)
         enemy.more.push_back(moves[enemy.step % moves.size()]);
         enemy.step++;
     }
+}
+
+void ChooseSkills(Enemy &enemy, const std::vector<Enemy> &group, int count)
+{
+    Intent big;
+    bool special = PrepareSpecial(enemy, big);
+    FillSkills(enemy, group, special ? std::max(1, count - 1) : count);
+    if (!special)
+    {
+        return;
+    }
+    if (count > 1)
+    {
+        enemy.more.insert(enemy.more.begin(), enemy.intent);
+    }
+    enemy.intent = big;
 }

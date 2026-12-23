@@ -157,6 +157,7 @@ struct BattleScreenState
     bool clashStruck = false;
     bool shotsMet = false;
     bool clashEvade = false;
+    bool clashTieLost = false;
     bool clashCounter = false;
     ClashMode clashMode = ClashMode::Both;
     std::string heroLine;

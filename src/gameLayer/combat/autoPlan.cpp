@@ -10,6 +10,10 @@ const float killBonus = 10.0f;
 const float focusWeight = 0.25f;
 const float wastedWeight = 0.1f;
 const float energyWorth = 1.0f;
+const float challengeWorth = 7.0f;
+const float lockWorth = 6.0f;
+const float stopPart = 0.6f;
+const float leastStop = 14.0f;
 const float lowestScore = -1000.0f;
 
 struct Odds
@@ -149,7 +153,8 @@ static bool IsAimed(const Battle &battle, int hero)
     {
         for (int slot = 0; battle.IsEnemyAlive(i) && slot < CountSkills(enemies[i]); slot++)
         {
-            if (GetSkill(enemies[i], slot).aim == hero && battle.GetClasher(i, slot) == -1)
+            const Intent &skill = GetSkill(enemies[i], slot);
+            if ((skill.aim == hero || skill.wide) && battle.GetClasher(i, slot) == -1)
             {
                 return true;
             }
@@ -158,8 +163,24 @@ static bool IsAimed(const Battle &battle, int hero)
     return false;
 }
 
-static float GetBreakWorth(const Intent &skill)
+static float GetStopWorth(const Battle &battle, int target, int hero)
 {
+    const Intent &special = GetComingSpecial(battle.GetEnemies()[target]);
+    if (special.type == IntentType::Summon)
+    {
+        return leastStop * static_cast<float>(1 + special.value) / 2.0f;
+    }
+    float victims = special.wide ? static_cast<float>(battle.CountHeroesAlive()) : 1.0f;
+    float damage = GetAverage(battle.GetIntentDice(target, special, hero)) * static_cast<float>(special.hits + special.extra) * victims;
+    return std::max(leastStop, damage * stopPart);
+}
+
+static float GetBreakWorth(const Battle &battle, const Intent &skill, int target, int hero)
+{
+    if (IsCharging(battle.GetEnemies()[target], skill))
+    {
+        return GetStopWorth(battle, target, hero);
+    }
     switch (skill.type)
     {
     case IntentType::Charge:
@@ -183,6 +204,11 @@ static float GetEnemyDieWorth(const Battle &battle, int enemy, int slot, int her
     {
         worth += static_cast<float>(skill.value) * 2.5f;
     }
+    worth += skill.twist == Twist::Lock ? lockWorth : 0.0f;
+    if (skill.wide)
+    {
+        worth *= static_cast<float>(battle.CountHeroesAlive());
+    }
     return worth;
 }
 
@@ -193,7 +219,7 @@ static float GetTargetPower(const Battle &battle, const Card &card, int target)
     {
         if (battle.IsEnemyAlive(i) && (i == target || card.target == Target::AllEnemies))
         {
-            percent += GetTypePercent(battle.GetEnemies()[i].id, card.hit, card.heart);
+            percent += battle.GetEnemyPercent(i, card.hit, card.heart);
         }
     }
     return static_cast<float>(percent) / 100.0f;
@@ -251,7 +277,7 @@ SkillGuess GuessSkill(const Battle &battle, int hero, int choice, int target, in
             if (guards)
             {
                 guess.damage += odds.win * average * power;
-                guess.extra += left == 0 ? odds.win * GetBreakWorth(skill) : 0.0f;
+                guess.extra += left == 0 ? odds.win * GetBreakWorth(battle, skill, target, hero) : 0.0f;
             }
             else if (hits)
             {
@@ -296,6 +322,11 @@ SkillGuess GuessSkill(const Battle &battle, int hero, int choice, int target, in
             guess.extra += GetTeamWorth(battle, effect);
             break;
         }
+    }
+    const Enemy &rival = battle.GetEnemies()[target];
+    if (clashes > 0 && HasTrait(rival, EnemyTrait::Challenge) && rival.mark == hero)
+    {
+        guess.extra += challengeWorth * winTotal / static_cast<float>(clashes);
     }
     guess.winPercent = clashes > 0 ? static_cast<int>(winTotal * 100.0f / static_cast<float>(clashes) + 0.5f) : 0;
     return guess;

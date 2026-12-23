@@ -21,6 +21,8 @@ extern const std::map<std::string, EffectType> effectTypeNames;
 extern const std::map<std::string, StatusType> statusNames;
 extern const std::map<std::string, EnemyId> enemyIdNames;
 extern const std::map<std::string, IntentType> intentTypeNames;
+extern const std::map<std::string, EnemyTrait> enemyTraitNames;
+extern const std::map<std::string, Twist> twistNames;
 extern const std::map<std::string, ShotId> shotIdNames;
 extern const std::map<std::string, ShotPath> shotPathNames;
 extern const std::map<std::string, RelicId> relicIdNames;

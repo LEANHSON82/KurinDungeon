@@ -55,6 +55,7 @@ Battle::Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, c
     }
 
     RollSpeeds();
+    BeginTraits();
     ChooseEnemyIntents();
     TriggerRelics(RelicTrigger::BattleStart);
     StartPlayerTurn();
@@ -174,7 +175,7 @@ bool Battle::CanUse(int hero, int choice) const
     }
     if (choice >= firstSpecial)
     {
-        return CanAfford(hero, choice);
+        return !IsLocked(hero) && CanAfford(hero, choice);
     }
     return rule != BattleRule::NoSkills || choice != guardChoice;
 }
@@ -363,10 +364,14 @@ DiceRange Battle::GetHeroDice(int hero, const Effect &effect, int enemyIndex, in
 
 DiceRange Battle::GetEnemyDice(int enemyIndex, int slot, int hero) const
 {
-    const Intent &skill = GetSkill(enemies[enemyIndex], slot);
+    return GetIntentDice(enemyIndex, GetSkill(enemies[enemyIndex], slot), hero);
+}
+
+DiceRange Battle::GetIntentDice(int enemyIndex, const Intent &skill, int hero) const
+{
     const Statuses &theirs = enemies[enemyIndex].status;
     bool hexed = player.heroes[hero].character == CharacterId::Hexer && (theirs.weak > 0 || theirs.vulnerable > 0);
-    int base = HasGuardDie(skill.type) ? skill.die : ModifyDamage(enemyIndex, GetHeroActor(hero), GetDieBase(skill));
+    int base = HasGuardDie(skill.type) ? skill.die : ModifyDamage(enemyIndex, GetHeroActor(hero), GetDieBase(skill) + GetTraitDie(enemyIndex, skill, hero));
     return Shift(GetDiceRange(base), hexed ? -hexDie : 0);
 }
 
@@ -481,6 +486,7 @@ void Battle::ResolveSkill(int hero, const PlannedSkill &plan, bool clashing)
     pricked = false;
     angered = false;
     charged = !EarnsEnergy(card);
+    counted = false;
     for (const Effect &effect : card.effects)
     {
         ApplySkillEffect(card, effect);
@@ -581,6 +587,9 @@ void Battle::RollHeroDie(const Card &card, const Effect &effect)
     events.back().slot = duelSlot;
     events.back().guarded = guards;
     EarnEnergy(roll, theirs);
+    NoteClash(duelEnemy, actor, roll, theirs);
+    bool tieLost = roll == theirs && !guards && HasTrait(enemies[duelEnemy], EnemyTrait::HeavyBlade);
+    events.back().tieLost = tieLost;
     int enemy = duelEnemy;
     int slot = duelSlot;
     if (!guards)
@@ -603,7 +612,7 @@ void Battle::RollHeroDie(const Card &card, const Effect &effect)
         dieBonus += player.heroes[actor].character == CharacterId::Monk ? flowDie : 0;
         LandHeroDie(card, roll, false, false);
     }
-    else if (theirs > roll && !guards)
+    else if ((theirs > roll && !guards) || tieLost)
     {
         LandEnemyDie(enemy, slot, actor, theirs);
     }
@@ -635,7 +644,9 @@ void Battle::LandHeroDie(const Card &card, int roll, bool direct, bool spent)
     int hero = GetHeroActor(actor);
     int main = duelEnemy;
     std::size_t next = events.size();
-    DealTyped(hero, main, roll, GetTypePercent(enemies[main].id, card.hit, card.heart));
+    crushing = card.hit == HitType::Blunt;
+    DealTyped(hero, main, roll, GetEnemyPercent(main, card.hit, card.heart));
+    HeatCore(main, card.heart);
     if (direct && next < events.size())
     {
         events[next].direct = true;
@@ -646,17 +657,15 @@ void Battle::LandHeroDie(const Card &card, int roll, bool direct, bool spent)
     {
         ApplyStatus(hero, main, StatusType::Poison, toxicHit);
     }
-    if (card.target != Target::AllEnemies)
-    {
-        return;
-    }
-    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    for (int i = 0; i < static_cast<int>(enemies.size()) && card.target == Target::AllEnemies; i++)
     {
         if (i != main && IsEnemyAlive(i))
         {
-            DealTyped(hero, i, roll, GetTypePercent(enemies[i].id, card.hit, card.heart));
+            DealTyped(hero, i, roll, GetEnemyPercent(i, card.hit, card.heart));
+            HeatCore(i, card.heart);
         }
     }
+    crushing = false;
 }
 
 bool Battle::FaceEnemyDie(const Effect &effect, DiceRange dice)
@@ -674,6 +683,7 @@ bool Battle::FaceEnemyDie(const Effect &effect, DiceRange dice)
     events.back().evade = effect.type == EffectType::Evade;
     events.back().counter = effect.type == EffectType::Counter;
     EarnEnergy(mine, theirs);
+    NoteClash(enemy, hero, mine, theirs);
     Bleed(enemy);
     Feel(hero, mine, theirs);
     if (!IsEnemyAlive(enemy))
@@ -682,7 +692,8 @@ bool Battle::FaceEnemyDie(const Effect &effect, DiceRange dice)
     }
     if (effect.type == EffectType::Evade)
     {
-        if (theirs > mine)
+        bool tieLost = theirs == mine && HasTrait(enemies[enemy], EnemyTrait::HeavyBlade);
+        if (theirs > mine || tieLost)
         {
             LandEnemyDie(enemy, slot, hero, theirs);
         }
@@ -946,6 +957,7 @@ void Battle::TriggerRelics(RelicTrigger trigger, int count)
 
 void Battle::OnEnemyKilled(int enemyIndex)
 {
+    LeaveGrave(enemyIndex, crushing);
     int poison = enemies[enemyIndex].status.poison;
     int next = PickRandomEnemy();
     if (poison > 0 && next != -1 && HasRelic(RelicId::VenomJar))
@@ -1042,6 +1054,7 @@ void Battle::FinishTurn()
     for (int i = 0; i < GetHeroCount(); i++)
     {
         TickStatuses(heroes[i].status, heroes[i].fresh);
+        heroes[i].locked = std::max(0, heroes[i].locked - 1);
         if (!HasRelic(RelicId::Anchor))
         {
             heroes[i].block = 0;
@@ -1056,8 +1069,10 @@ void Battle::FinishTurn()
     {
         TickStatuses(enemies[i].status, enemyFresh[i]);
     }
+    EndTraits();
     turn++;
     RollSpeeds();
+    BeginTraits();
     ChooseEnemyIntents();
     StartPlayerTurn();
     CheckResult();

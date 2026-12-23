@@ -38,6 +38,7 @@ struct HeroFighter
     Statuses fresh;
     PlannedSkill plan;
     int guardSlot = 0;
+    int locked = 0;
     int block = 0;
     int speed = 1;
     int morale = 0;
@@ -94,6 +95,7 @@ public:
     int GetMorale(int hero) const { return heroes[hero].morale; }
     int GetHeroBlock(int hero) const { return heroes[hero].block; }
     int GetHeroCount() const { return static_cast<int>(heroes.size()); }
+    bool IsLocked(int hero) const { return heroes[hero].locked > 0; }
     bool IsHeroAlive(int hero) const;
     int CountHeroesAlive() const;
     int GetMoraleLimit() const;
@@ -104,7 +106,11 @@ public:
     bool CanTakeClash(int hero, int enemyIndex, int slot) const;
     DiceRange GetHeroDice(int hero, const Effect &effect, int enemyIndex, int bonus = 0) const;
     int GetHeroPercent(int hero, HitType hit, Heart heart) const;
+    int GetEnemyPercent(int enemyIndex, HitType hit, Heart heart) const;
     DiceRange GetEnemyDice(int enemyIndex, int slot, int hero) const;
+    DiceRange GetIntentDice(int enemyIndex, const Intent &skill, int hero) const;
+    int CountFollowers(int enemyIndex) const;
+    int GetClashesWon() const { return clashesWon; }
     int GetDieBonus(int hero, int enemyIndex, int slot, bool clashing) const;
     bool IsEndHero(int hero, bool fastest) const;
     int ModifyDamage(int source, int target, int base) const;
@@ -156,11 +162,30 @@ private:
     void PerformIntent(int enemyIndex, int slot, int hero);
     void BreakSkill(int enemyIndex, int slot);
     void LandEnemyDie(int enemyIndex, int slot, int hero, int roll);
-    void SummonEnemy(int summoner);
+    int HitHero(int enemyIndex, const Intent &skill, int hero, int roll);
+    void MarkHero(int enemyIndex, const Intent &skill, int hero);
+    void UseTwist(int enemyIndex, int slot);
+    void RaiseEnemies(int summoner, const Intent &skill);
+    int SummonEnemy(int summoner);
     void KillSummonedEnemies(int summoner);
     void SplitEnemy(int enemyIndex);
     int PlaceEnemy(int preferredSlot, EnemyId id);
     void HealEnemy(int healer, int enemyIndex, int amount);
+
+    int GetTraitDie(int enemyIndex, const Intent &skill, int hero) const;
+    void AddNote(int source, int target, BattleNote note);
+    void ApplyQuietly(int source, int target, StatusType type, int amount);
+    void BurnTeam(int enemyIndex, int amount);
+    void NoteClash(int enemyIndex, int hero, int mine, int theirs);
+    void HeatCore(int enemyIndex, Heart heart);
+    void LeaveGrave(int enemyIndex, bool crushed);
+    void BreakBlocks(int enemyIndex);
+    void SacrificeFollowers(int enemyIndex);
+    void JudgeChallenge(int enemyIndex);
+    void EndTrait(int enemyIndex);
+    void BeginTrait(int enemyIndex);
+    void EndTraits();
+    void BeginTraits();
 
     void FinishTurn();
     void TakeDamageOverTime(int actor);
@@ -209,6 +234,9 @@ private:
     int energy = 0;
     bool charged = true;
     int attacksUsed = 0;
+    int clashesWon = 0;
+    bool counted = false;
+    bool crushing = false;
     int turn = 1;
     bool hard = false;
     std::mt19937 rng;

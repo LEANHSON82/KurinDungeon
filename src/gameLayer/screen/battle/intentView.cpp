@@ -25,6 +25,7 @@ const float columnStep = 140.0f;
 const float pictureLeft = 0.0f;
 const float nameText = 40.0f;
 const float nameUp = 20.0f;
+const float chargeScale = 2.0f;
 const float offerText = 40.0f;
 const float cornerDieScale = 3.0f;
 const float cornerNumber = 40.0f;
@@ -143,11 +144,11 @@ static const char *GetRangeText(const Battle &battle, const Intent &skill, int e
     {
         return Tr("Broken");
     }
-    DiceRange dice = HasGuardDie(skill.type) ? GetDiceRange(skill.die) : GetDiceRange(battle.ModifyDamage(enemy, GetHeroActor(skill.aim), GetDieBase(skill)));
+    DiceRange dice = battle.GetIntentDice(enemy, skill, skill.aim);
     return TextFormat("%d-%d", dice.low, dice.high);
 }
 
-static void DrawPlated(const Assets &assets, const char *text, Vector2 center, float textSize, Color color)
+void DrawPlated(const Assets &assets, const char *text, Vector2 center, float textSize, Color color)
 {
     Vector2 size = MeasureTextEx(assets.font, Tr(text), textSize, 0.0f);
     DrawRectangleRec({center.x - size.x / 2.0f - plateEdge, center.y - size.y / 2.0f, size.x + plateEdge * 2.0f, size.y}, Fade(inkColor, plateShade));
@@ -234,6 +235,10 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
             DrawTileHit(skill.hit, center, {smallTile, smallTile}, WHITE);
         }
     }
+    if (IsCharging(battle.GetEnemies()[enemy], skill))
+    {
+        DrawIcon(assets.chargeIcon, center, chargeScale, dice && skill.hits <= 0 ? brokenTint : WHITE);
+    }
     DrawSpeedDie(assets, rect, skill.speed);
     Vector2 side{rect.x + rect.width + sideGap + sideWidth / 2.0f, center.y};
     if (focus.choosing && battle.CanChoose(focus.hero, focus.choice, enemy, slot))
@@ -250,13 +255,25 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
     }
 }
 
+bool ShowsSpecialName(const Battle &battle, const Intent &skill, int enemy)
+{
+    return skill.special || IsCharging(battle.GetEnemies()[enemy], skill);
+}
+
 static void DrawSkillName(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, int slot)
 {
-    const char *name = Tr(state.enemies[enemy].skills[slot].name.c_str());
+    const Intent &skill = state.enemies[enemy].skills[slot];
+    bool charging = !IsPlayingBack(state) && IsCharging(battle.GetEnemies()[enemy], skill);
+    std::string text = Tr(skill.name.c_str());
+    if (charging)
+    {
+        text = TextFormat(Tr("Next: %s"), Tr(GetComingSpecial(battle.GetEnemies()[enemy]).name.c_str()));
+    }
+    const char *name = text.c_str();
     Rectangle row = GetRowRect(GetSkillTileRect(state, battle, assets, enemy, slot));
     float half = MeasureTextEx(assets.font, name, nameText, 0.0f).x / 2.0f + plateEdge * 2.0f;
     float x = std::min(row.x + row.width / 2.0f, screenWidth - half);
-    DrawPlated(assets, name, {x, row.y - nameUp}, nameText, goldColor);
+    DrawPlated(assets, name, {x, row.y - nameUp}, nameText, ShowsSpecialName(battle, skill, enemy) ? warnColor : goldColor);
 }
 
 void DrawEnemyIntent(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, const Focus &focus)
@@ -270,7 +287,7 @@ void DrawEnemyIntent(const BattleScreenState &state, const Battle &battle, const
         if (!IsPlayingBack(state) || IsActiveSkill(state, enemy, slot))
         {
             DrawSkillRow(state, battle, assets, enemy, slot, focus);
-            if (IsPlayingBack(state))
+            if (IsPlayingBack(state) || ShowsSpecialName(battle, state.enemies[enemy].skills[slot], enemy))
             {
                 DrawSkillName(state, battle, assets, enemy, slot);
             }

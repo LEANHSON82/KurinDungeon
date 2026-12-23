@@ -31,6 +31,7 @@ const float arcEdge = 3.0f;
 const int arcSamples = 400;
 const int headRows = 3;
 const float arcAbove = 3.0f;
+const float nameLift = 48.0f;
 const float landSpread = 15.0f;
 const int dashCells = 5;
 const int dashGap = 3;
@@ -191,7 +192,9 @@ static Vector2 GetHeroTop(const BattleScreenState &state, const Battle &battle, 
 static Vector2 GetSkillTop(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, int slot, int order)
 {
     Rectangle tile = GetSkillTileRect(state, battle, assets, enemy, slot);
-    return {tile.x + tile.width / 2.0f + (order - battle.GetHeroCount() / 2) * landSpread, tile.y - arcAbove};
+    bool besideName = ShowsSpecialName(battle, battle.GetEnemies()[enemy].intent, enemy) && tile.y == GetSkillTileRect(state, battle, assets, enemy, 0).y;
+    float lift = besideName ? nameLift : arcAbove;
+    return {tile.x + tile.width / 2.0f + (order - battle.GetHeroCount() / 2) * landSpread, tile.y - lift};
 }
 
 static bool IsUnanswered(const Battle &battle, int enemy, int slot)
@@ -229,6 +232,17 @@ static void AddEnemyArcs(std::vector<Arc> &arcs, const BattleScreenState &state,
             arc.fade = hot ? 1.0f : (watched == -1 && focus.enemy == -1 ? quietFade : hiddenFade);
             arcs.push_back(arc);
             landed[aim]++;
+            for (int hero = 0; hero < battle.GetHeroCount(); hero++)
+            {
+                bool wide = GetSkill(battle.GetEnemies()[enemy], slot).wide && (aimed || hero == watched);
+                if (wide && hero != aim && battle.IsHeroAlive(hero))
+                {
+                    arc.to = GetHeroTop(state, battle, hero);
+                    arc.fade = 1.0f;
+                    arc.solid = false;
+                    arcs.push_back(arc);
+                }
+            }
         }
     }
 }
@@ -358,7 +372,7 @@ static DiceRange GetDanger(const Battle &battle, int hero)
         {
             const Intent &skill = GetSkill(battle.GetEnemies()[enemy], slot);
             bool strikes = HasAttackDice(skill.type) || skill.type == IntentType::Explode;
-            if (!strikes || skill.aim != hero || battle.GetClasher(enemy, slot) != -1)
+            if (!strikes || (skill.aim != hero && !skill.wide) || battle.GetClasher(enemy, slot) != -1)
             {
                 continue;
             }

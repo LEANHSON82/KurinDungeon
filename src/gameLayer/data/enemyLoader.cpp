@@ -4,8 +4,8 @@
 #include "jsonReader.h"
 
 const std::set<std::string> enemyFields{"id", "name", "folder", "idle", "attacks", "appear", "canBlock", "maxHp", "weakHit", "resistHit", "heart", "skills", "speedLow", "speedHigh", "thorns", "anger", "summon",
-                                        "splitCount", "splitInto", "moves", "rageMoves", "aloneMoves", "helpMove"};
-const std::set<std::string> moveFields{"name", "die", "type", "status", "value", "hit", "heart", "hits", "attack", "shot", "slow"};
+                                        "splitCount", "splitInto", "moves", "rageMoves", "aloneMoves", "helpMove", "stanceMoves", "specials", "rhythm", "chargeDie", "trait"};
+const std::set<std::string> moveFields{"name", "die", "type", "status", "value", "hit", "heart", "hits", "attack", "shot", "slow", "wide", "twist", "extra"};
 
 static Intent ReadMove(const Json &data, Heart heart)
 {
@@ -51,6 +51,15 @@ static Intent ReadMove(const Json &data, Heart heart)
     {
         move.slow = ReadPositiveNumber(data, "slow");
     }
+    move.wide = data.value("wide", false);
+    if (data.contains("twist"))
+    {
+        move.twist = ReadName(data, "twist", twistNames);
+    }
+    if (data.contains("extra"))
+    {
+        move.extra = ReadPositiveNumber(data, "extra");
+    }
     return move;
 }
 
@@ -68,36 +77,52 @@ static std::vector<Intent> ReadMoves(const Json &list, Heart heart)
     return moves;
 }
 
-static void NumberPictures(EnemyDefinition &enemy)
+static void NumberPictures(std::vector<Intent> &moves, int &picture)
+{
+    for (Intent &move : moves)
+    {
+        move.picture = picture++;
+    }
+}
+
+static void NumberAllPictures(EnemyDefinition &enemy)
 {
     int picture = 0;
-    for (Intent &move : enemy.moves)
+    NumberPictures(enemy.moves, picture);
+    NumberPictures(enemy.rageMoves, picture);
+    NumberPictures(enemy.aloneMoves, picture);
+    NumberPictures(enemy.stanceMoves, picture);
+    if (enemy.canHelp)
     {
-        move.picture = picture++;
+        enemy.helpMove.picture = picture++;
     }
-    for (Intent &move : enemy.rageMoves)
-    {
-        move.picture = picture++;
-    }
-    for (Intent &move : enemy.aloneMoves)
-    {
-        move.picture = picture++;
-    }
-    enemy.helpMove.picture = picture;
+    NumberPictures(enemy.specials, picture);
 }
 
 static void CheckAttacks(const EnemyDefinition &enemy)
 {
-    std::vector<Intent> moves = enemy.moves;
-    moves.insert(moves.end(), enemy.rageMoves.begin(), enemy.rageMoves.end());
-    moves.insert(moves.end(), enemy.aloneMoves.begin(), enemy.aloneMoves.end());
-    moves.push_back(enemy.helpMove);
-    for (const Intent &move : moves)
+    for (const Intent &move : GetAllMoves(enemy))
     {
         if (move.attack > static_cast<int>(enemy.attacks.size()))
         {
             throw std::runtime_error("attack " + std::to_string(move.attack) + " is not in the attacks list");
         }
+    }
+}
+
+static void ReadSpecials(const Json &data, EnemyDefinition &enemy)
+{
+    enemy.specials = ReadMoves(data.at("specials"), enemy.heart);
+    enemy.rhythm = ReadPositiveNumber(data, "rhythm");
+    enemy.chargeDie = ReadPositiveNumber(data, "chargeDie");
+    if (enemy.rhythm < 2 || enemy.specials.size() > 2)
+    {
+        throw std::runtime_error("an enemy needs a rhythm of 2 or more and at most 2 specials");
+    }
+    for (Intent &special : enemy.specials)
+    {
+        special.special = true;
+        special.slow = 1;
     }
 }
 
@@ -139,7 +164,23 @@ static EnemyDefinition ReadEnemy(const Json &data)
         enemy.canHelp = true;
         enemy.helpMove = ReadMove(data.at("helpMove"), enemy.heart);
     }
-    NumberPictures(enemy);
+    if (data.contains("trait"))
+    {
+        enemy.trait = ReadName(data, "trait", enemyTraitNames);
+    }
+    if (data.contains("stanceMoves"))
+    {
+        enemy.stanceMoves = ReadMoves(data.at("stanceMoves"), enemy.heart);
+    }
+    if ((enemy.trait == EnemyTrait::Stances) == enemy.stanceMoves.empty())
+    {
+        throw std::runtime_error("only an enemy with two stances has stance moves");
+    }
+    if (data.contains("specials"))
+    {
+        ReadSpecials(data, enemy);
+    }
+    NumberAllPictures(enemy);
     if (data.contains("thorns"))
     {
         enemy.thorns = ReadNumber(data, "thorns");

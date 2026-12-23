@@ -49,6 +49,7 @@ const float statusIconScale = 2.0f;
 const float statusText = 40.0f;
 const float infoBelowFeet = 40.0f;
 const float statusBelowFeet = 78.0f;
+const float traitBelowFeet = 2.0f;
 
 const float longestText = 280.0f;
 const Color waitingTint{172, 172, 176, 255};
@@ -185,7 +186,7 @@ static void DrawHeroWeakMark(const BattleScreenState &state, const Battle &battl
         for (int slot = 0; slot < count; slot++)
         {
             const Intent &skill = GetSkill(battle.GetEnemies()[enemy], slot);
-            bool aimed = skill.aim == hero && DealsDamage(skill.type);
+            bool aimed = (skill.aim == hero || skill.wide) && DealsDamage(skill.type);
             hitDanger = hitDanger || (aimed && skill.hit == character.weakHit);
             heartDanger = heartDanger || (aimed && skill.heart == feared);
         }
@@ -211,6 +212,37 @@ static void DrawWeakMark(const Battle &battle, int enemy, Vector2 feet, float wi
     DrawHitMark(definition.weakHit, {center.x - markStep, center.y}, hitFits ? goldColor : inkColor, WHITE);
 }
 
+static std::string GetTraitPlate(const Battle &battle, const Enemy &enemy)
+{
+    switch (GetEnemyDefinition(enemy.id).trait)
+    {
+    case EnemyTrait::Graves:
+        return enemy.stack > 0 ? TextFormat(Tr("Graves %d"), enemy.stack) : "";
+    case EnemyTrait::Stances:
+        return Tr(GetNoteText(enemy.stance ? BattleNote::BearStance : BattleNote::PounceStance));
+    case EnemyTrait::Challenge:
+        return TextFormat(Tr("Challenges %s"), GetCharacter(battle.GetPlayer().heroes[enemy.mark].character).name.c_str());
+    case EnemyTrait::HotFloor:
+        return enemy.stack >= floorTurns ? TextFormat(Tr("Win %d clashes!"), floorWins) : TextFormat(Tr("Floor heat %d/%d"), enemy.stack, floorTurns);
+    case EnemyTrait::Momentum:
+        return enemy.stack > 0 ? TextFormat(Tr("Momentum %d"), enemy.stack) : "";
+    case EnemyTrait::HotCore:
+        return TextFormat(Tr("Core %d/%d"), enemy.stack, coreLimit);
+    default:
+        break;
+    }
+    return "";
+}
+
+static void DrawTraitPlate(const Battle &battle, const Assets &assets, int enemy, Vector2 feet)
+{
+    std::string plate = GetTraitPlate(battle, battle.GetEnemies()[enemy]);
+    if (!plate.empty())
+    {
+        DrawPlated(assets, plate.c_str(), {feet.x, feet.y + traitBelowFeet}, statusText, goldColor);
+    }
+}
+
 static void DrawInfo(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Focus &focus)
 {
     for (int i = 0; i < static_cast<int>(state.heroes.size()); i++)
@@ -228,6 +260,10 @@ static void DrawInfo(const BattleScreenState &state, const Battle &battle, const
         {
             DrawActorInfo(assets, state.enemies[i], GetActorSpot(state, battle, i), markStep, width, battle.GetEnemies()[i].maxHp);
             DrawWeakMark(battle, i, GetActorSpot(state, battle, i), width, focus);
+            if (!IsPlayingBack(state))
+            {
+                DrawTraitPlate(battle, assets, i, GetActorSpot(state, battle, i));
+            }
         }
     }
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)

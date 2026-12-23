@@ -20,7 +20,7 @@ ShotId GetActorShot(const BattleScreenState &state, const Battle &battle, int ac
 
 bool IsShotEvent(const BattleScreenState &state, const Battle &battle, const BattleEvent &event)
 {
-    if (GetActorShot(state, battle, event.source) == ShotId::None)
+    if (event.quiet || GetActorShot(state, battle, event.source) == ShotId::None)
     {
         return false;
     }

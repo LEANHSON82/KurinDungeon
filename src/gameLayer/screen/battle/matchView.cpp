@@ -208,7 +208,7 @@ static void DrawOdds(const Battle &battle, const Assets &assets, const Focus &fo
     }
     int damage = static_cast<int>(std::round(guess.damage));
     int saved = static_cast<int>(std::round(guess.saved));
-    int percent = GetTypePercent(battle.GetEnemies()[focus.enemy].id, GetCard(battle.GetChoice(focus.hero, focus.choice)).hit, GetCard(battle.GetChoice(focus.hero, focus.choice)).heart);
+    int percent = battle.GetEnemyPercent(focus.enemy, GetCard(battle.GetChoice(focus.hero, focus.choice)).hit, GetCard(battle.GetChoice(focus.hero, focus.choice)).heart);
     bool strikes = GetCard(battle.GetChoice(focus.hero, focus.choice)).kind == CardKind::Attack;
     std::string worth = TextFormat(Tr("About %d damage dealt, %d stopped"), damage, saved);
     if (strikes && percent != 100)

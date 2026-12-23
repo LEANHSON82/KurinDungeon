@@ -28,6 +28,35 @@ Intent &EditSkill(Enemy &enemy, int skill)
     return skill <= 0 ? enemy.intent : enemy.more[skill - 1];
 }
 
+bool HasTrait(const Enemy &enemy, EnemyTrait trait)
+{
+    return GetEnemyDefinition(enemy.id).trait == trait;
+}
+
+const Intent &GetComingSpecial(const Enemy &enemy)
+{
+    return GetEnemyDefinition(enemy.id).specials[enemy.special];
+}
+
+bool IsCharging(const Enemy &enemy, const Intent &intent)
+{
+    return intent.type == IntentType::Charge && !GetEnemyDefinition(enemy.id).specials.empty();
+}
+
+std::vector<Intent> GetAllMoves(const EnemyDefinition &definition)
+{
+    std::vector<Intent> moves = definition.moves;
+    moves.insert(moves.end(), definition.rageMoves.begin(), definition.rageMoves.end());
+    moves.insert(moves.end(), definition.aloneMoves.begin(), definition.aloneMoves.end());
+    moves.insert(moves.end(), definition.stanceMoves.begin(), definition.stanceMoves.end());
+    if (definition.canHelp)
+    {
+        moves.push_back(definition.helpMove);
+    }
+    moves.insert(moves.end(), definition.specials.begin(), definition.specials.end());
+    return moves;
+}
+
 bool IsAttack(IntentType type)
 {
     return type == IntentType::Attack || type == IntentType::Pierce || type == IntentType::Drain || type == IntentType::Explode;

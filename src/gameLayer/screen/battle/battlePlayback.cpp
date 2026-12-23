@@ -340,8 +340,17 @@ void PrepareBattleView(BattleScreenState &state, const Battle &battle)
     ShowPanels(state, battle);
 }
 
-static const char *GetHitText(const BattleEvent &event)
+static bool IsWideHit(const BattleScreenState &state, const BattleEvent &event)
 {
+    return !IsHero(event.source) && IsHero(event.target) && state.enemies[event.source].intent.wide;
+}
+
+static const char *GetHitText(const BattleScreenState &state, const BattleEvent &event)
+{
+    if (IsWideHit(state, event))
+    {
+        return TextFormat("-%d", event.value);
+    }
     if (event.weak)
     {
         return TextFormat(Tr("-%d weak"), event.value);
@@ -362,14 +371,17 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
     {
     case BattleEventType::Damage:
         StartAnimation(GetActor(state, event.target), AnimationType::Hurt);
-        ShowPain(state, battle, event);
+        if (!IsWideHit(state, event) || event.target == state.duelHero)
+        {
+            ShowPain(state, battle, event);
+        }
         if (event.direct && state.area == AreaStyle::None)
         {
             AddText(state, battle, assets, event.target, Tr(event.spent ? "Out of dice: direct hit" : "Direct hit"), peachColor);
         }
         if (event.value > 0)
         {
-            AddText(state, battle, assets, event.target, GetHitText(event), event.weak ? goldColor : redColor);
+            AddText(state, battle, assets, event.target, GetHitText(state, event), event.weak ? goldColor : redColor);
             PlayGameSound(assets.audio, GetAttackSounds(battle, event.source).hit);
         }
         else
@@ -404,13 +416,16 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
     case BattleEventType::Status:
     {
         const StatusDefinition &status = GetStatusDefinition(event.status);
-        if (event.source != state.lastAttacker && !state.attackStarted)
+        if (event.source != state.lastAttacker && !state.attackStarted && !event.quiet)
         {
             StartAttack(state, event.source);
         }
         AddStatus(GetActor(state, event.target).status, event.status, event.value);
         bool wide = state.area != AreaStyle::None && !IsHero(event.target);
-        AddText(state, battle, assets, event.target, wide ? TextFormat("+%d", event.value) : TextFormat("+%d %s", event.value, Tr(status.name)), status.harmful ? debuffColor : goldColor);
+        if (!event.quiet || !IsWideHit(state, event))
+        {
+            AddText(state, battle, assets, event.target, wide ? TextFormat("+%d", event.value) : TextFormat("+%d %s", event.value, Tr(status.name)), status.harmful ? debuffColor : goldColor);
+        }
         PlayGameSound(assets.audio, GetStatusSound(event.status));
         if (IsHero(event.target) && status.harmful)
         {
@@ -428,6 +443,18 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         StartAnimation(GetActor(state, event.target), AnimationType::Appear);
         PlayGameSound(assets.audio, SoundId::Summon);
         break;
+    case BattleEventType::Note:
+    {
+        BattleNote note = static_cast<BattleNote>(event.value);
+        bool danger = IsHero(event.target) || note == BattleNote::FloorBurns || note == BattleNote::CoreErupts || note == BattleNote::Charging || note == BattleNote::Stronger;
+        AddText(state, battle, assets, event.target, Tr(GetNoteText(note)), danger ? warnColor : goldColor);
+        if (note == BattleNote::FloorBurns || note == BattleNote::CoreErupts)
+        {
+            StartAttack(state, event.source);
+        }
+        PlayGameSound(assets.audio, danger ? SoundId::Debuff : SoundId::Buff);
+        break;
+    }
     case BattleEventType::Split:
         ShowNewEnemy(state, event.target);
         AddText(state, battle, assets, event.target, Tr("Split"), goldColor);
@@ -448,6 +475,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         state.clashDashed = false;
         state.duelReached = false;
         StepBackInDuel(state, battle, assets);
+        state.clashTieLost = event.tieLost;
         state.clashMode = event.guarded ? ClashMode::HeroAttacks : ClashMode::Both;
         state.clashEvade = false;
         state.clashCounter = false;
@@ -534,7 +562,7 @@ static int GetWinner(const BattleScreenState &state)
     }
     if (state.clashMine == state.clashTheirs)
     {
-        return noActor;
+        return state.clashTieLost ? state.clashEnemy : noActor;
     }
     return state.clashMine > state.clashTheirs ? state.clashHero : state.clashEnemy;
 }
@@ -648,7 +676,7 @@ static void UpdateClash(BattleScreenState &state, const Battle &battle, const As
 
 static bool NeedsWindup(const BattleScreenState &state, const Battle &battle, const BattleEvent &event)
 {
-    if (state.attackStarted)
+    if (state.attackStarted || event.quiet || event.type == BattleEventType::Note)
     {
         return false;
     }
@@ -827,6 +855,11 @@ static float GetGapAfter(const BattleScreenState &state, const Battle &battle, c
         return eventGap;
     }
     const BattleEvent &next = state.pending.front();
+    bool sameNote = event.type == BattleEventType::Note && next.type == BattleEventType::Note && event.target != next.target;
+    if ((event.quiet && next.quiet) || sameNote)
+    {
+        return 0.0f;
+    }
     if (next.type == BattleEventType::Death)
     {
         return 0.0f;

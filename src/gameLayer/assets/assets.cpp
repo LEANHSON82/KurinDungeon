@@ -95,12 +95,8 @@ static float MeasureHeadLift(const EnemyDefinition &enemy, float scale)
 
 static void LoadSkills(Assets &assets, const std::string &name, EnemyId id)
 {
-    const EnemyDefinition &enemy = GetEnemyDefinition(id);
-    std::vector<Intent> moves = enemy.moves;
-    moves.insert(moves.end(), enemy.rageMoves.begin(), enemy.rageMoves.end());
-    moves.insert(moves.end(), enemy.aloneMoves.begin(), enemy.aloneMoves.end());
-    moves.push_back(enemy.helpMove);
-    for (std::size_t i = 0; i < moves.size(); i++)
+    std::size_t count = GetAllMoves(GetEnemyDefinition(id)).size();
+    for (std::size_t i = 0; i < count; i++)
     {
         const char *file = TextFormat("images/skills/%s_%d.png", name.c_str(), static_cast<int>(i));
         if (!FileExists(ResourcePath(file)))

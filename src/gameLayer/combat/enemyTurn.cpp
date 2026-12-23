@@ -129,6 +129,10 @@ void Battle::ChooseEnemyIntents()
             Intent &skill = EditSkill(enemies[i], slot);
             skill.speed = skill.slow > 0 ? RollDie({speedLow, slowSpeedHigh}) : RollDie({definition.speedLow, definition.speedHigh});
             skill.aim = PickAim(aimed);
+            if (HasTrait(enemies[i], EnemyTrait::Challenge) && slot == 0)
+            {
+                skill.aim = enemies[i].mark;
+            }
             skill.done = false;
             aimed[skill.aim]++;
         }
@@ -143,7 +147,12 @@ void Battle::BreakSkill(int enemyIndex, int slot)
         return;
     }
     skill.done = true;
-    if (skill.type == IntentType::Charge)
+    if (IsCharging(enemies[enemyIndex], skill))
+    {
+        enemies[enemyIndex].wait++;
+        AddNote(enemyIndex, enemyIndex, BattleNote::Stopped);
+    }
+    else if (skill.type == IntentType::Charge)
     {
         enemies[enemyIndex].step++;
     }
@@ -159,28 +168,96 @@ void Battle::RunSkill(int enemyIndex, int slot, int hero)
     CheckResult();
 }
 
+int Battle::HitHero(int enemyIndex, const Intent &skill, int hero, int roll)
+{
+    bool pierces = skill.type == IntentType::Pierce || HasTrait(enemies[enemyIndex], EnemyTrait::Lance);
+    return DealTyped(enemyIndex, GetHeroActor(hero), roll, GetHeroPercent(hero, skill.hit, skill.heart), pierces);
+}
+
+void Battle::MarkHero(int enemyIndex, const Intent &skill, int hero)
+{
+    if (skill.type == IntentType::Debuff)
+    {
+        ApplyStatus(enemyIndex, GetHeroActor(hero), skill.status, skill.value);
+        events.back().quiet = skill.wide;
+    }
+    if (HasTrait(enemies[enemyIndex], EnemyTrait::Charm) && heroes[hero].morale > -moraleLimit)
+    {
+        heroes[hero].morale--;
+        AddNote(enemyIndex, GetHeroActor(hero), BattleNote::Charmed);
+    }
+    if (skill.twist == Twist::Lock)
+    {
+        heroes[hero].locked = lockTurns;
+        AddNote(enemyIndex, GetHeroActor(hero), BattleNote::Locked);
+    }
+}
+
+void Battle::UseTwist(int enemyIndex, int slot)
+{
+    Intent &skill = EditSkill(enemies[enemyIndex], slot);
+    if (skill.twist == Twist::ExtraDie && skill.extra > 0)
+    {
+        skill.extra--;
+        skill.hits++;
+    }
+    if (skill.twist == Twist::Sacrifice)
+    {
+        SacrificeFollowers(enemyIndex);
+    }
+}
+
 void Battle::LandEnemyDie(int enemyIndex, int slot, int hero, int roll)
 {
     Intent skill = GetSkill(enemies[enemyIndex], slot);
-    int target = GetHeroActor(hero);
-    int dealt = DealTyped(enemyIndex, target, roll, GetHeroPercent(hero, skill.hit, skill.heart), skill.type == IntentType::Pierce);
+    if (roll > 0 && HasTrait(enemies[enemyIndex], EnemyTrait::BlockBreaker))
+    {
+        BreakBlocks(enemyIndex);
+    }
+    std::vector<int> struck{hero};
+    for (int i = 0; i < GetHeroCount() && skill.wide; i++)
+    {
+        if (i != hero && IsHeroAlive(i))
+        {
+            struck.push_back(i);
+        }
+    }
+    int dealt = 0;
+    for (int victim : struck)
+    {
+        if (IsEnemyAlive(enemyIndex))
+        {
+            dealt += HitHero(enemyIndex, skill, victim, roll);
+        }
+    }
     CheckResult();
     if (IsOver() || roll <= 0 || !IsEnemyAlive(enemyIndex))
     {
         return;
     }
+    for (int victim : struck)
+    {
+        if (IsHeroAlive(victim))
+        {
+            MarkHero(enemyIndex, skill, victim);
+        }
+    }
     if (skill.type == IntentType::Drain)
     {
         HealEnemy(enemyIndex, enemyIndex, dealt);
-    }
-    if (skill.type == IntentType::Debuff && IsHeroAlive(hero))
-    {
-        ApplyStatus(enemyIndex, target, skill.status, skill.value);
+        for (int i = 0; i < static_cast<int>(enemies.size()) && skill.wide; i++)
+        {
+            if (i != enemyIndex)
+            {
+                HealEnemy(enemyIndex, i, dealt / 2);
+            }
+        }
     }
     if (skill.type == IntentType::Buff)
     {
         ApplyStatus(enemyIndex, enemyIndex, StatusType::Strength, skill.value);
     }
+    UseTwist(enemyIndex, slot);
 }
 
 void Battle::PerformIntent(int enemyIndex, int slot, int hero)
@@ -194,8 +271,9 @@ void Battle::PerformIntent(int enemyIndex, int slot, int hero)
     case IntentType::Drain:
     case IntentType::Buff:
     case IntentType::Debuff:
-        for (int hit = 0; hit < intent.hits && !IsOver() && IsHeroAlive(hero); hit++)
+        for (int left = intent.hits; left > 0 && !IsOver() && IsHeroAlive(hero); left--)
         {
+            int extra = GetSkill(enemies[enemyIndex], slot).extra;
             int roll = RollDie(GetEnemyDice(enemyIndex, slot, hero));
             Bleed(enemyIndex);
             if (IsOver() || !IsEnemyAlive(enemyIndex))
@@ -207,6 +285,7 @@ void Battle::PerformIntent(int enemyIndex, int slot, int hero)
             {
                 return;
             }
+            left += extra - GetSkill(enemies[enemyIndex], slot).extra;
         }
         break;
     case IntentType::Defend:
@@ -228,12 +307,14 @@ void Battle::PerformIntent(int enemyIndex, int slot, int hero)
         }
         break;
     case IntentType::Charge:
+        if (IsCharging(enemies[enemyIndex], intent))
+        {
+            enemies[enemyIndex].ready = true;
+            AddNote(enemyIndex, enemyIndex, BattleNote::Charging);
+        }
         break;
     case IntentType::Summon:
-        for (int i = 0; i < intent.value; i++)
-        {
-            SummonEnemy(enemyIndex);
-        }
+        RaiseEnemies(enemyIndex, intent);
         break;
     case IntentType::Explode:
         DealTyped(enemyIndex, GetHeroActor(hero), RollDie(GetEnemyDice(enemyIndex, slot, hero)), GetHeroPercent(hero, intent.hit, intent.heart));
@@ -255,7 +336,7 @@ void Battle::HealEnemy(int healer, int enemyIndex, int amount)
     AddEvent(BattleEventType::Heal, healer, enemyIndex, enemy.hp - hpBefore);
 }
 
-void Battle::SummonEnemy(int summoner)
+int Battle::SummonEnemy(int summoner)
 {
     Enemy summoned = MakeEnemy(GetEnemyDefinition(enemies[summoner].id).summon);
     for (int i = 0; i < static_cast<int>(enemies.size()); i++)
@@ -264,7 +345,7 @@ void Battle::SummonEnemy(int summoner)
         {
             enemies[i] = summoned;
             AddEvent(BattleEventType::Summon, summoner, i, 0);
-            return;
+            return i;
         }
     }
 
@@ -272,6 +353,35 @@ void Battle::SummonEnemy(int summoner)
     {
         enemies.push_back(summoned);
         AddEvent(BattleEventType::Summon, summoner, static_cast<int>(enemies.size()) - 1, 0);
+        return static_cast<int>(enemies.size()) - 1;
+    }
+    return -1;
+}
+
+void Battle::RaiseEnemies(int summoner, const Intent &skill)
+{
+    for (int i = 0; i < skill.value; i++)
+    {
+        SummonEnemy(summoner);
+    }
+    if (!HasTrait(enemies[summoner], EnemyTrait::Graves))
+    {
+        return;
+    }
+    int graves = skill.twist == Twist::RaiseAll ? enemies[summoner].stack : std::min(1, enemies[summoner].stack);
+    for (int i = 0; i < graves; i++)
+    {
+        int raised = SummonEnemy(summoner);
+        if (raised == -1)
+        {
+            return;
+        }
+        enemies[summoner].stack--;
+        if (skill.twist != Twist::RaiseAll)
+        {
+            enemies[raised].hp = enemies[raised].maxHp * raisedHpPercent / 100;
+            events.back().hpAfter = enemies[raised].hp;
+        }
     }
 }
 

@@ -30,11 +30,10 @@ static std::string DescribeGuard(DiceRange dice, bool broken)
     return std::string(TextFormat(Tr("Guard die %d-%d (beat it to cancel this)"), dice.low, dice.high)) + ". ";
 }
 
-std::string DescribeIntent(const Battle &battle, int index, int slot)
+static std::string DescribeMove(const Battle &battle, int index, const Intent &intent)
 {
     const Enemy &enemy = battle.GetEnemies()[index];
-    const Intent &intent = GetSkill(enemy, slot);
-    DiceRange dice = intent.type == IntentType::Explode ? DiceRange{} : battle.GetEnemyDice(index, slot, intent.aim);
+    DiceRange dice = intent.type == IntentType::Explode ? DiceRange{} : battle.GetIntentDice(index, intent, intent.aim);
     bool broken = intent.hits <= 0;
     switch (intent.type)
     {
@@ -71,6 +70,10 @@ std::string DescribeIntent(const Battle &battle, int index, int slot)
     case IntentType::HealAll:
         return DescribeGuard(dice, broken) + TextFormat(Tr("On use: heals every enemy %d HP"), intent.value);
     case IntentType::Charge:
+        if (IsCharging(enemy, intent))
+        {
+            return DescribeGuard(dice, broken) + TextFormat(Tr("Next turn: %s"), Tr(GetComingSpecial(enemy).name.c_str()));
+        }
         return DescribeGuard(dice, broken) + Tr("A very big attack comes after");
     case IntentType::Summon:
         return DescribeGuard(dice, broken) + TextFormat(Tr("On use: summons %d %s"), intent.value, Tr(GetEnemyDefinition(GetEnemyDefinition(enemy.id).summon).name.c_str()));
@@ -80,9 +83,47 @@ std::string DescribeIntent(const Battle &battle, int index, int slot)
     return "";
 }
 
-static void AddTraitLines(std::vector<std::string> &lines, const Enemy &enemy)
+static std::string DescribeTwist(const Intent &intent)
 {
+    std::string text = intent.wide ? std::string(". ") + Tr("Hits your whole team") : "";
+    switch (intent.twist)
+    {
+    case Twist::RaiseAll:
+        return text + ". " + Tr("Raises every grave");
+    case Twist::ExtraDie:
+        return text + ". " + TextFormat(Tr("Each hit adds one more die, up to %d"), intent.extra);
+    case Twist::Lock:
+        return text + ". " + Tr("On hit: no special skills for that hero next turn");
+    case Twist::Sacrifice:
+        return text + ". " + TextFormat(Tr("On hit: kills its followers and heals %d HP for each"), sacrificeHeal);
+    case Twist::SpendMomentum:
+        return text + ". " + TextFormat(Tr("Dice +%d for each Momentum"), momentumSpent);
+    case Twist::None:
+        break;
+    }
+    return text;
+}
+
+std::string DescribeIntent(const Battle &battle, int index, int slot)
+{
+    const Intent &intent = GetSkill(battle.GetEnemies()[index], slot);
+    std::string text = DescribeMove(battle, index, intent);
+    return intent.hits > 0 ? text + DescribeTwist(intent) : text;
+}
+
+static void AddTraitLines(std::vector<std::string> &lines, const Battle &battle, int index)
+{
+    const Enemy &enemy = battle.GetEnemies()[index];
     const EnemyDefinition &definition = GetEnemyDefinition(enemy.id);
+    if (definition.trait != EnemyTrait::None)
+    {
+        const TraitDefinition &trait = GetTraitDefinition(definition.trait);
+        lines.push_back(std::string(Tr(trait.name)) + ": " + Tr(trait.text));
+    }
+    for (const Intent &special : definition.specials)
+    {
+        lines.push_back(std::string(Tr("Special")) + ", " + Tr(special.name.c_str()) + ": " + DescribeMove(battle, index, special) + DescribeTwist(special));
+    }
     if (definition.anger > 0)
     {
         lines.push_back(TextFormat(Tr("Anger: gains %d Strength each time an attack takes its HP"), definition.anger));
@@ -170,7 +211,7 @@ static void DrawEnemyInfo(const BattleScreenState &state, const Battle &battle, 
     {
         lines.push_back(std::string(Tr(GetSkill(enemy, slot).name.c_str())) + ": " + DescribeIntent(battle, index, slot));
     }
-    AddTraitLines(lines, enemy);
+    AddTraitLines(lines, battle, index);
     AddStatusLines(lines, state.enemies[index].status, enemy.block);
     DrawInfoPanel(assets, lines, enemyInfoX);
 }

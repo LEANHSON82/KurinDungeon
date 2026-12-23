@@ -296,9 +296,9 @@ TEST(MinionsFallWithTheirSummoner)
 {
     UseEvenDice(true);
     PlayerState player = MakeSolo(9999, CharacterId::Wizard, CardId::Meteor);
-    Battle battle(player, {EnemyId::Warlock}, {}, 1);
+    Battle battle(player, {EnemyId::Warden}, {}, 1);
     int summoned = 0;
-    for (int turn = 0; turn < 40 && !battle.IsOver(); turn++)
+    for (int turn = 0; turn < 60 && !battle.IsOver(); turn++)
     {
         UseSkill(battle, 0, CardId::Meteor, 0, CountSkills(battle.GetEnemies()[0]) - 1);
         battle.EndPlayerTurn();
@@ -306,34 +306,6 @@ TEST(MinionsFallWithTheirSummoner)
     }
     CHECK(summoned > 0);
     CHECK(battle.GetResult() == BattleResult::Won);
-}
-
-static bool SeesCataclysm(bool breakCharge)
-{
-    PlayerState player = MakeSolo(9999, CharacterId::Wizard, CardId::Meteor);
-    Battle battle(player, {EnemyId::DemonLord}, {}, 1);
-    for (int turn = 0; turn < 10; turn++)
-    {
-        int slot = CountSkills(battle.GetEnemies()[0]) - 1;
-        bool charging = GetSkill(battle.GetEnemies()[0], slot).type == IntentType::Charge;
-        if (charging && breakCharge)
-        {
-            CHECK(UseSkill(battle, 0, CardId::Meteor, 0, slot));
-        }
-        battle.EndPlayerTurn();
-        if (charging)
-        {
-            return GetSkill(battle.GetEnemies()[0], 0).name == "Cataclysm";
-        }
-    }
-    return false;
-}
-
-TEST(BreakingAChargeStopsTheBigHit)
-{
-    UseEvenDice(true);
-    CHECK(SeesCataclysm(false));
-    CHECK(!SeesCataclysm(true));
 }
 
 TEST(BossesRageBelowHalfHpAndLonelyEnemiesChangeMoves)

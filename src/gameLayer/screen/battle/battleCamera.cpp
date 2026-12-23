@@ -40,7 +40,8 @@ void UpdateCamera(BattleScreenState &state, const Battle &battle, float deltaTim
 {
     float x = screenWidth / 2.0f;
     float zoom = 1.0f;
-    if (state.duelHero != noActor && !state.pending.empty())
+    bool wideHit = state.duelEnemy != noActor && state.enemies[state.duelEnemy].intent.wide;
+    if (state.duelHero != noActor && !state.pending.empty() && !wideHit)
     {
         Vector2 hero = GetActorSpot(state, battle, state.duelHero);
         Vector2 enemy = GetActorSpot(state, battle, state.duelEnemy);
