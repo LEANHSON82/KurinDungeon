@@ -4,7 +4,7 @@
 #include "map/dungeonMap.h"
 
 const std::set<std::string> eventFields{"id", "name", "text", "npc", "talk", "choices", "towers", "enemies"};
-const std::set<std::string> choiceFields{"label", "talk", "outcomes", "chance", "winOutcomes", "loseTalk"};
+const std::set<std::string> choiceFields{"label", "talk", "outcomes", "target", "keyword", "winOutcomes", "loseOutcomes", "loseTalk"};
 const std::set<std::string> talkFields{"heroLine", "heroMood", "npcLine", "npcMood"};
 const std::set<std::string> outcomeFields{"type", "value"};
 
@@ -87,15 +87,13 @@ static EventChoice ReadChoice(const Json &data)
     choice.label = data.at("label").get<std::string>();
     choice.talk = ReadTalk(data.at("talk"));
     choice.outcomes = ReadOutcomes(data.at("outcomes"));
-    bool gamble = data.contains("chance") || data.contains("winOutcomes") || data.contains("loseTalk");
-    if (gamble)
+    bool check = data.contains("target") || data.contains("keyword") || data.contains("winOutcomes") || data.contains("loseOutcomes") || data.contains("loseTalk");
+    if (check)
     {
-        choice.chance = ReadPositiveNumber(data, "chance");
-        if (choice.chance >= 100)
-        {
-            throw std::runtime_error("chance must be below 100");
-        }
+        choice.target = ReadPositiveNumber(data, "target");
+        choice.keyword = ReadName(data, "keyword", keywordNames);
         choice.winOutcomes = ReadOutcomes(data.at("winOutcomes"));
+        choice.loseOutcomes = ReadOutcomes(data.at("loseOutcomes"));
         choice.loseTalk = ReadTalk(data.at("loseTalk"));
         if (choice.winOutcomes.empty() || HasFight(choice.winOutcomes))
         {
@@ -141,7 +139,7 @@ static Event ReadEvent(const Json &data)
     bool fight = false;
     for (const EventChoice &choice : event.choices)
     {
-        fight = fight || HasFight(choice.outcomes);
+        fight = fight || HasFight(choice.outcomes) || HasFight(choice.loseOutcomes);
     }
     if (fight != data.contains("enemies"))
     {

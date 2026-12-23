@@ -3,6 +3,7 @@
 #include <raylib.h>
 #include "game.h"
 #include "relics/relicDatabase.h"
+#include "run/roster.h"
 #include "run/runRules.h"
 #include "save/saveGame.h"
 #include "screen/characterSelect/characterSelectScreen.h"
@@ -11,7 +12,6 @@
 #include "screen/help/helpScreen.h"
 #include "screen/map/mapScreen.h"
 #include "screen/menu/menuScreen.h"
-#include "screen/recruit/recruitScreen.h"
 #include "screen/pause/pauseMenu.h"
 #include "screen/rest/restScreen.h"
 #include "screen/settings/settingsScreen.h"
@@ -68,6 +68,10 @@ void Game::ChangeScreen(GameScreen nextScreen)
     {
         shopView = ShopScreenState{};
     }
+    if (nextScreen == GameScreen::Lineup)
+    {
+        OpenLineup(lineup, run);
+    }
     if (nextScreen == GameScreen::Event)
     {
         eventView = EventScreenState{};
@@ -89,12 +93,12 @@ void Game::StartRun()
 
 void Game::OpenNextTower()
 {
-    if (!run.joinChoices.empty())
+    if (!run.themeChoices.empty())
     {
-        ChangeScreen(GameScreen::Recruit);
+        ChangeScreen(GameScreen::ThemeChoice);
         return;
     }
-    ChangeScreen(run.themeChoices.empty() ? GameScreen::Map : GameScreen::ThemeChoice);
+    ChangeScreen(run.teamPick == TeamPick::None ? GameScreen::Map : GameScreen::Lineup);
 }
 
 void Game::ContinueRun()
@@ -130,7 +134,7 @@ bool Game::IsInRun() const
     case GameScreen::Treasure:
     case GameScreen::Shrine:
     case GameScreen::SkillPick:
-    case GameScreen::Recruit:
+    case GameScreen::Lineup:
     case GameScreen::ThemeChoice:
         return true;
     default:
@@ -144,6 +148,7 @@ bool Game::UpdateRunButtons()
     if (IsTeamRequested() && !choosingTarget)
     {
         overlay = Overlay::Team;
+        teamPage = 0;
         return true;
     }
     if (IsHelpRequested() && !choosingTarget)
@@ -206,7 +211,7 @@ void Game::UpdateOverlay()
     }
     if (overlay == Overlay::Team)
     {
-        if (UpdateTeamScreen() == ScreenAction::BackPressed)
+        if (UpdateTeamScreen(teamPage) == ScreenAction::BackPressed)
         {
             overlay = Overlay::None;
         }
@@ -344,21 +349,13 @@ void Game::UpdateScreen(float deltaTime)
         if (UpdateThemeScreen(run, chosen) == ScreenAction::ThemeChosen && ChooseTheme(run, chosen))
         {
             SaveRun(run);
-            ChangeScreen(GameScreen::Map);
-        }
-        break;
-    }
-    case GameScreen::Recruit:
-    {
-        int chosen = -1;
-        if (UpdateRecruitScreen(run, chosen) == ScreenAction::HeroRecruited && RecruitHero(run, chosen))
-        {
-            SaveRun(run);
-            PlayGameSound(assets.audio, SoundId::Relic);
             OpenNextTower();
         }
         break;
     }
+    case GameScreen::Lineup:
+        UpdateLineup();
+        break;
     case GameScreen::Shrine:
         UpdateShrine();
         break;
@@ -366,7 +363,7 @@ void Game::UpdateScreen(float deltaTime)
         UpdateShop(deltaTime);
         break;
     case GameScreen::Event:
-        UpdateEvent();
+        UpdateEvent(deltaTime);
         break;
     case GameScreen::Treasure:
         if (UpdateTreasureScreen() == ScreenAction::TreasureTaken)
@@ -451,8 +448,8 @@ void Game::DrawScreen() const
     case GameScreen::ThemeChoice:
         DrawThemeScreen(run, assets);
         break;
-    case GameScreen::Recruit:
-        DrawRecruitScreen(run, assets);
+    case GameScreen::Lineup:
+        DrawLineupScreen(lineup, run, assets);
         break;
     case GameScreen::Victory:
         DrawEndScreen(run, true, assets);
@@ -475,7 +472,7 @@ void Game::DrawOverlay() const
     }
     if (overlay == Overlay::Team)
     {
-        DrawTeamScreen(run.player, assets);
+        DrawTeamScreen(run, teamPage, assets);
     }
 }
 
@@ -487,7 +484,7 @@ void Game::Draw() const
     {
         DrawPauseButton(assets);
         DrawHelpButton(assets);
-        DrawTeamButton(assets, CountTeamSkills(run.player));
+        DrawTeamButton(assets, CountLivingHeroes(run));
     }
 
     SetHoverEnabled(overlay == Overlay::None);

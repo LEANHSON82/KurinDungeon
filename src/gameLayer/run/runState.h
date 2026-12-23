@@ -26,8 +26,20 @@ const int arenaBonusGold = 40;
 const int shrineHpCost = 14;
 const int minMaxHpLeft = 20;
 const std::uint32_t towerSeedStep = 7919;
-const int startTeamSize = 3;
-const int recruitChoiceCount = 3;
+const int healHeroPrice = 40;
+const int healHeroPercent = 50;
+const int healAllPrice = 60;
+const int healAllPercent = 20;
+const int revivePrice = 75;
+const int reviveHpPercent = 50;
+
+enum class TeamPick
+{
+    None,
+    Gap,
+    Tower,
+    Count,
+};
 
 struct SkillOffer
 {
@@ -48,6 +60,8 @@ struct ShopStock
 struct RunState
 {
     PlayerState player;
+    std::vector<HeroState> bench;
+    TeamPick teamPick = TeamPick::None;
     int gold = startingGold;
     bool hard = false;
     std::vector<RelicId> relics;
@@ -65,7 +79,6 @@ struct RunState
     EventId event = EventId::OldShrine;
     std::vector<EventId> seenEvents;
     std::vector<EnemyId> eventEnemies;
-    std::vector<CharacterId> joinChoices;
     std::vector<ThemeId> themeChoices;
 
     std::uint32_t seed = 0;

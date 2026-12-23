@@ -52,15 +52,27 @@ TEST(AnchorKeepsBlockBetweenTurns)
 TEST(KillRelicsWorkWhenAnEnemyDies)
 {
     UseEvenDice(true);
-    PlayerState player = MakeSolo(200, CharacterId::Wizard, CardId::Meteor);
-    player.heroes[0].hp = 100;
+    PlayerState player = MakeTeam(200, std::vector<CharacterId>(maxTeamSize, CharacterId::Wizard));
+    for (HeroState &hero : player.heroes)
+    {
+        hero.skills = {{CardId::Meteor, false}};
+        hero.hp = 100;
+    }
     Battle battle(player, {EnemyId::Bat, EnemyId::Brute}, {RelicId::LootBag, RelicId::BurningInk, RelicId::VenomJar, RelicId::PoisonVial}, 1);
-    UseSkill(battle, 0, CardId::Meteor, 0);
+    for (int i = 0; i < maxTeamSize; i++)
+    {
+        UseSkill(battle, i, CardId::Meteor, 0);
+    }
     battle.EndPlayerTurn();
     CHECK(!battle.IsEnemyAlive(0));
     CHECK_EQUAL(battle.GetStatuses(1).poison, 3 + 3 - 1);
     CHECK_EQUAL(battle.GetStatuses(1).burn, 4 / 2);
-    CHECK_EQUAL(CountEvents(battle.TakeEvents(), BattleEventType::Heal), 1);
+    int heals = 0;
+    for (const BattleEvent &event : battle.TakeEvents())
+    {
+        heals += event.type == BattleEventType::Heal && IsHero(event.target) ? 1 : 0;
+    }
+    CHECK_EQUAL(heals, 1);
 }
 
 TEST(BrawlerGlovesCountAttacks)

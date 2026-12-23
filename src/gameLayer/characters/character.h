@@ -3,6 +3,7 @@
 #include <vector>
 #include "cards/card.h"
 #include "combat/shots/shot.h"
+#include "relics/relic.h"
 
 enum class CharacterId
 {
@@ -25,6 +26,7 @@ struct CharacterDefinition
 {
     CharacterId id = CharacterId::Knight;
     std::string name;
+    std::string job;
     std::string folder;
     CardOwner cardOwner = CardOwner::Knight;
     int maxHp = 0;
@@ -35,5 +37,6 @@ struct CharacterDefinition
     std::string passiveName;
     std::string passiveText;
     std::string role;
+    std::vector<Keyword> keywords;
     ShotId shot = ShotId::None;
 };

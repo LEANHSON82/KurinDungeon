@@ -41,7 +41,7 @@ TEST(MapStartsClearedAndEndsWithBoss)
     CHECK_EQUAL(bosses, 1);
 }
 
-TEST(FirstFloorIsCombatAndLastFloorIsRest)
+TEST(FirstFloorIsCombatAndAShopWaitsBeforeTheBoss)
 {
     for (std::uint32_t seed = 1; seed <= 50; seed++)
     {
@@ -55,7 +55,7 @@ TEST(FirstFloorIsCombatAndLastFloorIsRest)
             }
             if (room.floor == map.GetFloorCount() - 1)
             {
-                CHECK(room.type == RoomType::Rest);
+                CHECK(room.type == RoomType::Shop);
             }
         }
     }

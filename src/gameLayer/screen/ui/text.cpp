@@ -43,7 +43,7 @@ void DrawTextOutlined(const Font &font, const char *english, Vector2 center, flo
     DrawCentered(font, text, center, size, color);
 }
 
-static float FitSize(const Font &font, const char *text, float size, float maxWidth)
+float FitSize(const Font &font, const char *text, float size, float maxWidth)
 {
     float width = MeasureTextEx(font, Tr(text), size, 0.0f).x;
     return width > maxWidth ? size * maxWidth / width : size;

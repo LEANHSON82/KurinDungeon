@@ -52,7 +52,6 @@ DungeonMap DungeonMap::GenerateOnce(std::uint32_t seed, ThemeId theme)
 
     map.AddBoss(grid, rng, theme);
     map.AssignRooms(rng, theme);
-    map.AddMissingShop(rng);
     return map;
 }
 
@@ -221,12 +220,13 @@ bool CanHaveRoom(RoomType type, int floor, int floorCount)
     case RoomType::Event:
         return floor >= 1 && floor < floorCount - 1;
     case RoomType::Shop:
+        return floor == floorCount - 1 || (floor >= 2 && floor < floorCount - 2);
     case RoomType::Treasure:
         return floor >= 2 && floor < floorCount - 1;
     case RoomType::Elite:
         return floor >= eliteFirstFloor && floor < floorCount - 1;
     case RoomType::Rest:
-        return floor == floorCount - 1 || (floor >= 2 && floor < floorCount - 2);
+        return floor >= 2 && floor < floorCount - 1;
     case RoomType::Forge:
         return floor >= 2 && floor < floorCount - 1;
     case RoomType::Shrine:
@@ -251,7 +251,7 @@ RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, ThemeId theme) 
     const Room &room = rooms[roomId];
     if (room.floor == floorCount - 1)
     {
-        return RoomType::Rest;
+        return RoomType::Shop;
     }
     if (room.floor == 0)
     {
@@ -261,9 +261,9 @@ RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, ThemeId theme) 
     const RoomType types[roomKindCount] = {RoomType::Combat, RoomType::Event, RoomType::Shop, RoomType::Elite, RoomType::Treasure,
                                            RoomType::Rest, RoomType::Forge, RoomType::Shrine, RoomType::Arena};
     const int towerWeights[towerCount][roomKindCount] = {
-        {41, 18, 12, 12, 5, 11, 5, 4, 3},
-        {37, 16, 12, 12, 5, 11, 6, 5, 7},
-        {37, 16, 12, 12, 5, 11, 6, 5, 7},
+        {42, 21, 5, 12, 5, 14, 5, 4, 3},
+        {38, 19, 5, 12, 5, 14, 6, 5, 7},
+        {38, 19, 5, 12, 5, 14, 6, 5, 7},
     };
     const int *weights = towerWeights[GetTheme(theme).tower];
     std::vector<RoomType> allowed;
@@ -323,31 +323,6 @@ void DungeonMap::AssignRooms(std::mt19937 &rng, ThemeId theme)
             }
         }
     }
-}
-
-void DungeonMap::AddMissingShop(std::mt19937 &rng)
-{
-    std::vector<int> choices;
-    for (int id = 0; id < GetRoomCount(); id++)
-    {
-        const Room &room = rooms[id];
-        if (room.type == RoomType::Shop)
-        {
-            return;
-        }
-        if ((room.type == RoomType::Combat || room.type == RoomType::Event) && CanHaveRoom(RoomType::Shop, room.floor, floorCount))
-        {
-            choices.push_back(id);
-        }
-    }
-    if (choices.empty())
-    {
-        return;
-    }
-    std::uniform_int_distribution<int> pick(0, static_cast<int>(choices.size()) - 1);
-    Room &room = rooms[choices[pick(rng)]];
-    room.type = RoomType::Shop;
-    room.enemies.clear();
 }
 
 int DungeonMap::FindBoss() const
@@ -445,7 +420,6 @@ bool DungeonMap::CanReach(int fromRoom, int toRoom) const
 
 bool DungeonMap::RoomRulesHold() const
 {
-    int shops = 0;
     for (int id = 0; id < GetRoomCount(); id++)
     {
         const Room &room = rooms[id];
@@ -457,8 +431,7 @@ bool DungeonMap::RoomRulesHold() const
         {
             return false;
         }
-        shops += room.type == RoomType::Shop ? 1 : 0;
-        if (room.type == RoomType::Rest && room.floor < floorCount - 1 && HasParentOfType(id, RoomType::Rest))
+        if (room.type == RoomType::Rest && HasParentOfType(id, RoomType::Rest))
         {
             return false;
         }
@@ -468,7 +441,7 @@ bool DungeonMap::RoomRulesHold() const
             return false;
         }
     }
-    return shops > 0;
+    return true;
 }
 
 bool DungeonMap::Validate() const

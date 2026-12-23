@@ -3,6 +3,7 @@
 #include <vector>
 #include "characters/talk.h"
 #include "combat/enemies/enemyDefinition.h"
+#include "relics/relic.h"
 
 enum class EventId
 {
@@ -48,8 +49,10 @@ struct EventChoice
     std::string label;
     Talk talk;
     std::vector<Outcome> outcomes;
-    int chance = 0;
+    int target = 0;
+    Keyword keyword = Keyword::None;
     std::vector<Outcome> winOutcomes;
+    std::vector<Outcome> loseOutcomes;
     Talk loseTalk;
 };
 

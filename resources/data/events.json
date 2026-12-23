@@ -12,27 +12,40 @@
     },
     "choices": [
       {
-        "label": "Offer blood: one hero -12 HP, gain a relic",
+        "label": "Offer blood: win a relic or lose 14 HP",
         "talk": {
-          "heroLine": "Ouch! That really hurts!",
-          "heroMood": "Hit",
+          "heroLine": "The humming stopped...",
+          "heroMood": "Happy",
           "npcLine": "It accepts your gift!",
           "npcMood": "Happy"
         },
-        "outcomes": [
-          { "type": "LoseHp", "value": 12 },
+        "outcomes": [],
+        "target": 21,
+        "keyword": "Healing",
+        "winOutcomes": [
           { "type": "GainRelic" }
-        ]
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 14 }
+        ],
+        "loseTalk": {
+          "heroLine": "Ouch! That really hurts!",
+          "heroMood": "Hit",
+          "npcLine": "It wants more...",
+          "npcMood": "Sad"
+        }
       },
       {
-        "label": "Walk away",
+        "label": "Clean the shrine: everyone heals 4 HP",
         "talk": {
-          "heroLine": "Sorry, not today.",
-          "heroMood": "Normal",
-          "npcLine": "It will remember you...",
-          "npcMood": "Sad"
+          "heroLine": "There. All clean.",
+          "heroMood": "Happy",
+          "npcLine": "It hums a kinder song.",
+          "npcMood": "Happy"
         },
-        "outcomes": []
+        "outcomes": [
+          { "type": "Heal", "value": 4 }
+        ]
       }
     ]
   },
@@ -49,7 +62,31 @@
     },
     "choices": [
       {
-        "label": "Rest by the fire: everyone heals 12 HP",
+        "label": "Search the dark tents: win 70 gold or lose 10 HP",
+        "talk": {
+          "heroLine": "Look, some gold!",
+          "heroMood": "Happy",
+          "npcLine": "Take it, they left it.",
+          "npcMood": "Normal"
+        },
+        "outcomes": [],
+        "target": 23,
+        "keyword": "Guard",
+        "winOutcomes": [
+          { "type": "GainGold", "value": 70 }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 10 }
+        ],
+        "loseTalk": {
+          "heroLine": "Ow! A trap!",
+          "heroMood": "Hit",
+          "npcLine": "I forgot to warn you!",
+          "npcMood": "Panic"
+        }
+      },
+      {
+        "label": "Rest by the fire: everyone heals 6 HP",
         "talk": {
           "heroLine": "So warm...",
           "heroMood": "Happy",
@@ -57,19 +94,7 @@
           "npcMood": "Happy"
         },
         "outcomes": [
-          { "type": "Heal", "value": 12 }
-        ]
-      },
-      {
-        "label": "Search the packs: gain 40 gold",
-        "talk": {
-          "heroLine": "Look, some gold!",
-          "heroMood": "Happy",
-          "npcLine": "Take it, they left it.",
-          "npcMood": "Normal"
-        },
-        "outcomes": [
-          { "type": "GainGold", "value": 40 }
+          { "type": "Heal", "value": 6 }
         ]
       }
     ]
@@ -87,19 +112,31 @@
     },
     "choices": [
       {
-        "label": "Study it: teach a hero a skill",
+        "label": "Burn off the seal: learn a skill or lose 10 HP",
         "talk": {
           "heroLine": "I learned something new!",
           "heroMood": "Happy",
           "npcLine": "You are so smart!",
           "npcMood": "Happy"
         },
-        "outcomes": [
+        "outcomes": [],
+        "target": 22,
+        "keyword": "Burn",
+        "winOutcomes": [
           { "type": "LearnSkill" }
-        ]
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 10 }
+        ],
+        "loseTalk": {
+          "heroLine": "Hot! Hot! Hot!",
+          "heroMood": "Hit",
+          "npcLine": "But... my research!",
+          "npcMood": "Sad"
+        }
       },
       {
-        "label": "Sell it later: gain 40 gold",
+        "label": "Sell it later: gain 25 gold",
         "talk": {
           "heroLine": "This will sell well.",
           "heroMood": "Happy",
@@ -107,7 +144,7 @@
           "npcMood": "Sad"
         },
         "outcomes": [
-          { "type": "GainGold", "value": 40 }
+          { "type": "GainGold", "value": 25 }
         ]
       }
     ]
@@ -125,7 +162,31 @@
     },
     "choices": [
       {
-        "label": "Drink deeply: everyone heals 15 HP",
+        "label": "Dive to the light: everyone +4 max HP or lose 12 HP",
+        "talk": {
+          "heroLine": "I feel stronger!",
+          "heroMood": "Happy",
+          "npcLine": "Splash! Splash!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [],
+        "target": 20,
+        "keyword": "Healing",
+        "winOutcomes": [
+          { "type": "GainMaxHp", "value": 4 }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 12 }
+        ],
+        "loseTalk": {
+          "heroLine": "Too deep! Cough!",
+          "heroMood": "Panic",
+          "npcLine": "Humans need air? Oh no!",
+          "npcMood": "Panic"
+        }
+      },
+      {
+        "label": "Drink the water: everyone heals 6 HP",
         "talk": {
           "heroLine": "Ahh, so fresh!",
           "heroMood": "Happy",
@@ -133,19 +194,7 @@
           "npcMood": "Happy"
         },
         "outcomes": [
-          { "type": "Heal", "value": 15 }
-        ]
-      },
-      {
-        "label": "Bathe in it: everyone gains 5 max HP",
-        "talk": {
-          "heroLine": "I feel stronger!",
-          "heroMood": "Happy",
-          "npcLine": "Splash! Splash!",
-          "npcMood": "Happy"
-        },
-        "outcomes": [
-          { "type": "GainMaxHp", "value": 5 }
+          { "type": "Heal", "value": 6 }
         ]
       }
     ]
@@ -163,27 +212,40 @@
     },
     "choices": [
       {
-        "label": "Break it: one hero loses 10 HP, gain 60 gold",
+        "label": "Cut the chains: win a relic or lose 14 HP",
         "talk": {
+          "heroLine": "The chains are gone!",
+          "heroMood": "Happy",
+          "npcLine": "Free at last! Take this!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [],
+        "target": 23,
+        "keyword": "Bleed",
+        "winOutcomes": [
+          { "type": "GainRelic" }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 14 }
+        ],
+        "loseTalk": {
           "heroLine": "Ow! These chains bite!",
           "heroMood": "Hit",
-          "npcLine": "Free at last! Take this gold!",
+          "npcLine": "Not like that!",
+          "npcMood": "Panic"
+        }
+      },
+      {
+        "label": "Shake out some coins: gain 15 gold",
+        "talk": {
+          "heroLine": "Just a few coins...",
+          "heroMood": "Normal",
+          "npcLine": "Hey! That tickles!",
           "npcMood": "Happy"
         },
         "outcomes": [
-          { "type": "LoseHp", "value": 10 },
-          { "type": "GainGold", "value": 60 }
+          { "type": "GainGold", "value": 15 }
         ]
-      },
-      {
-        "label": "Leave it alone",
-        "talk": {
-          "heroLine": "Nope. Nope. Nope.",
-          "heroMood": "Panic",
-          "npcLine": "Hey! Come back!",
-          "npcMood": "Sad"
-        },
-        "outcomes": []
       }
     ]
   },
@@ -200,20 +262,31 @@
     },
     "choices": [
       {
-        "label": "Train: one hero -6 HP, a hero learns a skill",
+        "label": "Spar with her: upgrade 2 skills or lose 10 HP",
         "talk": {
-          "heroLine": "Ouch... one more time!",
-          "heroMood": "Hit",
+          "heroLine": "I won a round!",
+          "heroMood": "Happy",
           "npcLine": "Good! You learn fast!",
           "npcMood": "Happy"
         },
-        "outcomes": [
-          { "type": "LoseHp", "value": 6 },
-          { "type": "LearnSkill" }
-        ]
+        "outcomes": [],
+        "target": 24,
+        "keyword": "Clash",
+        "winOutcomes": [
+          { "type": "UpgradeSkill", "value": 2 }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 10 }
+        ],
+        "loseTalk": {
+          "heroLine": "Ouch... one more time!",
+          "heroMood": "Hit",
+          "npcLine": "Too slow! Stand up!",
+          "npcMood": "Normal"
+        }
       },
       {
-        "label": "Share a meal: everyone heals 8 HP",
+        "label": "Share a meal: everyone heals 5 HP",
         "talk": {
           "heroLine": "This is delicious!",
           "heroMood": "Happy",
@@ -221,7 +294,7 @@
           "npcMood": "Happy"
         },
         "outcomes": [
-          { "type": "Heal", "value": 8 }
+          { "type": "Heal", "value": 5 }
         ]
       }
     ]
@@ -239,7 +312,31 @@
     },
     "choices": [
       {
-        "label": "Pay 50 gold: upgrade 2 random skills",
+        "label": "Work the forge: upgrade a skill or lose 8 HP",
+        "talk": {
+          "heroLine": "They shine like new!",
+          "heroMood": "Happy",
+          "npcLine": "Clang, clang, done!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [],
+        "target": 21,
+        "keyword": "Burn",
+        "winOutcomes": [
+          { "type": "UpgradeSkill", "value": 1 }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 8 }
+        ],
+        "loseTalk": {
+          "heroLine": "Ow! My fingers!",
+          "heroMood": "Hit",
+          "npcLine": "Sorry! Still learning.",
+          "npcMood": "Panic"
+        }
+      },
+      {
+        "label": "Pay 50 gold: upgrade 1 random skill",
         "talk": {
           "heroLine": "They shine like new!",
           "heroMood": "Happy",
@@ -248,31 +345,20 @@
         },
         "outcomes": [
           { "type": "LoseGold", "value": 50 },
-          { "type": "UpgradeSkill", "value": 2 }
-        ]
-      },
-      {
-        "label": "Let her try: one hero -6 HP, 1 random upgrade",
-        "talk": {
-          "heroLine": "Ow! My fingers!",
-          "heroMood": "Hit",
-          "npcLine": "Sorry! Still learning.",
-          "npcMood": "Panic"
-        },
-        "outcomes": [
-          { "type": "LoseHp", "value": 6 },
           { "type": "UpgradeSkill", "value": 1 }
         ]
       },
       {
-        "label": "Walk away",
+        "label": "Collect scrap iron: gain 15 gold",
         "talk": {
-          "heroLine": "Maybe next time.",
+          "heroLine": "Can I keep this?",
           "heroMood": "Normal",
-          "npcLine": "Come back with gold!",
-          "npcMood": "Normal"
+          "npcLine": "Sure, less to carry!",
+          "npcMood": "Happy"
         },
-        "outcomes": []
+        "outcomes": [
+          { "type": "GainGold", "value": 15 }
+        ]
       }
     ]
   },
@@ -289,28 +375,39 @@
     },
     "choices": [
       {
-        "label": "Look in: one hero -5 HP, 1 random upgrade",
+        "label": "Look into the pool: learn a skill or lose 12 HP",
         "talk": {
           "heroLine": "I remember it all now.",
-          "heroMood": "Tired",
+          "heroMood": "Happy",
           "npcLine": "A small memory. Keep it safe.",
           "npcMood": "Happy"
         },
-        "outcomes": [
-          { "type": "LoseHp", "value": 5 },
-          { "type": "UpgradeSkill", "value": 1 }
-        ]
+        "outcomes": [],
+        "target": 24,
+        "keyword": "Poison",
+        "winOutcomes": [
+          { "type": "LearnSkill" }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 12 }
+        ],
+        "loseTalk": {
+          "heroLine": "My head... who am I?",
+          "heroMood": "Tired",
+          "npcLine": "You looked too long.",
+          "npcMood": "Sad"
+        }
       },
       {
-        "label": "Drink the water: everyone heals 10 HP",
+        "label": "Wash your face: everyone heals 5 HP",
         "talk": {
           "heroLine": "So cool and fresh!",
           "heroMood": "Happy",
-          "npcLine": "Drink, but do not look.",
+          "npcLine": "Wash, but do not look.",
           "npcMood": "Normal"
         },
         "outcomes": [
-          { "type": "Heal", "value": 10 }
+          { "type": "Heal", "value": 5 }
         ]
       }
     ]
@@ -328,58 +425,64 @@
     },
     "choices": [
       {
-        "label": "Bet 30 gold: half the time win 80 gold",
-        "chance": 50,
+        "label": "Bet 30 gold: win 90 gold or nothing",
         "talk": {
           "heroLine": "I won! Pay up!",
           "heroMood": "Happy",
           "npcLine": "Hmph... lucky roll.",
           "npcMood": "Sad"
         },
+        "outcomes": [
+          { "type": "LoseGold", "value": 30 }
+        ],
+        "target": 23,
+        "keyword": "Clash",
+        "winOutcomes": [
+          { "type": "GainGold", "value": 90 }
+        ],
+        "loseOutcomes": [],
         "loseTalk": {
           "heroLine": "No! My gold!",
           "heroMood": "Sad",
           "npcLine": "Thank you for playing~",
           "npcMood": "Happy"
-        },
-        "outcomes": [
-          { "type": "LoseGold", "value": 30 }
-        ],
-        "winOutcomes": [
-          { "type": "GainGold", "value": 80 }
-        ]
+        }
       },
       {
-        "label": "Bet 6 HP: half the time win a relic",
-        "chance": 50,
+        "label": "Bet your blood: win a relic or lose 14 HP",
         "talk": {
           "heroLine": "Ha! The prize is mine!",
           "heroMood": "Happy",
           "npcLine": "You really are lucky.",
           "npcMood": "Sad"
         },
+        "outcomes": [],
+        "target": 24,
+        "keyword": "Bleed",
+        "winOutcomes": [
+          { "type": "GainRelic" }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 14 }
+        ],
         "loseTalk": {
           "heroLine": "That hurt for nothing...",
           "heroMood": "Hit",
           "npcLine": "The dice are cruel today.",
           "npcMood": "Normal"
-        },
-        "outcomes": [
-          { "type": "LoseHp", "value": 6 }
-        ],
-        "winOutcomes": [
-          { "type": "GainRelic" }
-        ]
+        }
       },
       {
-        "label": "Walk away",
+        "label": "Only watch the game: gain 10 gold",
         "talk": {
           "heroLine": "I don't gamble.",
           "heroMood": "Normal",
-          "npcLine": "Your loss, traveler.",
-          "npcMood": "Sad"
+          "npcLine": "Then hold my purse. Here, a tip.",
+          "npcMood": "Normal"
         },
-        "outcomes": []
+        "outcomes": [
+          { "type": "GainGold", "value": 10 }
+        ]
       }
     ]
   },
@@ -393,8 +496,8 @@
       2
     ],
     "enemies": [
-      ["Deserter", "Soldier"],
       ["Deserter", "Soldier", "Soldier"],
+      ["Deserter", "Deserter", "Soldier"],
       ["Deserter", "Deserter", "Soldier"]
     ],
     "talk": {
@@ -404,6 +507,30 @@
       "npcMood": "Normal"
     },
     "choices": [
+      {
+        "label": "Stare them down: win 50 gold or fight",
+        "talk": {
+          "heroLine": "Drop the sword.",
+          "heroMood": "Normal",
+          "npcLine": "F-fine! Take the gold!",
+          "npcMood": "Panic"
+        },
+        "outcomes": [],
+        "target": 24,
+        "keyword": "Guard",
+        "winOutcomes": [
+          { "type": "GainGold", "value": 50 }
+        ],
+        "loseOutcomes": [
+          { "type": "Fight" }
+        ],
+        "loseTalk": {
+          "heroLine": "Then draw your sword!",
+          "heroMood": "Normal",
+          "npcLine": "You asked for it!",
+          "npcMood": "Talking"
+        }
+      },
       {
         "label": "Fight: win an elite reward",
         "talk": {
@@ -417,27 +544,15 @@
         ]
       },
       {
-        "label": "Pay 30 gold to pass",
+        "label": "Take the long road: gain 10 gold",
         "talk": {
-          "heroLine": "Take it and go.",
-          "heroMood": "Sad",
-          "npcLine": "Smart choice.",
-          "npcMood": "Happy"
-        },
-        "outcomes": [
-          { "type": "LoseGold", "value": 30 }
-        ]
-      },
-      {
-        "label": "Run away: one hero loses 5 HP",
-        "talk": {
-          "heroLine": "Ouch! Run!",
-          "heroMood": "Hit",
+          "heroLine": "I found some coins here!",
+          "heroMood": "Happy",
           "npcLine": "Hey! Come back here!",
           "npcMood": "Panic"
         },
         "outcomes": [
-          { "type": "LoseHp", "value": 5 }
+          { "type": "GainGold", "value": 10 }
         ]
       }
     ]
@@ -459,20 +574,31 @@
     },
     "choices": [
       {
-        "label": "Sign for power: all -6 max HP, 3 upgrades",
+        "label": "Trick the imp: win a relic or lose 16 HP",
         "talk": {
-          "heroLine": "I feel... weaker, but stronger.",
-          "heroMood": "Tired",
-          "npcLine": "Pleasure doing business!",
-          "npcMood": "Happy"
+          "heroLine": "Read line nine again.",
+          "heroMood": "Happy",
+          "npcLine": "Wait... I owe you?!",
+          "npcMood": "Panic"
         },
-        "outcomes": [
-          { "type": "LoseMaxHp", "value": 6 },
-          { "type": "UpgradeSkill", "value": 3 }
-        ]
+        "outcomes": [],
+        "target": 24,
+        "keyword": "Burn",
+        "winOutcomes": [
+          { "type": "GainRelic" }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 16 }
+        ],
+        "loseTalk": {
+          "heroLine": "It burns! Let go!",
+          "heroMood": "Hit",
+          "npcLine": "You touched it, you signed it!",
+          "npcMood": "Happy"
+        }
       },
       {
-        "label": "Sign for treasure: all -6 max HP, gain a relic",
+        "label": "Sign it: everyone -6 max HP, gain a relic",
         "talk": {
           "heroLine": "What did I just sign?",
           "heroMood": "Panic",
@@ -485,14 +611,16 @@
         ]
       },
       {
-        "label": "Walk away",
+        "label": "Sell the imp a pen: gain 20 gold",
         "talk": {
-          "heroLine": "I don't trust you.",
+          "heroLine": "A pen for you. 20 gold.",
           "heroMood": "Normal",
-          "npcLine": "Boo! You're no fun.",
-          "npcMood": "Sad"
+          "npcLine": "Finally, a good pen!",
+          "npcMood": "Happy"
         },
-        "outcomes": []
+        "outcomes": [
+          { "type": "GainGold", "value": 20 }
+        ]
       }
     ]
   },
@@ -509,19 +637,31 @@
     },
     "choices": [
       {
-        "label": "Read a book: teach a hero a skill",
+        "label": "Open the poisoned book: upgrade 2 skills or lose 12 HP",
         "talk": {
           "heroLine": "This one looks useful!",
           "heroMood": "Happy",
           "npcLine": "Good choice. Return it someday.",
           "npcMood": "Happy"
         },
-        "outcomes": [
-          { "type": "LearnSkill" }
-        ]
+        "outcomes": [],
+        "target": 25,
+        "keyword": "Poison",
+        "winOutcomes": [
+          { "type": "UpgradeSkill", "value": 2 }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 12 }
+        ],
+        "loseTalk": {
+          "heroLine": "Cough! The pages...",
+          "heroMood": "Tired",
+          "npcLine": "I said do not lick them.",
+          "npcMood": "Sad"
+        }
       },
       {
-        "label": "Rest in a corner: everyone heals 10 HP",
+        "label": "Rest in a corner: everyone heals 6 HP",
         "talk": {
           "heroLine": "Zzz...",
           "heroMood": "Tired",
@@ -529,7 +669,7 @@
           "npcMood": "Normal"
         },
         "outcomes": [
-          { "type": "Heal", "value": 10 }
+          { "type": "Heal", "value": 6 }
         ]
       }
     ]

@@ -6,7 +6,9 @@
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "language/language.h"
+#include "run/roster.h"
 #include "screen/cardView.h"
+#include "screen/stage.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
@@ -37,6 +39,10 @@ const float skillNameText = 30.0f;
 const float diceTop = 46.0f;
 const float buttonsY = 972.0f;
 const float tooltipGap = 8.0f;
+const float closeWidth = 360.0f;
+const float closeLeft = 540.0f;
+const float reservesWidth = 440.0f;
+const float buttonGap = 40.0f;
 const unsigned char boardShade = 246;
 const float rowShade = 0.5f;
 const float edgeWidth = 3.0f;
@@ -46,14 +52,14 @@ bool IsTeamRequested()
     return IsKeyPressed(KEY_D) || IsClicked(teamButton);
 }
 
-void DrawTeamButton(const Assets &assets, int skillsKnown)
+void DrawTeamButton(const Assets &assets, int heroesStanding)
 {
-    DrawCornerIcon(assets, teamButton, assets.deckIcon, TextFormat("%d", skillsKnown));
+    DrawCornerIcon(assets, teamButton, assets.deckIcon, TextFormat("%d", heroesStanding));
 }
 
 static Rectangle GetCloseButton()
 {
-    return CenteredRect(buttonsY, 360.0f, buttonHeight);
+    return CenteredRect(buttonsY, closeWidth, buttonHeight);
 }
 
 static Rectangle GetRow(int hero, int heroCount)
@@ -114,12 +120,12 @@ static void DrawHero(const Assets &assets, const HeroState &hero, Rectangle row)
 {
     const CharacterDefinition &character = GetCharacter(hero.character);
     DrawRectangleRec(row, Fade(inkColor, rowShade));
-    DrawTextLeftFit(assets.font, character.name.c_str(), {nameLeft, row.y + nameTop}, smallText, nameWidth, goldColor);
+    DrawTextLeftFit(assets.font, DescribeHeroName(character).c_str(), {nameLeft, row.y + nameTop}, smallText, nameWidth, hero.hp > 0 ? goldColor : redColor);
     DrawTextLeftFit(assets.font, TextFormat(Tr("HP %d/%d   Speed %d-%d"), hero.hp, hero.maxHp, character.speedLow, character.speedHigh), {nameLeft, row.y + hpTop}, passiveText, nameWidth, textColor);
     DrawTextLeftFit(assets.font, character.role.c_str(), {nameLeft, row.y + passiveTop}, passiveText, nameWidth, peachColor);
 }
 
-static void DrawBoardOfSkills(const PlayerState &player, const char *title, const char *backLabel, bool upgrading, const Assets &assets)
+static void DrawBoardOfSkills(const PlayerState &player, const char *title, const char *backLabel, bool upgrading, Rectangle back, const Assets &assets)
 {
     int count = static_cast<int>(player.heroes.size());
     int hoveredHero = -1;
@@ -141,7 +147,7 @@ static void DrawBoardOfSkills(const PlayerState &player, const char *title, cons
             DrawTile(assets, id, GetTile(i, count, tile), !locked && i == hoveredHero && tile == hoveredSkill, locked);
         }
     }
-    DrawButton(assets, GetCloseButton(), backLabel, true);
+    DrawButton(assets, back, backLabel, true);
 
     if (hoveredHero != -1)
     {
@@ -159,15 +165,35 @@ static void DrawBoardOfSkills(const PlayerState &player, const char *title, cons
     }
 }
 
-ScreenAction UpdateTeamScreen()
+static Rectangle GetTeamCloseButton()
 {
-    bool closes = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_D) || IsClicked(GetCloseButton());
+    return {closeLeft, buttonsY, closeWidth, buttonHeight};
+}
+
+static Rectangle GetReservesButton()
+{
+    return {closeLeft + closeWidth + buttonGap, buttonsY, reservesWidth, buttonHeight};
+}
+
+ScreenAction UpdateTeamScreen(int &page)
+{
+    if (IsKeyPressed(KEY_TAB) || IsClicked(GetReservesButton()))
+    {
+        page = 1 - page;
+    }
+    bool closes = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_D) || IsClicked(GetTeamCloseButton());
     return closes ? ScreenAction::BackPressed : ScreenAction::None;
 }
 
-void DrawTeamScreen(const PlayerState &player, const Assets &assets)
+void DrawTeamScreen(const RunState &run, int page, const Assets &assets)
 {
-    DrawBoardOfSkills(player, "Your team", "Close", false, assets);
+    PlayerState shown;
+    for (int i = page * maxTeamSize; i < std::min(GetRosterSize(run), (page + 1) * maxTeamSize); i++)
+    {
+        shown.heroes.push_back(GetRosterHero(run, i));
+    }
+    DrawBoardOfSkills(shown, page == 0 ? "Your team" : "Reserves", "Close", false, GetTeamCloseButton(), assets);
+    DrawButton(assets, GetReservesButton(), page == 0 ? "Show reserves" : "Show the team", false);
 }
 
 ScreenAction UpdateSkillPickScreen(const PlayerState &player, int &hero, int &skill)
@@ -186,5 +212,5 @@ ScreenAction UpdateSkillPickScreen(const PlayerState &player, int &hero, int &sk
 
 void DrawSkillPickScreen(const PlayerState &player, const char *title, const Assets &assets)
 {
-    DrawBoardOfSkills(player, title, "Back", true, assets);
+    DrawBoardOfSkills(player, title, "Back", true, GetCloseButton(), assets);
 }

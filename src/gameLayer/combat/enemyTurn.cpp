@@ -7,10 +7,6 @@
 Enemy Battle::MakeEnemy(EnemyId id) const
 {
     Enemy enemy = CreateEnemy(id);
-    const int teamHpPercent[maxTeamSize] = {40, 70, 100, 130, 160};
-    int teamSize = std::clamp(static_cast<int>(player.heroes.size()), 1, maxTeamSize);
-    enemy.maxHp = (enemy.maxHp * teamHpPercent[teamSize - 1] + 99) / 100;
-    enemy.hp = enemy.maxHp;
     if (hard)
     {
         bool boss = IsBoss(id);

@@ -103,8 +103,8 @@ TEST(WrongCardTextNamesTheCardAndTheMistake)
 
 TEST(WrongCharacterTextIsRejected)
 {
-    const std::string start = "[{\"id\": \"Knight\", \"name\": \"Knight\", \"folder\": \"k\", \"cardOwner\": \"Knight\", \"speedLow\": 1, \"speedHigh\": 2, \"guard\": \"Defend\", "
-                              "\"passiveName\": \"p\", \"passiveText\": \"p\", \"role\": \"r\", ";
+    const std::string start = "[{\"id\": \"Knight\", \"name\": \"Kurin\", \"job\": \"Knight\", \"folder\": \"k\", \"cardOwner\": \"Knight\", \"speedLow\": 1, \"speedHigh\": 2, \"guard\": \"Defend\", "
+                              "\"passiveName\": \"p\", \"passiveText\": \"p\", \"role\": \"r\", \"keywords\": [\"Guard\"], ";
     CHECK(Contains(GetLoadError(start + "\"maxHp\": 0, \"skills\": [\"Strike\"]}]", LoadCharacterFile), "maxHp must be more than 0"));
     CHECK(Contains(GetLoadError(start + "\"maxHp\": 9, \"skills\": [\"Strike\"]}]", LoadCharacterFile), "skills must list 3 skills"));
     CHECK(Contains(GetLoadError(start + "\"maxHp\": 9, \"skills\": [\"Punch\"]}]", LoadCharacterFile), "unknown skill \"Punch\""));
@@ -154,7 +154,10 @@ TEST(WrongEventTextIsRejected)
     CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [{\"type\": \"Fight\", \"value\": 2}]", groups), LoadEventFile), "value is not used"));
     CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [{\"type\": \"LoseGold\"}]", ""), LoadEventFile), "value"));
     CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": []", ", \"towers\": [4]"), LoadEventFile), "towers must be between"));
-    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [], \"chance\": 100, \"winOutcomes\": [{\"type\": \"GainRelic\"}], \"loseTalk\": {}", ""), LoadEventFile), "chance must be below 100"));
-    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [], \"chance\": 50, \"winOutcomes\": [{\"type\": \"Fight\"}], \"loseTalk\": {\"heroLine\": \"a\", \"heroMood\": \"Normal\", \"npcLine\": \"b\", \"npcMood\": \"Normal\"}", groups), LoadEventFile), "cannot be a fight"));
-    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [], \"chance\": 50", ""), LoadEventFile), "winOutcomes"));
+    const std::string check = "\"outcomes\": [], \"target\": 12, \"keyword\": \"Burn\", ";
+    const std::string lose = "\"loseTalk\": {\"heroLine\": \"a\", \"heroMood\": \"Normal\", \"npcLine\": \"b\", \"npcMood\": \"Normal\"}";
+    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [], \"target\": 12", ""), LoadEventFile), "keyword"));
+    CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [], \"keyword\": \"Burn\"", ""), LoadEventFile), "target"));
+    CHECK(Contains(GetLoadError(MakeEventText(check + "\"winOutcomes\": [{\"type\": \"Fight\"}], \"loseOutcomes\": [], " + lose, groups), LoadEventFile), "cannot be a fight"));
+    CHECK(Contains(GetLoadError(MakeEventText(check + "\"winOutcomes\": [{\"type\": \"GainRelic\"}], \"loseOutcomes\": [{\"type\": \"Fight\"}], " + lose, ""), LoadEventFile), "enemies must be given"));
 }

@@ -88,7 +88,18 @@ bool KnowsSkill(const HeroState &hero, CardId id)
 
 void HealHero(HeroState &hero, int amount)
 {
-    hero.hp = std::min(hero.hp + std::max(0, amount), hero.maxHp);
+    if (hero.hp > 0)
+    {
+        hero.hp = std::min(hero.hp + std::max(0, amount), hero.maxHp);
+    }
+}
+
+void HurtHero(HeroState &hero, int amount)
+{
+    if (hero.hp > 0)
+    {
+        hero.hp = std::max(1, hero.hp - amount);
+    }
 }
 
 void HurtTeam(PlayerState &player, int amount)
@@ -96,24 +107,16 @@ void HurtTeam(PlayerState &player, int amount)
     int hero = GetHealthyHero(player);
     if (hero != -1)
     {
-        player.heroes[hero].hp = std::max(1, player.heroes[hero].hp - amount);
+        HurtHero(player.heroes[hero], amount);
     }
 }
 
-void ChangeTeamMaxHp(PlayerState &player, int amount)
+void ChangeMaxHp(HeroState &hero, int amount)
 {
-    for (HeroState &hero : player.heroes)
+    hero.maxHp = std::max(1, hero.maxHp + amount);
+    if (hero.hp > 0)
     {
-        hero.maxHp = std::max(1, hero.maxHp + amount);
         hero.hp = std::max(1, std::min(hero.hp + std::max(0, amount), hero.maxHp));
-    }
-}
-
-void ReviveTeam(PlayerState &player)
-{
-    for (HeroState &hero : player.heroes)
-    {
-        hero.hp = std::max(1, hero.hp);
     }
 }
 

@@ -9,6 +9,7 @@
 #include "screen/characterSelect/characterSelectScreen.h"
 #include "screen/deck/deckScreen.h"
 #include "screen/event/eventScreen.h"
+#include "screen/lineup/lineupScreen.h"
 #include "screen/logo/logoScreen.h"
 #include "screen/screen.h"
 #include "screen/shop/shopScreen.h"
@@ -46,7 +47,7 @@ private:
     void OnBattleOver(BattleResult result);
     void TakeReward(int choiceIndex);
     void TakeRest();
-    void ChooseEventOption(int choiceIndex);
+    void ChooseEventOption(int choiceIndex, int hero);
     void OpenSkillPick(GameScreen returnScreen);
     void LeaveSkillPick();
     void OpenNextTower();
@@ -64,11 +65,13 @@ private:
     void UpdateRest();
     void UpdateSkillPick();
     void UpdateShrine();
+    void UpdateLineup();
+    void OpenBattle();
     void StartReaction();
     void UpdateReaction(float deltaTime);
     void FinishReaction();
     void UpdateShop(float deltaTime);
-    void UpdateEvent();
+    void UpdateEvent(float deltaTime);
     void DrawScreen() const;
     void DrawSkillPick() const;
     void DrawOverlay() const;
@@ -85,6 +88,7 @@ private:
     bool paused = false;
     Overlay overlay = Overlay::None;
     int helpPage = 0;
+    int teamPage = 0;
     GameScreen pickReturn = GameScreen::Map;
     Settings settings;
     Progress progress;
@@ -103,4 +107,5 @@ private:
     BattleScreenState battleView;
     ShopScreenState shopView;
     EventScreenState eventView;
+    LineupScreenState lineup;
 };

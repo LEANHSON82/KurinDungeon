@@ -18,6 +18,7 @@ const float speechLettersPerSecond = 45.0f;
 const float hoverSpeed = 12.0f;
 const float buttonLift = 6.0f;
 const float buttonFaceCenter = 42.0f;
+const float buttonTextSide = 24.0f;
 const float buttonSink = 6.0f;
 const float mossHeight = 18.0f;
 const float vineInset = 120.0f;
@@ -130,7 +131,7 @@ void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool ma
 
     DrawBox(GetButtonImage(assets, hovered, held), AddMoss(box), WHITE);
     Vector2 center{box.x + box.width / 2.0f, box.y + buttonFaceCenter + (held ? buttonSink : 0.0f)};
-    DrawTextOutlined(assets.font, label, center, bigText, main || hovered ? goldColor : textColor);
+    DrawTextOutlined(assets.font, label, center, FitSize(assets.font, label, bigText, box.width - buttonTextSide * 2.0f), main || hovered ? goldColor : textColor);
 }
 
 void DrawCornerIcon(const Assets &assets, Rectangle rect, Texture2D icon, const char *label)
@@ -153,7 +154,7 @@ void DrawStoneButton(const Assets &assets, Rectangle rect, const char *label)
 void DrawLockedButton(const Assets &assets, Rectangle rect, const char *label)
 {
     DrawBox(assets.buttonPressed, AddMoss(rect), unplayableTint);
-    DrawTextOutlined(assets.font, label, {rect.x + rect.width / 2.0f, rect.y + buttonFaceCenter + buttonSink}, bigText, unplayableTint);
+    DrawTextOutlined(assets.font, label, {rect.x + rect.width / 2.0f, rect.y + buttonFaceCenter + buttonSink}, FitSize(assets.font, label, bigText, rect.width - buttonTextSide * 2.0f), unplayableTint);
 }
 
 void DrawSelection(const Assets &assets, Rectangle rect)

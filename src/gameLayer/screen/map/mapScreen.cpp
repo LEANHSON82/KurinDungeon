@@ -208,7 +208,7 @@ static std::string DescribeRoom(const Room &room, int heal)
     case RoomType::Shrine:
         return Tr("Trade HP for a relic");
     case RoomType::Shop:
-        return Tr("Buy skills and relics");
+        return Tr("Buy skills and relics, heal and revive");
     case RoomType::Event:
         return Tr("Something strange");
     case RoomType::Treasure:

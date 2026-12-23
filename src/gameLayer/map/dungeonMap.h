@@ -68,7 +68,6 @@ private:
     bool HasParentOfType(int roomId, RoomType type) const;
     RoomType RollRoomType(std::mt19937 &rng, int roomId, ThemeId theme) const;
     void AssignRooms(std::mt19937 &rng, ThemeId theme);
-    void AddMissingShop(std::mt19937 &rng);
 
     int FindBoss() const;
     bool EveryRoomIsLinked(int bossRoom) const;

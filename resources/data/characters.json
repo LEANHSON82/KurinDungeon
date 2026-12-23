@@ -1,7 +1,8 @@
 [
   {
     "id": "Knight",
-    "name": "Knight",
+    "name": "Kurin",
+    "job": "Knight",
     "folder": "kurin_knight",
     "cardOwner": "Knight",
     "maxHp": 82,
@@ -11,11 +12,13 @@
     "guard": "Defend",
     "passiveName": "Riposte",
     "passiveText": "When her guard die wins a clash, the attacker loses 3 HP",
-    "role": "Guards and hits back"
+    "role": "Guards and hits back",
+    "keywords": ["Guard"]
   },
   {
     "id": "Archer",
-    "name": "Archer",
+    "name": "Fenna",
+    "job": "Archer",
     "folder": "kurin_archer",
     "cardOwner": "Archer",
     "maxHp": 91,
@@ -26,11 +29,13 @@
     "passiveName": "Venom Tips",
     "passiveText": "Her dice that hit without a clash add 1 Poison",
     "role": "Many hits and Poison",
+    "keywords": ["Poison"],
     "shot": "Arrow"
   },
   {
     "id": "Wizard",
-    "name": "Wizard",
+    "name": "Stella",
+    "job": "Wizard",
     "folder": "kurin_wizard",
     "cardOwner": "Wizard",
     "maxHp": 54,
@@ -41,11 +46,13 @@
     "passiveName": "Kindling",
     "passiveText": "Her attack dice are 2 stronger against a burning enemy",
     "role": "Slow, big fire damage",
+    "keywords": ["Burn"],
     "shot": "Fireball"
   },
   {
     "id": "Duelist",
-    "name": "Duelist",
+    "name": "Iris",
+    "job": "Duelist",
     "folder": "kurin_duelist",
     "cardOwner": "Duelist",
     "maxHp": 72,
@@ -55,11 +62,13 @@
     "guard": "Parry",
     "passiveName": "Momentum",
     "passiveText": "Each clash won adds 1 Momentum to her attack dice; a lost clash halves it",
-    "role": "Grows with each clash won"
+    "role": "Grows with each clash won",
+    "keywords": ["Clash"]
   },
   {
     "id": "Assassin",
-    "name": "Assassin",
+    "name": "Nyx",
+    "job": "Assassin",
     "folder": "kurin_assassin",
     "cardOwner": "Assassin",
     "maxHp": 59,
@@ -69,11 +78,13 @@
     "guard": "Vanish",
     "passiveName": "First Strike",
     "passiveText": "When faster than the enemy skill, her first die is 3 stronger",
-    "role": "Fast first hit and Bleed"
+    "role": "Fast first hit and Bleed",
+    "keywords": ["Bleed"]
   },
   {
     "id": "Alchemist",
-    "name": "Alchemist",
+    "name": "Olive",
+    "job": "Alchemist",
     "folder": "kurin_alchemist",
     "cardOwner": "Alchemist",
     "maxHp": 35,
@@ -84,11 +95,13 @@
     "passiveName": "Field Medicine",
     "passiveText": "At the end of each turn the most hurt hero heals 2 HP",
     "role": "Heals and helps the team",
+    "keywords": ["Healing", "Burn"],
     "shot": "Flask"
   },
   {
     "id": "Bard",
-    "name": "Bard",
+    "name": "Aria",
+    "job": "Bard",
     "folder": "kurin_bard",
     "cardOwner": "Bard",
     "maxHp": 42,
@@ -99,11 +112,13 @@
     "passiveName": "Encore",
     "passiveText": "When she wins a clash, the ally with the lowest Morale gains 1",
     "role": "Lifts the Morale of the team",
+    "keywords": ["Healing"],
     "shot": "Note"
   },
   {
     "id": "Berserker",
-    "name": "Berserker",
+    "name": "Brenna",
+    "job": "Berserker",
     "folder": "kurin_berserker",
     "cardOwner": "Berserker",
     "maxHp": 73,
@@ -113,11 +128,13 @@
     "guard": "Brace",
     "passiveName": "Blood Rage",
     "passiveText": "Below half HP, her attack dice are 3 stronger",
-    "role": "Pays HP for heavy hits"
+    "role": "Pays HP for heavy hits",
+    "keywords": ["Bleed"]
   },
   {
     "id": "Hexer",
-    "name": "Hexer",
+    "name": "Selene",
+    "job": "Hexer",
     "folder": "kurin_hexer",
     "cardOwner": "Hexer",
     "maxHp": 40,
@@ -128,11 +145,13 @@
     "passiveName": "Hex",
     "passiveText": "Enemies with Weak or Vulnerable roll 2 lower against her",
     "role": "Weakens and curses enemies",
+    "keywords": ["Poison"],
     "shot": "Soul"
   },
   {
     "id": "Monk",
-    "name": "Monk",
+    "name": "Mei",
+    "job": "Monk",
     "folder": "kurin_monk",
     "cardOwner": "Monk",
     "maxHp": 82,
@@ -142,6 +161,7 @@
     "guard": "FlowingStep",
     "passiveName": "Flow",
     "passiveText": "Each attack die that wins a clash makes her next die 2 stronger",
-    "role": "Many small hits that chain"
+    "role": "Many small hits that chain",
+    "keywords": ["Guard", "Clash"]
   }
 ]

@@ -1,6 +1,7 @@
 #include <memory>
 #include <raylib.h>
 #include "game.h"
+#include "run/roster.h"
 #include "run/runRules.h"
 #include "save/saveGame.h"
 #include "screen/rest/restScreen.h"
@@ -26,10 +27,10 @@ void Game::EnterRoom(int roomId)
     case RoomType::Combat:
     case RoomType::Elite:
     case RoomType::Arena:
+        OpenBattle();
+        break;
     case RoomType::Boss:
-        StartBattle(room);
-        PlayGameSound(assets.audio, room.type == RoomType::Boss ? SoundId::BossEncounter : SoundId::Encounter);
-        ChangeScreen(GameScreen::Battle);
+        ChangeScreen(GameScreen::Lineup);
         break;
     case RoomType::Forge:
         OpenSkillPick(GameScreen::Map);
@@ -54,9 +55,33 @@ void Game::EnterRoom(int roomId)
     }
 }
 
+void Game::OpenBattle()
+{
+    const Room &room = GetCurrentRoom();
+    StartBattle(room);
+    PlayGameSound(assets.audio, room.type == RoomType::Boss ? SoundId::BossEncounter : SoundId::Encounter);
+    ChangeScreen(GameScreen::Battle);
+}
+
+void Game::UpdateLineup()
+{
+    if (UpdateLineupScreen(lineup, run) != ScreenAction::TeamConfirmed || !FieldTeam(run, lineup.team))
+    {
+        return;
+    }
+    if (GetCurrentRoom().cleared)
+    {
+        SaveRun(run);
+        ChangeScreen(GameScreen::Map);
+        return;
+    }
+    OpenBattle();
+}
+
 void Game::FinishRoom()
 {
     run.map.MarkCleared(run.currentRoom);
+    BenchFallenHeroes(run);
     if (GetCurrentRoom().type == RoomType::Boss)
     {
         EnterNextTower(run);
@@ -199,19 +224,35 @@ void Game::UpdateShop(float deltaTime)
         RerollShop(run);
         PlayGameSound(assets.audio, SoundId::Coin);
     }
+    else if (action == ScreenAction::HeroHealed)
+    {
+        BuyHeal(run, chosenItem);
+        PlayGameSound(assets.audio, SoundId::Heal);
+    }
+    else if (action == ScreenAction::HeroRevived)
+    {
+        BuyRevive(run, chosenItem);
+        PlayGameSound(assets.audio, SoundId::Heal);
+    }
+    else if (action == ScreenAction::EveryoneHealed)
+    {
+        BuyHealAll(run);
+        PlayGameSound(assets.audio, SoundId::Heal);
+    }
     else if (action == ScreenAction::ShopLeft)
     {
         FinishRoom();
     }
 }
 
-void Game::UpdateEvent()
+void Game::UpdateEvent(float deltaTime)
 {
     int chosenIndex = -1;
-    ScreenAction action = UpdateEventScreen(eventView, run, chosenIndex);
+    int hero = -1;
+    ScreenAction action = UpdateEventScreen(eventView, run, chosenIndex, hero, deltaTime);
     if (action == ScreenAction::EventChoiceMade)
     {
-        ChooseEventOption(chosenIndex);
+        ChooseEventOption(chosenIndex, hero);
     }
     else if (action == ScreenAction::EventLeft)
     {
@@ -235,20 +276,21 @@ void Game::LeaveEvent()
     }
 }
 
-static bool FindUpgrade(const PlayerState &before, const PlayerState &after, DeckCard &skill)
+static bool FindUpgrade(const RunState &before, const RunState &after, DeckCard &skill)
 {
-    for (std::size_t i = 0; i < after.heroes.size(); i++)
+    for (int i = 0; i < GetRosterSize(after); i++)
     {
-        const HeroState &hero = after.heroes[i];
+        const HeroState &hero = GetRosterHero(after, i);
+        const HeroState &old = GetRosterHero(before, i);
         for (std::size_t j = 0; j < hero.skills.size(); j++)
         {
-            if (hero.skills[j].upgraded && !before.heroes[i].skills[j].upgraded)
+            if (hero.skills[j].upgraded && !old.skills[j].upgraded)
             {
                 skill = hero.skills[j];
                 return true;
             }
         }
-        if (hero.guard.upgraded && !before.heroes[i].guard.upgraded)
+        if (hero.guard.upgraded && !old.guard.upgraded)
         {
             skill = hero.guard;
             return true;
@@ -257,15 +299,16 @@ static bool FindUpgrade(const PlayerState &before, const PlayerState &after, Dec
     return false;
 }
 
-void Game::ChooseEventOption(int choiceIndex)
+void Game::ChooseEventOption(int choiceIndex, int hero)
 {
-    std::size_t relicsBefore = run.relics.size();
-    PlayerState before = run.player;
-    eventView.lucky = ApplyEventChoice(run, choiceIndex);
+    RunState before = run;
+    eventView.result = ApplyEventChoice(run, choiceIndex, hero);
     eventView.chosen = choiceIndex;
-    eventView.gotRelic = run.relics.size() > relicsBefore;
-    eventView.gotSkill = FindUpgrade(before, run.player, eventView.skill);
-    PlayGameSound(assets.audio, eventView.gotRelic ? SoundId::Relic : SoundId::Click);
+    eventView.picking = -1;
+    eventView.gotRelic = run.relics.size() > before.relics.size();
+    eventView.gotSkill = FindUpgrade(before, run, eventView.skill);
+    eventView.rollTime = eventView.result.checked ? rollLength : 0.0f;
+    PlayGameSound(assets.audio, eventView.gotRelic && !eventView.result.checked ? SoundId::Relic : SoundId::Click);
 }
 
 void Game::UpdateShrine()

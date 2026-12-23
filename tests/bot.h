@@ -11,6 +11,12 @@ struct RunReport
     int lastFloor = 0;
     int battlesWon = 0;
     int turns = 0;
+    int fallen = 0;
+    int revives = 0;
+    int heals = 0;
+    int goldSpentOnCare = 0;
+    int checksTried = 0;
+    int checksWon = 0;
     std::vector<int> hpAfterFloor;
     std::vector<RoomType> roomsVisited;
 };

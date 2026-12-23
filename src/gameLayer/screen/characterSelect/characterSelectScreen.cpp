@@ -123,7 +123,7 @@ static bool IsPicked(const CharacterSelectState &state, CharacterId id)
 
 static bool IsTeamReady(const CharacterSelectState &state)
 {
-    return static_cast<int>(state.team.size()) == startTeamSize;
+    return static_cast<int>(state.team.size()) == maxTeamSize;
 }
 
 static void TogglePick(CharacterSelectState &state, int index)
@@ -272,7 +272,7 @@ static void DrawHeroInfo(const CharacterSelectState &state, const Assets &assets
 {
     const CharacterDefinition &character = GetCharacter(static_cast<CharacterId>(state.focused));
     DrawTooltipPanel(assets, infoRect);
-    DrawTextFit(assets.font, TextFormat("%s: %s", Tr(character.name.c_str()), Tr(character.role.c_str())), {infoLeft + infoWidth / 2.0f, roleY}, smallText, infoWidth, goldColor);
+    DrawTextFit(assets.font, TextFormat("%s: %s", Tr(character.job.c_str()), Tr(character.role.c_str())), {infoLeft + infoWidth / 2.0f, roleY}, smallText, infoWidth, goldColor);
     DrawTextFit(assets.font, character.passiveName.c_str(), {infoLeft + infoWidth / 2.0f, passiveY}, smallText, infoWidth, tealColor);
     DrawTextLines(assets.font, character.passiveText.c_str(), {infoLeft + infoWidth / 2.0f, passiveTextY + passiveLine / 2.0f}, passiveText, infoWidth, passiveLine, textColor);
 
@@ -328,7 +328,7 @@ static void DrawWarning(const Assets &assets)
 void DrawCharacterSelectScreen(const CharacterSelectState &state, const Assets &assets)
 {
     SetHoverEnabled(!state.askingToReplace);
-    DrawSceneBackdrop(assets, assets.forest, 70, TextFormat(Tr("Choose %d heroes (%d/%d)"), startTeamSize, static_cast<int>(state.team.size()), startTeamSize), titleY);
+    DrawSceneBackdrop(assets, assets.forest, 70, TextFormat(Tr("Choose %d heroes (%d/%d)"), maxTeamSize, static_cast<int>(state.team.size()), maxTeamSize), titleY);
     DrawPlants(assets.tallPlants);
     for (int i = 0; i < characterCount; i++)
     {

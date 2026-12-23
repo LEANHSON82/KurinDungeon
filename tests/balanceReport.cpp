@@ -17,6 +17,13 @@ static void ReportTeam(int runs, bool hard, CharacterId starter)
     int wins = 0;
     int turns = 0;
     int battles = 0;
+    int fallen = 0;
+    int revives = 0;
+    int heals = 0;
+    int care = 0;
+    int tried = 0;
+    int won = 0;
+    int gold = 0;
     int floorCount = GetFloorsBelow(towerCount);
     std::vector<int> deaths(floorCount);
     std::vector<int> hpTotal(floorCount);
@@ -28,6 +35,13 @@ static void ReportTeam(int runs, bool hard, CharacterId starter)
         options.team = RollTeam(static_cast<std::uint32_t>(seed), starter);
         RunReport report = PlayRun(static_cast<std::uint32_t>(seed), run, options);
         turns += report.turns;
+        fallen += report.fallen;
+        revives += report.revives;
+        heals += report.heals;
+        care += report.goldSpentOnCare;
+        tried += report.checksTried;
+        won += report.checksWon;
+        gold += run.gold;
         battles += report.battlesWon + (report.won ? 0 : 1);
         if (report.won)
         {
@@ -44,8 +58,10 @@ static void ReportTeam(int runs, bool hard, CharacterId starter)
         }
     }
 
-    std::printf("\n%s: %d wins in %d runs (%d%%)\n", GetCharacter(starter).name.c_str(), wins, runs, wins * 100 / runs);
+    std::printf("\n%s: %d wins in %d runs (%d%%)\n", GetCharacter(starter).job.c_str(), wins, runs, wins * 100 / runs);
     std::printf("average turns in a battle: %.1f\n", static_cast<double>(turns) / battles);
+    std::printf("in a run: %.1f heroes fallen, %.1f revived, %.1f healed, %d gold spent on care, %d gold left\n", static_cast<double>(fallen) / runs, static_cast<double>(revives) / runs, static_cast<double>(heals) / runs, care / runs, gold / runs);
+    std::printf("event checks won: %d of %d\n", won, tried);
     std::printf("floor   average HP   deaths\n");
     for (int floor = 0; floor < floorCount; floor++)
     {

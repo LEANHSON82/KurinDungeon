@@ -3,7 +3,7 @@
 #include "enumNames.h"
 #include "jsonReader.h"
 
-const std::set<std::string> characterFields{"id", "name", "folder", "cardOwner", "maxHp", "speedLow", "speedHigh", "skills", "guard", "passiveName", "passiveText", "role", "shot"};
+const std::set<std::string> characterFields{"id", "name", "job", "folder", "cardOwner", "maxHp", "speedLow", "speedHigh", "skills", "guard", "passiveName", "passiveText", "role", "keywords", "shot"};
 
 static CharacterDefinition ReadCharacter(const Json &data)
 {
@@ -12,6 +12,7 @@ static CharacterDefinition ReadCharacter(const Json &data)
     CharacterDefinition character;
     character.id = ReadName(data, "id", characterIdNames);
     character.name = data.at("name").get<std::string>();
+    character.job = data.at("job").get<std::string>();
     character.folder = data.at("folder").get<std::string>();
     character.cardOwner = ReadName(data, "cardOwner", cardOwnerNames);
     character.maxHp = ReadPositiveNumber(data, "maxHp");
@@ -22,6 +23,7 @@ static CharacterDefinition ReadCharacter(const Json &data)
     character.passiveName = data.at("passiveName").get<std::string>();
     character.passiveText = data.at("passiveText").get<std::string>();
     character.role = data.at("role").get<std::string>();
+    character.keywords = ReadNameList(data.at("keywords"), "keyword", keywordNames);
     if (static_cast<int>(character.skills.size()) != baseSkillCount)
     {
         throw std::runtime_error("skills must list " + std::to_string(baseSkillCount) + " skills");

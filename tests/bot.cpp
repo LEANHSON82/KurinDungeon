@@ -4,10 +4,17 @@
 #include "combat/autoPlan.h"
 #include "events/eventDatabase.h"
 #include "relics/relicDatabase.h"
+#include "run/heroCheck.h"
+#include "run/roster.h"
 #include "run/runRules.h"
 
 const int maxBattleTurns = 60;
 const int lowHpPercent = 50;
+const int healAllBelow = 70;
+const int reservesWanted = 6;
+const int upgradeWorth = 15;
+const int worthReviving = 3;
+const int goodChance = 55;
 
 bool PlayBattle(Battle &battle)
 {
@@ -118,8 +125,49 @@ static void VisitRest(RunState &run)
     }
 }
 
-static void VisitShop(RunState &run)
+static int CountUpgrades(const HeroState &hero)
 {
+    int count = hero.guard.upgraded ? 1 : 0;
+    for (const DeckCard &skill : hero.skills)
+    {
+        count += skill.upgraded ? 1 : 0;
+    }
+    return count;
+}
+
+static bool WantsHeal(const HeroState &hero)
+{
+    return hero.hp > 0 && hero.hp * 100 < hero.maxHp * lowHpPercent;
+}
+
+static void BuyCare(RunState &run, RunReport &report)
+{
+    int gold = run.gold;
+    for (int i = 0; i < GetRosterSize(run); i++)
+    {
+        if (CountLivingHeroes(run) >= reservesWanted && CountUpgrades(GetRosterHero(run, i)) < worthReviving)
+        {
+            continue;
+        }
+        report.revives += BuyRevive(run, i) ? 1 : 0;
+    }
+    for (int i = 0; i < static_cast<int>(run.player.heroes.size()); i++)
+    {
+        if (WantsHeal(run.player.heroes[i]))
+        {
+            report.heals += BuyHeal(run, i) ? 1 : 0;
+        }
+    }
+    if (GetHpPercent(run) < healAllBelow)
+    {
+        BuyHealAll(run);
+    }
+    report.goldSpentOnCare += gold - run.gold;
+}
+
+static void VisitShop(RunState &run, RunReport &report)
+{
+    BuyCare(run, report);
     for (int i = 0; i < static_cast<int>(run.shop.relics.size()); i++)
     {
         BuyRelic(run, i);
@@ -134,9 +182,49 @@ static void VisitShop(RunState &run)
     }
 }
 
+static int ScoreHero(const HeroState &hero)
+{
+    int percent = hero.hp * 100 / hero.maxHp;
+    return hero.hp <= 0 ? -1 : percent + CountUpgrades(hero) * upgradeWorth;
+}
+
+static void PickTeam(RunState &run, const std::vector<CharacterId> &keep)
+{
+    std::vector<CharacterId> team = keep;
+    while (static_cast<int>(team.size()) < GetWantedTeamSize(run))
+    {
+        int best = -1;
+        for (int i = 0; i < GetRosterSize(run); i++)
+        {
+            const HeroState &hero = GetRosterHero(run, i);
+            bool taken = hero.hp <= 0 || std::find(team.begin(), team.end(), hero.character) != team.end();
+            if (!taken && (best == -1 || ScoreHero(hero) > ScoreHero(GetRosterHero(run, best))))
+            {
+                best = i;
+            }
+        }
+        team.push_back(GetRosterHero(run, best).character);
+    }
+    FieldTeam(run, team);
+}
+
+static std::vector<CharacterId> GetTeam(const RunState &run)
+{
+    std::vector<CharacterId> team;
+    for (const HeroState &hero : run.player.heroes)
+    {
+        team.push_back(hero.character);
+    }
+    return team;
+}
+
 static bool FightRoom(RunState &run, RunReport &report)
 {
     const Room &room = run.map.GetRoom(run.currentRoom);
+    if (room.type == RoomType::Boss)
+    {
+        PickTeam(run, {});
+    }
     Battle battle(run.player, room.enemies, run.relics, static_cast<std::uint32_t>(run.rng()), room.rule, run.hard);
     bool won = PlayBattle(battle);
     report.turns += battle.GetTurn();
@@ -154,11 +242,28 @@ static bool FightRoom(RunState &run, RunReport &report)
     return true;
 }
 
-static bool IsRiskyChoice(const EventChoice &choice)
+static int FindBestRoller(const RunState &run, int choiceIndex)
+{
+    const EventChoice &choice = GetEvent(run.event).choices[choiceIndex];
+    int best = -1;
+    int bestChance = 0;
+    for (int i = 0; i < GetRosterSize(run); i++)
+    {
+        int chance = CanTryCheck(run, choiceIndex, i) ? GetCheckChance(run, choice, GetRosterHero(run, i)) : 0;
+        if (chance > bestChance)
+        {
+            best = i;
+            bestChance = chance;
+        }
+    }
+    return bestChance >= goodChance ? best : -1;
+}
+
+static bool IsFight(const EventChoice &choice)
 {
     for (const Outcome &outcome : choice.outcomes)
     {
-        if (outcome.type == OutcomeType::LoseHp || outcome.type == OutcomeType::Fight)
+        if (outcome.type == OutcomeType::Fight)
         {
             return true;
         }
@@ -166,32 +271,31 @@ static bool IsRiskyChoice(const EventChoice &choice)
     return false;
 }
 
-static int PickEventChoice(const RunState &run)
+static void PickEventChoice(RunState &run, RunReport &report)
 {
     const Event &event = GetEvent(run.event);
-    bool hurt = GetHpPercent(run) < lowHpPercent;
-    int fallback = -1;
-    for (int i = 0; i < static_cast<int>(event.choices.size()); i++)
+    int count = static_cast<int>(event.choices.size());
+    for (int i = 0; i < count; i++)
     {
-        if (!CanChooseEvent(run, i))
+        const EventChoice &choice = event.choices[i];
+        if (!CanChooseEvent(run, i) || (IsFight(choice) && GetHpPercent(run) < lowHpPercent))
         {
             continue;
         }
-        if (!hurt || !IsRiskyChoice(event.choices[i]))
+        int hero = choice.target > 0 ? FindBestRoller(run, i) : -1;
+        if (choice.target == 0 || hero != -1)
         {
-            return i;
-        }
-        if (fallback == -1)
-        {
-            fallback = i;
+            EventResult result = ApplyEventChoice(run, i, hero);
+            report.checksTried += result.checked ? 1 : 0;
+            report.checksWon += result.checked && result.won ? 1 : 0;
+            return;
         }
     }
-    return fallback;
 }
 
 static bool VisitEvent(RunState &run, RunReport &report)
 {
-    ApplyEventChoice(run, PickEventChoice(run));
+    PickEventChoice(run, report);
     if (!run.eventEnemies.empty())
     {
         Battle battle(run.player, run.eventEnemies, run.relics, static_cast<std::uint32_t>(run.rng()), BattleRule::None, run.hard);
@@ -229,7 +333,7 @@ static bool VisitRoom(RunState &run, RunReport &report)
         }
         break;
     case RoomType::Shop:
-        VisitShop(run);
+        VisitShop(run, report);
         break;
     case RoomType::Event:
         return VisitEvent(run, report);
@@ -264,7 +368,7 @@ std::vector<CharacterId> RollTeam(std::uint32_t seed, CharacterId first)
         }
     }
     std::shuffle(others.begin(), others.end(), rng);
-    others.resize(startTeamSize - 1);
+    others.resize(maxTeamSize - 1);
     others.insert(others.begin(), first);
     return others;
 }
@@ -304,6 +408,13 @@ RunReport PlayRun(std::uint32_t seed, RunState &run, const BotOptions &options)
         }
 
         run.map.MarkCleared(next);
+        int standing = static_cast<int>(run.player.heroes.size());
+        BenchFallenHeroes(run);
+        report.fallen += standing - static_cast<int>(run.player.heroes.size());
+        if (run.teamPick == TeamPick::Gap)
+        {
+            PickTeam(run, GetTeam(run));
+        }
         report.hpAfterFloor.push_back(GetTeamHp(run.player));
         if (run.map.GetRoom(next).type != RoomType::Boss)
         {
@@ -315,8 +426,8 @@ RunReport PlayRun(std::uint32_t seed, RunState &run, const BotOptions &options)
             return report;
         }
         EnterNextTower(run);
-        RecruitHero(run, RollChoice(run, static_cast<int>(run.joinChoices.size())));
         ChooseTheme(run, RollChoice(run, static_cast<int>(run.themeChoices.size())));
+        FieldTeam(run, team);
     }
 }
 

@@ -22,6 +22,8 @@ Rectangle GetShortAnswerButton(int index, int count);
 Mood GetMoodFromHp(const PlayerState &player);
 void DrawFace(Texture2D faces, Mood mood, Rectangle window);
 void DrawGiftStone(const Assets &assets);
+std::string DescribeHeroName(const CharacterDefinition &character);
 void DrawNamePlate(const Assets &assets, const char *name, float centerX, float y);
 void DrawRunStatus(const Assets &assets, const RunState &run);
+void DrawTalkAs(const Assets &assets, CharacterId speaker, Mood tiredMood, NpcId npc, const Talk &talk);
 void DrawTalk(const Assets &assets, const PlayerState &player, NpcId npc, const Talk &talk);

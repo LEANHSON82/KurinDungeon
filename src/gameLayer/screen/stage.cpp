@@ -130,6 +130,11 @@ static Mood MoveMouth(Mood mood, float delay)
     return mood == Mood::Normal && open ? Mood::Talking : mood;
 }
 
+std::string DescribeHeroName(const CharacterDefinition &character)
+{
+    return character.name + " - " + Tr(character.job.c_str());
+}
+
 void DrawNamePlate(const Assets &assets, const char *name, float centerX, float y)
 {
     DrawTextOutlined(assets.font, name, {centerX, y}, smallText, goldColor);
@@ -140,18 +145,23 @@ void DrawGiftStone(const Assets &assets)
     DrawIcon(assets.openStone, {screenWidth / 2.0f, giftStoneY}, uiScale, WHITE);
 }
 
-void DrawTalk(const Assets &assets, const PlayerState &player, NpcId npc, const Talk &talk)
+void DrawTalkAs(const Assets &assets, CharacterId speaker, Mood tiredMood, NpcId npc, const Talk &talk)
 {
     Rectangle heroFace = GetHeroFaceWindow();
     Rectangle npcFace = GetNpcFaceWindow();
-    Mood heroMood = talk.heroMood == Mood::Normal ? GetMoodFromHp(player) : talk.heroMood;
+    Mood heroMood = talk.heroMood == Mood::Normal ? tiredMood : talk.heroMood;
 
-    DrawFace(assets.heroFaces[static_cast<int>(GetSpeaker(player))], MoveMouth(heroMood, talkCycle / 2.0f), heroFace);
+    DrawFace(assets.heroFaces[static_cast<int>(speaker)], MoveMouth(heroMood, talkCycle / 2.0f), heroFace);
     DrawFace(assets.npcFaces[static_cast<int>(npc)], MoveMouth(talk.npcMood, 0.0f), npcFace);
-    DrawNamePlate(assets, GetCharacter(GetSpeaker(player)).name.c_str(), heroFace.x + heroFace.width / 2.0f, namePlateY);
+    DrawNamePlate(assets, GetCharacter(speaker).name.c_str(), heroFace.x + heroFace.width / 2.0f, namePlateY);
     DrawNamePlate(assets, GetNpcName(npc), npcFace.x + npcFace.width / 2.0f, namePlateY);
     DrawSpeech(assets, talk.heroLine.c_str(), {heroFace.x + heroFace.width + speechGap, speechY}, false);
     DrawSpeech(assets, talk.npcLine.c_str(), {npcFace.x - speechGap, speechY}, true);
+}
+
+void DrawTalk(const Assets &assets, const PlayerState &player, NpcId npc, const Talk &talk)
+{
+    DrawTalkAs(assets, GetSpeaker(player), GetMoodFromHp(player), npc, talk);
 }
 
 void DrawRunStatus(const Assets &assets, const RunState &run)

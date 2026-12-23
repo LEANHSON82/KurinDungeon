@@ -2,6 +2,7 @@
 #include <string>
 #include <raylib.h>
 
+float FitSize(const Font &font, const char *text, float size, float maxWidth);
 void DrawTextLeft(const Font &font, const char *text, Vector2 topLeft, float size, Color color);
 void DrawTextLeftFit(const Font &font, const char *text, Vector2 topLeft, float size, float maxWidth, Color color);
 void DrawTextCenter(const Font &font, const char *text, Vector2 center, float size, Color color);

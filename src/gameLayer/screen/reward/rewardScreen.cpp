@@ -4,6 +4,7 @@
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "language/language.h"
+#include "run/roster.h"
 #include "run/runRules.h"
 #include "screen/cardView.h"
 #include "screen/relicView.h"
@@ -85,7 +86,7 @@ static void DrawOffer(const RunState &run, const SkillOffer &offer, Rectangle re
     std::string label = offer.upgrade ? Tr("Upgrade") : TextFormat(Tr("Replaces %s"), Tr(GetCard(old).name.c_str()));
     bool hovered = IsHovered(rect);
     Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
-    const char *hero = Tr(GetCharacter(run.player.heroes[offer.hero].character).name.c_str());
+    const char *hero = Tr(GetCharacter(GetRosterHero(run, offer.hero).character).name.c_str());
     DrawTextOutlined(assets.font, hero, {center.x, ownerY}, bigText, goldColor);
     DrawTextOutlined(assets.font, label.c_str(), {center.x, kindY}, smallText, offer.upgrade ? tealColor : peachColor);
     DrawEffectLines(assets.font, DescribeEffects(GetCard(card)), {center.x, effectsY}, smallText, effectsWidth, effectsLineHeight, hovered ? goldColor : textColor);

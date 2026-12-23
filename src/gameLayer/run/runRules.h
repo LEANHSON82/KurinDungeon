@@ -2,11 +2,18 @@
 #include <cstdint>
 #include "runState.h"
 
+struct EventResult
+{
+    bool done = false;
+    bool checked = false;
+    bool won = true;
+    CharacterId hero = CharacterId::Knight;
+    int total = 0;
+    int target = 0;
+};
+
 void StartNewRun(RunState &run, std::uint32_t seed, const std::vector<CharacterId> &team, RelicId relic, bool hard = false);
 bool ChooseTheme(RunState &run, int choiceIndex);
-void OfferRecruits(RunState &run);
-bool RecruitHero(RunState &run, int choiceIndex);
-bool IsInTeam(const RunState &run, CharacterId id);
 bool IsLastTower(const RunState &run);
 void EnterNextTower(RunState &run);
 DungeonMap GenerateTowerMap(std::uint32_t seed, int tower, ThemeId theme);
@@ -33,12 +40,20 @@ bool BuyRelic(RunState &run, int item);
 int GetRerollPrice(const RunState &run);
 bool CanRerollShop(const RunState &run);
 void RerollShop(RunState &run);
+bool CanHealHero(const RunState &run, int hero);
+bool BuyHeal(RunState &run, int hero);
+bool CanReviveHero(const RunState &run, int hero);
+bool BuyRevive(RunState &run, int hero);
+bool IsAnyoneHurt(const RunState &run);
+bool CanHealAll(const RunState &run);
+bool BuyHealAll(RunState &run);
 std::vector<Keyword> GetFuseChoices(const RunState &run);
 bool FuseRelics(RunState &run, Keyword keyword);
 
 bool CanChooseEvent(const RunState &run, int choiceIndex);
 const char *GetEventBlock(const RunState &run, int choiceIndex);
-bool ApplyEventChoice(RunState &run, int choiceIndex);
+bool CanTryCheck(const RunState &run, int choiceIndex, int hero);
+EventResult ApplyEventChoice(RunState &run, int choiceIndex, int hero = -1);
 void OpenTreasure(RunState &run);
 bool CanOfferBlood(const RunState &run);
 void OfferBlood(RunState &run);

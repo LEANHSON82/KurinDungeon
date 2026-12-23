@@ -435,7 +435,7 @@ static void DrawHeroTooltip(const BattleScreenState &state, const Battle &battle
 {
     const HeroState &hero = battle.GetPlayer().heroes[index];
     const CharacterDefinition &character = GetCharacter(hero.character);
-    std::vector<std::string> lines{Tr(character.name.c_str())};
+    std::vector<std::string> lines{DescribeHeroName(character)};
     lines.push_back(TextFormat(Tr("HP %d/%d"), hero.hp, hero.maxHp));
     lines.push_back(std::string(Tr(character.passiveName.c_str())) + ": " + Tr(character.passiveText.c_str()));
     if (battle.GetMorale(index) != 0)

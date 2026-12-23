@@ -1,18 +1,22 @@
 #pragma once
 #include "assets/assets.h"
 #include "events/event.h"
-#include "run/runState.h"
+#include "run/runRules.h"
 #include "screen/screenAction.h"
+
+const float rollLength = 1.1f;
 
 struct EventScreenState
 {
     int chosen = -1;
+    int picking = -1;
+    float rollTime = 0.0f;
     bool gotRelic = false;
     bool gotSkill = false;
     DeckCard skill;
-    bool lucky = true;
+    EventResult result;
 };
 
-ScreenAction UpdateEventScreen(const EventScreenState &state, const RunState &run, int &chosenIndex);
+ScreenAction UpdateEventScreen(EventScreenState &state, const RunState &run, int &chosenIndex, int &hero, float deltaTime);
 
 void DrawEventScreen(const EventScreenState &state, const RunState &run, const Assets &assets);

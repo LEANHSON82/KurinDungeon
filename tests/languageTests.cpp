@@ -50,7 +50,7 @@ TEST(EveryCardRelicAndEnemyNameHasVietnamese)
     }
     for (int i = 0; i < characterCount; i++)
     {
-        CHECK(HasVietnamese(GetCharacter(static_cast<CharacterId>(i)).name));
+        CHECK(HasVietnamese(GetCharacter(static_cast<CharacterId>(i)).job));
     }
 }
 

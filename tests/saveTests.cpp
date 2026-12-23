@@ -15,7 +15,7 @@ const char *testProgressPath = "kurin_test_progress.txt";
 TEST(HardRunStaysHard)
 {
     RunState run;
-    StartTeamRun(run, 5, startTeamSize, true);
+    StartTeamRun(run, 5, maxTeamSize, true);
     CHECK(WriteRun(run, testRunPath));
     RunState loaded;
     CHECK(ReadRun(loaded, testRunPath));
@@ -66,7 +66,6 @@ TEST(SavedRunLoadsBackTheSame)
     RunState run;
     StartTeamRun(run, 31337);
     EnterNextTower(run);
-    RecruitHero(run, 0);
     ChooseTheme(run, 1);
     int firstRoom = run.map.GetRoom(run.map.GetStartRoom()).next[0];
     run.currentRoom = firstRoom;
@@ -82,8 +81,10 @@ TEST(SavedRunLoadsBackTheSame)
     run.relics.push_back(RelicId::BurningInk);
     run.seenEvents = {static_cast<EventId>(2), static_cast<EventId>(0)};
     run.rng();
-    run.joinChoices = {CharacterId::Wizard, CharacterId::Archer};
-
+    run.teamPick = TeamPick::Gap;
+    run.bench[1].hp = 0;
+    run.bench[2].hp = 9;
+    run.bench[2].fought = true;
     run.themeChoices = {ThemeId::MercenaryCamp, ThemeId::BeastMoor};
 
     CHECK(WriteRun(run, testRunPath));
@@ -97,9 +98,13 @@ TEST(SavedRunLoadsBackTheSame)
     CHECK_EQUAL(loaded.player.heroes[2].hp, 12);
     CHECK(loaded.player.heroes[2].character == run.player.heroes[2].character);
     CHECK_EQUAL(loaded.gold, 123);
-    CHECK_EQUAL(static_cast<int>(loaded.joinChoices.size()), 2);
-    CHECK(loaded.joinChoices[0] == CharacterId::Wizard);
-    CHECK(loaded.joinChoices[1] == CharacterId::Archer);
+    CHECK(loaded.teamPick == TeamPick::Gap);
+    CHECK_EQUAL(loaded.bench.size(), run.bench.size());
+    CHECK_EQUAL(loaded.bench[1].hp, 0);
+    CHECK_EQUAL(loaded.bench[2].hp, 9);
+    CHECK(loaded.bench[2].fought);
+    CHECK(!loaded.bench[0].fought);
+    CHECK(loaded.bench[3].character == run.bench[3].character);
     CHECK_EQUAL(loaded.tower, 1);
     CHECK(loaded.map.GetRoom(loaded.map.GetRoomCount() - 1).enemies == run.map.GetRoom(run.map.GetRoomCount() - 1).enemies);
     CHECK_EQUAL(loaded.currentRoom, firstRoom);
@@ -121,7 +126,7 @@ TEST(SavedRunLoadsBackTheSame)
 TEST(DamagedSaveIsRejected)
 {
     std::ofstream file(testRunPath);
-    file << "version 11\nseed 5\nheroes 1\nhero 99 5 5 0 0\n";
+    file << "version 12\nseed 5\nheroes 1\nhero 99 5 5 0 0 0\n";
     file.close();
     RunState run;
     run.gold = 7;
@@ -129,6 +134,23 @@ TEST(DamagedSaveIsRejected)
     CHECK_EQUAL(run.gold, 7);
     std::remove(testRunPath);
     CHECK(!ReadRun(run, "kurin_no_such_file.txt"));
+}
+
+TEST(ASaveWithAMissingOrFallenFighterIsRejected)
+{
+    RunState run;
+    StartTeamRun(run, 5);
+    run.player.heroes[0].hp = 0;
+    CHECK(WriteRun(run, testRunPath));
+    RunState loaded;
+    CHECK(!ReadRun(loaded, testRunPath));
+    run.player.heroes[0].hp = 5;
+    CHECK(WriteRun(run, testRunPath));
+    CHECK(ReadRun(loaded, testRunPath));
+    run.bench.pop_back();
+    CHECK(WriteRun(run, testRunPath));
+    CHECK(!ReadRun(loaded, testRunPath));
+    std::remove(testRunPath);
 }
 
 TEST(OldSaveVersionIsRejected)
@@ -140,7 +162,7 @@ TEST(OldSaveVersionIsRejected)
     std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
     file.close();
     std::ofstream old(testRunPath);
-    old << "version 10" << text.substr(text.find("\n"));
+    old << "version 11" << text.substr(text.find("\n"));
     old.close();
     CHECK(!ReadRun(run, testRunPath));
     std::remove(testRunPath);

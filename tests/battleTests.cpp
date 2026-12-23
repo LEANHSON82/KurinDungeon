@@ -65,18 +65,14 @@ TEST(EnemiesSpreadTheirAimOverTheTeam)
     }
 }
 
-TEST(EnemyHpFollowsTheTeamSize)
+TEST(EnemyHpIsTheSameForASmallerTeam)
 {
-    int last = 0;
     std::vector<CharacterId> team;
     for (int size = 1; size <= maxTeamSize; size++)
     {
         team.push_back(CharacterId::Knight);
         PlayerState player = MakeTeam(100, team);
-        int hp = Battle(player, {EnemyId::Slime}, {}, 1).GetEnemies()[0].maxHp;
-        CHECK(hp > last);
-        CHECK(size != startTeamSize || hp == GetEnemyDefinition(EnemyId::Slime).maxHp);
-        last = hp;
+        CHECK_EQUAL(Battle(player, {EnemyId::Slime}, {}, 1).GetEnemies()[0].maxHp, GetEnemyDefinition(EnemyId::Slime).maxHp);
     }
 }
 
@@ -273,9 +269,16 @@ TEST(TeamSkillsHelpEveryHero)
 TEST(SlimeSplitsAndTheChildrenWaitATurn)
 {
     UseEvenDice(true);
-    PlayerState player = MakeSolo(200, CharacterId::Knight, CardId::Execute);
+    PlayerState player = MakeTeam(200, std::vector<CharacterId>(maxTeamSize, CharacterId::Knight));
+    for (HeroState &hero : player.heroes)
+    {
+        hero.skills = {{CardId::Execute, false}};
+    }
     Battle battle(player, {EnemyId::Slime}, {}, 1);
-    UseSkill(battle, 0, CardId::Execute, 0);
+    for (int i = 0; i < maxTeamSize; i++)
+    {
+        UseSkill(battle, i, CardId::Execute, 0);
+    }
     battle.EndPlayerTurn();
     CHECK_EQUAL(static_cast<int>(battle.GetEnemies().size()), 2);
     CHECK(battle.GetEnemies()[0].id == EnemyId::SmallSlime);

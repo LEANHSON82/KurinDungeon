@@ -11,6 +11,7 @@
 #include "characters/characterDatabase.h"
 #include "screen/cardView.h"
 #include "screen/portraitView.h"
+#include "screen/stage.h"
 #include "screen/ui/healthBar.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
@@ -327,7 +328,7 @@ static void DrawHeroesPage(const Assets &assets)
         float x = board.x + heroColumnLeft + (i / heroRows) * heroColumnGap;
         float y = board.y + heroRowTop + (i % heroRows) * heroRowGap;
         DrawPortrait(assets, id, {x, y, heroFaceSize, heroFaceSize}, WHITE, peachColor);
-        DrawTextLeftFit(assets.font, TextFormat("%s: %s", Tr(hero.name.c_str()), Tr(hero.role.c_str())), {x + heroTextLeft, y}, heroNameText, heroTextWidth, goldColor);
+        DrawTextLeftFit(assets.font, TextFormat("%s: %s", DescribeHeroName(hero).c_str(), Tr(hero.role.c_str())), {x + heroTextLeft, y}, heroNameText, heroTextWidth, goldColor);
         DrawWrapped(assets.font, hero.passiveText.c_str(), {x + heroTextLeft, y + heroNameText}, heroTextWidth, heroPassiveText, heroPassiveLine);
     }
 }
@@ -358,8 +359,8 @@ static void DrawMapPage(const Assets &assets)
     DrawLine(assets, 2, assets.arenaRoom, "Arena: an elite battle with a special rule. It gives extra gold.");
     DrawLine(assets, 3, assets.restRoom, "Campfire: heal HP or upgrade a skill.");
     DrawLine(assets, 4, assets.forgeRoom, "Forge: upgrade one skill for free.");
-    DrawLine(assets, 5, assets.shopRoom, "Shop: buy skills and relics, or fuse relics.");
-    DrawLine(assets, 6, assets.eventRoom, "Event: make a choice for a reward or a price.");
+    DrawLine(assets, 5, assets.shopRoom, "Shop: buy skills and relics, fuse relics, heal and revive heroes.");
+    DrawLine(assets, 6, assets.eventRoom, "Event: send a hero to roll their dice for a reward, or take the safe choice.");
     DrawLine(assets, 7, assets.shrineRoom, "Shrine: pay HP to get a relic.");
     DrawLine(assets, 8, assets.treasureRoom, "Treasure: a free relic.");
     DrawLine(assets, 9, assets.bossRoom, "Boss: the last room of a tower. Beat all three towers to win the run.");
@@ -367,13 +368,16 @@ static void DrawMapPage(const Assets &assets)
 
 static void DrawRunPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.mapHero, "You start with 3 heroes. After each of the first two bosses 1 more joins, up to 5.");
-    DrawLine(assets, 1, assets.heartIcon, "HP carries over between rooms and refills in a new tower.");
-    DrawLine(assets, 2, assets.shrineRoom, "A fallen hero gets up again after a won battle. The run ends when everyone falls.");
-    DrawLine(assets, 3, assets.goldIcon, "Gold comes from battles and events. Spend it in shops.");
-    DrawLine(assets, 4, assets.startRoom, "On the map, click a room joined to yours to move there.");
-    DrawLine(assets, 5, assets.deckIcon, "Team (or D) shows every hero and skill. The game saves after each room.");
-    DrawLine(assets, 6, assets.eventRoom, "Guide (or H) opens this guide. Menu (or Esc) opens the pause menu.");
+    DrawLine(assets, 0, assets.mapHero, "Choose 5 of the 10 heroes for each tower. The other 5 wait as reserves.");
+    DrawLine(assets, 1, assets.heartIcon, "HP carries over between battles. Campfires, events and shops heal.");
+    DrawLine(assets, 2, assets.shrineRoom, "A fallen hero stays down until the next tower. After the battle a reserve takes the place.");
+    DrawLine(assets, 3, assets.bossRoom, "A shop always waits before the boss. Then you can choose the 5 heroes again.");
+    DrawLine(assets, 4, assets.startRoom, "A new tower revives and heals everyone. Heroes who did not fight get 1 free upgrade.");
+    DrawLine(assets, 5, assets.shrineRoom, "The run ends when every hero in the battle falls.");
+    DrawLine(assets, 6, assets.goldIcon, "Gold comes from battles and events. Spend it in shops.");
+    DrawLine(assets, 7, assets.startRoom, "On the map, click a room joined to yours to move there.");
+    DrawLine(assets, 8, assets.deckIcon, "Team (or D) shows every hero and skill. The game saves after each room.");
+    DrawLine(assets, 9, assets.eventRoom, "Guide (or H) opens this guide. Menu (or Esc) opens the pause menu.");
 }
 
 static const char *GetPageTitle(int page)

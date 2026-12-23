@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cstdlib>
 #include "bot.h"
 #include "testing.h"
 #include "testHelpers.h"
@@ -6,6 +7,8 @@
 #include "characters/characterDatabase.h"
 #include "events/eventDatabase.h"
 #include "relics/relicDatabase.h"
+#include "run/heroCheck.h"
+#include "run/roster.h"
 #include "run/runRules.h"
 
 static bool StartRunInRoom(RunState &run, RoomType type)
@@ -50,14 +53,15 @@ static int CountUpgraded(const RunState &run)
 TEST(NewRunStartsWithTheChosenTeamRelicAndTwoThemes)
 {
     RunState run;
-    StartNewRun(run, 100, {CharacterId::Wizard, CharacterId::Duelist, CharacterId::Alchemist}, RelicId::WarDrum);
-    CHECK_EQUAL(static_cast<int>(run.player.heroes.size()), startTeamSize);
+    StartNewRun(run, 100, {CharacterId::Wizard, CharacterId::Duelist, CharacterId::Alchemist, CharacterId::Bard, CharacterId::Monk}, RelicId::WarDrum);
+    CHECK_EQUAL(static_cast<int>(run.player.heroes.size()), maxTeamSize);
     CHECK(run.player.heroes[1].character == CharacterId::Duelist);
     CHECK_EQUAL(static_cast<int>(run.player.heroes[1].skills.size()), baseSkillCount);
     CHECK_EQUAL(run.player.heroes[0].hp, GetCharacter(CharacterId::Wizard).maxHp);
     CHECK_EQUAL(static_cast<int>(run.relics.size()), 1);
     CHECK_EQUAL(static_cast<int>(run.themeChoices.size()), 2);
-    CHECK(run.joinChoices.empty());
+    CHECK_EQUAL(GetRosterSize(run), characterCount);
+    CHECK_EQUAL(CountLivingHeroes(run), characterCount);
 }
 
 TEST(ChoosingAThemeBuildsItsMap)
@@ -73,34 +77,124 @@ TEST(ChoosingAThemeBuildsItsMap)
     CHECK(!ChooseTheme(run, 0));
 }
 
-TEST(AHeroJoinsAfterEachBossUntilTheTeamHasFive)
+static std::vector<CharacterId> GetTeamIds(const RunState &run)
+{
+    std::vector<CharacterId> team;
+    for (const HeroState &hero : run.player.heroes)
+    {
+        team.push_back(hero.character);
+    }
+    return team;
+}
+
+TEST(AFallenHeroStaysDownAndAReserveFillsTheGap)
+{
+    RunState run;
+    CHECK(StartRunInRoom(run, RoomType::Combat));
+    run.relics = {RelicId::FieldBandage};
+    run.player.heroes[1].hp = 0;
+    CharacterId fallen = run.player.heroes[1].character;
+    GiveBattleRewards(run);
+    BenchFallenHeroes(run);
+    RestAtFire(run);
+    CHECK_EQUAL(GetRosterHero(run, FindRosterHero(run, fallen)).hp, 0);
+    CHECK(!IsInTeam(run, fallen));
+    CHECK(run.teamPick == TeamPick::Gap);
+
+    std::vector<CharacterId> team = GetTeamIds(run);
+    CHECK_EQUAL(static_cast<int>(team.size()), maxTeamSize - 1);
+    CHECK(!CanFieldTeam(run, team));
+    team.push_back(fallen);
+    CHECK(!CanFieldTeam(run, team));
+    team.back() = team[0];
+    CHECK(!CanFieldTeam(run, team));
+    std::vector<CharacterId> withoutLeader = {CharacterId::Alchemist, CharacterId::Bard, CharacterId::Berserker, CharacterId::Hexer, CharacterId::Monk};
+    CHECK(!CanFieldTeam(run, withoutLeader));
+    team.back() = CharacterId::Monk;
+    CHECK(FieldTeam(run, team));
+    CHECK(run.teamPick == TeamPick::None);
+    CHECK_EQUAL(GetRosterSize(run), characterCount);
+}
+
+TEST(TheTeamGetsSmallerWhenNoReserveIsLeft)
 {
     RunState run;
     StartTeamRun(run, 100);
-    run.player.heroes[0].hp = 10;
-    for (int size = startTeamSize; size < maxTeamSize; size++)
+    for (HeroState &hero : run.bench)
     {
-        EnterNextTower(run);
-        CHECK_EQUAL(run.player.heroes[0].hp, run.player.heroes[0].maxHp);
-        CHECK_EQUAL(static_cast<int>(run.joinChoices.size()), recruitChoiceCount);
-        for (CharacterId id : run.joinChoices)
-        {
-            CHECK(!IsInTeam(run, id));
-        }
-        CharacterId chosen = run.joinChoices[0];
-        CHECK(!RecruitHero(run, 9));
-        CHECK(RecruitHero(run, 0));
-        CHECK(!RecruitHero(run, 0));
-        CHECK(IsInTeam(run, chosen));
-        CHECK_EQUAL(static_cast<int>(run.player.heroes.size()), size + 1);
-        CHECK_EQUAL(static_cast<int>(run.player.heroes.back().skills.size()), baseSkillCount);
-        CHECK(CountUpgraded(run) > 0);
-        CHECK(ChooseTheme(run, 0));
-        CHECK_EQUAL(GetTheme(run.theme).tower, run.tower);
+        hero.hp = 0;
     }
-    CHECK(IsLastTower(run));
-    OfferRecruits(run);
-    CHECK(run.joinChoices.empty());
+    run.player.heroes[0].hp = 0;
+    BenchFallenHeroes(run);
+    CHECK(run.teamPick == TeamPick::None);
+    CHECK_EQUAL(static_cast<int>(run.player.heroes.size()), maxTeamSize - 1);
+    CHECK_EQUAL(GetWantedTeamSize(run), maxTeamSize - 1);
+    run.bench[0].hp = 1;
+    BenchFallenHeroes(run);
+    CHECK(run.teamPick == TeamPick::Gap);
+}
+
+TEST(ReservesKeepTheirHpAndSkillsWhenTheTeamChanges)
+{
+    RunState run;
+    StartTeamRun(run, 100);
+    run.player.heroes[0].hp = 17;
+    CHECK(UpgradeSkill(run, 0, 1));
+    CHECK(FieldTeam(run, {CharacterId::Alchemist, CharacterId::Bard, CharacterId::Berserker, CharacterId::Hexer, CharacterId::Monk}));
+    const HeroState &knight = GetRosterHero(run, FindRosterHero(run, CharacterId::Knight));
+    CHECK(!IsInTeam(run, CharacterId::Knight));
+    CHECK_EQUAL(knight.hp, 17);
+    CHECK(knight.skills[1].upgraded);
+}
+
+TEST(ANewTowerRevivesEveryoneAndTrainsTheReserves)
+{
+    RunState run;
+    CHECK(StartRunInRoom(run, RoomType::Combat));
+    GiveBattleRewards(run);
+    run.player.heroes[0].hp = 0;
+    run.bench[0].hp = 0;
+    BenchFallenHeroes(run);
+    EnterNextTower(run);
+    CHECK_EQUAL(CountLivingHeroes(run), characterCount);
+    CHECK(run.teamPick == TeamPick::Tower);
+    CHECK_EQUAL(static_cast<int>(run.themeChoices.size()), 2);
+    int trained = 0;
+    for (int i = 0; i < characterCount; i++)
+    {
+        const HeroState &hero = GetRosterHero(run, i);
+        CHECK_EQUAL(hero.hp, hero.maxHp);
+        CHECK(!hero.fought);
+        trained += hero.guard.upgraded ? 1 : 0;
+        for (const DeckCard &skill : hero.skills)
+        {
+            trained += skill.upgraded ? 1 : 0;
+        }
+    }
+    CHECK_EQUAL(trained, characterCount - maxTeamSize);
+}
+
+TEST(TheShopHealsAndRevives)
+{
+    RunState run;
+    StartTeamRun(run, 100);
+    run.gold = healHeroPrice + healAllPrice + revivePrice;
+    CHECK(!BuyHealAll(run));
+    CHECK(!BuyHeal(run, 0));
+    CHECK(!BuyRevive(run, 0));
+    int reserve = maxTeamSize;
+    run.player.heroes[0].hp = 1;
+    GetRosterHero(run, reserve).hp = 0;
+    CHECK(!BuyHeal(run, reserve));
+    CHECK(BuyHeal(run, 0));
+    CHECK_EQUAL(run.player.heroes[0].hp, 1 + (run.player.heroes[0].maxHp * healHeroPercent + 99) / 100);
+    CHECK(BuyHealAll(run));
+    CHECK_EQUAL(GetRosterHero(run, reserve).hp, 0);
+    CHECK(BuyRevive(run, reserve));
+    CHECK_EQUAL(GetRosterHero(run, reserve).hp, (GetRosterHero(run, reserve).maxHp * reviveHpPercent + 99) / 100);
+    CHECK_EQUAL(run.gold, 0);
+    CHECK(!BuyHeal(run, 0));
+    CHECK(!BuyRevive(run, 99));
 }
 
 TEST(SkillOffersFitTheTeam)
@@ -158,7 +252,7 @@ TEST(SkillsAndTheGuardCanBeUpgradedOnlyOnce)
     CHECK(!UpgradeSkill(run, 0, baseSkillCount + 1));
     CHECK(!UpgradeSkill(run, 0, -1));
     CHECK_EQUAL(CountUpgraded(run), 2);
-    for (int hero = 0; hero < startTeamSize; hero++)
+    for (int hero = 0; hero < maxTeamSize; hero++)
     {
         for (int skill = 0; skill <= baseSkillCount; skill++)
         {
@@ -179,7 +273,7 @@ TEST(RestHealsButNotAboveMaxHp)
     CHECK_EQUAL(run.player.heroes[1].hp, run.player.heroes[1].maxHp);
 }
 
-TEST(BattleRewardsGiveGoldSkillsAndReviveTheTeam)
+TEST(BattleRewardsGiveGoldAndSkills)
 {
     RunState run;
     CHECK(StartRunInRoom(run, RoomType::Combat));
@@ -192,7 +286,8 @@ TEST(BattleRewardsGiveGoldSkillsAndReviveTheTeam)
     CHECK_EQUAL(static_cast<int>(run.rewardChoices.size()), rewardChoiceCount);
     CHECK(!run.hasRewardRelic);
     CHECK_EQUAL(run.player.heroes[0].hp, 34);
-    CHECK_EQUAL(run.player.heroes[1].hp, 5);
+    CHECK_EQUAL(run.player.heroes[1].hp, 0);
+    CHECK(run.player.heroes[1].fought);
     CHECK(!TakeReward(run, 5));
     CHECK(TakeReward(run, 0));
     CHECK(!TakeReward(run, 0));
@@ -247,79 +342,171 @@ TEST(ShopRerollCostsMoreEachTime)
     CHECK_EQUAL(run.shop.rerolls, 2);
 }
 
-TEST(EventChoicesChangeTheRun)
+static int FindCheck(EventId event)
+{
+    const std::vector<EventChoice> &choices = GetEvent(event).choices;
+    for (int i = 0; i < static_cast<int>(choices.size()); i++)
+    {
+        if (choices[i].target > 0)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static EventResult TryUntil(RunState &run, const RunState &start, int choice, int hero, bool won)
+{
+    EventResult result;
+    for (int seed = 1; seed <= 500; seed++)
+    {
+        run = start;
+        run.rng.seed(static_cast<unsigned>(seed));
+        result = ApplyEventChoice(run, choice, hero);
+        if (result.won == won)
+        {
+            return result;
+        }
+    }
+    CHECK(false);
+    return result;
+}
+
+TEST(EveryEventHasACheckAndASafeChoice)
+{
+    for (int i = 0; i < eventCount; i++)
+    {
+        EventId id = static_cast<EventId>(i);
+        CHECK(FindCheck(id) != -1);
+        bool safe = false;
+        for (const EventChoice &choice : GetEvent(id).choices)
+        {
+            bool free = choice.target == 0 && !choice.outcomes.empty();
+            for (const Outcome &outcome : choice.outcomes)
+            {
+                free = free && (outcome.type == OutcomeType::Heal || outcome.type == OutcomeType::GainGold);
+            }
+            safe = safe || free;
+        }
+        CHECK(safe);
+    }
+}
+
+TEST(AWonCheckRewardsAndALostOneHurtsTheChosenHero)
+{
+    RunState start;
+    StartTeamRun(start, 100);
+    start.event = EventId::OldShrine;
+    int choice = FindCheck(EventId::OldShrine);
+    int reserve = FindRosterHero(start, CharacterId::Monk);
+    int hp = GetRosterHero(start, reserve).hp;
+    RunState run;
+    EventResult result = TryUntil(run, start, choice, reserve, true);
+    CHECK(result.done && result.checked);
+    CHECK(result.total >= result.target);
+    CHECK(result.hero == CharacterId::Monk);
+    CHECK_EQUAL(static_cast<int>(run.relics.size()), 2);
+    CHECK_EQUAL(GetRosterHero(run, reserve).hp, hp);
+
+    result = TryUntil(run, start, choice, reserve, false);
+    CHECK(result.total < result.target);
+    CHECK_EQUAL(static_cast<int>(run.relics.size()), 1);
+    CHECK_EQUAL(GetRosterHero(run, reserve).hp, hp - GetEvent(run.event).choices[choice].loseOutcomes[0].value);
+}
+
+TEST(AMatchingKeywordLowersTheTarget)
 {
     RunState run;
     StartTeamRun(run, 100);
-    run.event = EventId::AbandonedCamp;
-    ApplyEventChoice(run, 1);
-    CHECK_EQUAL(run.gold, startingGold + 40);
+    EventChoice choice;
+    choice.target = 15;
+    choice.keyword = Keyword::Burn;
+    HeroState wizard = MakeHero(CharacterId::Wizard);
+    HeroState knight = MakeHero(CharacterId::Knight);
+    CHECK_EQUAL(GetCheckTarget(run, choice, knight), 15);
+    CHECK_EQUAL(GetCheckTarget(run, choice, wizard), 15 - keywordHelp);
+    run.tower = 2;
+    CHECK_EQUAL(GetCheckTarget(run, choice, knight), 15 + 2 * targetPerTower);
+}
 
-    int startHp = run.player.heroes[0].maxHp;
-    run.event = EventId::HiddenSpring;
-    ApplyEventChoice(run, 1);
-    CHECK_EQUAL(run.player.heroes[0].maxHp, startHp + 5);
-    CHECK_EQUAL(run.player.heroes[0].hp, startHp + 5);
+TEST(TheShownChanceIsTheRealChance)
+{
+    RunState run;
+    StartTeamRun(run, 100);
+    run.event = EventId::Crossroads;
+    int choice = FindCheck(EventId::Crossroads);
+    const int tries = 2000;
+    for (int hero = 0; hero < characterCount; hero++)
+    {
+        int wins = 0;
+        for (int i = 0; i < tries; i++)
+        {
+            run.gold = 100;
+            wins += ApplyEventChoice(run, choice, hero).won ? 1 : 0;
+        }
+        int shown = GetCheckChance(run, GetEvent(run.event).choices[choice], GetRosterHero(run, hero));
+        CHECK(std::abs(wins * 100 / tries - shown) <= 5);
+    }
+}
 
-    WeakenFriends(run);
+TEST(TiredOrFallenHeroesCannotTryACheck)
+{
+    RunState run;
+    StartTeamRun(run, 100);
     run.event = EventId::OldShrine;
-    ApplyEventChoice(run, 0);
-    CHECK_EQUAL(run.player.heroes[0].hp, startHp + 5 - 12);
-    CHECK_EQUAL(static_cast<int>(run.relics.size()), 2);
-
-    run.event = EventId::WanderingSmith;
-    CHECK(ApplyEventChoice(run, 0));
-    CHECK_EQUAL(run.gold, startingGold + 40 - 50);
-    CHECK_EQUAL(CountUpgraded(run), 2);
-
-    run.event = EventId::RuinedLibrary;
-    ApplyEventChoice(run, 0);
-    CHECK_EQUAL(static_cast<int>(run.rewardChoices.size()), rewardChoiceCount);
+    int choice = FindCheck(run.event);
+    int cost = GetEvent(run.event).choices[choice].loseOutcomes[0].value;
+    CHECK(!ApplyEventChoice(run, choice).done);
+    run.player.heroes[0].hp = cost;
+    CHECK(!CanTryCheck(run, choice, 0));
+    run.player.heroes[0].hp = cost + 1;
+    CHECK(CanTryCheck(run, choice, 0));
+    run.bench[0].hp = 0;
+    CHECK(!CanTryCheck(run, choice, maxTeamSize));
+    for (int i = 0; i < characterCount; i++)
+    {
+        GetRosterHero(run, i).hp = 1;
+    }
+    CHECK(std::string(GetEventBlock(run, choice)) == "not enough HP");
+    CHECK(!CanChooseEvent(run, choice));
 }
 
 TEST(EventsThatCostTooMuchCannotBeChosen)
 {
     RunState run;
     StartTeamRun(run, 100);
-    WeakenFriends(run);
-    run.player.heroes[0].hp = 10;
-    run.event = EventId::CursedChest;
-    CHECK(!CanChooseEvent(run, 0));
-    CHECK(std::string(GetEventBlock(run, 0)) == "not enough HP");
-    CHECK(CanChooseEvent(run, 1));
-    CHECK(!ApplyEventChoice(run, 0));
-    CHECK_EQUAL(run.gold, startingGold);
-    run.player.heroes[0].hp = 11;
-    CHECK(ApplyEventChoice(run, 0));
-    CHECK_EQUAL(run.player.heroes[0].hp, 1);
-
     run.event = EventId::WanderingSmith;
     run.gold = 49;
-    CHECK(!CanChooseEvent(run, 0));
+    CHECK(!CanChooseEvent(run, 1));
+    CHECK(!ApplyEventChoice(run, 1).done);
     run.gold = 50;
-    CHECK(CanChooseEvent(run, 0));
+    CHECK(ApplyEventChoice(run, 1).done);
+    CHECK_EQUAL(run.gold, 0);
+    CHECK_EQUAL(CountUpgraded(run), 1);
 
     run.event = EventId::DemonContract;
     run.player.heroes[1].maxHp = minMaxHpLeft + 6;
-    CHECK(!CanChooseEvent(run, 0));
+    CHECK(!CanChooseEvent(run, 1));
     run.player.heroes[1].maxHp = minMaxHpLeft + 7;
-    CHECK(CanChooseEvent(run, 0));
+    CHECK(CanChooseEvent(run, 1));
 }
 
-TEST(GamblesSometimesWin)
+TEST(ALessonIsForTheHeroWhoWonTheCheck)
 {
+    RunState start;
+    StartTeamRun(start, 100);
+    start.event = EventId::LostScroll;
+    int choice = FindCheck(start.event);
+    int reserve = FindRosterHero(start, CharacterId::Monk);
     RunState run;
-    StartTeamRun(run, 100);
-    run.event = EventId::Crossroads;
-    int wins = 0;
-    for (int i = 0; i < 200; i++)
+    TryUntil(run, start, choice, reserve, true);
+    CHECK_EQUAL(static_cast<int>(run.rewardChoices.size()), rewardChoiceCount);
+    for (const SkillOffer &offer : run.rewardChoices)
     {
-        run.gold = 30;
-        bool lucky = ApplyEventChoice(run, 0);
-        CHECK_EQUAL(run.gold, lucky ? 80 : 0);
-        wins += lucky ? 1 : 0;
+        CHECK_EQUAL(offer.hero, reserve);
+        CHECK(GetCard(offer.card).owner == CardOwner::Monk);
     }
-    CHECK(wins > 60 && wins < 140);
+    CHECK(TakeReward(run, 0));
 }
 
 TEST(AmbushStartsAFightWithAnEliteReward)
@@ -327,7 +514,7 @@ TEST(AmbushStartsAFightWithAnEliteReward)
     RunState run;
     StartTeamRun(run, 100);
     run.event = EventId::Ambush;
-    ApplyEventChoice(run, 0);
+    ApplyEventChoice(run, 1);
     CHECK(!run.eventEnemies.empty());
     int gold = run.gold;
     GiveBattleRewards(run);
@@ -399,7 +586,8 @@ TEST(BotRunsPassThroughEveryRoomTypeAndAlwaysEnd)
         CHECK(GetTeamHp(run.player) <= GetTeamMaxHp(run.player));
         CHECK(run.gold >= 0);
         CHECK(!report.won || run.tower == towerCount - 1);
-        CHECK(!report.won || static_cast<int>(run.player.heroes.size()) == maxTeamSize);
+        CHECK_EQUAL(GetRosterSize(run), characterCount);
+        CHECK(static_cast<int>(run.player.heroes.size()) <= maxTeamSize);
     }
     for (RoomType type : wanted)
     {

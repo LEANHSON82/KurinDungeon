@@ -6,9 +6,10 @@
 #include "cards/cardDatabase.h"
 #include "cards/skillBag.h"
 #include "characters/characterDatabase.h"
+#include "run/roster.h"
 #include "run/runRules.h"
 
-const int saveVersion = 11;
+const int saveVersion = 12;
 
 static std::string GetSaveFolder()
 {
@@ -27,7 +28,7 @@ bool HasSave()
 
 static void WriteHero(std::ofstream &file, const HeroState &hero)
 {
-    file << "hero " << static_cast<int>(hero.character) << " " << hero.hp << " " << hero.maxHp << " " << static_cast<int>(hero.guard.id) << " " << (hero.guard.upgraded ? 1 : 0) << "\n";
+    file << "hero " << static_cast<int>(hero.character) << " " << hero.hp << " " << hero.maxHp << " " << static_cast<int>(hero.guard.id) << " " << (hero.guard.upgraded ? 1 : 0) << " " << (hero.fought ? 1 : 0) << "\n";
     file << "skills " << hero.skills.size();
     for (DeckCard skill : hero.skills)
     {
@@ -57,6 +58,12 @@ bool WriteRun(const RunState &run, const std::string &path)
     {
         WriteHero(file, hero);
     }
+    file << "bench " << run.bench.size() << "\n";
+    for (const HeroState &hero : run.bench)
+    {
+        WriteHero(file, hero);
+    }
+    file << "pick " << static_cast<int>(run.teamPick) << "\n";
     file << "gold " << run.gold << "\n";
     file << "room " << run.currentRoom << "\n";
     file << "tower " << run.tower << "\n";
@@ -91,13 +98,6 @@ bool WriteRun(const RunState &run, const std::string &path)
     for (EventId event : run.seenEvents)
     {
         file << " " << static_cast<int>(event);
-    }
-    file << "\n";
-
-    file << "join " << run.joinChoices.size();
-    for (CharacterId id : run.joinChoices)
-    {
-        file << " " << static_cast<int>(id);
     }
     file << "\n";
 
@@ -155,12 +155,13 @@ static bool ReadHero(std::ifstream &file, HeroState &hero)
     int maxHp = 0;
     int guard = -1;
     int guardUpgraded = 0;
+    int fought = 0;
     if (!ReadValue(file, "hero", character))
     {
         return false;
     }
-    file >> hp >> maxHp >> guard >> guardUpgraded;
-    if (!file || character < 0 || character >= characterCount || maxHp <= 0 || hp <= 0 || hp > maxHp || guard < 0 || guard >= cardCount)
+    file >> hp >> maxHp >> guard >> guardUpgraded >> fought;
+    if (!file || character < 0 || character >= characterCount || maxHp <= 0 || hp < 0 || hp > maxHp || guard < 0 || guard >= cardCount)
     {
         return false;
     }
@@ -177,6 +178,7 @@ static bool ReadHero(std::ifstream &file, HeroState &hero)
     }
     hero = MakeHero(static_cast<CharacterId>(character));
     hero.hp = hp;
+    hero.fought = fought == 1;
     hero.maxHp = maxHp;
     CardOwner owner = GetCharacter(hero.character).cardOwner;
     hero.guard = {static_cast<CardId>(guard), guardUpgraded == 1};
@@ -197,6 +199,50 @@ static bool ReadHero(std::ifstream &file, HeroState &hero)
     return true;
 }
 
+static bool ReadHeroes(std::ifstream &file, const char *key, std::vector<HeroState> &heroes)
+{
+    int count = 0;
+    if (!ReadValue(file, key, count) || count < 0 || count > characterCount)
+    {
+        return false;
+    }
+    heroes.clear();
+    for (int i = 0; i < count; i++)
+    {
+        HeroState hero;
+        if (!ReadHero(file, hero))
+        {
+            return false;
+        }
+        heroes.push_back(hero);
+    }
+    return true;
+}
+
+static bool IsRosterWhole(const RunState &run)
+{
+    int teamSize = static_cast<int>(run.player.heroes.size());
+    if (teamSize < 1 || teamSize > maxTeamSize || GetRosterSize(run) != characterCount)
+    {
+        return false;
+    }
+    for (int i = 0; i < characterCount; i++)
+    {
+        if (FindRosterHero(run, static_cast<CharacterId>(i)) == -1)
+        {
+            return false;
+        }
+    }
+    for (const HeroState &hero : run.player.heroes)
+    {
+        if (hero.hp <= 0)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 static bool ReadRunFields(std::ifstream &file, RunState &run)
 {
     int version = 0;
@@ -213,21 +259,16 @@ static bool ReadRunFields(std::ifstream &file, RunState &run)
     }
 
     run.seed = static_cast<std::uint32_t>(seedValue);
-    int heroCount = 0;
-    if (!ReadValue(file, "heroes", heroCount) || heroCount <= 0 || heroCount > maxTeamSize)
+    int pick = 0;
+    if (!ReadHeroes(file, "heroes", run.player.heroes) || !ReadHeroes(file, "bench", run.bench) || !ReadValue(file, "pick", pick) || !IsRosterWhole(run))
     {
         return false;
     }
-    run.player.heroes.clear();
-    for (int i = 0; i < heroCount; i++)
+    if (pick < 0 || pick >= static_cast<int>(TeamPick::Count))
     {
-        HeroState hero;
-        if (!ReadHero(file, hero))
-        {
-            return false;
-        }
-        run.player.heroes.push_back(hero);
+        return false;
     }
+    run.teamPick = static_cast<TeamPick>(pick);
     if (!ReadValue(file, "gold", run.gold) || !ReadValue(file, "room", run.currentRoom) || !ReadValue(file, "tower", run.tower))
     {
         return false;
@@ -267,15 +308,6 @@ static bool ReadRunFields(std::ifstream &file, RunState &run)
             run.seenEvents.push_back(static_cast<EventId>(event));
         }
     }
-    std::vector<int> join;
-    if (ReadList(file, "join", characterCount, join))
-    {
-        for (int id : join)
-        {
-            run.joinChoices.push_back(static_cast<CharacterId>(id));
-        }
-    }
-
     std::vector<int> themes;
     if (ReadList(file, "themes", themeCount, themes))
     {
