@@ -5,16 +5,16 @@
 
 const int fewActors = 3;
 const float fewHeroX[fewActors] = {700.0f, 460.0f, 220.0f};
-const float fewHeroY[fewActors] = {705.0f, 645.0f, 715.0f};
+const float fewHeroY[fewActors] = {672.0f, 612.0f, 682.0f};
 const float heroFront = 716.0f;
 const float enemyFront = 1236.0f;
 const float enemyGap = 144.0f;
 const float crowdGap = 144.0f;
-const float lowRow = 705.0f;
-const float highRow = 582.0f;
+const float lowRow = 672.0f;
+const float highRow = 552.0f;
 const float fewEnemyCenter = 1500.0f;
 const float fewEnemyGap = 260.0f;
-const float fewEnemyY = 705.0f;
+const float fewEnemyY = 672.0f;
 const int fewPlaces[fewActors] = {1, 0, 2};
 const int crowdPlaces[Battle::maxEnemies] = {2, 0, 4, 1, 3};
 const float actorHalf = 68.0f;
@@ -22,16 +22,16 @@ const float actorTop = 145.0f;
 const float actorBottom = 90.0f;
 const float heroTop = 232.0f;
 
-const float panelWidth = 114.0f;
-const float panelTop = 812.0f;
-const float tileSize = 90.0f;
-const float tileTop = 810.0f;
+const float panelWidth = 132.0f;
+const float panelTop = 768.0f;
+const float tileSize = 114.0f;
+const float tileTop = 766.0f;
 const float tileGap = 6.0f;
-const float faceTop = 1002.0f;
-const float faceHeight = 72.0f;
+const float faceTop = 1010.0f;
+const float faceHeight = 64.0f;
 const Rectangle energyBox{12.0f, 984.0f, 504.0f, 84.0f};
-const Rectangle endTurnButton{1602.0f, 866.0f, 304.0f, buttonHeight};
-const Rectangle autoButton{1602.0f, 974.0f, 304.0f, buttonHeight};
+const Rectangle endTurnButton{1602.0f, 984.0f, 304.0f, buttonHeight};
+const float autoGap = 18.0f;
 
 Vector2 GetHeroFeet(int hero, int heroCount)
 {
@@ -114,9 +114,10 @@ Rectangle GetEndTurnButton()
     return endTurnButton;
 }
 
-Rectangle GetAutoButton()
+Rectangle GetAutoButton(int heroCount)
 {
-    return autoButton;
+    float right = (screenWidth + panelWidth * heroCount) / 2.0f;
+    return {right + autoGap, tileTop, tileSize, tileSize};
 }
 
 Rectangle GetContinueButton()

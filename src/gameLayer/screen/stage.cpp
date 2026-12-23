@@ -66,3 +66,9 @@ std::string DescribeHeroName(const CharacterDefinition &character)
     return character.name + " - " + Tr(character.job.c_str());
 }
 
+std::string DescribeWeakness(const CharacterDefinition &character)
+{
+    std::string text = TextFormat(Tr("Heart: %s. "), Tr(GetHeartName(character.heart)));
+    text += TextFormat(Tr("Weak to %s, %s. "), Tr(GetHitName(character.weakHit)), Tr(GetHeartName(GetFearedHeart(character.heart))));
+    return text + TextFormat(Tr("Resists %s, %s"), Tr(GetHitName(character.resistHit)), Tr(GetHeartName(GetBeatenHeart(character.heart))));
+}

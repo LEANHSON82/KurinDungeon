@@ -17,7 +17,7 @@ int GetTileChoice(const Battle &battle, int hero, int tile);
 
 Rectangle GetEnergyBox();
 Rectangle GetEndTurnButton();
-Rectangle GetAutoButton();
+Rectangle GetAutoButton(int heroCount);
 Rectangle GetContinueButton();
 
 bool GetChoiceUnderMouse(const Battle &battle, int &hero, int &tile);

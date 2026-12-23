@@ -364,6 +364,9 @@ void LoadAssets(Assets &assets)
     assets.blockBadge = LoadGameTexture(assets, "images/ui/kurin/block.png");
     assets.menuIcon = LoadGameTexture(assets, "images/ui/kurin/menu.png");
     assets.deckIcon = LoadGameTexture(assets, "images/ui/kurin/deck.png");
+    assets.teamIcon = LoadGameTexture(assets, "images/ui/kurin/team.png");
+    assets.autoIcon = LoadGameTexture(assets, "images/ui/kurin/auto.png");
+    assets.checkIcon = LoadGameTexture(assets, "images/icons/base/133_check_mark.png");
     for (int i = 0; i < skillToneCount; i++)
     {
         assets.cardFrames[i] = LoadTonedTexture(assets, "images/ui/kurin/card_attack.png", static_cast<SkillTone>(i));

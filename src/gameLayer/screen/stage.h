@@ -15,3 +15,4 @@ Mood MoveMouth(Mood mood, float delay);
 
 void DrawFace(Texture2D faces, Mood mood, Rectangle window);
 std::string DescribeHeroName(const CharacterDefinition &character);
+std::string DescribeWeakness(const CharacterDefinition &character);

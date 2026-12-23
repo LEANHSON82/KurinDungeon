@@ -23,16 +23,15 @@
 #include "combat/enemies/enemyDatabase.h"
 #include "gameConfig.h"
 #include "language/language.h"
-#include "screen/relicView.h"
 #include "screen/typeMark.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float barWidth = 126.0f;
-const float crowdBarWidth = 90.0f;
-const float heroBarWidth = 84.0f;
+const float barWidth = 150.0f;
+const float crowdBarWidth = 114.0f;
+const float heroBarWidth = 114.0f;
 const float blockOut = 9.0f;
 const float markOut = 18.0f;
 const float markStep = 30.0f;
@@ -47,7 +46,7 @@ const float statusValueOffset = 47.0f;
 const float statusIconScale = 2.0f;
 const float statusText = 40.0f;
 const float infoBelowFeet = 36.0f;
-const float statusBelowFeet = 72.0f;
+const float statusBelowFeet = 76.0f;
 const float traitBelowFeet = 2.0f;
 
 const float longestText = 280.0f;
@@ -68,8 +67,9 @@ const float turnLabelY = 36.0f;
 const float ruleLabelY = 78.0f;
 const float ruleText = 40.0f;
 
+const float autoScale = 5.0f;
+const float autoTextDown = 36.0f;
 const float resultY = 400.0f;
-const Vector2 relicBarPosition{12.0f, 0.0f};
 
 static float GetLunge(const ActorView &actor)
 {
@@ -365,7 +365,7 @@ static void DrawHint(const Battle &battle, const Assets &assets)
     }
     if (planned > 0 && planned >= battle.CountHeroesAlive())
     {
-        hint = IsAnyUnanswered(battle) ? "Ready. Red numbers: nobody stops that attack" : "Everyone is ready: press End Turn";
+        hint = IsAnyUnanswered(battle) ? "Ready. Red frames: nobody stops those attacks" : "Everyone is ready: press End Turn";
     }
     if (GetFaceUnderMouse(battle) != -1)
     {
@@ -395,16 +395,28 @@ static void DrawHeroSpeech(const BattleScreenState &state, const Battle &battle,
     DrawSpeech(assets, state.heroLine.c_str(), {feet.x + heroSpeechRight, headY}, false);
 }
 
+static void DrawAutoButton(const BattleScreenState &state, const Battle &battle, const Assets &assets)
+{
+    Rectangle rect = GetAutoButton(battle.GetHeroCount());
+    bool locked = IsPlayingBack(state);
+    bool hovered = !locked && UpdateHover(assets, rect) > 0.0f;
+    bool held = hovered && IsMouseButtonDown(MOUSE_BUTTON_LEFT);
+    DrawBox(hovered && !held ? assets.hallTileLit : assets.hallTile, rect, locked ? unplayableTint : WHITE);
+    DrawIcon(assets.autoIcon, {rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f}, autoScale, locked ? unplayableTint : WHITE);
+    if (hovered)
+    {
+        DrawPlated(assets, "Auto (A): picks for the whole team", {rect.x + rect.width / 2.0f, rect.y + rect.height + autoTextDown}, smallText, goldColor);
+    }
+}
+
 static void DrawTurnSigns(const BattleScreenState &state, const Assets &assets)
 {
     if (IsPlayingBack(state))
     {
         DrawLockedButton(assets, GetEndTurnButton(), "End Turn");
-        DrawLockedButton(assets, GetAutoButton(), "Auto");
         return;
     }
     DrawButton(assets, GetEndTurnButton(), "End Turn", true);
-    DrawButton(assets, GetAutoButton(), "Auto", false);
 }
 
 static void DrawHud(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Focus &focus)
@@ -412,6 +424,7 @@ static void DrawHud(const BattleScreenState &state, const Battle &battle, const 
     DrawFireflies(assets);
     DrawDashboard(state, battle, assets, focus);
     DrawTurnSigns(state, assets);
+    DrawAutoButton(state, battle, assets);
 }
 
 void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -443,7 +456,6 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
         bool won = battle.GetResult() == BattleResult::Won;
         DrawScreenShade(120);
         DrawHud(state, battle, assets, focus);
-        DrawRelicBar(assets, battle.GetRelics(), relicBarPosition);
         DrawHeading(assets.titleFont, won ? "Victory" : "Defeat", {screenWidth / 2.0f, resultY}, bannerText, won ? goldColor : redColor);
         DrawButton(assets, GetContinueButton(), "Continue", true);
         return;
@@ -462,7 +474,6 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
     {
         DrawHint(battle, assets);
     }
-    DrawRelicBar(assets, battle.GetRelics(), relicBarPosition);
     DrawActorInfoPanel(state, battle, assets);
     DrawDraggedSkill(state, battle, assets, focus);
     DrawSpecials(state, battle, assets);

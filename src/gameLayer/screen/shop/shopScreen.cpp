@@ -42,7 +42,7 @@ const float serviceRoom = 140.0f;
 const float serviceText = 29.0f;
 const float coinScale = 2.0f;
 const float coinGap = 40.0f;
-const Vector2 goldSpot{1494.0f, 60.0f};
+const Vector2 goldSpot{1436.0f, 60.0f};
 const float titleSize = 44.0f;
 const float thanksLength = 2.5f;
 const double lineTime = 4.0;

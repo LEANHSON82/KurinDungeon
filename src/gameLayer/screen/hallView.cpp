@@ -18,7 +18,7 @@
 const float hallScale = 3.0f;
 const float hallMargin = 9.0f;
 const Rectangle storyPanel{39.0f, 18.0f, 1098.0f, 759.0f};
-const Rectangle sideHeader{1170.0f, 18.0f, 420.0f, 84.0f};
+const Rectangle sideHeader{1170.0f, 18.0f, 352.0f, 84.0f};
 const Rectangle heroPanel{39.0f, 810.0f, 1452.0f, 246.0f};
 const Rectangle scenePart{57.0f, 36.0f, 1062.0f, 447.0f};
 const float sceneLeft = 90.0f;
@@ -32,7 +32,7 @@ const float sceneTitleY = 72.0f;
 const float sceneTitleText = 48.0f;
 const float headerTextX = 1206.0f;
 const float headerText = 42.0f;
-const float headerRoom = 200.0f;
+const float headerRoom = 145.0f;
 const float buttonLabelSize = 62.0f;
 const float buttonLabelRoom = 290.0f;
 const float buttonLabelSink = 3.0f;

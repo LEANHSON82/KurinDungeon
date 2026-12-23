@@ -5,7 +5,7 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const Rectangle pauseButton{1708.0f, 8.0f, 100.0f, 100.0f};
+const Rectangle pauseButton{1730.0f, 8.0f, 92.0f, 100.0f};
 const float boardWidth = 624.0f;
 const float boardHeight = 744.0f;
 const float boardY = 180.0f;

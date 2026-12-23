@@ -3,11 +3,11 @@
 #include "run/runState.h"
 #include "screen/screenAction.h"
 
-bool IsTeamRequested();
-void DrawTeamButton(const Assets &assets, int heroesStanding);
+bool IsDeckRequested();
+void DrawDeckButton(const Assets &assets);
 
-ScreenAction UpdateTeamScreen(int &page);
-void DrawTeamScreen(const RunState &run, int page, const Assets &assets);
+ScreenAction UpdateDeckScreen(int &page);
+void DrawDeckScreen(const RunState &run, int page, const Assets &assets);
 
 ScreenAction UpdateSkillPickScreen(const PlayerState &player, int &hero, int &skill);
 void DrawSkillPickScreen(const PlayerState &player, const char *title, const Assets &assets);

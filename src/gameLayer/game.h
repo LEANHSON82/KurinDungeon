@@ -13,6 +13,7 @@
 #include "screen/logo/logoScreen.h"
 #include "screen/screen.h"
 #include "screen/shop/shopScreen.h"
+#include "screen/team/teamScreen.h"
 #include "settings/settings.h"
 
 enum class Overlay
@@ -20,6 +21,7 @@ enum class Overlay
     None,
     Settings,
     Help,
+    Deck,
     Team,
 };
 
@@ -87,8 +89,9 @@ private:
     bool quit = false;
     bool paused = false;
     Overlay overlay = Overlay::None;
+    TeamScreenState teamView;
     int helpPage = 0;
-    int teamPage = 0;
+    int deckPage = 0;
     GameScreen pickReturn = GameScreen::Map;
     Settings settings;
     Progress progress;

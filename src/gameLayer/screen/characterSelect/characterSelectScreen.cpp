@@ -16,6 +16,7 @@
 #include "screen/portraitView.h"
 #include "screen/relicView.h"
 #include "screen/typeMark.h"
+#include "screen/stage.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
@@ -310,13 +311,6 @@ static void DrawSpecialSkill(const Assets &assets, CardId skill, int index)
     DrawSkillTile(assets, id, {x, specialY}, WHITE);
     DrawTextLeftFit(assets.font, GetCard(id).name.c_str(), {x + specialTextX, specialNameTop}, skillNameText, specialTextWidth, goldColor);
     DrawTextLeftFit(assets.font, DescribeCost(GetCard(id)).c_str(), {x + specialTextX, specialCostTop}, specialCostText, specialTextWidth, peachColor);
-}
-
-static std::string DescribeWeakness(const CharacterDefinition &character)
-{
-    std::string text = TextFormat(Tr("Heart: %s. "), Tr(GetHeartName(character.heart)));
-    text += TextFormat(Tr("Weak to %s, %s. "), Tr(GetHitName(character.weakHit)), Tr(GetHeartName(GetFearedHeart(character.heart))));
-    return text + TextFormat(Tr("Resists %s, %s"), Tr(GetHitName(character.resistHit)), Tr(GetHeartName(GetBeatenHeart(character.heart))));
 }
 
 static void DrawHeroInfo(const CharacterSelectState &state, const Assets &assets)

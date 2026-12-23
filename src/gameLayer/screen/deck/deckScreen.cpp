@@ -16,7 +16,7 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const Rectangle teamButton{1814.0f, 8.0f, 100.0f, 100.0f};
+const Rectangle deckButton{1822.0f, 8.0f, 92.0f, 100.0f};
 const float titleY = 72.0f;
 const float rowsCenterY = 548.0f;
 const float rowPitch = 158.0f;
@@ -52,14 +52,14 @@ const float reservesWidth = 440.0f;
 const float buttonGap = 40.0f;
 const float edgeWidth = 6.0f;
 
-bool IsTeamRequested()
+bool IsDeckRequested()
 {
-    return IsKeyPressed(KEY_D) || IsClicked(teamButton);
+    return IsKeyPressed(KEY_D) || IsClicked(deckButton);
 }
 
-void DrawTeamButton(const Assets &assets, int heroesStanding)
+void DrawDeckButton(const Assets &assets)
 {
-    DrawCornerIcon(assets, teamButton, assets.deckIcon, TextFormat("%d", heroesStanding));
+    DrawCornerIcon(assets, deckButton, assets.deckIcon, "");
 }
 
 static Rectangle GetCloseButton()
@@ -178,7 +178,7 @@ static Rectangle GetReservesButton()
     return {closeLeft + closeWidth + buttonGap, buttonsY, reservesWidth, buttonHeight};
 }
 
-ScreenAction UpdateTeamScreen(int &page)
+ScreenAction UpdateDeckScreen(int &page)
 {
     if (IsKeyPressed(KEY_TAB) || IsClicked(GetReservesButton()))
     {
@@ -188,14 +188,14 @@ ScreenAction UpdateTeamScreen(int &page)
     return closes ? ScreenAction::BackPressed : ScreenAction::None;
 }
 
-void DrawTeamScreen(const RunState &run, int page, const Assets &assets)
+void DrawDeckScreen(const RunState &run, int page, const Assets &assets)
 {
     PlayerState shown;
     for (int i = page * maxTeamSize; i < std::min(GetRosterSize(run), (page + 1) * maxTeamSize); i++)
     {
         shown.heroes.push_back(GetRosterHero(run, i));
     }
-    DrawBoardOfSkills(shown, page == 0 ? "Your team" : "Reserves", "Close", false, GetTeamCloseButton(), assets);
+    DrawBoardOfSkills(shown, page == 0 ? "Team skills" : "Reserve skills", "Close", false, GetTeamCloseButton(), assets);
     DrawButton(assets, GetReservesButton(), page == 0 ? "Show reserves" : "Show the team", false);
 }
 

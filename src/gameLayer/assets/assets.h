@@ -192,6 +192,9 @@ struct Assets
     Texture2D blockBadge{};
     Texture2D menuIcon{};
     Texture2D deckIcon{};
+    Texture2D teamIcon{};
+    Texture2D autoIcon{};
+    Texture2D checkIcon{};
     Texture2D cardFrames[skillToneCount]{};
 
     GameAudio audio;

@@ -77,13 +77,7 @@ static void PickChoice(BattleScreenState &state, Battle &battle, const Assets &a
 {
     if (battle.GetPlan(hero).choice == choice)
     {
-        if (state.selectedHero == hero || choice == guardChoice)
-        {
-            ClearPlan(state, battle, assets, hero);
-            return;
-        }
-        SelectPlan(state, battle, hero);
-        PlayGameSound(assets.audio, SoundId::CardPick);
+        ClearPlan(state, battle, assets, hero);
         return;
     }
     if (!PlanChoice(battle, hero, choice))
@@ -235,6 +229,10 @@ static void UpdateHold(BattleScreenState &state, Battle &battle, const Assets &a
     int hero = -1;
     int tile = -1;
     bool onTile = GetChoiceUnderMouse(battle, hero, tile);
+    if (hero != state.quietHero || tile != state.quietTile)
+    {
+        state.quietHero = -1;
+    }
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         state.holdHero = onTile ? hero : -1;
@@ -263,6 +261,8 @@ static void UpdateHold(BattleScreenState &state, Battle &battle, const Assets &a
     {
         state.holdHero = -1;
         PickChoice(state, battle, assets, hero, GetTileChoice(battle, hero, tile));
+        state.quietHero = battle.HasPlan(hero) ? -1 : hero;
+        state.quietTile = tile;
         return;
     }
     state.holdTime += deltaTime;
@@ -434,7 +434,7 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
         EndTurn(state, battle, assets);
         return ScreenAction::None;
     }
-    if (IsKeyPressed(KEY_A) || IsClicked(GetAutoButton()))
+    if (IsKeyPressed(KEY_A) || IsClicked(GetAutoButton(battle.GetHeroCount())))
     {
         AutoPlan(state, battle, assets);
         return ScreenAction::None;

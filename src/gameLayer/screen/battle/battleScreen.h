@@ -117,6 +117,8 @@ struct BattleScreenState
     int holdTile = 0;
     float holdTime = 0.0f;
     bool dragging = false;
+    int quietHero = -1;
+    int quietTile = 0;
     int holdActor = noActor;
     float holdActorTime = 0.0f;
     bool holdFace = false;

@@ -145,10 +145,16 @@ bool Game::IsInRun() const
 bool Game::UpdateRunButtons()
 {
     bool choosingTarget = screen == GameScreen::Battle && (battleView.selectedHero != -1 || battleView.specialHero != -1);
+    if (IsDeckRequested() && !choosingTarget)
+    {
+        overlay = Overlay::Deck;
+        deckPage = 0;
+        return true;
+    }
     if (IsTeamRequested() && !choosingTarget)
     {
         overlay = Overlay::Team;
-        teamPage = 0;
+        teamView = TeamScreenState{};
         return true;
     }
     if (IsHelpRequested() && !choosingTarget)
@@ -209,9 +215,17 @@ void Game::UpdateOverlay()
         }
         return;
     }
+    if (overlay == Overlay::Deck)
+    {
+        if (UpdateDeckScreen(deckPage) == ScreenAction::BackPressed)
+        {
+            overlay = Overlay::None;
+        }
+        return;
+    }
     if (overlay == Overlay::Team)
     {
-        if (UpdateTeamScreen(teamPage) == ScreenAction::BackPressed)
+        if (UpdateTeamScreen(teamView) == ScreenAction::BackPressed)
         {
             overlay = Overlay::None;
         }
@@ -463,7 +477,11 @@ void Game::DrawOverlay() const
     }
     if (overlay == Overlay::Team)
     {
-        DrawTeamScreen(run, teamPage, assets);
+        DrawTeamScreen(teamView, run, assets);
+    }
+    if (overlay == Overlay::Deck)
+    {
+        DrawDeckScreen(run, deckPage, assets);
     }
 }
 
@@ -475,6 +493,7 @@ void Game::Draw() const
     {
         DrawPauseButton(assets);
         DrawHelpButton(assets);
+        DrawDeckButton(assets);
         DrawTeamButton(assets, CountLivingHeroes(run));
     }
 

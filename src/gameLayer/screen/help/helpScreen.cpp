@@ -44,7 +44,7 @@ const float textMargin = 60.0f;
 const float buttonsY = 706.0f;
 const float pageNumberY = 670.0f;
 const unsigned char helpShade = 200;
-const Rectangle helpButton{1602.0f, 8.0f, 100.0f, 100.0f};
+const Rectangle helpButton{1638.0f, 8.0f, 92.0f, 100.0f};
 const float helpButtonScale = 2.0f;
 
 const float pictureLeft = 70.0f;
@@ -344,7 +344,7 @@ static void DrawEnemyPage(const Assets &assets)
 
     const char *const steps[] = {
         "The tiles above an enemy are the skills it will use this turn.",
-        "The small squares are its dice: red attacks, blue guards. The numbers are the lowest and highest roll.",
+        "The small squares are its dice: red attacks, blue guards. Hover over a skill to see the numbers.",
         "The arrow in the corner is its speed. Elites and bosses use several skills in one turn.",
         "Elites and bosses announce a special skill one turn early: look for Next above them.",
         "Every enemy has its own trait. Hold the mouse on it to read the trait and its weak points.",
@@ -394,7 +394,7 @@ static void DrawSpeedPage(const Assets &assets)
 
     const char *const steps[] = {
         "Every hero and every enemy skill rolls a speed each turn (the number in the small arrow).",
-        "The strip on an enemy skill has the colour of the hero it fights. Red numbers: nobody stops that attack.",
+        "A red frame means nobody stops that attack. A tick means a hero fights it, in the colour of the strip.",
         "The hero it aims at can always clash with it. Another hero must be faster: 5 is above 3.",
         "A slower hero hits freely, but the enemy skill still hits its target.",
     };
@@ -459,7 +459,7 @@ static void DrawRunPage(const Assets &assets)
     DrawLine(assets, 5, assets.shrineRoom, "The run ends when every hero in the battle falls.");
     DrawLine(assets, 6, assets.goldIcon, "Gold comes from battles and events. Spend it in shops.");
     DrawLine(assets, 7, assets.startRoom, "On the map, click a room joined to yours to move there.");
-    DrawLine(assets, 8, assets.deckIcon, "Team (or D) shows every hero and skill. The game saves after each room.");
+    DrawLine(assets, 8, assets.deckIcon, "Team (T) shows heroes, reserves and relics. Cards (D) shows every skill.");
     DrawLine(assets, 9, assets.eventRoom, "Guide (or H) opens this guide. Menu (or Esc) opens the pause menu.");
 }
 

@@ -10,24 +10,11 @@
 #include "ui/text.h"
 #include "ui/widget.h"
 
-const float relicIconScale = 4.0f;
-const float relicSlot = 88.0f;
-const int relicsPerRow = 6;
-const float relicRowHeight = 84.0f;
-const float relicDrop = 58.0f;
 const float tooltipMinWidth = 380.0f;
 const float tooltipPadding = 108.0f;
 const float tooltipHeight = 162.0f;
 const float tooltipLine = 44.0f;
 const float tooltipGap = 12.0f;
-const float relicTipGap = 54.0f;
-
-static Vector2 GetRelicCenter(Vector2 topLeft, int index)
-{
-    int row = index / relicsPerRow;
-    int column = index % relicsPerRow;
-    return {topLeft.x + relicSlot * (column + 0.5f), topLeft.y + relicDrop + relicRowHeight * row};
-}
 
 std::string GetRelicTitle(const Relic &relic)
 {
@@ -66,33 +53,6 @@ void DrawRelicTooltip(const Assets &assets, RelicId id, const std::vector<RelicI
     if (hasSet)
     {
         DrawTextCenter(assets.font, set.c_str(), {centerX, box.y + 110.0f + tooltipLine}, smallText, tealColor);
-    }
-}
-
-void DrawRelicBar(const Assets &assets, const std::vector<RelicId> &relics, Vector2 topLeft)
-{
-    int count = static_cast<int>(relics.size());
-    if (count == 0)
-    {
-        return;
-    }
-
-    int rows = (count + relicsPerRow - 1) / relicsPerRow;
-    int hovered = -1;
-    for (int i = 0; i < count; i++)
-    {
-        Vector2 center = GetRelicCenter(topLeft, i);
-        DrawIcon(assets.relicArt[static_cast<int>(relics[i])], center, relicIconScale, WHITE);
-        Rectangle slot{center.x - relicSlot / 2.0f, center.y - relicSlot / 2.0f, relicSlot, relicSlot};
-        if (IsHovered(slot))
-        {
-            hovered = i;
-        }
-    }
-
-    if (hovered != -1)
-    {
-        DrawRelicTooltip(assets, relics[hovered], relics, {topLeft.x + tooltipGap, topLeft.y + rows * relicRowHeight + tooltipGap + relicTipGap});
     }
 }
 

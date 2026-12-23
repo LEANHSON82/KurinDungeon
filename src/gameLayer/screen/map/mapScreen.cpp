@@ -43,7 +43,6 @@ const Vector2 healthCenter{220.0f, 58.0f};
 const float healthWidth = 252.0f;
 const float healthHeight = 48.0f;
 const Vector2 goldCenter{450.0f, 58.0f};
-const Vector2 relicBarPosition{12.0f, 84.0f};
 const float towerLabelY = 72.0f;
 const float roomIconScale = 5.0f;
 
@@ -367,7 +366,6 @@ static void DrawRunPanel(const RunState &run, const Assets &assets)
     DrawIcon(assets.heartIcon, heartCenter, heartScale, WHITE);
     DrawHealthBar(assets, bar, healthCenter, healthWidth, healthHeight, GetTeamMaxHp(player));
     DrawGoldAmount(assets, TextFormat("%d", run.gold), goldCenter);
-    DrawRelicBar(assets, run.relics, relicBarPosition);
 }
 
 void DrawMapScreen(const RunState &run, const Assets &assets)

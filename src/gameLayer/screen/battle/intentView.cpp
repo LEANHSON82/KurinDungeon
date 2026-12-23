@@ -1,5 +1,6 @@
 #include "intentView.h"
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include "assets/toneImage.h"
 #include "battleLayout.h"
@@ -17,77 +18,44 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float tilesAboveFeet = 108.0f;
-const float columnTop = 298.0f;
-const int longestColumn = 3;
+const float tilesAboveFeet = 114.0f;
+const float highestTile = 306.0f;
 const float tileSize = 66.0f;
-const float rowStep = 87.0f;
+const float tilePitch = 87.0f;
 const float tabHeight = 9.0f;
 const float tabUp = 15.0f;
 const float tabInk = 3.0f;
-const float columnStep = 140.0f;
-const float pictureLeft = 0.0f;
 const float nameText = 40.0f;
 const float nameUp = 20.0f;
 const float chargeScale = 2.0f;
-const float offerText = 40.0f;
+const float checkScale = 3.0f;
+const float offerText = 34.0f;
+const float offerDown = 6.0f;
 const float cornerDieScale = 3.0f;
 const float cornerNumber = 40.0f;
-const float cornerOut = 4.0f;
-const float sideGap = 4.0f;
-const float sideWidth = 70.0f;
+const float cornerOut = 12.0f;
+const float cornerUp = 2.0f;
 const float pipUp = 6.0f;
-const float iconUp = 14.0f;
-const float rangeDown = 15.0f;
-const float markSize = 32.0f;
 const float hotEdge = 6.0f;
+const float openInk = 3.0f;
+const float openEdge = 9.0f;
+const float openGlow = 15.0f;
+const float openSpeed = 3.0f;
+const float openFaint = 0.15f;
+const float openStrong = 0.55f;
 const float plateEdge = 6.0f;
 const float plateShade = 0.92f;
-const Color brokenTint{114, 114, 118, 255};
+const Color openColor{236, 30, 30, 255};
+const Color brokenTint{96, 96, 102, 255};
 
 static bool HasDice(const Intent &intent)
 {
     return intent.type != IntentType::Explode;
 }
 
-static Texture2D GetIntentIcon(const Assets &assets, const Intent &intent)
-{
-    switch (intent.type)
-    {
-    case IntentType::Attack:
-        return assets.swordIcon;
-    case IntentType::Pierce:
-        return assets.pierceIcon;
-    case IntentType::Drain:
-        return assets.drainIcon;
-    case IntentType::Defend:
-        return assets.shieldIcon;
-    case IntentType::DefendAll:
-        return assets.defendAllIcon;
-    case IntentType::HealAll:
-        return assets.healAllIcon;
-    case IntentType::Buff:
-        return GetStatusIcon(assets, StatusType::Strength);
-    case IntentType::Debuff:
-        return GetStatusIcon(assets, intent.status);
-    case IntentType::Charge:
-        return assets.chargeIcon;
-    case IntentType::Summon:
-        return assets.summonIcon;
-    case IntentType::Explode:
-        return GetStatusIcon(assets, StatusType::Burn);
-    }
-    return assets.swordIcon;
-}
-
 void DrawIntentPicture(Texture2D picture, Vector2 center, float scale, SkillTone tone, Color tint)
 {
     DrawToneTile(picture, center, {basicPicture.x * scale, basicPicture.y * scale}, GetToneColor(tone), tint);
-}
-
-static void DrawSized(Texture2D texture, Vector2 center, float size, Color tint)
-{
-    DrawIcon(texture, center, size / texture.width, tint);
 }
 
 int CountShownSkills(const BattleScreenState &state, int enemy)
@@ -99,30 +67,20 @@ int CountShownSkills(const BattleScreenState &state, int enemy)
     return static_cast<int>(state.enemies[enemy].skills.size());
 }
 
-static int CountRows(const Battle &battle, int count)
-{
-    if (battle.GetEnemySlots() == 1)
-    {
-        return 1;
-    }
-    return count > longestColumn ? (count + 1) / 2 : std::max(1, count);
-}
-
 Rectangle GetSkillTileRect(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, int slot)
 {
-    int count = CountShownSkills(state, enemy);
-    int rows = CountRows(battle, count);
-    int columns = std::max(1, (count + rows - 1) / rows);
+    int count = std::max(1, CountShownSkills(state, enemy));
     Vector2 feet = GetActorSpot(state, battle, enemy);
-    float bottom = std::max(feet.y - tilesAboveFeet - GetActorSprites(battle, assets, enemy).headLift, columnTop + rowStep * rows);
-    float left = feet.x + (slot / rows - columns / 2.0f) * columnStep;
-    float y = bottom - rowStep * (rows - slot % rows) + rowStep - tileSize;
-    return {left + pictureLeft, y, tileSize, tileSize};
+    float bottom = std::max(feet.y - tilesAboveFeet - GetActorSprites(battle, assets, enemy).headLift, highestTile + tileSize);
+    float half = count * tilePitch / 2.0f;
+    float middle = std::clamp(feet.x, half, screenWidth - half);
+    return {middle - half + slot * tilePitch + (tilePitch - tileSize) / 2.0f, bottom - tileSize, tileSize, tileSize};
 }
 
 static Rectangle GetRowRect(Rectangle tile)
 {
-    return {tile.x - pictureLeft, tile.y + tile.height - rowStep, columnStep, rowStep};
+    float gap = (tilePitch - tileSize) / 2.0f;
+    return {tile.x - gap, tile.y - tabUp, tilePitch, tile.height + tabUp + gap};
 }
 
 bool GetSkillUnderMouse(const BattleScreenState &state, const Battle &battle, const Assets &assets, int &enemy, int &slot)
@@ -141,16 +99,6 @@ bool GetSkillUnderMouse(const BattleScreenState &state, const Battle &battle, co
         }
     }
     return false;
-}
-
-static const char *GetRangeText(const Battle &battle, const Intent &skill, int enemy)
-{
-    if (skill.hits <= 0)
-    {
-        return Tr("Broken");
-    }
-    DiceRange dice = battle.GetIntentDice(enemy, skill, skill.aim);
-    return TextFormat("%d-%d", dice.low, dice.high);
 }
 
 void DrawPlated(const Assets &assets, const char *text, Vector2 center, float textSize, Color color)
@@ -191,63 +139,9 @@ static int GetAnswer(const Battle &battle, const Focus &focus, int enemy, int sl
     return battle.GetClasher(enemy, slot);
 }
 
-static void DrawOwnerTab(const Battle &battle, const Focus &focus, int enemy, int slot, const Intent &skill, Rectangle tile)
-{
-    std::vector<Color> colors;
-    int answer = GetAnswer(battle, focus, enemy, slot);
-    for (int hero = battle.GetHeroCount() - 1; hero >= 0; hero--)
-    {
-        bool hit = Strikes(skill) && battle.IsHeroAlive(hero) && (skill.wide || skill.aim == hero);
-        if (answer == hero || (answer == -1 && hit))
-        {
-            colors.push_back(GetHeroColor(battle.GetPlayer().heroes[hero].character));
-        }
-    }
-    if (!colors.empty())
-    {
-        DrawTab(tile, colors);
-    }
-}
-
-static Color GetRangeColor(const BattleScreenState &state, const Battle &battle, int enemy, int slot, int live)
-{
-    if (live == 0)
-    {
-        return peachColor;
-    }
-    bool open = !IsPlayingBack(state) && IsUnanswered(battle, enemy, slot);
-    return open ? warnColor : textColor;
-}
-
-static void DrawDiceSide(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, int slot, Rectangle tile, Vector2 side)
-{
-    const ActorView &view = state.enemies[enemy];
-    const Intent &skill = view.skills[slot];
-    int live = std::max(0, skill.hits);
-    int total = live + view.broken[slot];
-    std::vector<Color> pips;
-    for (int i = 0; i < total; i++)
-    {
-        pips.push_back(i < live ? (HasGuardDie(skill.type) ? guardPip : enemyPip) : brokenPip);
-    }
-    DrawPipRow(pips, {tile.x + tile.width / 2.0f, tile.y + tile.height - pipUp}, WHITE);
-    if (live == 0 && IsPlayingBack(state))
-    {
-        return;
-    }
-    DrawPlated(assets, GetRangeText(battle, skill, enemy), side, smallText, GetRangeColor(state, battle, enemy, slot, live));
-}
-
-static void DrawValueSide(const Battle &battle, const Assets &assets, const Intent &intent, int enemy, Vector2 side)
-{
-    DrawSized(GetIntentIcon(assets, intent), {side.x, side.y - iconUp}, markSize, WHITE);
-    int value = intent.type == IntentType::Explode ? battle.ModifyDamage(enemy, GetHeroActor(intent.aim), intent.value) : intent.value;
-    DrawPlated(assets, TextFormat("%d", value), {side.x, side.y + rangeDown}, smallText, textColor);
-}
-
 static void DrawSpeedDie(const Assets &assets, Rectangle tile, int speed)
 {
-    Vector2 center{tile.x + tile.width - cornerOut, tile.y + cornerOut / 2.0f};
+    Vector2 center{tile.x + tile.width - cornerOut, tile.y + cornerUp};
     DrawIcon(assets.speedEnemy, center, cornerDieScale, WHITE);
     DrawTextOutlined(assets.font, TextFormat("%d", speed), center, cornerNumber, textColor);
 }
@@ -269,7 +163,32 @@ static void DrawOffer(const Battle &battle, const Assets &assets, const Focus &f
         DrawPlated(assets, "Free", side, offerText, peachColor);
         return;
     }
-    DrawPlated(assets, TextFormat("%d%%", guess.winPercent), side, smallText, GetOddsColor(guess.winPercent));
+    DrawPlated(assets, TextFormat("%d%%", guess.winPercent), side, offerText, GetOddsColor(guess.winPercent));
+}
+
+static void DrawPips(const ActorView &view, int slot, Rectangle tile)
+{
+    const Intent &skill = view.skills[slot];
+    int live = std::max(0, skill.hits);
+    std::vector<Color> pips;
+    for (int i = 0; i < live + view.broken[slot]; i++)
+    {
+        pips.push_back(i < live ? (HasGuardDie(skill.type) ? guardPip : enemyPip) : brokenPip);
+    }
+    DrawPipRow(pips, {tile.x + tile.width / 2.0f, tile.y + tile.height - pipUp}, WHITE);
+}
+
+static void DrawFrame(Rectangle tile, float edge, Color color)
+{
+    DrawRectangleRec({tile.x - edge, tile.y - edge, tile.width + edge * 2.0f, tile.height + edge * 2.0f}, color);
+}
+
+static void DrawOpenFrame(Rectangle tile)
+{
+    float wave = (std::sin(static_cast<float>(GetTime()) * openSpeed) + 1.0f) / 2.0f;
+    DrawFrame(tile, openGlow, Fade(openColor, openFaint + (openStrong - openFaint) * wave));
+    DrawFrame(tile, openEdge, openColor);
+    DrawFrame(tile, openInk, inkColor);
 }
 
 static bool IsActiveSkill(const BattleScreenState &state, int enemy, int slot)
@@ -284,38 +203,40 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
     const Intent &skill = view.skills[slot];
     Rectangle rect = GetSkillTileRect(state, battle, assets, enemy, slot);
     Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
-    bool dice = HasDice(skill);
     const std::vector<Texture2D> &tiles = assets.skills[static_cast<int>(battle.GetEnemies()[enemy].id)];
+    int answer = IsPlayingBack(state) ? -1 : GetAnswer(battle, focus, enemy, slot);
+    bool broken = HasDice(skill) && skill.hits <= 0;
     bool chosen = enemy == focus.enemy && slot == focus.slot;
     if (chosen || IsActiveSkill(state, enemy, slot))
     {
-        DrawRectangleRec({rect.x - hotEdge, rect.y - hotEdge, rect.width + hotEdge * 2.0f, rect.height + hotEdge * 2.0f}, goldColor);
+        DrawFrame(rect, hotEdge, goldColor);
     }
+    else if (!IsPlayingBack(state) && answer == -1 && Strikes(skill))
+    {
+        DrawOpenFrame(rect);
+    }
+    Color tint = broken || (answer != -1 && !chosen) ? brokenTint : WHITE;
     if (skill.picture < static_cast<int>(tiles.size()))
     {
-        DrawToneTile(tiles[skill.picture], center, {smallTile, smallTile}, GetToneColor(GetIntentTone(skill)), dice && skill.hits <= 0 ? brokenTint : WHITE);
+        DrawToneTile(tiles[skill.picture], center, {smallTile, smallTile}, GetToneColor(GetIntentTone(skill)), tint);
     }
     if (IsCharging(battle.GetEnemies()[enemy], skill))
     {
-        DrawIcon(assets.chargeIcon, center, chargeScale, dice && skill.hits <= 0 ? brokenTint : WHITE);
+        DrawIcon(assets.chargeIcon, center, chargeScale, tint);
     }
-    if (!IsPlayingBack(state))
+    if (HasDice(skill))
     {
-        DrawOwnerTab(battle, focus, enemy, slot, skill, rect);
+        DrawPips(view, slot, rect);
+    }
+    if (answer != -1)
+    {
+        DrawTab(rect, {GetHeroColor(battle.GetPlayer().heroes[answer].character)});
+        DrawIcon(assets.checkIcon, center, checkScale, WHITE);
     }
     DrawSpeedDie(assets, rect, skill.speed);
-    Vector2 side{rect.x + rect.width + sideGap + sideWidth / 2.0f, center.y};
     if (focus.choosing && battle.CanChoose(focus.hero, focus.choice, enemy, slot))
     {
-        DrawOffer(battle, assets, focus, enemy, slot, side);
-    }
-    else if (dice)
-    {
-        DrawDiceSide(state, battle, assets, enemy, slot, rect, side);
-    }
-    else
-    {
-        DrawValueSide(battle, assets, skill, enemy, side);
+        DrawOffer(battle, assets, focus, enemy, slot, {center.x, rect.y + rect.height + offerDown});
     }
 }
 
