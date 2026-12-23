@@ -8,6 +8,7 @@ enum class ScreenAction
     ContinuePressed,
     QuitPressed,
     CharacterConfirmed,
+    HeroRecruited,
     RoomChosen,
     LeaveBattle,
     CardChosen,

@@ -11,6 +11,7 @@
 #include "screen/help/helpScreen.h"
 #include "screen/map/mapScreen.h"
 #include "screen/menu/menuScreen.h"
+#include "screen/recruit/recruitScreen.h"
 #include "screen/pause/pauseMenu.h"
 #include "screen/rest/restScreen.h"
 #include "screen/settings/settingsScreen.h"
@@ -76,11 +77,11 @@ void Game::ChangeScreen(GameScreen nextScreen)
     ResetHealthBar(restBar, GetTeamHp(run.player));
 }
 
-void Game::StartRun(bool hard)
+void Game::StartRun(CharacterId starter, bool hard)
 {
     battle.reset();
     std::uint32_t seed = hasFixedSeed ? fixedSeed : std::random_device{}();
-    StartNewRun(run, seed, hard);
+    StartNewRun(run, seed, hard, starter);
     TraceLog(LOG_INFO, "Run seed: %u", static_cast<unsigned>(run.seed));
     SaveRun(run);
 }
@@ -90,7 +91,7 @@ void Game::ContinueRun()
     battle.reset();
     if (LoadRun(run))
     {
-        ChangeScreen(GameScreen::Map);
+        ChangeScreen(run.joinChoices.empty() ? GameScreen::Map : GameScreen::Recruit);
         return;
     }
     DeleteSave();
@@ -135,6 +136,7 @@ bool Game::IsInRun() const
     case GameScreen::Treasure:
     case GameScreen::Shrine:
     case GameScreen::CardPick:
+    case GameScreen::Recruit:
         return true;
     default:
         return false;
@@ -319,7 +321,7 @@ void Game::UpdateCharacterSelect()
     ScreenAction action = UpdateCharacterSelectScreen(characterSelect, hasSave);
     if (action == ScreenAction::CharacterConfirmed)
     {
-        StartRun(characterSelect.hard);
+        StartRun(static_cast<CharacterId>(characterSelect.selected), characterSelect.hard);
         ChangeScreen(GameScreen::Map);
     }
     else if (action == ScreenAction::BackPressed)
@@ -372,6 +374,17 @@ void Game::UpdateScreen(float deltaTime)
     case GameScreen::CardPick:
         UpdateCardPick();
         break;
+    case GameScreen::Recruit:
+    {
+        int chosen = -1;
+        if (UpdateRecruitScreen(run, chosen) == ScreenAction::HeroRecruited && RecruitHero(run, chosen))
+        {
+            SaveRun(run);
+            PlayGameSound(assets.audio, SoundId::Relic);
+            ChangeScreen(GameScreen::Map);
+        }
+        break;
+    }
     case GameScreen::Shrine:
         UpdateShrine();
         break;
@@ -468,6 +481,9 @@ void Game::DrawScreen() const
         break;
     case GameScreen::CardPick:
         DrawCardPick();
+        break;
+    case GameScreen::Recruit:
+        DrawRecruitScreen(run, assets);
         break;
     case GameScreen::Victory:
         DrawEndScreen(run, true, assets);

@@ -1,5 +1,6 @@
 #include <algorithm>
 #include "testHelpers.h"
+#include "run/runRules.h"
 #include "cards/cardDatabase.h"
 #include "combat/enemies/enemy.h"
 
@@ -168,4 +169,14 @@ bool PlayHeroCard(Battle &battle, int hero, CardId card, int target, int slot)
         }
     }
     return false;
+}
+
+void StartTeamRun(RunState &run, std::uint32_t seed, bool hard)
+{
+    StartNewRun(run, seed, hard);
+    while (static_cast<int>(run.player.heroes.size()) < maxTeamSize)
+    {
+        OfferRecruits(run);
+        RecruitHero(run, 0);
+    }
 }

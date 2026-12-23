@@ -4,6 +4,7 @@
 #include "battleLayout.h"
 #include "battleLog.h"
 #include "battlePlayback.h"
+#include "emotionView.h"
 #include "handMotion.h"
 #include "heroTalk.h"
 #include "intentView.h"
@@ -278,7 +279,14 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
     int heroSlot = GetHeroSlotUnderMouse(state, battle, assets);
     if (heroSlot != -1)
     {
-        SwitchHero(state, battle, assets, heroSlot);
+        SwitchHero(state, battle, assets, battle.GetSlotHero(heroSlot));
+        state.chosenSlot = heroSlot;
+        return;
+    }
+    int hero = GetHeroUnderMouse(battle);
+    if (hero != -1)
+    {
+        SwitchHero(state, battle, assets, hero);
         return;
     }
 
@@ -321,10 +329,28 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
         return ScreenAction::None;
     }
 
+    if (battle.IsChoosingEmotion())
+    {
+        int picked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ? GetEmotionUnderMouse(battle) : -1;
+        for (int i = 0; i < static_cast<int>(battle.GetEmotionChoices().size()); i++)
+        {
+            picked = IsKeyPressed(KEY_ONE + i) ? i : picked;
+        }
+        if (picked != -1 && battle.ChooseEmotion(picked))
+        {
+            state.hand.clear();
+            ShowResources(state, battle);
+            PlayGameSound(assets.audio, SoundId::CardPick);
+        }
+        return ScreenAction::None;
+    }
+
     if (IsKeyPressed(KEY_E) || IsClicked(GetEndTurnButton()))
     {
         state.shownPlan = battle.GetPlan();
         state.shownSpeeds = battle.GetHeroSpeeds();
+        state.shownSlotHeroes = battle.GetSlotHeroes();
+        state.chosenSlot = -1;
         state.activePlan = -1;
         state.shownDone.assign(state.shownPlan.size(), false);
         battle.EndPlayerTurn();

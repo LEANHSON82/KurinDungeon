@@ -2,7 +2,9 @@
 #include <cstdint>
 #include "runState.h"
 
-void StartNewRun(RunState &run, std::uint32_t seed, bool hard = false);
+void StartNewRun(RunState &run, std::uint32_t seed, bool hard = false, CharacterId starter = CharacterId::Knight);
+void OfferRecruits(RunState &run);
+bool RecruitHero(RunState &run, int choiceIndex);
 void RollRoomContents(RunState &run);
 void GiveBattleRewards(RunState &run);
 void AddRewardCard(RunState &run, int choiceIndex);

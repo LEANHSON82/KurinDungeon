@@ -6,6 +6,7 @@
 #include <rlgl.h>
 #include "battleScreen.h"
 #include "battleLayout.h"
+#include "emotionView.h"
 #include "battlePlayback.h"
 #include "clashView.h"
 #include "intentView.h"
@@ -27,6 +28,9 @@
 
 const float barWidth = 192.0f;
 const float heroBarWidth = 160.0f;
+const float heroEnergyLeft = 26.0f;
+const float heroEnergyScale = 5.0f;
+const float heroEnergyText = 28.0f;
 const float barHeight = 36.0f;
 const float blockInset = 30.0f;
 const float blockAbove = 40.0f;
@@ -217,21 +221,12 @@ static void DrawPlayerInfo(const BattleScreenState &state, const Battle &battle,
         Vector2 feet = GetActorFeet(GetHeroActor(i), battle.GetEnemySlots());
         Vector2 center = GetInfoPoint(feet);
         DrawHealthBar(assets, view.bar, center, heroBarWidth, barHeight, battle.GetPlayer().heroes[i].maxHp);
+        Vector2 light{center.x - heroBarWidth / 2.0f - heroEnergyLeft, center.y};
+        DrawIcon(assets.energyFull, light, heroEnergyScale, WHITE);
+        DrawTextOutlined(assets.font, TextFormat("%d", battle.GetEnergy(i)), light, heroEnergyText, textColor);
         DrawBlockBadge(assets, {center.x - heroBarWidth / 2.0f + blockInset, center.y - blockAbove}, view.block);
         DrawStatuses(assets, view.status, GetStatusPoint(feet), true);
     }
-}
-
-static int GetHeroUnderMouse(const Battle &battle)
-{
-    for (int i = 0; i < battle.GetHeroCount(); i++)
-    {
-        if (battle.IsHeroAlive(i) && IsHovered(GetActorRect(GetHeroActor(i), battle.GetEnemySlots())))
-        {
-            return i;
-        }
-    }
-    return -1;
 }
 
 static void DrawEnemyInfo(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
@@ -318,7 +313,7 @@ static void DrawHint(const BattleScreenState &state, const Battle &battle, const
     }
     if (battle.TakesSkill(*card) && card->target != Target::AllEnemies && battle.CanPlayCard(state.selectedCard, state.target, state.targetSlot))
     {
-        int heroSlot = GetChosenHeroSlot(state, battle, state.target, state.targetSlot);
+        int heroSlot = std::max(0, GetChosenHeroSlot(state, battle, state.target, state.targetSlot));
         int mine = battle.GetHeroSpeeds()[heroSlot];
         const Intent &skill = GetSkill(battle.GetEnemies()[state.target], state.targetSlot);
         Vector2 place{screenWidth / 2.0f, hintY + hintDown};
@@ -388,7 +383,8 @@ static void DrawHeroPage(const BattleScreenState &state, const Battle &battle, c
     DrawGuardDice(battle, assets, guardDiceLeft);
     DrawEnergy(assets, state.energy, battle.GetMaxEnergy());
     DrawTextOutlined(assets.font, TextFormat("%d/%d", state.energy, battle.GetMaxEnergy()), energyCount, smallText, tealColor);
-    const char *emotion = battle.GetEmotion() >= Battle::maxEmotion ? TextFormat(Tr("Emotion %d (max)"), battle.GetEmotion()) : TextFormat(Tr("Emotion %d: %d/%d"), battle.GetEmotion(), battle.GetEmotionPoints(), battle.GetEmotionNeed());
+    int hand = battle.GetHandHero();
+    const char *emotion = battle.GetEmotion() >= Battle::maxEmotion ? TextFormat(Tr("Emotion %d (max)"), battle.GetEmotion()) : TextFormat(Tr("Emotion %d: %d/%d"), battle.GetEmotion(), battle.GetEmotionPoints(hand), battle.GetEmotionNeed(hand));
     DrawTextOutlined(assets.font, emotion, emotionCenter, emotionText, peachColor);
     const char *owner = Tr(GetCharacter(battle.GetPlayer().heroes[battle.GetHandHero()].character).name.c_str());
     DrawTextFit(assets.font, TextFormat(Tr("%s's cards (Tab: switch)"), owner), handOwnerCenter, emotionText, handOwnerWidth, goldColor);
@@ -817,4 +813,8 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
     DrawHint(state, battle, assets);
     DrawRelicBar(assets, battle.GetRelics(), relicBarPosition);
     DrawActorTooltip(state, battle, assets);
+    if (!IsPlayingBack(state))
+    {
+        DrawEmotionChoice(battle, assets);
+    }
 }

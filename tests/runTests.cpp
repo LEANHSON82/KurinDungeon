@@ -1,5 +1,6 @@
 #include <algorithm>
 #include "testing.h"
+#include "testHelpers.h"
 #include "bot.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
@@ -18,10 +19,18 @@ static void MoveToRoomOfType(RunState &run, RoomType type)
     }
 }
 
+static void WeakenFriends(RunState &run)
+{
+    for (int i = 1; i < static_cast<int>(run.player.heroes.size()); i++)
+    {
+        run.player.heroes[i].hp = 1;
+    }
+}
+
 TEST(NewRunStartsWithTheWholeTeam)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     CHECK_EQUAL(static_cast<int>(run.player.heroes.size()), characterCount);
     std::size_t deckSize = 0;
     for (int i = 0; i < characterCount; i++)
@@ -42,7 +51,7 @@ TEST(NewRunStartsWithTheWholeTeam)
 TEST(RestHealsButNotAboveMaxHp)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     run.player.heroes[0].hp = 10;
     RestAtFire(run);
     CHECK_EQUAL(run.player.heroes[0].hp, 10 + (run.player.heroes[0].maxHp * restHeal + 99) / 100);
@@ -54,7 +63,7 @@ TEST(RestHealsButNotAboveMaxHp)
 TEST(BattleRewardsGiveGoldAndThreeCards)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     MoveToRoomOfType(run, RoomType::Combat);
     GiveBattleRewards(run);
     CHECK(run.rewardGold >= minCombatGold && run.rewardGold <= maxCombatGold);
@@ -66,7 +75,7 @@ TEST(BattleRewardsGiveGoldAndThreeCards)
 TEST(HealingFlaskHealsAfterAWonBattle)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     MoveToRoomOfType(run, RoomType::Combat);
     run.player.heroes[0].hp = 30;
     run.player.heroes[1].hp = 0;
@@ -78,7 +87,7 @@ TEST(HealingFlaskHealsAfterAWonBattle)
 TEST(TakingARewardAddsOneCardToTheDeck)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     std::size_t before = run.player.masterDeck.size();
     run.rewardChoices = {CardId::ArcaneBolt, CardId::Snipe, CardId::Bulwark};
     AddRewardCard(run, 1);
@@ -92,7 +101,7 @@ TEST(TakingARewardAddsOneCardToTheDeck)
 TEST(ShopSellsEachItemOnceAndOnlyForEnoughGold)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     MoveToRoomOfType(run, RoomType::Shop);
     run.shop.cards = {CardId::ArcaneBolt, CardId::Execute};
     run.shop.cardSold = {false, false};
@@ -121,11 +130,12 @@ TEST(ShopSellsEachItemOnceAndOnlyForEnoughGold)
 TEST(EventChoicesChangeTheRun)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     run.event = EventId::AbandonedCamp;
     ApplyEventChoice(run, 1);
     CHECK_EQUAL(run.gold, startingGold + 40);
 
+    WeakenFriends(run);
     int startHp = run.player.heroes[0].maxHp;
     run.event = EventId::HiddenSpring;
     ApplyEventChoice(run, 1);
@@ -141,7 +151,7 @@ TEST(EventChoicesChangeTheRun)
 TEST(EventsThatCostTooMuchHpCannotBeChosen)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     for (HeroState &hero : run.player.heroes)
     {
         hero.hp = 10;
@@ -163,7 +173,7 @@ TEST(EventsThatCostTooMuchHpCannotBeChosen)
 TEST(TreasureGivesARelicOrGold)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     run.hasRewardRelic = true;
     run.rewardRelic = RelicId::Satchel;
     OpenTreasure(run);
@@ -178,7 +188,7 @@ static bool StartRunWithRoom(RunState &run, RoomType type)
 {
     for (std::uint32_t seed = 1; seed <= 200; seed++)
     {
-        StartNewRun(run, seed);
+        StartTeamRun(run, seed);
         MoveToRoomOfType(run, type);
         if (run.map.GetRoom(run.currentRoom).type == type)
         {
@@ -191,7 +201,7 @@ static bool StartRunWithRoom(RunState &run, RoomType type)
 TEST(DeckCardCanBeUpgradedOnlyOnce)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     CHECK(CanUpgradeDeckCard(run, 0));
     CHECK(UpgradeDeckCard(run, 0));
     CHECK(run.player.masterDeck[0].upgraded);
@@ -208,6 +218,7 @@ TEST(ShrineBloodOfferCostsHpAndGivesARelic)
     CHECK(StartRunWithRoom(run, RoomType::Shrine));
     RollRoomContents(run);
     CHECK(run.hasRewardRelic);
+    WeakenFriends(run);
     int relicsBefore = static_cast<int>(run.relics.size());
     int hpBefore = run.player.heroes[0].hp;
     OfferBlood(run);
@@ -313,7 +324,7 @@ TEST(SameSeedGivesTheSameRun)
 TEST(BeatingTheFirstBossOpensTheSecondTower)
 {
     RunState run;
-    StartNewRun(run, 42);
+    StartTeamRun(run, 42);
     run.player.heroes[0].hp = 10;
     CHECK(!IsLastTower(run));
     EnterNextTower(run);
@@ -330,7 +341,7 @@ TEST(BeatingTheFirstBossOpensTheSecondTower)
 TEST(ShopRemovesOneCardPerVisit)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     MoveToRoomOfType(run, RoomType::Shop);
     run.shop = ShopStock{};
     std::size_t deck = run.player.masterDeck.size();
@@ -388,7 +399,8 @@ static int CountUpgraded(const RunState &run)
 TEST(NewEventOutcomesChangeTheRun)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
+    WeakenFriends(run);
     int startHp = run.player.heroes[0].hp;
     run.event = EventId::WanderingSmith;
     CHECK(ApplyEventChoice(run, 0));
@@ -423,7 +435,7 @@ TEST(NewEventOutcomesChangeTheRun)
 TEST(NewEventCostsCanLockAChoice)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     run.event = EventId::WanderingSmith;
     run.gold = 49;
     CHECK(!CanChooseEvent(run, 0));
@@ -441,7 +453,7 @@ TEST(NewEventCostsCanLockAChoice)
 TEST(GamblesSometimesWin)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     run.event = EventId::Crossroads;
     int wins = 0;
     for (int i = 0; i < 200; i++)
@@ -457,7 +469,7 @@ TEST(GamblesSometimesWin)
 TEST(AmbushStartsAFightWithAnEliteReward)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     run.event = EventId::Ambush;
     run.tower = 1;
     ApplyEventChoice(run, 0);
@@ -472,7 +484,7 @@ TEST(AmbushStartsAFightWithAnEliteReward)
 TEST(ShopRerollCostsMoreEachTime)
 {
     RunState run;
-    StartNewRun(run, 100);
+    StartTeamRun(run, 100);
     run.shop.cards = {CardId::ArcaneBolt};
     run.shop.cardSold = {true};
     run.gold = rerollPrice + rerollPrice + rerollPriceStep;
@@ -487,4 +499,62 @@ TEST(ShopRerollCostsMoreEachTime)
     CHECK(!CanRerollShop(run));
     RerollShop(run);
     CHECK_EQUAL(run.shop.rerolls, 2);
+}
+
+TEST(NewRunStartsWithOneChosenHero)
+{
+    RunState run;
+    StartNewRun(run, 100, false, CharacterId::Wizard);
+    const CharacterDefinition &wizard = GetCharacter(CharacterId::Wizard);
+    CHECK_EQUAL(static_cast<int>(run.player.heroes.size()), 1);
+    CHECK(run.player.heroes[0].character == CharacterId::Wizard);
+    CHECK_EQUAL(run.player.heroes[0].hp, wizard.maxHp);
+    CHECK_EQUAL(run.player.masterDeck.size(), wizard.startingDeck.size());
+    CHECK_EQUAL(static_cast<int>(run.relics.size()), 1);
+    CHECK(run.relics[0] == wizard.starterRelic);
+    CHECK(run.joinChoices.empty());
+}
+
+TEST(AFriendOffersToJoinAfterEachBossUntilTheTeamIsFull)
+{
+    RunState run;
+    StartNewRun(run, 100, false, CharacterId::Archer);
+    EnterNextTower(run);
+    CHECK_EQUAL(static_cast<int>(run.joinChoices.size()), characterCount - 1);
+    for (CharacterId id : run.joinChoices)
+    {
+        CHECK(id != CharacterId::Archer);
+    }
+    CharacterId chosen = run.joinChoices[1];
+    std::size_t deckBefore = run.player.masterDeck.size();
+    CHECK(RecruitHero(run, 1));
+    CHECK(run.joinChoices.empty());
+    CHECK_EQUAL(static_cast<int>(run.player.heroes.size()), 2);
+    CHECK(run.player.heroes[1].character == chosen);
+    CHECK_EQUAL(run.player.heroes[1].hp, GetCharacter(chosen).maxHp);
+    CHECK_EQUAL(run.player.masterDeck.size(), deckBefore + GetCharacter(chosen).startingDeck.size());
+    CHECK(run.relics.back() == GetCharacter(chosen).starterRelic);
+    CHECK(!RecruitHero(run, 0));
+    EnterNextTower(run);
+    CHECK_EQUAL(static_cast<int>(run.joinChoices.size()), 1);
+    CHECK(RecruitHero(run, 0));
+    CHECK_EQUAL(static_cast<int>(run.player.heroes.size()), maxTeamSize);
+    OfferRecruits(run);
+    CHECK(run.joinChoices.empty());
+}
+
+TEST(RewardsOnlyComeFromTheTeamsClasses)
+{
+    RunState run;
+    StartNewRun(run, 100, false, CharacterId::Knight);
+    for (int i = 0; i < 40; i++)
+    {
+        MoveToRoomOfType(run, RoomType::Combat);
+        GiveBattleRewards(run);
+        for (CardId card : run.rewardChoices)
+        {
+            CardOwner owner = GetCard(card).owner;
+            CHECK(owner == CardOwner::Neutral || owner == GetCharacter(CharacterId::Knight).cardOwner);
+        }
+    }
 }

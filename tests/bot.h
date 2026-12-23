@@ -18,6 +18,7 @@ struct BotOptions
 {
     bool hard = false;
     bool randomRewards = false;
+    CharacterId starter = CharacterId::Knight;
     std::vector<CardId> extraCards;
 };
 

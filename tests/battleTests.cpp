@@ -44,10 +44,11 @@ TEST(CardCannotBePlayedWithoutEnergy)
     PlayerState player = MakePlayer(80, Copies(CardId::Meteor, 10));
     player.heroes.resize(1);
     Battle battle(player, {EnemyId::Brute}, {}, 1);
+    int start = battle.GetEnergy();
     CHECK(battle.PlayCard(0, 0));
     CHECK(!battle.CanPlayCard(0, 0));
     CHECK(!battle.PlayCard(0, 0));
-    CHECK_EQUAL(battle.GetEnergy(), Battle::startingEnergy - GetCard(CardId::Meteor).cost);
+    CHECK_EQUAL(battle.GetEnergy(), start - GetCard(CardId::Meteor).cost);
 }
 
 TEST(AttackNeedsALivingTarget)
@@ -206,9 +207,11 @@ TEST(DrawAndEnergyCardsWork)
     PlayerState player = MakePlayer(80, Copies(CardId::Adrenaline, 10));
     player.heroes.resize(1);
     Battle battle(player, {EnemyId::Slime}, {}, 1);
+    int start = battle.GetEnergy();
+    int hand = static_cast<int>(battle.GetDeck().GetHand().size());
     CHECK(PlayAny(battle, 0));
-    CHECK_EQUAL(battle.GetEnergy(), Battle::startingEnergy + 2);
-    CHECK_EQUAL(static_cast<int>(battle.GetDeck().GetHand().size()), Battle::handSize - 1 + 2);
+    CHECK_EQUAL(battle.GetEnergy(), start + 2);
+    CHECK_EQUAL(static_cast<int>(battle.GetDeck().GetHand().size()), hand - 1 + 2);
 }
 
 TEST(OakShieldStoresAGuardDieAtBattleStart)
@@ -337,6 +340,7 @@ TEST(TemplarChangesItsMovesAfterItsAllyDies)
 {
     UseEvenDice(true);
     PlayerState player = MakePlayer(200, Copies(CardId::Meteor, 10));
+    player.heroes.resize(1);
     Battle battle(player, {EnemyId::Templar, EnemyId::Bat}, {}, 1);
     CHECK(battle.GetEnemies()[0].intent.type == IntentType::DefendAll);
     CHECK(PlayAny(battle, 1));
@@ -547,6 +551,7 @@ TEST(SkeletonsFallWhenTheNecromancerDies)
 {
     UseEvenDice(true);
     PlayerState player = MakePlayer(500, Copies(CardId::Execute, 10));
+    player.heroes.resize(1);
     Battle battle(player, {EnemyId::Warden}, {}, 1);
     battle.EndPlayerTurn();
     for (int i = 0; i < 60 && battle.IsEnemyAlive(0); i++)
@@ -608,7 +613,7 @@ TEST(RadianceHurtsEveryEnemyWhenAGuardDieWonThisTurn)
     before = CountEnemyHp(battle);
     CHECK(battle.PlayCard(FindCard(battle, CardId::IceShield), 0));
     battle.EndPlayerTurn();
-    CHECK_EQUAL(CountEnemyHp(battle), before - GetCard(CardId::HolyRadiance).effects[1].value * 2);
+    CHECK_EQUAL(CountEnemyHp(battle), before - GetCard(CardId::HolyRadiance).effects[2].value * 2);
 }
 
 TEST(RhythmDrawsOnEverySecondAttack)
@@ -651,7 +656,7 @@ TEST(CindersHurtAnEnemyForEachExhaustedCard)
     CHECK(battle.PlayCard(FindCard(battle, CardId::BurningPages), 0));
     battle.EndPlayerTurn();
     int before = CountEnemyHp(battle);
-    int damage = GetCard(CardId::BurningPages).effects[1].value;
+    int damage = GetCard(CardId::BurningPages).effects[2].value;
     int played = 0;
     for (int other = 0; other < battle.GetHeroCount(); other++)
     {
@@ -689,8 +694,8 @@ static int GetThornStrikeDamage(bool armor)
 TEST(ThornStrikeHitsAgainWithYourThorns)
 {
     UseEvenDice(true);
-    int damage = GetCard(CardId::ThornStrike).effects[0].value;
-    int thorns = GetCard(CardId::SpikedArmor).effects[1].value;
+    int damage = GetCard(CardId::ThornStrike).effects[0].value + GetCard(CardId::ThornStrike).effects[2].value;
+    int thorns = GetCard(CardId::SpikedArmor).effects[2].value;
     CHECK_EQUAL(GetThornStrikeDamage(false), damage);
     CHECK_EQUAL(GetThornStrikeDamage(true), damage + thorns);
 }
@@ -736,7 +741,8 @@ TEST(VenomBurstTriggersThePoisonAndKeepsIt)
         tried = true;
         battle.EndPlayerTurn();
         int poison = venom - 1 + extra;
-        CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Axeman) - hit - venom - burst - poison - poison);
+        int twoDice = GetCard(CardId::Venom).effects[2].value + GetCard(CardId::VenomBurst).effects[2].value;
+        CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Axeman) - hit - venom - burst - twoDice - poison - poison);
         CHECK_EQUAL(battle.GetStatuses(0).poison, poison - 1);
     }
     CHECK(tried);
@@ -778,8 +784,8 @@ TEST(SmolderBurnsEveryEnemyAtTheStartOfEachTurn)
     CHECK(battle.PlayCard(FindCard(battle, CardId::Smolder), 0));
     CHECK_EQUAL(battle.GetStatuses(0).burn, 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetStatuses(0).burn, GetCard(CardId::Smolder).effects[1].value);
-    CHECK_EQUAL(battle.GetStatuses(1).burn, GetCard(CardId::Smolder).effects[1].value);
+    CHECK_EQUAL(battle.GetStatuses(0).burn, GetCard(CardId::Smolder).effects[2].value);
+    CHECK_EQUAL(battle.GetStatuses(1).burn, GetCard(CardId::Smolder).effects[2].value);
 }
 
 TEST(EveryHeroPlaysOnlyOneCardEachTurn)
@@ -813,8 +819,8 @@ TEST(CardsStillDrawWhenTheHandIsFull)
     UseEvenDice(true);
     PlayerState player = MakePlayer(900, Copies(CardId::BattlePlan, 40));
     player.heroes.resize(1);
-    Battle battle(player, {EnemyId::Orc}, {}, 1);
-    for (int turn = 0; turn < 16; turn++)
+    Battle battle(player, {EnemyId::Werebear}, {}, 1);
+    for (int turn = 0; turn < 12; turn++)
     {
         CHECK(PlayAny(battle, 0));
         battle.EndPlayerTurn();
@@ -825,14 +831,19 @@ TEST(CardsStillDrawWhenTheHandIsFull)
 TEST(DetonateHitsForTheBurnOnTheTarget)
 {
     UseEvenDice(true);
-    PlayerState player = MakePlayer(80, {CardId::Ignite, CardId::IceShield, CardId::Detonate, CardId::IceShield, CardId::IceShield});
-    Battle battle(player, {EnemyId::Axeman}, {}, 1);
     int burn = GetCard(CardId::Ignite).effects[0].value;
-    CHECK(battle.PlayCard(FindCard(battle, CardId::Ignite), 0, 0));
-    CHECK(PlayFree(battle, CardId::Detonate, 0));
-    battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Axeman) - burn - burn);
-    CHECK_EQUAL(battle.GetEnemies()[0].status.burn, burn / 2);
+    int hp[2] = {0, 0};
+    for (int detonate = 0; detonate < 2; detonate++)
+    {
+        PlayerState player = MakePlayer(80, {CardId::Ignite, CardId::IceShield, CardId::Detonate, CardId::IceShield, CardId::IceShield});
+        Battle battle(player, {EnemyId::Axeman}, {}, 1);
+        CHECK(battle.PlayCard(FindCard(battle, CardId::Ignite), 0, 0));
+        CHECK(detonate == 0 || PlayFree(battle, CardId::Detonate, 0));
+        battle.EndPlayerTurn();
+        hp[detonate] = battle.GetEnemies()[0].hp;
+        CHECK_EQUAL(battle.GetEnemies()[0].status.burn, burn / 2);
+    }
+    CHECK_EQUAL(hp[0] - hp[1], burn);
 }
 
 TEST(BattleEventsDescribeWhatHappened)
@@ -873,7 +884,7 @@ TEST(BurnHurtsAtTheEndOfTheTurnAndIsThenHalved)
     Battle battle(player, {EnemyId::Axeman}, {}, 1);
     CHECK(PlayFree(battle, CardId::Ignite, 0));
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Axeman) - 3 - 7);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, GetEnemyMaxHp(EnemyId::Axeman) - 3 - 2 - 7);
     CHECK_EQUAL(battle.GetEnemies()[0].status.burn, 3);
 }
 
@@ -881,7 +892,9 @@ TEST(PoisonKillsAtTheEndOfTheTurnAfterTheEnemyActed)
 {
     UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::Venom, 10));
+    player.heroes.resize(2);
     Battle battle(player, {EnemyId::Bat}, {}, 1);
+    CHECK(PlayAny(battle, 0));
     CHECK(PlayAny(battle, 0));
     CHECK(PlayAny(battle, 0));
     CHECK(PlayAny(battle, 0));
@@ -897,7 +910,7 @@ TEST(ThornsHurtTheAttackerForEveryHit)
     UseEvenDice(true);
     PlayerState player = MakeTeam(80, Copies(CardId::SpikedArmor, 10), {CharacterId::Knight});
     Battle battle(player, {EnemyId::Orc}, {}, 1);
-    int thorns = GetCard(CardId::SpikedArmor).effects[1].value;
+    int thorns = GetCard(CardId::SpikedArmor).effects[2].value;
     CHECK(PlayAny(battle, 0));
     CHECK_EQUAL(battle.GetStatuses(playerActor).thorns, 0);
     battle.EndPlayerTurn();
@@ -970,6 +983,7 @@ TEST(SlimeSplitsIntoTwoSmallSlimesWhenItDies)
 {
     UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::RecklessBlow, 10));
+    player.heroes.resize(2);
     Battle battle(player, {EnemyId::Slime}, {}, 1);
     CHECK_EQUAL(battle.GetEnemySlots(), Battle::maxEnemies);
     PlayAny(battle, 0);
@@ -1001,6 +1015,7 @@ TEST(SplitChildrenDoNotActOnTheTurnTheyAppear)
 {
     UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::RecklessBlow, 10));
+    player.heroes.resize(1);
     Battle battle(player, {EnemyId::Slime}, {}, 1);
     int cost = GetCard(CardId::RecklessBlow).effects[0].value * 3;
     PlayAny(battle, 0);
@@ -1018,6 +1033,7 @@ TEST(TwoSlimesSplitIntoFourSmallSlimes)
 {
     UseEvenDice(true);
     PlayerState player = MakePlayer(200, Copies(CardId::RecklessBlow, 10));
+    player.heroes.resize(2);
     Battle battle(player, {EnemyId::Slime, EnemyId::Slime}, {}, 1);
     CHECK_EQUAL(battle.GetEnemySlots(), 4);
     for (int turn = 0; turn < 6 && static_cast<int>(battle.GetEnemies().size()) < 4; turn++)
@@ -1078,8 +1094,8 @@ TEST(XCostCardRepeatsOnceForEachEnergy)
     UseEvenDice(true);
     PlayerState player = MakePlayer(80, Copies(CardId::GroundSlam, 10));
     Battle battle(player, {EnemyId::Axeman}, {}, 1);
-    int die = GetCard(CardId::GroundSlam).effects[0].value;
-    CHECK(die > battle.GetEnemies()[0].intent.die);
+    int die = GetCard(CardId::GroundSlam).effects[0].value + GetCard(CardId::GroundSlam).effects[1].value;
+    CHECK(GetCard(CardId::GroundSlam).effects[0].value > battle.GetEnemies()[0].intent.die);
     CHECK(PlayAny(battle, -1));
     CHECK_EQUAL(battle.GetEnergy(), 0);
     CHECK_EQUAL(battle.GetPlan()[0].repeats, Battle::startingEnergy);

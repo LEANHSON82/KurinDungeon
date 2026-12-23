@@ -4,6 +4,7 @@
 #include <raylib.h>
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
+#include "combat/emotion.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "combat/shots/shotDatabase.h"
 #include "events/eventDatabase.h"
@@ -22,6 +23,7 @@ bool LoadGameData()
         LoadTowers(folder);
         LoadEvents(folder);
         LoadCharacters(folder);
+        LoadEmotions(folder);
     }
     catch (const std::exception &error)
     {

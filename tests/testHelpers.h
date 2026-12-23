@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include "combat/battle.h"
+#include "run/runState.h"
 
 PlayerState MakePlayer(int hp, const std::vector<CardId> &deck);
 int GetHp(const PlayerState &player);
@@ -14,3 +15,4 @@ bool PlayFree(Battle &battle, CardId card, int target);
 bool CanPlayAny(Battle &battle, int target, int slot = 0, int heroSlot = -1);
 bool PlayAny(Battle &battle, int target, int slot = 0, int heroSlot = -1);
 bool PlayHeroCard(Battle &battle, int hero, CardId card, int target, int slot = 0);
+void StartTeamRun(RunState &run, std::uint32_t seed, bool hard = false);

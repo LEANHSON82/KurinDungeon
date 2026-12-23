@@ -16,6 +16,9 @@ const float dockStep = 84.0f;
 const float dockRoom = 168.0f;
 const float heroDockAboveFeet = 340.0f;
 const float slotWidth = 72.0f;
+const float slotGap = 10.0f;
+const float groupGap = 30.0f;
+const float slotRowRight = 890.0f;
 const float slotHeight = 84.0f;
 const float slotEdge = 3.0f;
 const float slotAboveFeet = 216.0f;
@@ -37,8 +40,9 @@ const float dockDieScale = 2.0f;
 const float dockDieStep = 34.0f;
 const int dockDiceShown = 2;
 const float slotShade = 0.55f;
-const float aimedBelow = 20.0f;
-const float aimedText = 30.0f;
+const float aimedBelow = 28.0f;
+const float aimedText = 28.0f;
+const float aimedDieScale = 3.0f;
 const float quietFade = 0.3f;
 const Color lockedTint{150, 154, 170, 255};
 const Color slotColor{92, 96, 120, 255};
@@ -87,15 +91,44 @@ static const std::vector<int> &GetShownSpeeds(const BattleScreenState &state, co
     return IsResolving(state) ? state.shownSpeeds : battle.GetHeroSpeeds();
 }
 
-static Rectangle GetHeroSlotRect(const BattleScreenState &state, const Battle &battle, int index)
+static const std::vector<int> &GetShownSlotHeroes(const BattleScreenState &state, const Battle &battle)
 {
-    (void)state;
-    Vector2 feet = GetActorFeet(GetHeroActor(index), battle.GetEnemySlots());
-    return {feet.x - slotWidth / 2.0f, feet.y - slotAboveFeet - slotHeight / 2.0f, slotWidth, slotHeight};
+    return IsResolving(state) ? state.shownSlotHeroes : battle.GetSlotHeroes();
 }
 
-const float slotEnergyScale = 4.0f;
-const float slotEnergyText = 32.0f;
+static Rectangle GetHeroSlotRect(const BattleScreenState &state, const Battle &battle, int index)
+{
+    const std::vector<int> &heroes = GetShownSlotHeroes(state, battle);
+    float limit = slotRowRight;
+    for (int hero = 0; hero < battle.GetHeroCount(); hero++)
+    {
+        int count = 0;
+        int place = 0;
+        for (int slot = 0; slot < static_cast<int>(heroes.size()); slot++)
+        {
+            if (heroes[slot] == hero)
+            {
+                place += slot < index ? 1 : 0;
+                count++;
+            }
+        }
+        if (count == 0)
+        {
+            continue;
+        }
+        Vector2 feet = GetActorFeet(GetHeroActor(hero), battle.GetEnemySlots());
+        float width = count * slotWidth + (count - 1) * slotGap;
+        float right = std::min(feet.x + width / 2.0f, limit);
+        float left = right - width;
+        limit = left - groupGap;
+        if (index >= 0 && index < static_cast<int>(heroes.size()) && heroes[index] == hero)
+        {
+            return {left + place * (slotWidth + slotGap), feet.y - slotAboveFeet - slotHeight / 2.0f, slotWidth, slotHeight};
+        }
+    }
+    return {0.0f, 0.0f, 0.0f, 0.0f};
+}
+
 
 static Rectangle GetCornerRect(Rectangle tile)
 {
@@ -114,7 +147,7 @@ int GetHeroSlotUnderMouse(const BattleScreenState &state, const Battle &battle, 
     (void)assets;
     for (int i = 0; i < static_cast<int>(battle.GetHeroSpeeds().size()) && !IsResolving(state); i++)
     {
-        if (IsHovered(GetHeroColumnRect(state, battle, i)) || IsHovered(GetActorRect(GetHeroActor(i), battle.GetEnemySlots())))
+        if (IsHovered(GetHeroColumnRect(state, battle, i)))
         {
             return i;
         }
@@ -122,9 +155,35 @@ int GetHeroSlotUnderMouse(const BattleScreenState &state, const Battle &battle, 
     return -1;
 }
 
-int GetChosenHeroSlot(const BattleScreenState &, const Battle &battle, int, int)
+int GetHeroUnderMouse(const Battle &battle)
 {
-    return battle.GetHandHero();
+    for (int hero = 0; hero < battle.GetHeroCount(); hero++)
+    {
+        if (battle.IsHeroAlive(hero) && IsHovered(GetActorRect(GetHeroActor(hero), battle.GetEnemySlots())))
+        {
+            return hero;
+        }
+    }
+    return -1;
+}
+
+int GetChosenHeroSlot(const BattleScreenState &state, const Battle &battle, int enemy, int slot)
+{
+    int hand = battle.GetHandHero();
+    if (battle.GetSlotHero(state.chosenSlot) == hand && battle.IsHeroSlotFree(state.chosenSlot))
+    {
+        return state.chosenSlot;
+    }
+    const std::vector<DeckCard> &cards = battle.GetDeck().GetHand();
+    if (state.selectedCard >= 0 && state.selectedCard < static_cast<int>(cards.size()))
+    {
+        int picked = battle.PickHeroSlot(GetCard(cards[state.selectedCard]), enemy, slot);
+        if (picked != -1)
+        {
+            return picked;
+        }
+    }
+    return battle.GetFreeHeroSlot(hand);
 }
 
 static int GetPreviewSlot(const BattleScreenState &state, const Battle &battle)
@@ -285,13 +344,16 @@ static void DrawHeroSlots(const BattleScreenState &state, const Battle &battle, 
         {
             Rectangle rect = GetHeroSlotRect(state, battle, i);
             DrawRectangleRec(rect, Fade(inkColor, slotShade));
-            DrawRectangleLinesEx(rect, slotEdge, i == preview || i == hovered || i == battle.GetHandHero() ? goldColor : peachColor);
+            bool mine = battle.GetSlotHero(i) == battle.GetHandHero();
+            DrawRectangleLinesEx(rect, slotEdge, i == preview || i == hovered ? goldColor : (mine ? textColor : peachColor));
         }
         int aimed = IsPlayingBack(state) ? 0 : CountAimedSkills(state, battle, i);
         if (aimed > 0)
         {
             Rectangle rect = GetHeroSlotRect(state, battle, i);
-            DrawTextOutlined(assets.font, TextFormat(Tr("Aimed: %d"), aimed), {rect.x + rect.width / 2.0f, rect.y + rect.height + aimedBelow}, aimedText, warnColor);
+            Vector2 below{rect.x + rect.width / 2.0f, rect.y + rect.height + aimedBelow};
+            DrawIcon(assets.dieEnemy, below, aimedDieScale, WHITE);
+            DrawTextCenter(assets.font, TextFormat("%d", aimed), below, aimedText, textColor);
         }
     }
 }
@@ -311,11 +373,6 @@ static void DrawHeroSpeeds(const BattleScreenState &state, const Battle &battle,
     {
         bool spent = IsResolving(state) && GetCardInSlot(state, battle, i) == -1;
         DrawCornerDie(assets, assets.dieHero, GetHeroSlotRect(state, battle, i), speeds[i], spent ? lockedTint : WHITE, inkColor);
-        Rectangle corner = GetCornerRect(GetHeroSlotRect(state, battle, i));
-        Rectangle slot = GetHeroSlotRect(state, battle, i);
-        Vector2 light{slot.x + slot.width + skillDieOut - corner.width / 2.0f, corner.y + corner.height / 2.0f};
-        DrawIcon(assets.energyFull, light, slotEnergyScale, WHITE);
-        DrawTextOutlined(assets.font, TextFormat("%d", battle.GetEnergy(i)), light, slotEnergyText, textColor);
     }
 }
 

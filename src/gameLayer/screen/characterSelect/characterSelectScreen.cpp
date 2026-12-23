@@ -45,6 +45,12 @@ static Rectangle GetPanel(int index)
     return {left + index * (panelWidth + panelGap), panelY, panelWidth, panelHeight};
 }
 
+static Rectangle GetHeroArea(int index)
+{
+    Rectangle panel = GetPanel(index);
+    return {panel.x, portraitY, panel.width, panel.y + panel.height - portraitY};
+}
+
 static Rectangle GetConfirmButton()
 {
     return CenteredRect(confirmY, 360.0f, buttonHeight);
@@ -99,9 +105,24 @@ ScreenAction UpdateCharacterSelectScreen(CharacterSelectState &state, bool hasSa
     {
         return ScreenAction::BackPressed;
     }
+    if (IsKeyPressed(KEY_LEFT))
+    {
+        state.selected = std::max(0, state.selected - 1);
+    }
+    if (IsKeyPressed(KEY_RIGHT))
+    {
+        state.selected = std::min(characterCount - 1, state.selected + 1);
+    }
     if (IsHardUnlocked(state.progress) && (IsKeyPressed(KEY_H) || IsClicked(hardButton)))
     {
         state.hard = !state.hard;
+    }
+    for (int i = 0; i < characterCount; i++)
+    {
+        if (IsClicked(GetHeroArea(i)))
+        {
+            state.selected = i;
+        }
     }
 
     if (IsKeyPressed(KEY_ENTER) || IsClicked(GetConfirmButton()))
@@ -151,19 +172,23 @@ static void DrawHardButton(const CharacterSelectState &state, const Assets &asse
 
 static void DrawCharacterPanel(const CharacterSelectState &state, const Assets &assets, int index)
 {
+    bool selected = index == state.selected;
     CharacterId id = static_cast<CharacterId>(index);
     const CharacterDefinition &character = GetCharacter(id);
     Rectangle panel = GetPanel(index);
     Vector2 stone{panel.x + panel.width / 2.0f, stoneY};
 
-    DrawIcon(assets.giftGlow, stone, uiScale, WHITE);
-    DrawIcon(assets.openStone, stone, uiScale, WHITE);
+    if (selected)
+    {
+        DrawIcon(assets.giftGlow, stone, uiScale, WHITE);
+    }
+    DrawIcon(selected ? assets.openStone : assets.roomStone, stone, uiScale, WHITE);
     const SpriteSheet &idle = GetHeroSprites(assets, id).idle;
-    float time = static_cast<float>(GetTime());
+    float time = selected ? static_cast<float>(GetTime()) : 0.0f;
     DrawSprite(idle, GetLoopFrame(idle, time), stone, false, WHITE);
 
     const Relic &relic = GetRelic(character.starterRelic);
-    Color titleColor = goldColor;
+    Color titleColor = selected ? goldColor : peachColor;
     DrawTextOutlined(assets.titleFont, character.name.c_str(), {stone.x, nameY}, headingText, titleColor);
     DrawTextOutlined(assets.font, DescribeHealth(character, state.progress.wins[index], state.progress.hardWins[index]).c_str(), {stone.x, healthY}, smallText, textColor);
     DrawTextOutlined(assets.font, DescribeDeck(character).c_str(), {stone.x, deckY}, smallText, peachColor);
@@ -184,7 +209,7 @@ static void DrawWarning(const Assets &assets)
 void DrawCharacterSelectScreen(const CharacterSelectState &state, const Assets &assets)
 {
     SetHoverEnabled(!state.askingToReplace);
-    DrawSceneBackdrop(assets, assets.heroForest, 0, "Your team");
+    DrawSceneBackdrop(assets, assets.heroForest, 0, "Choose your hero");
     DrawPlants(assets.tallPlants);
     for (int i = 0; i < characterCount; i++)
     {

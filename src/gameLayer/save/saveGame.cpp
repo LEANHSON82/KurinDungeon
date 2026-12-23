@@ -5,7 +5,7 @@
 #include <raylib.h>
 #include "run/runRules.h"
 
-const int saveVersion = 8;
+const int saveVersion = 9;
 
 static std::string GetSaveFolder()
 {
@@ -85,6 +85,13 @@ bool WriteRun(const RunState &run, const std::string &path)
     for (EventId event : run.seenEvents)
     {
         file << " " << static_cast<int>(event);
+    }
+    file << "\n";
+
+    file << "join " << run.joinChoices.size();
+    for (CharacterId id : run.joinChoices)
+    {
+        file << " " << static_cast<int>(id);
     }
     file << "\n";
     return static_cast<bool>(file);
@@ -197,6 +204,14 @@ static bool ReadRunFields(std::ifstream &file, RunState &run)
         for (int event : events)
         {
             run.seenEvents.push_back(static_cast<EventId>(event));
+        }
+    }
+    std::vector<int> join;
+    if (ReadList(file, "join", characterCount, join))
+    {
+        for (int id : join)
+        {
+            run.joinChoices.push_back(static_cast<CharacterId>(id));
         }
     }
 

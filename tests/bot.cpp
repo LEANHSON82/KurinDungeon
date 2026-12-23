@@ -120,7 +120,7 @@ static bool IsEndHero(const Battle &battle, int heroSlot, bool fastest)
     for (int i = 0; i < static_cast<int>(speeds.size()); i++)
     {
         bool other = fastest ? speeds[i] > speeds[heroSlot] : speeds[i] < speeds[heroSlot];
-        if (i != heroSlot && battle.IsHeroAlive(i) && other)
+        if (i != heroSlot && battle.IsHeroAlive(battle.GetSlotHero(i)) && other)
         {
             return false;
         }
@@ -653,7 +653,7 @@ int GetFloorsBelow(int tower)
 RunReport PlayRun(std::uint32_t seed, RunState &run, const BotOptions &options)
 {
     RunReport report;
-    StartNewRun(run, seed, options.hard);
+    StartNewRun(run, seed, options.hard, options.starter);
     for (CardId card : options.extraCards)
     {
         run.player.masterDeck.push_back({card, false});
@@ -685,6 +685,11 @@ RunReport PlayRun(std::uint32_t seed, RunState &run, const BotOptions &options)
                 return report;
             }
             EnterNextTower(run);
+            if (!run.joinChoices.empty())
+            {
+                std::uniform_int_distribution<int> pick(0, static_cast<int>(run.joinChoices.size()) - 1);
+                RecruitHero(run, pick(run.rng));
+            }
         }
     }
 }

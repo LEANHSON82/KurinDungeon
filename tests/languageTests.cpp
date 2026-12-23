@@ -4,6 +4,7 @@
 #include "characters/characterDatabase.h"
 #include "characters/heroLines.h"
 #include "combat/enemies/enemyDatabase.h"
+#include "combat/emotion.h"
 #include "combat/status.h"
 #include "events/eventDatabase.h"
 #include "language/language.h"
@@ -115,4 +116,14 @@ TEST(CardDescriptionFollowsTheLanguage)
 TEST(RepeatedHitsAreWrittenOnce)
 {
     CHECK(DescribeEffects(GetCard(CardId::TripleShot)).find(" x3") != std::string::npos);
+}
+
+TEST(EveryEmotionPageHasVietnamese)
+{
+    CHECK(CountEmotionPages() > 0);
+    for (int i = 0; i < CountEmotionPages(); i++)
+    {
+        CHECK(HasVietnamese(GetEmotionPage(i).name));
+        CHECK(!DescribeEmotionPage(GetEmotionPage(i)).empty());
+    }
 }

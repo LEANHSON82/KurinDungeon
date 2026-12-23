@@ -14,6 +14,7 @@ enum class GameScreen
     Treasure,
     Shrine,
     CardPick,
+    Recruit,
     Victory,
     GameOver,
 };

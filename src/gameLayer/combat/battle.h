@@ -53,6 +53,9 @@ public:
     static constexpr int skillsPerTurn = 3;
     static constexpr int drawPerTurn = 1;
     static constexpr int speedSlots = 3;
+    static constexpr int maxSpeedSlots = 6;
+    static constexpr int emotionDieLevel = 3;
+    static constexpr int emotionOffer = 3;
     static constexpr int speedLow = 1;
     static constexpr int speedHigh = 6;
     static constexpr int enemySpeedHigh = 5;
@@ -70,6 +73,9 @@ public:
     static constexpr int anchorDice = 1;
     static constexpr int batteryEnergy = 1;
     static constexpr int hardEnemyHpPercent = 108;
+    static constexpr int soloEnemyHpPercent = 30;
+    static constexpr int pairEnemyHpPercent = 87;
+    static constexpr int trioEnemyHpPercent = 100;
     static constexpr int hardBossHpPercent = 108;
     static constexpr int hardBossStrength = 1;
 
@@ -79,6 +85,10 @@ public:
     bool CanPlayCard(int handIndex, int targetIndex, int slot = 0, int heroSlot = -1) const;
     bool PlayCard(int handIndex, int targetIndex, int slot = 0, int heroSlot = -1);
     const std::vector<int> &GetHeroSpeeds() const { return heroSpeeds; }
+    int GetSlotHero(int slot) const;
+    const std::vector<int> &GetSlotHeroes() const { return slotHeroes; }
+    int CountHeroDice(int hero) const;
+    int GetFreeHeroSlot(int hero) const;
     bool IsHeroSlotFree(int heroSlot) const;
     int PickHeroSlot(const Card &card, int enemyIndex, int slot) const;
     bool CanUseHero(const Card &card, int heroSlot) const;
@@ -90,11 +100,18 @@ public:
     int GetClasher(int enemyIndex, int slot) const;
     bool CanTakeClash(int heroSlot, int enemyIndex, int slot) const;
     int GetAimedSkill(int heroSlot, int enemyIndex) const;
-    int GetMaxEnergy() const;
-    int GetEmotion() const { return emotion; }
-    int GetEnergyRegen() const;
-    int GetEmotionPoints() const { return emotionPoints; }
-    int GetEmotionNeed() const;
+    int GetMaxEnergy() const { return GetMaxEnergy(handHero); }
+    int GetMaxEnergy(int hero) const;
+    int GetEmotion() const { return GetEmotion(handHero); }
+    int GetEmotion(int hero) const { return heroEmotion[hero]; }
+    int GetEnergyRegen(int hero) const;
+    int GetEmotionPoints(int hero) const { return heroFeel[hero]; }
+    int GetEmotionNeed(int hero) const;
+    bool IsChoosingEmotion() const { return !emotionChoices.empty(); }
+    int GetEmotionHero() const { return emotionQueue.empty() ? -1 : emotionQueue.front(); }
+    const std::vector<int> &GetEmotionChoices() const { return emotionChoices; }
+    const std::vector<int> &GetHeroPages(int hero) const { return heroPages[hero]; }
+    bool ChooseEmotion(int index);
     bool TakeBack(int planIndex);
     void EndPlayerTurn();
 
@@ -191,8 +208,9 @@ private:
     int FaceHeldDice(int enemyIndex, int roll);
     std::vector<int> GetGuardTargets() const;
     void WinGuard();
-    void Feel(int mine, int theirs);
+    void Feel(int hero, int mine, int theirs);
     void RaiseEmotion();
+    void OfferEmotion();
     void RollSpeeds();
     int CountSpeedSlots() const;
     int RollDie(DiceRange range);
@@ -229,9 +247,14 @@ private:
     bool relicEffect = false;
     std::vector<HeldDie> heldDice;
     std::vector<int> heroSpeeds;
-    int emotion = 0;
-    int emotionPoints = 0;
-    bool refill = false;
+    std::vector<int> slotHeroes;
+    std::vector<int> heroEmotion;
+    std::vector<int> heroFeel;
+    std::vector<bool> refill;
+    std::vector<int> emotionQueue;
+    std::vector<int> emotionChoices;
+    std::vector<std::vector<int>> heroPages;
+    int teamSize = 1;
     std::vector<PlannedCard> plan;
     std::vector<std::vector<DeckCard>> nextCards;
     int planTarget = -1;

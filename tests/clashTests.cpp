@@ -593,12 +593,13 @@ TEST(XCardsRepeatAtMostThreeTimes)
 {
     PlayerState player = MakeTeam(80, {CardId::Surge, CardId::Volley, CardId::Volley, CardId::Volley, CardId::Volley}, {CharacterId::Archer});
     Battle battle(player, {EnemyId::Brute}, {}, 1);
+    int full = battle.GetEnergy() + 2;
     CHECK(battle.PlayCard(FindCard(battle, CardId::Surge), 0, 0));
-    CHECK_EQUAL(battle.GetEnergy(), 5);
+    CHECK_EQUAL(battle.GetEnergy(), full);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnergy(), 5);
+    CHECK_EQUAL(battle.GetEnergy(), full);
     CHECK(battle.PlayCard(FindCard(battle, CardId::Volley), 0, 0));
-    CHECK_EQUAL(battle.GetEnergy(), 5 - Battle::maxRepeats);
+    CHECK_EQUAL(battle.GetEnergy(), full - Battle::maxRepeats);
     CHECK_EQUAL(battle.GetPlan().back().repeats, Battle::maxRepeats);
 }
 

@@ -91,7 +91,7 @@ std::string DescribeEffect(const Effect &effect, Target target, const Statuses &
     case EffectType::Counter:
         return FormatRoll(Tr("Counter %d-%d"), ModifyDamage(effect.value, source, victim));
     case EffectType::BoostNextDie:
-        return Format(Tr("next die +%d"), effect.value);
+        return Format(Tr("On win: next die +%d"), effect.value);
     case EffectType::FastBoost:
         return Format(Tr("Fastest slot: next die +%d"), effect.value);
     case EffectType::SlowBoost:

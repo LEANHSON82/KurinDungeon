@@ -7,6 +7,9 @@
 Enemy Battle::MakeEnemy(EnemyId id) const
 {
     Enemy enemy = CreateEnemy(id);
+    const int teamHpPercent[speedSlots] = {soloEnemyHpPercent, pairEnemyHpPercent, trioEnemyHpPercent};
+    enemy.maxHp = (enemy.maxHp * teamHpPercent[std::min(teamSize, speedSlots) - 1] + 99) / 100;
+    enemy.hp = enemy.maxHp;
     if (hard)
     {
         bool boss = IsBoss(id);
@@ -68,23 +71,23 @@ void Battle::ChooseEnemyIntents()
             const EnemyDefinition &definition = GetEnemyDefinition(enemies[i].id);
             skill.speed = skill.slow > 0 ? RollDie({speedLow, slowSpeedHigh}) : RollDie({definition.speedLow, definition.speedHigh});
             std::vector<int> aims;
-            for (int hero = 0; hero < GetHeroCount(); hero++)
+            for (int mine = 0; mine < CountSpeedSlots(); mine++)
             {
                 bool taken = false;
                 for (int other = 0; other < slot; other++)
                 {
-                    taken = taken || GetSkill(enemies[i], other).aim == hero;
+                    taken = taken || GetSkill(enemies[i], other).aim == mine;
                 }
-                if (IsHeroAlive(hero) && !taken)
+                if (IsHeroAlive(GetSlotHero(mine)) && !taken)
                 {
-                    aims.push_back(hero);
+                    aims.push_back(mine);
                 }
             }
-            for (int hero = 0; hero < GetHeroCount() && aims.empty(); hero++)
+            for (int mine = 0; mine < CountSpeedSlots() && aims.empty(); mine++)
             {
-                if (IsHeroAlive(hero))
+                if (IsHeroAlive(GetSlotHero(mine)))
                 {
-                    aims.push_back(hero);
+                    aims.push_back(mine);
                 }
             }
             skill.aim = aims.empty() ? 0 : aims[RollDie({0, static_cast<int>(aims.size()) - 1})];

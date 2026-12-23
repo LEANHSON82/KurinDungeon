@@ -10,6 +10,7 @@
     "exhaust": true,
     "effects": [
       { "type": "Block", "value": 6 },
+      { "type": "Block", "value": 3 },
       { "type": "Heal", "value": 5 }
     ]
   },
@@ -64,7 +65,8 @@
     "target": "Self",
     "exhaust": true,
     "effects": [
-      { "type": "Block", "value": 8 },
+      { "type": "Block", "value": 6 },
+      { "type": "Block", "value": 4 },
       { "type": "Heal", "value": 6 }
     ]
   },
@@ -78,8 +80,9 @@
     "target": "SingleEnemy",
     "exhaust": true,
     "effects": [
-      { "type": "Damage", "value": 7 },
-      { "type": "Heal", "value": 2 }
+      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 4 },
+      { "type": "Heal", "value": 3 }
     ]
   },
   {

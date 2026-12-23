@@ -5,15 +5,17 @@
 #include <raylib.h>
 #include "bot.h"
 #include "cards/cardDatabase.h"
+#include "characters/characterDatabase.h"
 #include "data/gameData.h"
 #include "map/dungeonMap.h"
 
 const int defaultRuns = 500;
 
-static void ReportTeam(int runs, bool hard)
+static void ReportTeam(int runs, bool hard, CharacterId starter)
 {
     BotOptions options;
     options.hard = hard;
+    options.starter = starter;
     int wins = 0;
     int floorCount = GetFloorsBelow(towerCount);
     std::vector<int> deaths(floorCount);
@@ -39,7 +41,7 @@ static void ReportTeam(int runs, bool hard)
         }
     }
 
-    std::printf("\nTeam: %d wins in %d runs (%d%%)\n", wins, runs, wins * 100 / runs);
+    std::printf("\n%s: %d wins in %d runs (%d%%)\n", GetCharacter(starter).name.c_str(), wins, runs, wins * 100 / runs);
     std::printf("floor   average HP   deaths\n");
     for (int floor = 0; floor < floorCount; floor++)
     {
@@ -94,7 +96,10 @@ int main(int argc, char **argv)
     }
     else
     {
-        ReportTeam(runs, mode == "hard");
+        for (int i = 0; i < characterCount; i++)
+        {
+            ReportTeam(runs, mode == "hard", static_cast<CharacterId>(i));
+        }
     }
     return 0;
 }

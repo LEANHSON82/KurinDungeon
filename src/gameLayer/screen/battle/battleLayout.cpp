@@ -7,7 +7,7 @@
 
 const float feetY = 590.0f;
 const int heroPlaces = 3;
-const float heroX[heroPlaces] = {740.0f, 590.0f, 450.0f};
+const float heroX[heroPlaces] = {740.0f, 565.0f, 390.0f};
 const float heroFeetY[heroPlaces] = {600.0f, 540.0f, 640.0f};
 const float enemyCenterX = 1440.0f;
 const float enemyGap = 240.0f;

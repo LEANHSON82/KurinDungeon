@@ -2,6 +2,7 @@
 #include <fstream>
 #include <string>
 #include "testing.h"
+#include "testHelpers.h"
 #include "run/runRules.h"
 #include "save/progress.h"
 #include "save/saveGame.h"
@@ -14,7 +15,7 @@ const char *testProgressPath = "kurin_test_progress.txt";
 TEST(HardRunStaysHardAndOldSavesAreNormal)
 {
     RunState run;
-    StartNewRun(run, 5, true);
+    StartTeamRun(run, 5, true);
     CHECK(WriteRun(run, testRunPath));
     RunState loaded;
     CHECK(ReadRun(loaded, testRunPath));
@@ -72,7 +73,7 @@ TEST(PracticeBattleIsRememberedAndOldProgressFilesStillLoad)
 TEST(SavedRunLoadsBackTheSame)
 {
     RunState run;
-    StartNewRun(run, 31337);
+    StartTeamRun(run, 31337);
     EnterNextTower(run);
     int firstRoom = run.map.GetRoom(run.map.GetStartRoom()).next[0];
     run.currentRoom = firstRoom;
@@ -85,6 +86,7 @@ TEST(SavedRunLoadsBackTheSame)
     run.relics.push_back(RelicId::BurningInk);
     run.seenEvents = {static_cast<EventId>(2), static_cast<EventId>(0)};
     run.rng();
+    run.joinChoices = {CharacterId::Wizard, CharacterId::Archer};
 
     CHECK(WriteRun(run, testRunPath));
     RunState loaded;
@@ -97,6 +99,9 @@ TEST(SavedRunLoadsBackTheSame)
     CHECK_EQUAL(loaded.player.heroes[2].hp, 12);
     CHECK(loaded.player.heroes[2].character == run.player.heroes[2].character);
     CHECK_EQUAL(loaded.gold, 123);
+    CHECK_EQUAL(static_cast<int>(loaded.joinChoices.size()), 2);
+    CHECK(loaded.joinChoices[0] == CharacterId::Wizard);
+    CHECK(loaded.joinChoices[1] == CharacterId::Archer);
     CHECK_EQUAL(loaded.tower, 1);
     CHECK(loaded.map.GetRoom(loaded.map.GetRoomCount() - 1).enemies == run.map.GetRoom(run.map.GetRoomCount() - 1).enemies);
     CHECK_EQUAL(loaded.currentRoom, firstRoom);

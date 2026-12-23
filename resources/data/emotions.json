@@ -1,0 +1,16 @@
+[
+  { "name": "Resolve", "effect": { "type": "ApplyStatus", "status": "Strength", "value": 1 } },
+  { "name": "Second Breath", "effect": { "type": "Heal", "value": 8 } },
+  { "name": "Bright Mind", "effect": { "type": "GainEnergy", "value": 2 } },
+  { "name": "Quick Hands", "effect": { "type": "DrawCards", "value": 2 } },
+  { "name": "Calm Guard", "effect": { "type": "Block", "value": 8 } },
+  { "name": "Bramble Heart", "owner": "Knight", "effect": { "type": "ApplyStatus", "status": "Thorns", "value": 2 } },
+  { "name": "Stone Wall", "owner": "Knight", "effect": { "type": "ApplyStatus", "status": "Fortress", "value": 1 } },
+  { "name": "Holy Light", "owner": "Knight", "effect": { "type": "ApplyStatus", "status": "Radiance", "value": 2 } },
+  { "name": "Drumbeat", "owner": "Archer", "effect": { "type": "ApplyStatus", "status": "Rhythm", "value": 1 } },
+  { "name": "Venom Glands", "owner": "Archer", "effect": { "type": "ApplyStatus", "status": "ToxicTips", "value": 1 } },
+  { "name": "Hunter's Eye", "owner": "Archer", "effect": { "type": "ApplyStatus", "status": "Strength", "value": 1 } },
+  { "name": "Ember Soul", "owner": "Wizard", "effect": { "type": "ApplyStatus", "status": "Smolder", "value": 1 } },
+  { "name": "Ash Wind", "owner": "Wizard", "effect": { "type": "ApplyStatus", "status": "Cinders", "value": 2 } },
+  { "name": "Mana Spring", "owner": "Wizard", "effect": { "type": "GainEnergy", "value": 3 } }
+]

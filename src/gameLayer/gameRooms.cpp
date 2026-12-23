@@ -62,7 +62,7 @@ void Game::FinishRoom()
         EnterNextTower(run);
     }
     SaveRun(run);
-    ChangeScreen(GameScreen::Map);
+    ChangeScreen(run.joinChoices.empty() ? GameScreen::Map : GameScreen::Recruit);
 }
 
 void Game::StartBattle(const Room &room)
@@ -120,10 +120,7 @@ void Game::OnBattleOver(BattleResult result)
     {
         run.map.MarkCleared(run.currentRoom);
         DeleteSave();
-        for (const HeroState &hero : run.player.heroes)
-        {
-            AddWin(progress, hero.character, run.hard);
-        }
+        AddWin(progress, run.player.heroes[0].character, run.hard);
         SaveProgress(progress);
         ChangeScreen(GameScreen::Victory);
         return;

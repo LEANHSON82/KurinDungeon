@@ -244,7 +244,7 @@ static void DrawCardPage(const Assets &assets)
         "The flame in the corner of a card is its Energy cost. Your Energy is shown at the bottom left.",
         "White dice attack, blue dice guard, gold dice are kept until the turn ends to guard skills that act later. The two numbers are the lowest and highest roll.",
         "Dice are used from left to right, one against each die of the enemy skill.",
-        "Each turn every hero draws 1 card from their own deck and gets 1 Energy back. Unused cards and Energy are kept.",
+        "Each turn every hero draws 1 card and gets 1 Energy back for each speed die. Unused cards and Energy are kept.",
     };
     DrawSteps(assets, steps, 4);
 }
@@ -307,8 +307,8 @@ static void DrawSpeedPage(const Assets &assets)
     DrawTextOutlined(assets.font, "Speed", {box.x + 100.0f + slotStep, box.y + 460.0f}, smallText, peachColor);
 
     const char *const steps[] = {
-        "Each hero has their own deck, hand and one speed slot. Click a hero (or press Tab) to see their hand.",
-        "The red line shows which hero an enemy skill aims at. A card in that hero's slot always fights it.",
+        "Speed dice: 3 for a lone hero, 2 each in a pair, 1 each in a team of 3. Click a hero or press Tab to see their hand.",
+        "The red line shows which speed die an enemy skill aims at. A card on that die always fights it.",
         "A card in a faster slot can fight the skill too (gold line). Here 5 is faster than 3.",
         "If your slot is slower and not aimed at (white line, 2 is slower than 3), your card hits directly and the skill still hits the aimed hero.",
     };
@@ -328,13 +328,13 @@ static void DrawStatusPage(const Assets &assets)
 
 static void DrawEnergyPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.energyFull, "Energy: each hero starts with 3 and gets 1 back each turn. Max 3 + Emotion level (up to 5).");
+    DrawLine(assets, 0, assets.energyFull, "Energy: each hero starts with 2 + 1 per speed die and gets 1 back per speed die each turn.");
     DrawLine(assets, 1, assets.energyFull, "X cards spend up to 3 Energy and repeat once for each point.");
     DrawLine(assets, 2, assets.dieHeroPips, "Emotion goes up each time one side wins a dice clash, even when you lose.");
-    DrawLine(assets, 3, assets.energyFull, "Each Emotion level: 1 more max Energy, and your Energy refills.");
+    DrawLine(assets, 3, assets.energyFull, "Each Emotion level: that hero picks 1 of 3 Emotion pages, gets 1 more max Energy and refills it.");
     DrawLine(assets, 4, assets.energyFull, "Every 2 Emotion levels: 1 more Energy back each turn.");
     DrawLine(assets, 5, assets.dieHero, "A fallen hero can no longer play cards. The battle is lost only when every hero falls.");
-    DrawLine(assets, 6, assets.walkedStep, "Emotion starts again from 0 in every battle. The highest level is 5.");
+    DrawLine(assets, 6, assets.walkedStep, "At Emotion level 3 that hero rolls 1 more speed die. Emotion starts again from 0 in every battle.");
 }
 
 static void DrawMapPage(const Assets &assets)
@@ -353,23 +353,23 @@ static void DrawMapPage(const Assets &assets)
 
 static void DrawScreenPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.dieEnemyPips, "Aimed (under your speed slots): how many enemy skills aim at that slot and are not answered yet.");
+    DrawLine(assets, 0, assets.dieEnemyPips, "Red die under a speed slot: how many enemy skills aim at that slot and are not answered yet.");
     DrawLine(assets, 1, assets.dieHeroPips, "After you pick a card, a panel compares your dice with the enemy dice and shows your chance to win.");
     DrawLine(assets, 2, assets.dieBlockPips, "Stored: guard dice you keep. They block the skills you left alone.");
     DrawLine(assets, 3, assets.blockBadge, "Block (shield on an enemy HP bar): it stops that much damage first.");
     DrawLine(assets, 4, assets.strengthIcon, "Icons under a character are its statuses. Move the mouse over the character to read them.");
     DrawLine(assets, 5, assets.deckIcon, "Draw, Discard, Exhaust (bottom right) are your three piles. Click one to see its cards.");
-    DrawLine(assets, 6, assets.energyFull, "Each hero has their own Energy: blue flames at the bottom left and a flame next to each HP bar. The flame on a card is its cost.");
+    DrawLine(assets, 6, assets.energyFull, "Each hero has their own Energy: the flame next to their HP bar. Bottom left shows the hero whose hand you see.");
 }
 
 static void DrawRunPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.heartIcon, "HP carries over between rooms and refills in a new tower. At 0 HP the run ends.");
+    DrawLine(assets, 0, assets.heartIcon, "HP carries over between rooms and refills in a new tower. The run ends when every hero falls.");
     DrawLine(assets, 1, assets.goldIcon, "Gold comes from battles and events. Spend it in shops.");
     DrawLine(assets, 2, assets.treasureRoom, "Relics give a bonus for the whole run. Hover over a relic to read it.");
     DrawLine(assets, 3, assets.mapHero, "On the map, click a room joined to yours to move there.");
     DrawLine(assets, 4, assets.walkedStep, "Deck (or D) shows every card you own.");
-    DrawLine(assets, 5, assets.walkedStep, "The game saves after each finished room. Use Continue on the main menu.");
+    DrawLine(assets, 5, assets.walkedStep, "After each boss a new friend joins (up to 3 heroes). The game saves after each room.");
     DrawLine(assets, 6, assets.walkedStep, "Guide (or H) opens this guide. Menu (or Esc) opens the pause menu.");
     DrawLine(assets, 7, assets.walkedStep, "An upgraded card has a + after its name and is stronger.");
 }

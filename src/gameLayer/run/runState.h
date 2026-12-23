@@ -24,6 +24,7 @@ const int shrineHpCost = 14;
 const int minDeckSize = 8;
 const int minMaxHpLeft = 20;
 const std::uint32_t towerSeedStep = 7919;
+const int maxTeamSize = 3;
 
 struct ShopStock
 {
@@ -55,6 +56,7 @@ struct RunState
     EventId event = EventId::OldShrine;
     std::vector<EventId> seenEvents;
     std::vector<EnemyId> eventEnemies;
+    std::vector<CharacterId> joinChoices;
 
     std::uint32_t seed = 0;
     std::mt19937 rng;

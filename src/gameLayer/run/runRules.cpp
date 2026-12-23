@@ -5,25 +5,87 @@
 #include "events/eventDatabase.h"
 #include "relics/relicDatabase.h"
 
-void StartNewRun(RunState &run, std::uint32_t seed, bool hard)
+static void AddHeroToTeam(RunState &run, CharacterId id)
+{
+    const CharacterDefinition &definition = GetCharacter(id);
+    run.player.heroes.push_back({definition.id, definition.maxHp, definition.maxHp});
+    for (DeckCard card : MakeDeck(definition.startingDeck))
+    {
+        run.player.masterDeck.push_back(card);
+    }
+    run.relics.push_back(definition.starterRelic);
+}
+
+void StartNewRun(RunState &run, std::uint32_t seed, bool hard, CharacterId starter)
 {
     run = RunState{};
     run.seed = seed;
     run.hard = hard;
     run.rng.seed(seed);
-
-    for (int i = 0; i < characterCount; i++)
-    {
-        const CharacterDefinition &definition = GetCharacter(static_cast<CharacterId>(i));
-        run.player.heroes.push_back({definition.id, definition.maxHp, definition.maxHp});
-        for (DeckCard card : MakeDeck(definition.startingDeck))
-        {
-            run.player.masterDeck.push_back(card);
-        }
-        run.relics.push_back(definition.starterRelic);
-    }
+    AddHeroToTeam(run, starter);
     run.map = GenerateTowerMap(seed, 0);
     run.currentRoom = run.map.GetStartRoom();
+}
+
+static bool IsInTeam(const RunState &run, CharacterId id)
+{
+    for (const HeroState &hero : run.player.heroes)
+    {
+        if (hero.character == id)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void OfferRecruits(RunState &run)
+{
+    run.joinChoices.clear();
+    for (int i = 0; i < characterCount && static_cast<int>(run.player.heroes.size()) < maxTeamSize; i++)
+    {
+        CharacterId id = static_cast<CharacterId>(i);
+        if (!IsInTeam(run, id))
+        {
+            run.joinChoices.push_back(id);
+        }
+    }
+}
+
+bool RecruitHero(RunState &run, int choiceIndex)
+{
+    if (choiceIndex < 0 || choiceIndex >= static_cast<int>(run.joinChoices.size()))
+    {
+        return false;
+    }
+    AddHeroToTeam(run, run.joinChoices[choiceIndex]);
+    run.joinChoices.clear();
+    return true;
+}
+
+static CardOwner PickTeamOwner(RunState &run)
+{
+    std::uniform_int_distribution<int> pick(0, static_cast<int>(run.player.heroes.size()) - 1);
+    return GetCharacter(run.player.heroes[pick(run.rng)].character).cardOwner;
+}
+
+static std::vector<CardId> RollTeamCards(RunState &run, int count)
+{
+    std::vector<CardId> cards;
+    int heroCount = static_cast<int>(run.player.heroes.size());
+    for (int tries = 0; tries < count * 4 && static_cast<int>(cards.size()) < count; tries++)
+    {
+        int hero = static_cast<int>(cards.size()) % heroCount;
+        CardOwner owner = GetCharacter(run.player.heroes[hero].character).cardOwner;
+        for (CardId card : RollRewards(run.rng, 1, owner))
+        {
+            if (std::find(cards.begin(), cards.end(), card) == cards.end())
+            {
+                cards.push_back(card);
+            }
+        }
+    }
+    return cards;
 }
 
 DungeonMap GenerateTowerMap(std::uint32_t seed, int tower)
@@ -45,14 +107,15 @@ void EnterNextTower(RunState &run)
     {
         hero.hp = hero.maxHp;
     }
+    OfferRecruits(run);
 }
 
 static void StockShop(RunState &run)
 {
     run.shop = ShopStock{};
-    run.shop.cards = RollRewards(run.rng, shopCardCount, CardOwner::Neutral);
+    run.shop.cards = RollTeamCards(run, shopCardCount);
     run.shop.cardSold.assign(run.shop.cards.size(), false);
-    run.shop.hasRelic = RollRelic(run.rng, run.relics, run.shop.relic, CardOwner::Neutral);
+    run.shop.hasRelic = RollRelic(run.rng, run.relics, run.shop.relic, PickTeamOwner(run));
 }
 
 void RollRoomContents(RunState &run)
@@ -67,7 +130,7 @@ void RollRoomContents(RunState &run)
         break;
     case RoomType::Treasure:
     case RoomType::Shrine:
-        run.hasRewardRelic = RollRelic(run.rng, run.relics, run.rewardRelic, CardOwner::Neutral);
+        run.hasRewardRelic = RollRelic(run.rng, run.relics, run.rewardRelic, PickTeamOwner(run));
         break;
     case RoomType::Forge:
     case RoomType::Arena:
@@ -127,12 +190,12 @@ void GiveBattleRewards(RunState &run)
         run.rewardGold += arenaBonusGold;
     }
     run.gold += run.rewardGold;
-    run.hasRewardRelic = elite && RollRelic(run.rng, run.relics, run.rewardRelic, CardOwner::Neutral);
+    run.hasRewardRelic = elite && RollRelic(run.rng, run.relics, run.rewardRelic, PickTeamOwner(run));
     if (run.hasRewardRelic)
     {
         run.relics.push_back(run.rewardRelic);
     }
-    run.rewardChoices = RollRewards(run.rng, rewardChoiceCount, CardOwner::Neutral);
+    run.rewardChoices = RollTeamCards(run, rewardChoiceCount);
 }
 
 void AddRewardCard(RunState &run, int choiceIndex)
@@ -181,7 +244,7 @@ void BuyItem(RunState &run, int item)
 static void GainRandomRelic(RunState &run)
 {
     RelicId relic = RelicId::OakShield;
-    if (RollRelic(run.rng, run.relics, relic, CardOwner::Neutral))
+    if (RollRelic(run.rng, run.relics, relic, PickTeamOwner(run)))
     {
         run.relics.push_back(relic);
         return;
@@ -238,7 +301,6 @@ static void RemoveStarterCards(RunState &run, int count)
 
 static void ApplyOutcome(RunState &run, const Outcome &outcome)
 {
-    CardOwner owner = CardOwner::Neutral;
     switch (outcome.type)
     {
     case OutcomeType::LoseHp:
@@ -254,7 +316,7 @@ static void ApplyOutcome(RunState &run, const Outcome &outcome)
         GainRandomRelic(run);
         break;
     case OutcomeType::GainCard:
-        for (CardId card : RollRewards(run.rng, 1, owner))
+        for (CardId card : RollTeamCards(run, 1))
         {
             run.player.masterDeck.push_back({card, false});
         }
@@ -275,10 +337,10 @@ static void ApplyOutcome(RunState &run, const Outcome &outcome)
         RemoveStarterCards(run, outcome.value);
         break;
     case OutcomeType::GainRareCard:
-        run.player.masterDeck.push_back({RollRareCard(run.rng, owner), false});
+        run.player.masterDeck.push_back({RollRareCard(run.rng, PickTeamOwner(run)), false});
         break;
     case OutcomeType::ChooseCard:
-        run.rewardChoices = RollRewards(run.rng, rewardChoiceCount, owner);
+        run.rewardChoices = RollTeamCards(run, rewardChoiceCount);
         run.rewardGold = 0;
         run.hasRewardRelic = false;
         break;
@@ -487,7 +549,7 @@ void RerollShop(RunState &run)
     }
     run.gold -= GetRerollPrice(run);
     run.shop.rerolls++;
-    run.shop.cards = RollRewards(run.rng, shopCardCount, CardOwner::Neutral);
+    run.shop.cards = RollTeamCards(run, shopCardCount);
     run.shop.cardSold.assign(run.shop.cards.size(), false);
 }
 

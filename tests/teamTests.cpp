@@ -3,6 +3,7 @@
 #include "cards/cardDatabase.h"
 #include "combat/clash.h"
 #include "combat/enemies/enemyAi.h"
+#include "combat/enemies/enemyDatabase.h"
 #include "run/runRules.h"
 
 static PlayerState MakeFullTeam(int hp, const std::vector<CardId> &deck)
@@ -106,19 +107,19 @@ TEST(BattleGoesOnUntilTheWholeTeamFalls)
     UseEvenDice(true);
     PlayerState player = MakeFullTeam(80, Copies(CardId::Defend, 10));
     Battle battle(player, {EnemyId::Brute}, {}, 1);
-    int aimed = battle.GetEnemies()[0].intent.aim;
+    int aimed = battle.GetSlotHero(battle.GetEnemies()[0].intent.aim);
     player.heroes[aimed].hp = 1;
     battle.EndPlayerTurn();
     CHECK_EQUAL(player.heroes[aimed].hp, 0);
     CHECK(!battle.IsHeroAlive(aimed));
     CHECK(battle.GetResult() == BattleResult::InProgress);
-    CHECK(!battle.IsHeroSlotFree(aimed));
+    CHECK_EQUAL(battle.GetFreeHeroSlot(aimed), -1);
     for (int turn = 0; turn < 3 && !battle.IsOver(); turn++)
     {
         const Enemy &enemy = battle.GetEnemies()[0];
         for (int slot = 0; slot < CountSkills(enemy); slot++)
         {
-            CHECK(GetSkill(enemy, slot).aim != aimed);
+            CHECK(battle.GetSlotHero(GetSkill(enemy, slot).aim) != aimed);
         }
         battle.EndPlayerTurn();
     }
@@ -127,7 +128,7 @@ TEST(BattleGoesOnUntilTheWholeTeamFalls)
 TEST(FallenHeroesStandUpWithOneHpAfterAWin)
 {
     RunState run;
-    StartNewRun(run, 7);
+    StartTeamRun(run, 7);
     run.player.heroes[2].hp = 0;
     ReviveTeam(run.player);
     CHECK_EQUAL(run.player.heroes[2].hp, 1);
@@ -137,11 +138,101 @@ TEST(FallenHeroesStandUpWithOneHpAfterAWin)
 TEST(HpCostsOutsideBattleHitTheHealthiestHero)
 {
     RunState run;
-    StartNewRun(run, 7);
+    StartTeamRun(run, 7);
     run.player.heroes[0].hp = 5;
     int healthy = GetHealthyHero(run.player);
     int before = run.player.heroes[healthy].hp;
     HurtTeam(run.player, 6);
     CHECK_EQUAL(run.player.heroes[healthy].hp, before - 6);
     CHECK_EQUAL(run.player.heroes[0].hp, 5);
+}
+
+TEST(ASoloHeroRollsThreeSpeedDice)
+{
+    UseEvenDice(true);
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    player.heroes.resize(1);
+    Battle battle(player, {EnemyId::Brute}, {}, 1);
+    CHECK_EQUAL(static_cast<int>(battle.GetHeroSpeeds().size()), 3);
+    for (int slot = 0; slot < 3; slot++)
+    {
+        CHECK_EQUAL(battle.GetSlotHero(slot), 0);
+    }
+    for (int card = 0; card < 3; card++)
+    {
+        CHECK(PlayAny(battle, 0));
+    }
+    CHECK(!CanPlayAny(battle, 0));
+}
+
+TEST(AFullTeamRollsOneSpeedDieEach)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeFullTeam(80, Copies(CardId::Strike, 10));
+    Battle battle(player, {EnemyId::Brute}, {}, 1);
+    CHECK_EQUAL(static_cast<int>(battle.GetHeroSpeeds().size()), 3);
+    for (int slot = 0; slot < 3; slot++)
+    {
+        CHECK_EQUAL(battle.GetSlotHero(slot), slot);
+    }
+}
+
+TEST(EnemiesAimAtSpeedDice)
+{
+    PlayerState player = MakePlayer(80, Copies(CardId::Strike, 10));
+    player.heroes.resize(1);
+    Battle battle(player, {EnemyId::Brute, EnemyId::Axeman}, {}, 4);
+    for (const Enemy &enemy : battle.GetEnemies())
+    {
+        for (int slot = 0; slot < CountSkills(enemy); slot++)
+        {
+            int aim = GetSkill(enemy, slot).aim;
+            CHECK(aim >= 0 && aim < static_cast<int>(battle.GetHeroSpeeds().size()));
+        }
+    }
+}
+
+static void ClashUntilEmotion(Battle &battle, int level)
+{
+    for (int turn = 0; turn < 40 && battle.GetEmotion(0) < level && !battle.IsOver(); turn++)
+    {
+        while (PlayAny(battle, 0))
+        {
+        }
+        battle.EndPlayerTurn();
+    }
+}
+
+TEST(EmotionLevelOffersPagesAndAddsADieAtLevelThree)
+{
+    UseEvenDice(true);
+    PlayerState player = MakePlayer(900, Copies(CardId::Strike, 20));
+    player.heroes.resize(1);
+    Battle battle(player, {EnemyId::Werebear}, {}, 1);
+    ClashUntilEmotion(battle, 1);
+    CHECK(battle.GetEmotion(0) >= 1);
+    CHECK(battle.IsChoosingEmotion());
+    CHECK_EQUAL(static_cast<int>(battle.GetEmotionChoices().size()), Battle::emotionOffer);
+    CHECK(battle.ChooseEmotion(0));
+    CHECK_EQUAL(static_cast<int>(battle.GetHeroPages(0).size()), 1);
+    ClashUntilEmotion(battle, Battle::emotionDieLevel);
+    CHECK(battle.GetEmotion(0) >= Battle::emotionDieLevel);
+    CHECK_EQUAL(battle.CountHeroDice(0), 4);
+    CHECK_EQUAL(static_cast<int>(battle.GetHeroSpeeds().size()), 4);
+}
+
+TEST(EnemiesHaveLessHpWhenTheTeamIsSmall)
+{
+    PlayerState player = MakeFullTeam(80, Copies(CardId::Strike, 10));
+    int fullHp = GetEnemyDefinition(EnemyId::Brute).maxHp;
+    Battle trio(player, {EnemyId::Brute}, {}, 1);
+    CHECK_EQUAL(trio.GetEnemies()[0].maxHp, (fullHp * Battle::trioEnemyHpPercent + 99) / 100);
+    player.heroes.resize(2);
+    Battle pair(player, {EnemyId::Brute}, {}, 1);
+    CHECK_EQUAL(pair.GetEnemies()[0].maxHp, (fullHp * Battle::pairEnemyHpPercent + 99) / 100);
+    player.heroes.resize(1);
+    Battle solo(player, {EnemyId::Brute}, {}, 1);
+    CHECK_EQUAL(solo.GetEnemies()[0].maxHp, (fullHp * Battle::soloEnemyHpPercent + 99) / 100);
+    CHECK(solo.GetEnemies()[0].maxHp < pair.GetEnemies()[0].maxHp);
+    CHECK(pair.GetEnemies()[0].maxHp < trio.GetEnemies()[0].maxHp);
 }

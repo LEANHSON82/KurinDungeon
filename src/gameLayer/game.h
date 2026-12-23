@@ -37,7 +37,7 @@ public:
 
 private:
     void ChangeScreen(GameScreen nextScreen);
-    void StartRun(bool hard);
+    void StartRun(CharacterId starter, bool hard);
     void ContinueRun();
     void StartBattle(const Room &room);
     void StartEventBattle();

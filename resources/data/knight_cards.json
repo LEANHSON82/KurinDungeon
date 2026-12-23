@@ -173,7 +173,8 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 7 },
+      { "type": "Block", "value": 6 },
+      { "type": "Counter", "value": 3 },
       { "type": "ApplyStatus", "status": "Thorns", "value": 2 }
     ]
   },
@@ -201,6 +202,7 @@
     "target": "AllEnemies",
     "effects": [
       { "type": "Block", "value": 7 },
+      { "type": "Counter", "value": 3 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 }
     ]
   },
@@ -284,7 +286,8 @@
     "cost": "X",
     "target": "AllEnemies",
     "effects": [
-      { "type": "Damage", "value": 6 }
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 3 }
     ]
   },
   {
@@ -296,7 +299,8 @@
     "cost": 1,
     "target": "Self",
     "effects": [
-      { "type": "Block", "value": 7 },
+      { "type": "Block", "value": 6 },
+      { "type": "Block", "value": 4 },
       { "type": "ApplyStatus", "status": "Radiance", "value": 2 }
     ]
   },
@@ -309,8 +313,9 @@
     "cost": 1,
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 6 },
-      { "type": "DamageFromThorns" }
+      { "type": "Damage", "value": 5 },
+      { "type": "DamageFromThorns" },
+      { "type": "Damage", "value": 3 }
     ]
   },
   {
@@ -323,6 +328,7 @@
     "target": "Self",
     "effects": [
       { "type": "Block", "value": 6 },
+      { "type": "Counter", "value": 3 },
       { "type": "ApplyStatus", "status": "Thorns", "value": 2 },
       { "type": "DrawCards", "value": 1 }
     ]

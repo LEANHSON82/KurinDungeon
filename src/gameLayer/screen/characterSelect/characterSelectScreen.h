@@ -6,6 +6,7 @@
 
 struct CharacterSelectState
 {
+    int selected = 0;
     bool askingToReplace = false;
     bool hard = false;
     Progress progress;
