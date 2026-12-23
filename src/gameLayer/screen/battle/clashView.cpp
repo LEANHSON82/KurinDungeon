@@ -1,17 +1,14 @@
 #include "clashView.h"
 #include <algorithm>
-#include <cmath>
 #include "assets/toneImage.h"
 #include "battleCamera.h"
 #include "battleMotion.h"
 #include "battlePlayback.h"
-#include "cards/cardDatabase.h"
 #include "screen/cardView.h"
 #include "shotMotion.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
-#include "screen/ui/widget.h"
 
 const float knockTime = 0.35f;
 const float dieScale = 6.0f;
@@ -100,10 +97,10 @@ static Texture2D GetGuardDie(const BattleScreenState &state, const Assets &asset
 
 static float GetHeadY(const BattleScreenState &state, const Battle &battle, const Assets &assets, int actor)
 {
-    return GetActorSpot(state, battle, actor).y - diceAboveFeet - GetActorSprites(battle, assets, actor).headLift;
+    return GetActorSpot(state, battle, actor).y - diceAboveFeet - GetActorSprites(state, battle, assets, actor).headLift;
 }
 
-static void DrawClashTiles(const BattleScreenState &state, const Battle &battle, const Assets &assets, Vector2 heroDie, Vector2 enemyDie)
+static void DrawClashTiles(const BattleScreenState &state, const Assets &assets, Vector2 heroDie, Vector2 enemyDie)
 {
     Color tint = Fade(WHITE, state.plateShow);
     const PlannedSkill &plan = state.panels[GetHeroIndex(state.clashHero)].plan;
@@ -112,7 +109,7 @@ static void DrawClashTiles(const BattleScreenState &state, const Battle &battle,
         DrawSkillTile(assets, plan.card, {heroDie.x, heroDie.y - tileUp}, tint);
     }
     const ActorView &view = state.enemies[state.clashEnemy];
-    const std::vector<Texture2D> &pictures = assets.skills[static_cast<int>(battle.GetEnemies()[state.clashEnemy].id)];
+    const std::vector<Texture2D> &pictures = assets.skills[static_cast<int>(view.enemy)];
     if (view.active < static_cast<int>(view.skills.size()) && view.skills[view.active].picture < static_cast<int>(pictures.size()))
     {
         const Intent &skill = view.skills[view.active];
@@ -150,11 +147,13 @@ void DrawClash(const BattleScreenState &state, const Battle &battle, const Asset
     float top = std::min(GetHeadY(state, battle, assets, state.clashHero), GetHeadY(state, battle, assets, state.clashEnemy));
     Vector2 heroDie{middle - out, std::max(GetCameraTop(state) + highestDice / GetBattleCamera(state).zoom, top)};
     Vector2 enemyDie{middle + out, heroDie.y};
+    bool tied = state.clashMine == state.clashTheirs;
     bool heroWon = state.clashMode == ClashMode::EnemyAttacks ? state.clashMine >= state.clashTheirs : state.clashMine > state.clashTheirs;
-    DrawClashTiles(state, battle, assets, heroDie, enemyDie);
+    bool enemyWon = state.clashMode == ClashMode::Both && tied ? state.clashTieLost : !heroWon;
+    DrawClashTiles(state, assets, heroDie, enemyDie);
     Texture2D mine = state.clashMode == ClashMode::EnemyAttacks ? GetGuardDie(state, assets) : assets.dieHero;
     Texture2D theirs = state.clashMode == ClashMode::HeroAttacks ? assets.dieBlock : assets.dieEnemy;
     DrawSlash(assets, {middle, heroDie.y}, state.clashTime - clashMeet);
     DrawDie(state, assets, mine, heroDie, GetShownRoll(state, state.clashMine, 1), heroWon, state.clashMode == ClashMode::EnemyAttacks ? textColor : inkColor);
-    DrawDie(state, assets, theirs, enemyDie, GetShownRoll(state, state.clashTheirs, 2), !heroWon, textColor);
+    DrawDie(state, assets, theirs, enemyDie, GetShownRoll(state, state.clashTheirs, 2), enemyWon, textColor);
 }

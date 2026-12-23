@@ -191,7 +191,5 @@ std::string DescribeEffects(const Card &card);
 const char *GetKindName(CardKind kind);
 std::string GetCardName(const Card &card);
 bool IsHit(EffectType type);
-int CountHitDice(const Card &card);
 bool IsGuard(EffectType type);
 bool IsDie(EffectType type);
-int CountBlockDice(const Card &card);

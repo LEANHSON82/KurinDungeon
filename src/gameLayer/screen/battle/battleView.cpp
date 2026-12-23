@@ -39,6 +39,8 @@ const float blockScale = 4.0f;
 const float blockText = 40.0f;
 const int crowdSize = 4;
 const int statusesPerRow = 3;
+const int frontStatusesPerRow = 4;
+const float frontRowY = 640.0f;
 const float statusBadgeWidth = 66.0f;
 const float statusRowHeight = 36.0f;
 const float statusIconOffset = 17.0f;
@@ -125,8 +127,8 @@ static void DrawActors(const BattleScreenState &state, const Battle &battle, con
     {
         int actor = place.second;
         Vector2 feet = GetActorSpot(state, battle, actor);
-        const ActorView &view = IsHero(actor) ? state.heroes[GetHeroIndex(actor)] : state.enemies[actor];
-        DrawActor(view, GetActorSprites(battle, assets, actor), feet, (IsHero(actor) == IsRunningHome(state, battle, actor)) != IsTurnedInArea(state, actor));
+        const ActorView &view = GetView(state, actor);
+        DrawActor(view, GetActorSprites(state, battle, assets, actor), feet, (IsHero(actor) == IsRunningHome(state, battle, actor)) != IsTurnedInArea(state, actor));
     }
     DrawShots(state, battle, assets);
 }
@@ -141,7 +143,7 @@ static void DrawBlockBadge(const Assets &assets, Vector2 center, int block)
     DrawTextOutlined(assets.font, TextFormat("%d", block), center, blockText, textColor);
 }
 
-static void DrawStatuses(const Assets &assets, const Statuses &statuses, Vector2 center)
+static void DrawStatuses(const Assets &assets, const Statuses &statuses, Vector2 center, int perRow)
 {
     std::vector<StatusType> active;
     for (int i = 0; i < statusCount; i++)
@@ -153,11 +155,13 @@ static void DrawStatuses(const Assets &assets, const Statuses &statuses, Vector2
     }
 
     int count = static_cast<int>(active.size());
+    float half = std::min(perRow, count) * statusBadgeWidth / 2.0f;
+    center.x = std::clamp(center.x, half, screenWidth - half);
     for (int i = 0; i < count; i++)
     {
-        int row = i / statusesPerRow;
-        int inRow = std::min(statusesPerRow, count - row * statusesPerRow);
-        float x = center.x + (i % statusesPerRow - inRow / 2.0f) * statusBadgeWidth;
+        int row = i / perRow;
+        int inRow = std::min(perRow, count - row * perRow);
+        float x = center.x + (i % perRow - inRow / 2.0f) * statusBadgeWidth;
         float y = center.y + row * statusRowHeight;
         DrawIcon(GetStatusIcon(assets, active[i]), {x + statusIconOffset, y}, statusIconScale, WHITE);
         DrawTextOutlined(assets.font, TextFormat("%d", GetStatus(statuses, active[i])), {x + statusValueOffset, y}, statusText, textColor);
@@ -182,7 +186,7 @@ static void DrawActorInfo(const Assets &assets, const ActorView &view, Vector2 f
     Vector2 center = GetBarCenter(feet);
     DrawFighterBar(assets, view.bar, center, width, maxHp);
     DrawBlockBadge(assets, {center.x - width / 2.0f - blockOut, center.y}, view.block);
-    DrawStatuses(assets, view.status, {feet.x, feet.y + statusBelowFeet});
+    DrawStatuses(assets, view.status, {feet.x, feet.y + statusBelowFeet}, feet.y > frontRowY ? frontStatusesPerRow : statusesPerRow);
 }
 
 static void DrawHeroWeakMark(const BattleScreenState &state, const Battle &battle, int hero, Vector2 feet)
@@ -205,9 +209,9 @@ static void DrawHeroWeakMark(const BattleScreenState &state, const Battle &battl
     DrawWeakMarks(feared, character.weakHit, feet, heroBarWidth, heartDanger ? warnColor : inkColor, hitDanger ? warnColor : inkColor);
 }
 
-static void DrawWeakMark(const Battle &battle, int enemy, Vector2 feet, float width, const Focus &focus)
+static void DrawWeakMark(const BattleScreenState &state, const Battle &battle, int enemy, Vector2 feet, float width, const Focus &focus)
 {
-    const EnemyDefinition &definition = GetEnemyDefinition(battle.GetEnemies()[enemy].id);
+    const EnemyDefinition &definition = GetEnemyDefinition(state.enemies[enemy].enemy);
     bool hitFits = false;
     bool heartFits = false;
     if (enemy == focus.enemy && focus.hero != -1 && focus.choice != noChoice)
@@ -286,8 +290,8 @@ static void DrawInfo(const BattleScreenState &state, const Battle &battle, const
     {
         if (!state.enemies[i].dead)
         {
-            DrawActorInfo(assets, state.enemies[i], GetActorSpot(state, battle, i), width, battle.GetEnemies()[i].maxHp);
-            DrawWeakMark(battle, i, GetActorSpot(state, battle, i), width, focus);
+            DrawActorInfo(assets, state.enemies[i], GetActorSpot(state, battle, i), width, state.enemies[i].maxHp);
+            DrawWeakMark(state, battle, i, GetActorSpot(state, battle, i), width, focus);
             if (!IsPlayingBack(state))
             {
                 DrawTraitPlate(battle, assets, i, GetActorSpot(state, battle, i));
@@ -386,7 +390,7 @@ static void DrawHeroSpeech(const BattleScreenState &state, const Battle &battle,
     }
     int hero = GetHeroActor(state.talker);
     Vector2 feet = GetActorSpot(state, battle, hero);
-    float headY = feet.y - heroSpeechAbove - GetActorSprites(battle, assets, hero).headLift;
+    float headY = feet.y - heroSpeechAbove - GetActorSprites(state, battle, assets, hero).headLift;
     if (hero == state.duelHero && GetActorSpot(state, battle, state.duelEnemy).x - feet.x < speechRoom)
     {
         DrawSpeech(assets, state.heroLine.c_str(), {feet.x - heroSpeechRight, headY - speechLift}, true);

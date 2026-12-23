@@ -65,6 +65,7 @@ const Rectangle slotFace{28.0f, 36.0f, 50.0f, 42.0f};
 const float benchLeft = 948.0f;
 const float benchTop = 876.0f;
 const float benchPitch = 105.0f;
+const int benchRoom = 5;
 const Vector2 benchSize{90.0f, 96.0f};
 const Rectangle benchFace{37.0f, 42.0f, 30.0f, 32.0f};
 const float benchLineX = 921.0f;
@@ -203,15 +204,16 @@ void DrawHallChoices(const Assets &assets, const std::vector<HallChoice> &choice
     }
 }
 
-void DrawHallRelic(const Assets &assets, const std::vector<RelicId> &owned, RelicId id)
+float DrawHallRelic(const Assets &assets, const std::vector<RelicId> &owned, RelicId id)
 {
     const Relic &relic = GetRelic(id);
     DrawTextLeftFit(assets.font, GetRelicTitle(relic).c_str(), {hallTextLeft, hallTitleY - infoTitleText / 2.0f}, infoTitleText, hallTextWidth, goldColor);
     float y = DrawTextLinesLeft(assets.font, DescribeRelic(relic).c_str(), {hallTextLeft, hallTextTop}, hallText, hallTextWidth, hallLine, textColor);
     if (relic.keyword != Keyword::None)
     {
-        DrawTextLinesLeft(assets.font, DescribeSet(relic.keyword, owned).c_str(), {hallTextLeft, y}, hallText, hallTextWidth, hallLine, peachColor);
+        y = DrawTextLinesLeft(assets.font, DescribeSet(relic.keyword, owned).c_str(), {hallTextLeft, y}, hallText, hallTextWidth, hallLine, peachColor);
     }
+    return y;
 }
 
 void DrawHallSkill(const Assets &assets, const RunState &run, const SkillOffer &offer)
@@ -256,6 +258,12 @@ static int GetTeamCount(const RunState &run)
     return static_cast<int>(run.player.heroes.size());
 }
 
+static float GetBenchShift(const RunState &run)
+{
+    int extra = static_cast<int>(run.bench.size()) - benchRoom;
+    return std::max(0, extra) * benchPitch;
+}
+
 Rectangle GetHallSlot(const RunState &run, int hero)
 {
     int bench = hero - GetTeamCount(run);
@@ -263,7 +271,7 @@ Rectangle GetHallSlot(const RunState &run, int hero)
     {
         return {slotLeft + hero * slotPitch, slotTop, slotSize.x, slotSize.y};
     }
-    return {benchLeft + bench * benchPitch, benchTop, benchSize.x, benchSize.y};
+    return {benchLeft - GetBenchShift(run) + bench * benchPitch, benchTop, benchSize.x, benchSize.y};
 }
 
 int GetClickedSlot(const RunState &run)
@@ -293,8 +301,8 @@ void DrawHallHeroes(const Assets &assets, const RunState &run, const std::vector
     int team = GetTeamCount(run);
     if (GetRosterSize(run) > team)
     {
-        DrawRectangleRec({benchLineX, slotTop + slotRim, slotEdge * 2.0f, heroPanel.height - slotRim * 12.0f}, metalColor);
-        DrawTextCenter(assets.font, "Reserves", {benchTitleX, benchTitleY}, benchNameText, peachColor);
+        DrawRectangleRec({benchLineX - GetBenchShift(run), slotTop + slotRim, slotEdge * 2.0f, heroPanel.height - slotRim * 12.0f}, metalColor);
+        DrawTextCenter(assets.font, "Reserves", {benchTitleX - GetBenchShift(run) / 2.0f, benchTitleY}, benchNameText, peachColor);
     }
     for (int i = 0; i < GetRosterSize(run); i++)
     {

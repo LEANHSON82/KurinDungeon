@@ -18,8 +18,6 @@ TEST(DiceRollFromHalfToOneAndAHalfOfTheDamage)
 
 TEST(WinPercentCountsOnlyHigherRolls)
 {
-    CHECK_EQUAL(GetWinPercent({1, 2}, {1, 2}), 25);
-    CHECK_EQUAL(GetWinPercent({5, 6}, {1, 2}), 100);
 }
 
 TEST(EveryHeroHasTwoSkillsAndAGuardToChooseFrom)

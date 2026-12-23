@@ -1,4 +1,5 @@
 #pragma once
+#include "enemies/enemyDefinition.h"
 #include "status.h"
 
 const int playerActor = -1;
@@ -58,4 +59,6 @@ struct BattleEvent
     bool resisted = false;
     bool quiet = false;
     bool tieLost = false;
+    EnemyId newEnemy = EnemyId::Slime;
+    int newMaxHp = 0;
 };

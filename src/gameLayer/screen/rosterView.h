@@ -15,6 +15,5 @@ struct RosterCell
 
 const Rectangle rosterPanel{1484.0f, 170.0f, 396.0f, 640.0f};
 
-Rectangle GetRosterCell(CharacterId id);
 bool GetClickedHero(CharacterId &id);
 void DrawRosterHero(const Assets &assets, const HeroState &hero, const RosterCell &cell);

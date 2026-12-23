@@ -6,7 +6,7 @@
 bool IsDeckRequested();
 void DrawDeckButton(const Assets &assets);
 
-ScreenAction UpdateDeckScreen(int &page);
+ScreenAction UpdateDeckScreen(int &page, const RunState &run);
 void DrawDeckScreen(const RunState &run, int page, const Assets &assets);
 
 ScreenAction UpdateSkillPickScreen(const PlayerState &player, int &hero, int &skill);

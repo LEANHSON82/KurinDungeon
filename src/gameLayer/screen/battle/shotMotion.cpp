@@ -55,6 +55,11 @@ static bool IsShotAt(const std::vector<FlyingShot> &shots, int target)
     return false;
 }
 
+static bool StartsNewDie(const BattleEvent &event)
+{
+    return event.type == BattleEventType::CardStart || event.type == BattleEventType::SkillStart || event.type == BattleEventType::Clash || event.type == BattleEventType::Guard;
+}
+
 void LaunchShots(BattleScreenState &state, const Battle &battle)
 {
     int shooter = state.pending.front().source;
@@ -62,6 +67,10 @@ void LaunchShots(BattleScreenState &state, const Battle &battle)
     std::vector<FlyingShot> launched;
     for (const BattleEvent &event : state.pending)
     {
+        if (StartsNewDie(event))
+        {
+            break;
+        }
         if (event.source != shooter || !IsShotEvent(state, battle, event))
         {
             continue;

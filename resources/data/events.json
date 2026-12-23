@@ -6,7 +6,6 @@
     "npc": "Maiden",
     "talk": {
       "heroLine": "What is that humming?",
-      "heroMood": "Normal",
       "npcLine": "The shrine is hungry...",
       "npcMood": "Normal"
     },
@@ -15,7 +14,6 @@
         "label": "Offer blood: win a relic or lose 14 HP",
         "talk": {
           "heroLine": "The humming stopped...",
-          "heroMood": "Happy",
           "npcLine": "It accepts your gift!",
           "npcMood": "Happy"
         },
@@ -30,7 +28,6 @@
         ],
         "loseTalk": {
           "heroLine": "Ouch! That really hurts!",
-          "heroMood": "Hit",
           "npcLine": "It wants more...",
           "npcMood": "Sad"
         }
@@ -39,7 +36,6 @@
         "label": "Clean the shrine: everyone heals 4 HP",
         "talk": {
           "heroLine": "There. All clean.",
-          "heroMood": "Happy",
           "npcLine": "It hums a kinder song.",
           "npcMood": "Happy"
         },
@@ -52,7 +48,6 @@
         "friend": "Bard",
         "talk": {
           "heroLine": "I know this song!",
-          "heroMood": "Happy",
           "npcLine": "It has waited so long for that song.",
           "npcMood": "Happy"
         },
@@ -69,7 +64,6 @@
     "npc": "Traveler",
     "talk": {
       "heroLine": "Is anyone here?",
-      "heroMood": "Normal",
       "npcLine": "Brr... so cold!",
       "npcMood": "Sad"
     },
@@ -78,7 +72,6 @@
         "label": "Search the dark tents: win 70 gold or lose 10 HP",
         "talk": {
           "heroLine": "Look, some gold!",
-          "heroMood": "Happy",
           "npcLine": "Take it, they left it.",
           "npcMood": "Normal"
         },
@@ -93,7 +86,6 @@
         ],
         "loseTalk": {
           "heroLine": "Ow! A trap!",
-          "heroMood": "Hit",
           "npcLine": "I forgot to warn you!",
           "npcMood": "Panic"
         }
@@ -102,7 +94,6 @@
         "label": "Rest by the fire: everyone heals 6 HP",
         "talk": {
           "heroLine": "So warm...",
-          "heroMood": "Happy",
           "npcLine": "Stay as long as you like!",
           "npcMood": "Happy"
         },
@@ -115,7 +106,6 @@
         "friend": "Archer",
         "talk": {
           "heroLine": "They hid it under the tree.",
-          "heroMood": "Happy",
           "npcLine": "How did you see that?",
           "npcMood": "Happy"
         },
@@ -132,7 +122,6 @@
     "npc": "Scholar",
     "talk": {
       "heroLine": "Hmm... let me see.",
-      "heroMood": "Normal",
       "npcLine": "Can you read this?",
       "npcMood": "Normal"
     },
@@ -141,7 +130,6 @@
         "label": "Burn off the seal: learn a special skill or lose 10 HP",
         "talk": {
           "heroLine": "I learned something new!",
-          "heroMood": "Happy",
           "npcLine": "You are so smart!",
           "npcMood": "Happy"
         },
@@ -156,7 +144,6 @@
         ],
         "loseTalk": {
           "heroLine": "Hot! Hot! Hot!",
-          "heroMood": "Hit",
           "npcLine": "But... my research!",
           "npcMood": "Sad"
         }
@@ -165,7 +152,6 @@
         "label": "Sell it later: gain 25 gold",
         "talk": {
           "heroLine": "This will sell well.",
-          "heroMood": "Happy",
           "npcLine": "But... my research!",
           "npcMood": "Sad"
         },
@@ -178,7 +164,6 @@
         "friend": "Wizard",
         "talk": {
           "heroLine": "My old teacher wrote this.",
-          "heroMood": "Happy",
           "npcLine": "You can read it? Amazing!",
           "npcMood": "Happy"
         },
@@ -195,7 +180,6 @@
     "npc": "Spring",
     "talk": {
       "heroLine": "Is it safe to drink?",
-      "heroMood": "Normal",
       "npcLine": "The water is lovely today!",
       "npcMood": "Happy"
     },
@@ -204,7 +188,6 @@
         "label": "Dive to the light: everyone +4 max HP or lose 12 HP",
         "talk": {
           "heroLine": "I feel stronger!",
-          "heroMood": "Happy",
           "npcLine": "Splash! Splash!",
           "npcMood": "Happy"
         },
@@ -219,7 +202,6 @@
         ],
         "loseTalk": {
           "heroLine": "Too deep! Cough!",
-          "heroMood": "Panic",
           "npcLine": "Humans need air? Oh no!",
           "npcMood": "Panic"
         }
@@ -228,7 +210,6 @@
         "label": "Drink the water: everyone heals 6 HP",
         "talk": {
           "heroLine": "Ahh, so fresh!",
-          "heroMood": "Happy",
           "npcLine": "Drink all you want!",
           "npcMood": "Happy"
         },
@@ -241,7 +222,6 @@
         "friend": "Alchemist",
         "talk": {
           "heroLine": "One drop of this, two of that...",
-          "heroMood": "Happy",
           "npcLine": "It smells like flowers!",
           "npcMood": "Happy"
         },
@@ -258,7 +238,6 @@
     "npc": "Chest",
     "talk": {
       "heroLine": "Did that chest just talk?!",
-      "heroMood": "Panic",
       "npcLine": "Let me out... please?",
       "npcMood": "Sad"
     },
@@ -267,7 +246,6 @@
         "label": "Cut the chains: win a relic or lose 14 HP",
         "talk": {
           "heroLine": "The chains are gone!",
-          "heroMood": "Happy",
           "npcLine": "Free at last! Take this!",
           "npcMood": "Happy"
         },
@@ -282,7 +260,6 @@
         ],
         "loseTalk": {
           "heroLine": "Ow! These chains bite!",
-          "heroMood": "Hit",
           "npcLine": "Not like that!",
           "npcMood": "Panic"
         }
@@ -291,7 +268,6 @@
         "label": "Shake out some coins: gain 15 gold",
         "talk": {
           "heroLine": "Just a few coins...",
-          "heroMood": "Normal",
           "npcLine": "Hey! That tickles!",
           "npcMood": "Happy"
         },
@@ -304,7 +280,6 @@
         "friend": "Assassin",
         "talk": {
           "heroLine": "Click. Too easy.",
-          "heroMood": "Happy",
           "npcLine": "That was... gentle. Thank you!",
           "npcMood": "Happy"
         },
@@ -321,7 +296,6 @@
     "npc": "Veteran",
     "talk": {
       "heroLine": "I am ready!",
-      "heroMood": "Normal",
       "npcLine": "Show me what you can do!",
       "npcMood": "Normal"
     },
@@ -330,7 +304,6 @@
         "label": "Spar with her: upgrade 2 skills or lose 10 HP",
         "talk": {
           "heroLine": "I won a round!",
-          "heroMood": "Happy",
           "npcLine": "Good! You learn fast!",
           "npcMood": "Happy"
         },
@@ -345,7 +318,6 @@
         ],
         "loseTalk": {
           "heroLine": "Ouch... one more time!",
-          "heroMood": "Hit",
           "npcLine": "Too slow! Stand up!",
           "npcMood": "Normal"
         }
@@ -354,7 +326,6 @@
         "label": "Share a meal: everyone heals 5 HP",
         "talk": {
           "heroLine": "This is delicious!",
-          "heroMood": "Happy",
           "npcLine": "Eat well, fight well!",
           "npcMood": "Happy"
         },
@@ -367,7 +338,6 @@
         "friend": "Duelist",
         "talk": {
           "heroLine": "Teacher, do you remember me?",
-          "heroMood": "Happy",
           "npcLine": "Iris! Show me your stance.",
           "npcMood": "Happy"
         },
@@ -384,7 +354,6 @@
     "npc": "Smith",
     "talk": {
       "heroLine": "Is that a real anvil?",
-      "heroMood": "Normal",
       "npcLine": "Need a sharper blade?",
       "npcMood": "Happy"
     },
@@ -393,7 +362,6 @@
         "label": "Work the forge: upgrade a skill or lose 8 HP",
         "talk": {
           "heroLine": "They shine like new!",
-          "heroMood": "Happy",
           "npcLine": "Clang, clang, done!",
           "npcMood": "Happy"
         },
@@ -408,7 +376,6 @@
         ],
         "loseTalk": {
           "heroLine": "Ow! My fingers!",
-          "heroMood": "Hit",
           "npcLine": "Sorry! Still learning.",
           "npcMood": "Panic"
         }
@@ -417,7 +384,6 @@
         "label": "Pay 50 gold: upgrade 1 random skill",
         "talk": {
           "heroLine": "They shine like new!",
-          "heroMood": "Happy",
           "npcLine": "Clang, clang, done!",
           "npcMood": "Happy"
         },
@@ -430,7 +396,6 @@
         "label": "Collect scrap iron: gain 15 gold",
         "talk": {
           "heroLine": "Can I keep this?",
-          "heroMood": "Normal",
           "npcLine": "Sure, less to carry!",
           "npcMood": "Happy"
         },
@@ -443,7 +408,6 @@
         "friend": "Knight",
         "talk": {
           "heroLine": "I grew up next to a forge.",
-          "heroMood": "Happy",
           "npcLine": "Good arms! Take these tricks.",
           "npcMood": "Happy"
         },
@@ -460,7 +424,6 @@
     "npc": "PoolSpirit",
     "talk": {
       "heroLine": "Who are you?",
-      "heroMood": "Normal",
       "npcLine": "Look closer... and remember who you were.",
       "npcMood": "Normal"
     },
@@ -469,7 +432,6 @@
         "label": "Look into the pool: learn a special skill or lose 12 HP",
         "talk": {
           "heroLine": "I remember it all now.",
-          "heroMood": "Happy",
           "npcLine": "A small memory. Keep it safe.",
           "npcMood": "Happy"
         },
@@ -484,7 +446,6 @@
         ],
         "loseTalk": {
           "heroLine": "My head... who am I?",
-          "heroMood": "Tired",
           "npcLine": "You looked too long.",
           "npcMood": "Sad"
         }
@@ -493,7 +454,6 @@
         "label": "Wash your face: everyone heals 5 HP",
         "talk": {
           "heroLine": "So cool and fresh!",
-          "heroMood": "Happy",
           "npcLine": "Wash, but do not look.",
           "npcMood": "Normal"
         },
@@ -506,7 +466,6 @@
         "friend": "Hexer",
         "talk": {
           "heroLine": "You are lonely here, too.",
-          "heroMood": "Happy",
           "npcLine": "Nobody ever asked me that...",
           "npcMood": "Happy"
         },
@@ -523,7 +482,6 @@
     "npc": "Gambler",
     "talk": {
       "heroLine": "What is the game?",
-      "heroMood": "Normal",
       "npcLine": "Double or nothing, traveler!",
       "npcMood": "Happy"
     },
@@ -532,7 +490,6 @@
         "label": "Bet 30 gold: win 90 gold or nothing",
         "talk": {
           "heroLine": "I won! Pay up!",
-          "heroMood": "Happy",
           "npcLine": "Hmph... lucky roll.",
           "npcMood": "Sad"
         },
@@ -547,7 +504,6 @@
         "loseOutcomes": [],
         "loseTalk": {
           "heroLine": "No! My gold!",
-          "heroMood": "Sad",
           "npcLine": "Thank you for playing~",
           "npcMood": "Happy"
         }
@@ -556,7 +512,6 @@
         "label": "Bet your blood: win a relic or lose 14 HP",
         "talk": {
           "heroLine": "Ha! The prize is mine!",
-          "heroMood": "Happy",
           "npcLine": "You really are lucky.",
           "npcMood": "Sad"
         },
@@ -571,7 +526,6 @@
         ],
         "loseTalk": {
           "heroLine": "That hurt for nothing...",
-          "heroMood": "Hit",
           "npcLine": "The dice are cruel today.",
           "npcMood": "Normal"
         }
@@ -580,7 +534,6 @@
         "label": "Only watch the game: gain 10 gold",
         "talk": {
           "heroLine": "I don't gamble.",
-          "heroMood": "Normal",
           "npcLine": "Then hold my purse. Here, a tip.",
           "npcMood": "Normal"
         },
@@ -593,7 +546,6 @@
         "friend": "Berserker",
         "talk": {
           "heroLine": "I saw that card in your sleeve!",
-          "heroMood": "Happy",
           "npcLine": "Fine, fine! Half of it is yours!",
           "npcMood": "Happy"
         },
@@ -631,7 +583,6 @@
     ],
     "talk": {
       "heroLine": "Let me pass.",
-      "heroMood": "Normal",
       "npcLine": "Your gold or your life!",
       "npcMood": "Normal"
     },
@@ -640,7 +591,6 @@
         "label": "Stare them down: win 50 gold or fight",
         "talk": {
           "heroLine": "Drop the sword.",
-          "heroMood": "Normal",
           "npcLine": "F-fine! Take the gold!",
           "npcMood": "Panic"
         },
@@ -655,7 +605,6 @@
         ],
         "loseTalk": {
           "heroLine": "Then draw your sword!",
-          "heroMood": "Normal",
           "npcLine": "You asked for it!",
           "npcMood": "Talking"
         }
@@ -664,7 +613,6 @@
         "label": "Fight: win an elite reward",
         "talk": {
           "heroLine": "Then draw your sword!",
-          "heroMood": "Normal",
           "npcLine": "You asked for it!",
           "npcMood": "Talking"
         },
@@ -676,7 +624,6 @@
         "label": "Take the long road: gain 10 gold",
         "talk": {
           "heroLine": "I found some coins here!",
-          "heroMood": "Happy",
           "npcLine": "Hey! Come back here!",
           "npcMood": "Panic"
         },
@@ -689,7 +636,6 @@
         "friend": "Monk",
         "talk": {
           "heroLine": "One step. One palm.",
-          "heroMood": "Happy",
           "npcLine": "Run! She did not even sweat!",
           "npcMood": "Happy"
         },
@@ -710,7 +656,6 @@
     ],
     "talk": {
       "heroLine": "What does it say?",
-      "heroMood": "Normal",
       "npcLine": "Just sign here, and here, and here!",
       "npcMood": "Happy"
     },
@@ -719,7 +664,6 @@
         "label": "Trick the imp: win a relic or lose 16 HP",
         "talk": {
           "heroLine": "Read line nine again.",
-          "heroMood": "Happy",
           "npcLine": "Wait... I owe you?!",
           "npcMood": "Panic"
         },
@@ -734,7 +678,6 @@
         ],
         "loseTalk": {
           "heroLine": "It burns! Let go!",
-          "heroMood": "Hit",
           "npcLine": "You touched it, you signed it!",
           "npcMood": "Happy"
         }
@@ -743,7 +686,6 @@
         "label": "Sign it: everyone -6 max HP, gain a relic",
         "talk": {
           "heroLine": "What did I just sign?",
-          "heroMood": "Panic",
           "npcLine": "Too late to read it now!",
           "npcMood": "Happy"
         },
@@ -756,7 +698,6 @@
         "label": "Sell the imp a pen: gain 20 gold",
         "talk": {
           "heroLine": "A pen for you. 20 gold.",
-          "heroMood": "Normal",
           "npcLine": "Finally, a good pen!",
           "npcMood": "Happy"
         },
@@ -769,7 +710,6 @@
         "friend": "Assassin",
         "talk": {
           "heroLine": "Looking for this?",
-          "heroMood": "Happy",
           "npcLine": "My contract! Give it back!",
           "npcMood": "Happy"
         },
@@ -786,7 +726,6 @@
     "npc": "Librarian",
     "talk": {
       "heroLine": "Can I read too?",
-      "heroMood": "Normal",
       "npcLine": "Quietly, please.",
       "npcMood": "Normal"
     },
@@ -795,7 +734,6 @@
         "label": "Open the poisoned book: learn a special skill or lose 12 HP",
         "talk": {
           "heroLine": "This one looks useful!",
-          "heroMood": "Happy",
           "npcLine": "Good choice. Return it someday.",
           "npcMood": "Happy"
         },
@@ -810,7 +748,6 @@
         ],
         "loseTalk": {
           "heroLine": "Cough! The pages...",
-          "heroMood": "Tired",
           "npcLine": "I said do not lick them.",
           "npcMood": "Sad"
         }
@@ -819,7 +756,6 @@
         "label": "Rest in a corner: everyone heals 6 HP",
         "talk": {
           "heroLine": "Zzz...",
-          "heroMood": "Tired",
           "npcLine": "Hoo... sleep well.",
           "npcMood": "Normal"
         },
@@ -832,7 +768,6 @@
         "friend": "Wizard",
         "talk": {
           "heroLine": "Third shelf, blue cover. Here!",
-          "heroMood": "Happy",
           "npcLine": "A real reader, at last.",
           "npcMood": "Happy"
         },

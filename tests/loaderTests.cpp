@@ -142,7 +142,7 @@ TEST(WrongThemeTextIsRejected)
 
 static std::string MakeEventText(const std::string &choice, const std::string &extra)
 {
-    const std::string talk = "{\"heroLine\": \"a\", \"heroMood\": \"Normal\", \"npcLine\": \"b\", \"npcMood\": \"Normal\"}";
+    const std::string talk = "{\"heroLine\": \"a\", \"npcLine\": \"b\", \"npcMood\": \"Normal\"}";
     return "[{\"id\": \"Ambush\", \"name\": \"Ambush\", \"text\": \"t\", \"npc\": \"Deserter\", \"talk\": " + talk +
            ", \"choices\": [{\"label\": \"c\", \"talk\": " + talk + ", " + choice + "}]" + extra + "}]";
 }
@@ -158,7 +158,7 @@ TEST(WrongEventTextIsRejected)
     CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": []", ", \"towers\": [4]"), LoadEventFile), "towers must be between"));
     CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [], \"friend\": \"Bard\"", ""), LoadEventFile), "a friend choice needs outcomes"));
     const std::string check = "\"outcomes\": [], \"target\": 12, \"heart\": \"Fury\", ";
-    const std::string lose = "\"loseTalk\": {\"heroLine\": \"a\", \"heroMood\": \"Normal\", \"npcLine\": \"b\", \"npcMood\": \"Normal\"}";
+    const std::string lose = "\"loseTalk\": {\"heroLine\": \"a\", \"npcLine\": \"b\", \"npcMood\": \"Normal\"}";
     CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [], \"target\": 12", ""), LoadEventFile), "heart"));
     CHECK(Contains(GetLoadError(MakeEventText("\"outcomes\": [], \"heart\": \"Fury\"", ""), LoadEventFile), "target"));
     CHECK(Contains(GetLoadError(MakeEventText(check + "\"winOutcomes\": [{\"type\": \"Fight\"}], \"loseOutcomes\": [], " + lose, groups), LoadEventFile), "cannot be a fight"));

@@ -50,6 +50,7 @@ private:
     void OnBattleOver(BattleResult result);
     void TakeReward(int choiceIndex);
     void TakeRest();
+    void SaveEventResult() const;
     void ChooseEventOption(int choiceIndex, int hero);
     void OpenSkillPick(GameScreen returnScreen);
     void LeaveSkillPick();

@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <string>
 #include <raylib.h>
 #include "shopScreen.h"
 #include "cards/cardDatabase.h"
@@ -49,7 +50,6 @@ const double lineTime = 4.0;
 const int careService = 0;
 const int fuseService = 1;
 const int rerollService = 2;
-const int serviceCount = 3;
 const Rectangle carePanel{1170.0f, 123.0f, 714.0f, 480.0f};
 const Rectangle healAllTile{1170.0f, 636.0f, 714.0f, 141.0f};
 const float careSide = 45.0f;
@@ -265,53 +265,53 @@ static Talk GetShopTalk(const ShopScreenState &state, const RunState &run)
     int item = GetHoveredItem(shop);
     if (state.thanksTime > 0.0f)
     {
-        return {"I will take it!", Mood::Happy, "Thank you so much!", Mood::Happy};
+        return {"I will take it!", "Thank you so much!", Mood::Happy};
     }
     if (IsHovered(GetServiceTile(careService)))
     {
-        return {"My friends are hurt.", Mood::Sad, "I can even wake the fallen!", Mood::Happy};
+        return {"My friends are hurt.", "I can even wake the fallen!", Mood::Happy};
     }
     if (IsHovered(hallButton))
     {
-        return {"Goodbye!", Mood::Happy, "Come back soon!", Mood::Happy};
+        return {"Goodbye!", "Come back soon!", Mood::Happy};
     }
     if (IsHovered(GetServiceTile(rerollService)))
     {
         if (!CanRerollShop(run))
         {
-            return {"I cannot afford it...", Mood::Sad, "No discounts, sorry!", Mood::Sad};
+            return {"I cannot afford it...", "No discounts, sorry!", Mood::Sad};
         }
-        return {"Show me something else.", Mood::Normal, "Fresh stock, coming up!", Mood::Happy};
+        return {"Show me something else.", "Fresh stock, coming up!", Mood::Happy};
     }
     if (IsHovered(GetServiceTile(fuseService)))
     {
         if (GetFuseChoices(run).empty())
         {
-            return {"Can you mix my relics?", Mood::Normal, "Bring me two with the same keyword!", Mood::Normal};
+            return {"Can you mix my relics?", "Bring me two with the same keyword!", Mood::Normal};
         }
         if (gold < fusePrice)
         {
-            return {"I cannot afford it...", Mood::Sad, "No discounts, sorry!", Mood::Sad};
+            return {"I cannot afford it...", "No discounts, sorry!", Mood::Sad};
         }
-        return {"Two into one? Do it!", Mood::Happy, "It counts as two in a set!", Mood::Happy};
+        return {"Two into one? Do it!", "It counts as two in a set!", Mood::Happy};
     }
     if (item == -1)
     {
-        return {GetHeroLine(GetSpeaker(run.player), HeroMoment::EnterShop), Mood::Normal, GetShopkeeperLine(), Mood::Normal};
+        return {GetHeroLine(GetSpeaker(run.player), HeroMoment::EnterShop), GetShopkeeperLine(), Mood::Normal};
     }
     if (IsSold(shop, item))
     {
-        return {"I already bought that one.", Mood::Normal, "It suits you!", Mood::Happy};
+        return {"I already bought that one.", "It suits you!", Mood::Happy};
     }
     if (gold < GetPrice(shop, item))
     {
-        return {"I cannot afford it...", Mood::Sad, "No discounts, sorry!", Mood::Sad};
+        return {"I cannot afford it...", "No discounts, sorry!", Mood::Sad};
     }
     if (IsRelicItem(item))
     {
-        return {"That looks powerful...", Mood::Normal, "A very rare find!", Mood::Happy};
+        return {"That looks powerful...", "A very rare find!", Mood::Happy};
     }
-    return {"This one looks useful.", Mood::Normal, "You have a good eye!", Mood::Happy};
+    return {"This one looks useful.", "You have a good eye!", Mood::Happy};
 }
 
 static void DrawShopTalk(const Assets &assets, const RunState &run, const Talk &talk)
@@ -379,7 +379,11 @@ static void DrawShelf(const ShopScreenState &state, const RunState &run, const A
     }
     else if (!choices.empty() && IsHovered(GetServiceTile(fuseService)))
     {
-        DrawHallRelic(assets, run.relics, GetFusedRelic(choices[0]));
+        std::vector<RelicId> parts = GetFuseParts(run, choices[0]);
+        std::string first = GetRelicTitle(GetRelic(parts[0]));
+        std::string second = GetRelicTitle(GetRelic(parts[1]));
+        float y = DrawHallRelic(assets, run.relics, GetFusedRelic(choices[0]));
+        DrawTextLeftFit(assets.font, TextFormat(Tr("%s + %s turn into this relic"), first.c_str(), second.c_str()), {hallTextLeft, y}, hallText, hallTextWidth, goldColor);
     }
     else
     {
@@ -397,7 +401,7 @@ void DrawShopScreen(const ShopScreenState &state, const RunState &run, const Ass
     DrawGoldAmount(assets, TextFormat("%d", run.gold), goldSpot);
     if (state.healing)
     {
-        DrawShopTalk(assets, run, {"My friends are hurt.", Mood::Sad, "I can even wake the fallen!", Mood::Happy});
+        DrawShopTalk(assets, run, {"My friends are hurt.", "I can even wake the fallen!", Mood::Happy});
         DrawCare(run, assets);
         return;
     }

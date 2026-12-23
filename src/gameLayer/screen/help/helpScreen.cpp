@@ -1,6 +1,4 @@
 #include <algorithm>
-#include <sstream>
-#include <string>
 #include <raylib.h>
 #include "helpScreen.h"
 #include "combat/enemies/enemy.h"
@@ -69,7 +67,6 @@ const float tileRangeDown = 40.0f;
 const float lineWidth = 5.0f;
 const float lineEdge = 2.0f;
 const float lineRise = 60.0f;
-const float heroLineX = 230.0f;
 const int heroRows = 5;
 const float heroRowTop = 96.0f;
 const float heroRowGap = 112.0f;
@@ -121,30 +118,6 @@ static void DrawLine(const Assets &assets, int row, Texture2D icon, const char *
     DrawTextLeftFit(assets.font, text, {board.x + textX, y}, smallText, boardWidth - textX - textMargin, textColor);
 }
 
-static float DrawWrapped(const Font &font, const char *text, Vector2 topLeft, float maxWidth, float size = stepText, float lineHeight = stepLine)
-{
-    std::istringstream words(Tr(text));
-    std::string word;
-    std::string line;
-    float y = topLeft.y;
-    while (words >> word)
-    {
-        std::string longer = line.empty() ? word : line + " " + word;
-        if (!line.empty() && MeasureTextEx(font, longer.c_str(), size, 0.0f).x > maxWidth)
-        {
-            DrawTextEx(font, line.c_str(), {topLeft.x, y}, size, 0.0f, textColor);
-            y += lineHeight;
-            line = word;
-        }
-        else
-        {
-            line = longer;
-        }
-    }
-    DrawTextEx(font, line.c_str(), {topLeft.x, y}, size, 0.0f, textColor);
-    return y + lineHeight - topLeft.y;
-}
-
 static void DrawSteps(const Assets &assets, const char *const steps[], int count)
 {
     Rectangle board = GetBoard();
@@ -153,7 +126,7 @@ static void DrawSteps(const Assets &assets, const char *const steps[], int count
     for (int i = 0; i < count; i++)
     {
         DrawTextEx(assets.font, TextFormat("%d", i + 1), {x, y}, stepText, 0.0f, goldColor);
-        y += DrawWrapped(assets.font, steps[i], {x + stepNumberWidth, y}, boardWidth - stepLeft - stepNumberWidth - stepRight) + stepGap;
+        y = DrawTextLinesLeft(assets.font, steps[i], {x + stepNumberWidth, y}, stepText, boardWidth - stepLeft - stepNumberWidth - stepRight, stepLine, textColor) + stepGap;
     }
 }
 
@@ -279,7 +252,7 @@ static void DrawSpecialPage(const Assets &assets)
     DrawEnergyCells({box.x + 180.0f, box.y + 344.0f}, 8, 5);
 
     const char *const steps[] = {
-        "Your team gets 2 energy every turn, and 1 more for each skill that wins a clash.",
+        "Your team gets 2 energy every turn, and 1 more for each basic skill that wins a clash.",
         "Attack, guard, dodge and counter all count, once per skill. A free hit gives none.",
         "Special skills cost 3, 5 or 8 energy by tier. The team shares it and keeps up to 10.",
         "Hold a portrait to open them. The chosen one replaces the lower skill.",
@@ -412,7 +385,7 @@ static void DrawHeroesPage(const Assets &assets)
         float y = board.y + heroRowTop + (i % heroRows) * heroRowGap;
         DrawPortrait(assets, id, {x, y, heroFaceSize, heroFaceSize}, WHITE, peachColor);
         DrawTextLeftFit(assets.font, TextFormat("%s: %s", DescribeHeroName(hero).c_str(), Tr(hero.role.c_str())), {x + heroTextLeft, y}, heroNameText, heroTextWidth, goldColor);
-        DrawWrapped(assets.font, hero.passiveText.c_str(), {x + heroTextLeft, y + heroNameText}, heroTextWidth, heroPassiveText, heroPassiveLine);
+        DrawTextLinesLeft(assets.font, hero.passiveText.c_str(), {x + heroTextLeft, y + heroNameText}, heroPassiveText, heroTextWidth, heroPassiveLine, textColor);
     }
 }
 

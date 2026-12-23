@@ -2,7 +2,6 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
-#include "characters/characterDatabase.h"
 #include "gameConfig.h"
 #include "language/language.h"
 #include "ui/image.h"

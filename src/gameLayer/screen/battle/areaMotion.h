@@ -27,4 +27,3 @@ void StopArea(BattleScreenState &state);
 bool IsAreaHit(const BattleScreenState &state, const BattleEvent &event);
 float GetAreaWait(const BattleScreenState &state, int enemy);
 void UpdateArea(BattleScreenState &state, float deltaTime);
-int GetDashLeg(const AreaShow &show);

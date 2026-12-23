@@ -148,26 +148,31 @@ bool Game::IsInRun() const
 
 bool Game::UpdateRunButtons()
 {
-    bool choosingTarget = screen == GameScreen::Battle && (battleView.selectedHero != -1 || battleView.specialHero != -1);
-    if (IsDeckRequested() && !choosingTarget)
+    bool dragging = screen == GameScreen::Battle && battleView.dragging;
+    bool choosing = screen == GameScreen::Battle && (battleView.selectedHero != -1 || battleView.specialHero != -1);
+    if (dragging || (choosing && IsKeyPressed(KEY_ESCAPE)))
+    {
+        return false;
+    }
+    if (IsDeckRequested())
     {
         overlay = Overlay::Deck;
         deckPage = 0;
         return true;
     }
-    if (IsTeamRequested() && !choosingTarget)
+    if (IsTeamRequested())
     {
         overlay = Overlay::Team;
         teamView = TeamScreenState{};
         return true;
     }
-    if (IsHelpRequested() && !choosingTarget)
+    if (IsHelpRequested())
     {
         helpPage = 0;
         overlay = Overlay::Help;
         return true;
     }
-    if (IsPauseRequested() && !choosingTarget)
+    if (IsPauseRequested())
     {
         paused = true;
         return true;
@@ -221,7 +226,7 @@ void Game::UpdateOverlay()
     }
     if (overlay == Overlay::Deck)
     {
-        if (UpdateDeckScreen(deckPage) == ScreenAction::BackPressed)
+        if (UpdateDeckScreen(deckPage, run) == ScreenAction::BackPressed)
         {
             overlay = Overlay::None;
         }

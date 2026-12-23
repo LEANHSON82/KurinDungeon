@@ -41,7 +41,6 @@ struct Scene
     Texture2D backdrop{};
     Texture2D ground{};
     float drop = 0.0f;
-    float propDrop = 0.0f;
 };
 
 struct BoxImage
@@ -90,7 +89,6 @@ struct Assets
     std::vector<Texture2D> skills[enemyTypeCount];
 
     Texture2D heartIcon{};
-    Texture2D shieldIcon{};
     Texture2D strengthIcon{};
     Texture2D swordIcon{};
     Texture2D weakIcon{};
@@ -100,9 +98,6 @@ struct Assets
     Texture2D thornsIcon{};
     Texture2D bleedIcon{};
     Texture2D momentumIcon{};
-    Texture2D pierceIcon{};
-    Texture2D drainIcon{};
-    Texture2D defendAllIcon{};
     Texture2D chargeIcon{};
     Texture2D slashIcon{};
     Texture2D dieHero{};
@@ -118,8 +113,6 @@ struct Assets
     Texture2D dieCounter{};
     Texture2D dieCounterPips{};
     Texture2D dieBroken{};
-    Texture2D summonIcon{};
-    Texture2D healAllIcon{};
     Texture2D cardPictures[cardCount]{};
     Texture2D relicArt[relicCount]{};
     Texture2D goldIcon{};

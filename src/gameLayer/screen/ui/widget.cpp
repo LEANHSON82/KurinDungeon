@@ -11,8 +11,6 @@
 const float ribbonPadding = 120.0f;
 const float speechHeight = 72.0f;
 const float speechPadding = 36.0f;
-const float intentGap = 12.0f;
-const float intentIconScale = 5.0f;
 const float speechBobSpeed = 4.0f;
 const float speechLettersPerSecond = 45.0f;
 const int floorShadeHeight = 360;
@@ -209,17 +207,7 @@ void DrawSpeech(const Assets &assets, const char *english, Vector2 tip, bool onR
     DrawTextLeft(assets.font, GetSpokenPart(text, onRight).c_str(), {box.x + speechPadding, box.y + (box.height - smallText) / 2.0f}, smallText, textColor);
 }
 
-void DrawIntentIcon(const Assets &assets, Texture2D icon, const char *text, Vector2 center)
-{
-    float iconWidth = icon.width * intentIconScale;
-    float textWidth = MeasureTextEx(assets.font, text, bigText, 0.0f).x;
-    float inside = textWidth > 0.0f ? iconWidth + intentGap + textWidth : iconWidth;
-    Vector2 iconCenter{center.x - inside / 2.0f + iconWidth / 2.0f, center.y};
-    DrawIcon(icon, iconCenter, intentIconScale, WHITE);
-    DrawTextOutlined(assets.font, text, {iconCenter.x + iconWidth / 2.0f + intentGap + textWidth / 2.0f, center.y}, bigText, textColor);
-}
-
-Rectangle GetPageButton(float y, int index)
+static Rectangle GetPageButton(float y, int index)
 {
     const float width = 384.0f;
     const float gap = 402.0f;

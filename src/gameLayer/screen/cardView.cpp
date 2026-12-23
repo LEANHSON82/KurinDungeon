@@ -57,7 +57,7 @@ static Texture2D GetCardFrame(const Assets &assets, const Card &card)
     return assets.cardFrames[static_cast<int>(GetSkillTone(card))];
 }
 
-void AddChip(std::vector<DieChip> &chips, EffectType kind, DiceRange range)
+static void AddChip(std::vector<DieChip> &chips, EffectType kind, DiceRange range)
 {
     if (range.high <= 0)
     {
@@ -98,7 +98,7 @@ static void DrawChip(const Assets &assets, const DieChip &chip, Vector2 center, 
     DrawTextCenter(assets.font, text, {left + dieWidth + gap + textWidth / 2.0f, center.y}, size, tint);
 }
 
-void DrawChips(const Assets &assets, const std::vector<DieChip> &chips, Rectangle rect, Color tint)
+static void DrawChips(const Assets &assets, const std::vector<DieChip> &chips, Rectangle rect, Color tint)
 {
     if (chips.empty())
     {
@@ -155,7 +155,7 @@ static void DrawToneEdge(Vector2 center, Vector2 size, Color edge, Color tint)
     DrawRectangleRec({rect.x - tileRim, rect.y - tileRim, rect.width + tileRim * 2.0f, rect.height + tileRim * 2.0f}, ColorTint(edge, tint));
 }
 
-void DrawPicture(Texture2D picture, Rectangle rect, Color tint)
+static void DrawPicture(Texture2D picture, Rectangle rect, Color tint)
 {
     if (rect.width <= smallTile)
     {
@@ -244,7 +244,7 @@ void DrawDiceRow(const Assets &assets, const std::vector<DieChip> &chips, Vector
     }
 }
 
-void DrawCardInfo(const Assets &assets, DeckCard id, Rectangle rect, Color tint)
+static void DrawCardInfo(const Assets &assets, DeckCard id, Rectangle rect, Color tint)
 {
     DrawChips(assets, GetCardChips(GetCard(id)), rect, tint);
 }

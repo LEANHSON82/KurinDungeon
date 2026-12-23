@@ -36,7 +36,6 @@ const int npcCount = static_cast<int>(NpcId::Count);
 struct Talk
 {
     std::string heroLine;
-    Mood heroMood = Mood::Normal;
     std::string npcLine;
     Mood npcMood = Mood::Normal;
 };

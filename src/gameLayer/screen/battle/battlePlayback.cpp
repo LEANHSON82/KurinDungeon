@@ -1,14 +1,11 @@
 #include <algorithm>
 #include "battlePlayback.h"
-#include "battleLayout.h"
 #include "areaMotion.h"
 #include "battleCamera.h"
 #include "battleMotion.h"
 #include "clashView.h"
 #include "cards/cardDatabase.h"
-#include "combat/enemies/enemyDatabase.h"
 #include "combat/shots/shotDatabase.h"
-#include "gameConfig.h"
 #include "heroTalk.h"
 #include "language/language.h"
 #include "shotMotion.h"
@@ -41,18 +38,13 @@ const float clashPullSpeed = 5.0f;
 const float clashStayTime = 0.35f;
 const float plateSpeed = 9.0f;
 
-static ActorView &GetActor(BattleScreenState &state, int actor)
-{
-    return IsHero(actor) ? state.heroes[GetHeroIndex(actor)] : state.enemies[actor];
-}
-
-const CharacterSprites &GetActorSprites(const Battle &battle, const Assets &assets, int actor)
+const CharacterSprites &GetActorSprites(const BattleScreenState &state, const Battle &battle, const Assets &assets, int actor)
 {
     if (IsHero(actor))
     {
         return GetHeroSprites(assets, battle.GetPlayer().heroes[GetHeroIndex(actor)].character);
     }
-    return GetEnemySprites(assets, battle.GetEnemies()[actor].id);
+    return GetEnemySprites(assets, state.enemies[actor].enemy);
 }
 
 static void StartAnimation(ActorView &actor, AnimationType type)
@@ -102,7 +94,7 @@ static void SpendDice(ActorView &view, int slot, int hitsLeft)
 
 static void StartAttack(BattleScreenState &state, int actor)
 {
-    ActorView &view = GetActor(state, actor);
+    ActorView &view = GetView(state, actor);
     view.attack = view.intent.attack - 1;
     StartAnimation(view, AnimationType::Attack);
 }
@@ -134,17 +126,17 @@ const AttackSounds clawSounds{SoundId::ClawSwing, SoundId::BodyHit, SoundId::Swo
 const AttackSounds slimeSounds{SoundId::SlimeSwing, SoundId::BodyHit, SoundId::SwordBlocked};
 const AttackSounds orcSounds{SoundId::OrcSwing, SoundId::SwordHit, SoundId::SwordBlocked};
 
-static bool IsOrc(const Battle &battle, int actor)
+static bool IsOrc(const BattleScreenState &state, int actor)
 {
     if (IsHero(actor))
     {
         return false;
     }
-    EnemyId id = battle.GetEnemies()[actor].id;
+    EnemyId id = state.enemies[actor].enemy;
     return id == EnemyId::Orc || id == EnemyId::OrcRider;
 }
 
-static AttackSounds GetAttackSounds(const Battle &battle, int actor)
+static AttackSounds GetAttackSounds(const BattleScreenState &state, const Battle &battle, int actor)
 {
     if (IsHero(actor))
     {
@@ -166,11 +158,11 @@ static AttackSounds GetAttackSounds(const Battle &battle, int actor)
             return swordSounds;
         }
     }
-    if (IsOrc(battle, actor))
+    if (IsOrc(state, actor))
     {
         return orcSounds;
     }
-    switch (battle.GetEnemies()[actor].id)
+    switch (state.enemies[actor].enemy)
     {
     case EnemyId::Bat:
     case EnemyId::Werewolf:
@@ -216,7 +208,7 @@ static SoundId GetStatusSound(StatusType type)
 
 static void AddText(BattleScreenState &state, const Battle &battle, const Assets &assets, int actor, const char *text, Color color)
 {
-    float height = textHeight + GetActorSprites(battle, assets, actor).headLift;
+    float height = textHeight + GetActorSprites(state, battle, assets, actor).headLift;
     float gap = textSpacing;
     for (const FloatingText &other : state.texts)
     {
@@ -252,18 +244,20 @@ static void ShowPain(BattleScreenState &state, const Battle &battle, const Battl
     HeroReactToDamage(state, battle, GetHeroIndex(event.target), event.value, event.hpAfter);
 }
 
-static void ShowNewEnemy(BattleScreenState &state, int enemyIndex)
+static void ShowNewEnemy(BattleScreenState &state, const BattleEvent &event)
 {
-    if (enemyIndex >= static_cast<int>(state.enemies.size()))
+    if (event.target >= static_cast<int>(state.enemies.size()))
     {
-        state.enemies.resize(enemyIndex + 1);
+        state.enemies.resize(event.target + 1);
     }
-    state.enemies[enemyIndex] = ActorView{};
+    state.enemies[event.target] = ActorView{};
+    state.enemies[event.target].enemy = event.newEnemy;
+    state.enemies[event.target].maxHp = event.newMaxHp;
 }
 
 static void ShowEventResult(BattleScreenState &state, const BattleEvent &event)
 {
-    ActorView &actor = GetActor(state, event.target);
+    ActorView &actor = GetView(state, event.target);
     actor.hp = event.hpAfter;
     actor.block = event.blockAfter;
     if (event.type == BattleEventType::Summon || event.type == BattleEventType::Split)
@@ -314,6 +308,8 @@ static void CatchUpWithBattle(BattleScreenState &state, const Battle &battle)
     ShowPanels(state, battle);
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
     {
+        state.enemies[i].enemy = battle.GetEnemies()[i].id;
+        state.enemies[i].maxHp = battle.GetEnemies()[i].maxHp;
         state.enemies[i].hp = battle.GetEnemies()[i].hp;
         state.enemies[i].block = battle.GetEnemies()[i].block;
         state.enemies[i].status = battle.GetEnemies()[i].status;
@@ -334,6 +330,8 @@ void PrepareBattleView(BattleScreenState &state, const Battle &battle)
     state.enemies.resize(battle.GetEnemies().size());
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
     {
+        state.enemies[i].enemy = battle.GetEnemies()[i].id;
+        state.enemies[i].maxHp = battle.GetEnemies()[i].maxHp;
         state.enemies[i].hp = battle.GetEnemies()[i].hp;
         ResetHealthBar(state.enemies[i].bar, state.enemies[i].hp);
         ShowSkills(state.enemies[i], battle.GetEnemies()[i], true);
@@ -372,7 +370,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
     {
     case BattleEventType::Damage:
         AddImpact(state, event);
-        StartAnimation(GetActor(state, event.target), AnimationType::Hurt);
+        StartAnimation(GetView(state, event.target), AnimationType::Hurt);
         if (!IsWideHit(state, event) || event.target == state.duelHero)
         {
             ShowPain(state, battle, event);
@@ -384,36 +382,32 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         if (event.value > 0)
         {
             AddText(state, battle, assets, event.target, GetHitText(state, event), event.weak ? goldColor : redColor);
-            PlayGameSound(assets.audio, GetAttackSounds(battle, event.source).hit);
+            PlayGameSound(assets.audio, GetAttackSounds(state, battle, event.source).hit);
         }
         else
         {
             AddText(state, battle, assets, event.target, "Blocked", tealColor);
-            PlayGameSound(assets.audio, GetAttackSounds(battle, event.source).blocked);
+            PlayGameSound(assets.audio, GetAttackSounds(state, battle, event.source).blocked);
         }
         break;
     case BattleEventType::Block:
-        StartAnimation(GetActor(state, event.source), AnimationType::Block);
+        StartAnimation(GetView(state, event.source), AnimationType::Block);
         AddText(state, battle, assets, event.target, TextFormat(Tr("+%d Block"), event.value), tealColor);
         PlayGameSound(assets.audio, SoundId::Block);
         break;
     case BattleEventType::HpLoss:
         ShowPain(state, battle, event);
-        StartAnimation(GetActor(state, event.target), AnimationType::Hurt);
+        StartAnimation(GetView(state, event.target), AnimationType::Hurt);
         AddText(state, battle, assets, event.target, event.bleed ? TextFormat(Tr("-%d Bleed"), event.value) : TextFormat("-%d", event.value), redColor);
         PlayGameSound(assets.audio, SoundId::BodyHit);
         break;
     case BattleEventType::Heal:
-        if (!IsHero(event.source) && event.source != event.target && event.source != state.lastAttacker && !state.attackStarted && GetActor(state, event.source).animation != AnimationType::Attack)
+        if (!IsHero(event.source) && event.source != event.target && event.source != state.lastAttacker && !state.attackStarted && GetView(state, event.source).animation != AnimationType::Attack)
         {
             StartAttack(state, event.source);
         }
         AddText(state, battle, assets, event.target, TextFormat("+%d HP", event.value), tealColor);
         PlayGameSound(assets.audio, SoundId::Heal);
-        if (IsHero(event.target) && event.value > 0)
-        {
-            ShowHeroMood(state, Mood::Happy);
-        }
         break;
     case BattleEventType::Status:
     {
@@ -422,27 +416,23 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         {
             StartAttack(state, event.source);
         }
-        AddStatus(GetActor(state, event.target).status, event.status, event.value);
+        AddStatus(GetView(state, event.target).status, event.status, event.value);
         bool wide = state.area != AreaStyle::None && !IsHero(event.target);
         if (!event.quiet || !IsWideHit(state, event))
         {
             AddText(state, battle, assets, event.target, wide ? TextFormat("+%d", event.value) : TextFormat("+%d %s", event.value, Tr(status.name)), status.harmful ? debuffColor : goldColor);
         }
         PlayGameSound(assets.audio, GetStatusSound(event.status));
-        if (IsHero(event.target) && status.harmful)
-        {
-            ShowHeroMood(state, Mood::Panic);
-        }
         break;
     }
     case BattleEventType::Summon:
-        ShowNewEnemy(state, event.target);
+        ShowNewEnemy(state, event);
         if (!state.attackStarted)
         {
             StartAttack(state, event.source);
         }
         AddText(state, battle, assets, event.target, Tr("Summoned"), goldColor);
-        StartAnimation(GetActor(state, event.target), AnimationType::Appear);
+        StartAnimation(GetView(state, event.target), AnimationType::Appear);
         PlayGameSound(assets.audio, SoundId::Summon);
         break;
     case BattleEventType::Note:
@@ -463,7 +453,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         break;
     }
     case BattleEventType::Split:
-        ShowNewEnemy(state, event.target);
+        ShowNewEnemy(state, event);
         AddText(state, battle, assets, event.target, Tr("Split"), goldColor);
         PlayGameSound(assets.audio, SoundId::SlimeSwing);
         break;
@@ -488,7 +478,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         state.clashCounter = false;
         if (event.hitsLeft >= 0)
         {
-            SpendDice(GetActor(state, event.target), event.slot, event.hitsLeft);
+            SpendDice(GetView(state, event.target), event.slot, event.hitsLeft);
         }
         PlayGameSound(assets.audio, SoundId::CardPick);
         break;
@@ -512,7 +502,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         state.clashCounter = event.counter;
         if (event.hitsLeft >= 0)
         {
-            SpendDice(GetActor(state, event.source), event.slot, event.hitsLeft);
+            SpendDice(GetView(state, event.source), event.slot, event.hitsLeft);
         }
         PlayGameSound(assets.audio, SoundId::CardPick);
         break;
@@ -520,23 +510,18 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         HurryTexts(state);
         state.clashOver = true;
         state.activeHero = -1;
-        UseSkill(GetActor(state, event.source), event.value);
+        UseSkill(GetView(state, event.source), event.value);
         break;
     case BattleEventType::CardStart:
         state.clashOver = true;
-        state.activeHero = -1;
         state.activeHero = event.value;
         ShoutCardName(state, GetCard(state.panels[event.value].plan.card), event.value);
         PlayGameSound(assets.audio, SoundId::CardPlay);
         break;
     case BattleEventType::Death:
-        StartAnimation(GetActor(state, event.target), AnimationType::Death);
-        GetActor(state, event.target).dead = true;
-        PlayGameSound(assets.audio, IsOrc(battle, event.target) ? SoundId::OrcDeath : SoundId::Death);
-        if (!IsHero(event.target))
-        {
-            ShowHeroMood(state, Mood::Happy);
-        }
+        StartAnimation(GetView(state, event.target), AnimationType::Death);
+        GetView(state, event.target).dead = true;
+        PlayGameSound(assets.audio, IsOrc(state, event.target) ? SoundId::OrcDeath : SoundId::Death);
         break;
     }
     ShowEventResult(state, event);
@@ -545,7 +530,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
 static void Strike(BattleScreenState &state, const Battle &battle, const Assets &assets, int actor, int other, float reach)
 {
     StartAttack(state, actor);
-    PlayGameSound(assets.audio, GetAttackSounds(battle, actor).swing);
+    PlayGameSound(assets.audio, GetAttackSounds(state, battle, actor).swing);
     if (GetActorShot(state, battle, actor) != ShotId::None)
     {
         LaunchClashShot(state, battle, actor, other, reach);
@@ -670,7 +655,7 @@ static void UpdateClash(BattleScreenState &state, const Battle &battle, const As
         if (state.clashMode != ClashMode::Both)
         {
             bool held = state.clashMode == ClashMode::EnemyAttacks ? state.clashMine >= state.clashTheirs : state.clashMine <= state.clashTheirs;
-            StartAnimation(GetActor(state, state.clashMode == ClashMode::EnemyAttacks ? state.clashHero : state.clashEnemy), AnimationType::Block);
+            StartAnimation(GetView(state, state.clashMode == ClashMode::EnemyAttacks ? state.clashHero : state.clashEnemy), AnimationType::Block);
             PlayGameSound(assets.audio, held ? SoundId::Block : SoundId::SwordBlocked);
         }
     }
@@ -883,9 +868,9 @@ static float GetGapAfter(const BattleScreenState &state, const Battle &battle, c
     return next.type == BattleEventType::Damage || sameShot ? 0.0f : eventGap;
 }
 
-static void PlaySwingSound(const Battle &battle, const Assets &assets, int actor)
+static void PlaySwingSound(const BattleScreenState &state, const Battle &battle, const Assets &assets, int actor)
 {
-    PlayGameSound(assets.audio, GetAttackSounds(battle, actor).swing);
+    PlayGameSound(assets.audio, GetAttackSounds(state, battle, actor).swing);
 }
 
 static void PlayNextEvent(BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -901,7 +886,7 @@ static void PlayNextEvent(BattleScreenState &state, const Battle &battle, const 
         {
             StartArea(state, battle);
             StartAttack(state, event.source);
-            PlaySwingSound(battle, assets, event.source);
+            PlaySwingSound(state, battle, assets, event.source);
             SortAreaHits(state);
         }
         float wait = GetAreaWait(state, state.pending.front().target);
@@ -919,16 +904,16 @@ static void PlayNextEvent(BattleScreenState &state, const Battle &battle, const 
         StartAttack(state, event.source);
         if (!shoots)
         {
-            PlaySwingSound(battle, assets, event.source);
+            PlaySwingSound(state, battle, assets, event.source);
         }
         state.attackStarted = true;
-        state.eventTimer = GetWindupTime(GetActorSprites(battle, assets, event.source), GetActor(state, event.source).attack, shoots);
+        state.eventTimer = GetWindupTime(GetActorSprites(state, battle, assets, event.source), GetView(state, event.source).attack, shoots);
         return;
     }
     if (shoots && state.attackStarted && !state.shotFired)
     {
         LaunchShots(state, battle);
-        PlaySwingSound(battle, assets, event.source);
+        PlaySwingSound(state, battle, assets, event.source);
         state.shotFired = true;
         state.eventTimer = GetShotHitTime(GetShot(GetActorShot(state, battle, event.source)));
         return;
@@ -985,11 +970,11 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
 
     for (int i = 0; i < static_cast<int>(state.heroes.size()); i++)
     {
-        AdvanceActor(state.heroes[i], GetActorSprites(battle, assets, GetHeroActor(i)), deltaTime);
+        AdvanceActor(state.heroes[i], GetActorSprites(state, battle, assets, GetHeroActor(i)), deltaTime);
     }
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
     {
-        AdvanceActor(state.enemies[i], GetActorSprites(battle, assets, i), deltaTime);
+        AdvanceActor(state.enemies[i], GetActorSprites(state, battle, assets, i), deltaTime);
     }
     UpdateShots(state, assets, deltaTime);
     UpdateImpacts(state, deltaTime);

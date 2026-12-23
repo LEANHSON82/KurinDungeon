@@ -3,17 +3,13 @@
 #include <fstream>
 #include <sstream>
 #include <raylib.h>
+#include "save/saveFolder.h"
 
 const int oldCharacterCount = 3;
 
-static std::string GetProgressFolder()
-{
-    return std::string(GetApplicationDirectory()) + "saves/";
-}
-
 static std::string GetProgressPath()
 {
-    return GetProgressFolder() + "progress.txt";
+    return GetSaveFolder() + "progress.txt";
 }
 
 static bool ReadCounts(std::ifstream &file, const char *key, int *counts)
@@ -120,7 +116,7 @@ Progress LoadProgress()
 void SaveProgress(const Progress &progress)
 {
     std::error_code error;
-    std::filesystem::create_directories(GetProgressFolder(), error);
+    std::filesystem::create_directories(GetSaveFolder(), error);
     if (!WriteProgress(progress, GetProgressPath()))
     {
         TraceLog(LOG_WARNING, "Cannot write progress file %s", GetProgressPath().c_str());

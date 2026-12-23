@@ -3,12 +3,9 @@
 #include <cmath>
 #include <string>
 #include "assets/toneImage.h"
-#include "battleLayout.h"
 #include "battleMotion.h"
 #include "clashView.h"
 #include "battlePlayback.h"
-#include "combat/autoPlan.h"
-#include "combat/clash.h"
 #include "gameConfig.h"
 #include "language/language.h"
 #include "screen/cardView.h"
@@ -69,7 +66,7 @@ Rectangle GetSkillTileRect(const BattleScreenState &state, const Battle &battle,
 {
     int count = std::max(1, CountShownSkills(state, enemy));
     Vector2 feet = GetActorSpot(state, battle, enemy);
-    float bottom = std::max(feet.y - tilesAboveFeet - GetActorSprites(battle, assets, enemy).headLift, highestTile + tileSize);
+    float bottom = std::max(feet.y - tilesAboveFeet - GetActorSprites(state, battle, assets, enemy).headLift, highestTile + tileSize);
     float half = count * tilePitch / 2.0f;
     float middle = std::clamp(feet.x, half, screenWidth - half);
     return {middle - half + slot * tilePitch + (tilePitch - tileSize) / 2.0f, bottom - tileSize, tileSize, tileSize};
@@ -117,14 +114,9 @@ void DrawTab(Rectangle tile, const std::vector<Color> &colors)
     }
 }
 
-static bool Strikes(const Intent &skill)
-{
-    return HasAttackDice(skill.type) || skill.type == IntentType::Explode;
-}
-
 bool IsUnanswered(const Battle &battle, int enemy, int slot)
 {
-    return Strikes(GetSkill(battle.GetEnemies()[enemy], slot)) && battle.GetClasher(enemy, slot) == -1;
+    return DealsDamage(GetSkill(battle.GetEnemies()[enemy], slot).type) && battle.GetClasher(enemy, slot) == -1;
 }
 
 static int GetAnswer(const Battle &battle, const Focus &focus, int enemy, int slot)
@@ -190,7 +182,7 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
     const Intent &skill = view.skills[slot];
     Rectangle rect = GetSkillTileRect(state, battle, assets, enemy, slot);
     Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
-    const std::vector<Texture2D> &tiles = assets.skills[static_cast<int>(battle.GetEnemies()[enemy].id)];
+    const std::vector<Texture2D> &tiles = assets.skills[static_cast<int>(view.enemy)];
     int answer = IsPlayingBack(state) ? -1 : GetAnswer(battle, focus, enemy, slot);
     bool broken = HasDice(skill) && skill.hits <= 0;
     bool chosen = enemy == focus.enemy && slot == focus.slot;
@@ -198,7 +190,7 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
     {
         DrawFrame(rect, hotEdge, goldColor);
     }
-    else if (!IsPlayingBack(state) && answer == -1 && Strikes(skill))
+    else if (!IsPlayingBack(state) && answer == -1 && DealsDamage(skill.type))
     {
         DrawOpenFrame(rect);
     }

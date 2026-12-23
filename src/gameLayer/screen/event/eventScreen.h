@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include "assets/assets.h"
 #include "events/event.h"
 #include "run/runRules.h"
@@ -14,8 +15,8 @@ struct EventScreenState
     int hero = -1;
     float rollTime = 0.0f;
     bool gotRelic = false;
-    bool gotSkill = false;
-    DeckCard skill;
+    int goldChange = 0;
+    std::vector<DeckCard> skills;
     EventResult result;
 };
 

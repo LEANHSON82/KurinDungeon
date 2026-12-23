@@ -2,8 +2,6 @@
 #include <algorithm>
 #include "characters/characterDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
-#include "combat/skillTone.h"
-#include "gameConfig.h"
 #include "language/language.h"
 #include "screen/stage.h"
 #include "screen/ui/style.h"
@@ -19,6 +17,7 @@ const float infoMinWidth = 420.0f;
 const float infoWidest = 960.0f;
 const float infoTitleText = 44.0f;
 const float infoText = 32.0f;
+const float infoTop = 12.0f;
 const unsigned char infoShade = 130;
 
 static std::string DescribeGuard(DiceRange dice, bool broken)
@@ -30,39 +29,36 @@ static std::string DescribeGuard(DiceRange dice, bool broken)
     return std::string(TextFormat(Tr("Guard die %d-%d (beat it to cancel this)"), dice.low, dice.high)) + ". ";
 }
 
+static std::string DescribeHits(const Intent &intent, DiceRange dice)
+{
+    if (intent.hits > 1)
+    {
+        return TextFormat(Tr("Attacks %d times for %d-%d damage"), intent.hits, dice.low, dice.high);
+    }
+    return TextFormat(Tr("Attacks for %d-%d damage"), dice.low, dice.high);
+}
+
 static std::string DescribeMove(const Battle &battle, int index, const Intent &intent)
 {
     const Enemy &enemy = battle.GetEnemies()[index];
     DiceRange dice = battle.GetIntentDice(index, intent, intent.aim);
     bool broken = intent.hits <= 0;
+    if (broken && HasAttackDice(intent.type))
+    {
+        return Tr("Nothing: you broke its attack");
+    }
     switch (intent.type)
     {
     case IntentType::Attack:
-        if (broken)
-        {
-            return Tr("Nothing: you broke its attack");
-        }
-        if (intent.hits > 1)
-        {
-            return TextFormat(Tr("Attacks %d times for %d-%d damage"), intent.hits, dice.low, dice.high);
-        }
-        return TextFormat(Tr("Attacks for %d-%d damage"), dice.low, dice.high);
+        return DescribeHits(intent, dice);
     case IntentType::Pierce:
-        return broken ? Tr("Nothing: you broke its attack") : TextFormat(Tr("Attacks for %d-%d damage, ignoring Block"), dice.low, dice.high);
+        return DescribeHits(intent, dice) + ", " + Tr("ignores Block");
     case IntentType::Drain:
-        return broken ? Tr("Nothing: you broke its attack") : TextFormat(Tr("Attacks for %d-%d damage and heals by the HP you lose"), dice.low, dice.high);
+        return DescribeHits(intent, dice) + ", " + Tr("heals by the HP you lose");
     case IntentType::Buff:
-        if (broken)
-        {
-            return Tr("Nothing: you broke its die");
-        }
-        return TextFormat(Tr("Attacks for %d-%d damage and, if it hits, gains %d Strength"), dice.low, dice.high, intent.value);
+        return DescribeHits(intent, dice) + ", " + TextFormat(Tr("on hit: gains %d Strength"), intent.value);
     case IntentType::Debuff:
-        if (broken)
-        {
-            return Tr("Nothing: you broke its attack");
-        }
-        return TextFormat(Tr("Attacks for %d-%d damage. On hit: %d %s"), dice.low, dice.high, intent.value, Tr(GetStatusDefinition(intent.status).name));
+        return DescribeHits(intent, dice) + ", " + TextFormat(Tr("on hit: %d %s"), intent.value, Tr(GetStatusDefinition(intent.status).name));
     case IntentType::Defend:
         return DescribeGuard(dice, broken) + TextFormat(Tr("On use: gains %d Block"), intent.value);
     case IntentType::DefendAll:
@@ -191,7 +187,7 @@ static void DrawInfoPanel(const Assets &assets, const std::vector<std::string> &
         rows += CountTextLines(assets.font, line.c_str(), infoText, room);
     }
     float height = infoPadding * 2.0f + rows * infoLineHeight;
-    Rectangle box{centerX - width / 2.0f, infoCenterY - height / 2.0f, width, height};
+    Rectangle box{centerX - width / 2.0f, std::max(infoTop, infoCenterY - height / 2.0f), width, height};
     DrawScreenShade(infoShade);
     DrawPanel(assets, box);
 

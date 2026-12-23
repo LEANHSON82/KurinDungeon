@@ -44,7 +44,7 @@ bool UpdateHallChoices(const std::vector<HallChoice> &choices, int &selected);
 void DrawHallChoices(const Assets &assets, const std::vector<HallChoice> &choices, int selected);
 Rectangle GetHallChoice(int index);
 void DrawHallSkill(const Assets &assets, const RunState &run, const SkillOffer &offer);
-void DrawHallRelic(const Assets &assets, const std::vector<RelicId> &owned, RelicId id);
+float DrawHallRelic(const Assets &assets, const std::vector<RelicId> &owned, RelicId id);
 void DrawHallGift(const Assets &assets, const RunState &run, bool hasRelic, RelicId id, int gold, Rectangle rect);
 float DrawHallTalk(const Assets &assets, const char *name, const char *line, float y, Color color);
 

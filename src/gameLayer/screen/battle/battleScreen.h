@@ -27,6 +27,8 @@ enum class DuelRange
 
 struct ActorView
 {
+    EnemyId enemy = EnemyId::Slime;
+    int maxHp = 0;
     AnimationType animation = AnimationType::Idle;
     int attack = 0;
     float time = 0.0f;
@@ -174,8 +176,7 @@ struct BattleScreenState
     std::string heroLine;
     int talker = 0;
     float lineTime = 0.0f;
-    Mood heroMood = Mood::Normal;
-    float moodTime = 0.0f;
+    bool hurtLine = false;
     std::vector<ActorView> heroes;
     std::vector<ActorView> enemies;
     std::vector<FlyingShot> shots;

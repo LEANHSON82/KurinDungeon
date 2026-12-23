@@ -2,15 +2,11 @@
 #include <filesystem>
 #include <fstream>
 #include <raylib.h>
-
-static std::string GetSettingsFolder()
-{
-    return std::string(GetApplicationDirectory()) + "saves/";
-}
+#include "save/saveFolder.h"
 
 static std::string GetSettingsPath()
 {
-    return GetSettingsFolder() + "settings.txt";
+    return GetSaveFolder() + "settings.txt";
 }
 
 static bool ReadValue(std::ifstream &file, const char *key, int &value)
@@ -85,7 +81,7 @@ Settings LoadSettings()
 void SaveSettings(const Settings &settings)
 {
     std::error_code error;
-    std::filesystem::create_directories(GetSettingsFolder(), error);
+    std::filesystem::create_directories(GetSaveFolder(), error);
     if (!WriteSettings(settings, GetSettingsPath()))
     {
         TraceLog(LOG_WARNING, "Cannot write settings file %s", GetSettingsPath().c_str());

@@ -236,6 +236,18 @@ bool CanUpgradeAnySkill(const RunState &run)
     return false;
 }
 
+static bool CanLearnAnySkill(const RunState &run)
+{
+    for (int i = 0; i < GetTeamSize(run); i++)
+    {
+        if (!GetLearnOffers(run, i).empty())
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 static void UpgradeRandomSkills(RunState &run, int count)
 {
     for (int i = 0; i < count; i++)
@@ -470,7 +482,7 @@ bool BuyRevive(RunState &run, int hero)
     return true;
 }
 
-bool IsAnyoneHurt(const RunState &run)
+static bool IsAnyoneHurt(const RunState &run)
 {
     for (int i = 0; i < GetRosterSize(run); i++)
     {
@@ -547,7 +559,7 @@ int GetRerollPrice(const RunState &run)
 
 bool CanRerollShop(const RunState &run)
 {
-    return run.gold >= GetRerollPrice(run);
+    return run.gold >= GetRerollPrice(run) && (CanLearnAnySkill(run) || CanUpgradeAnySkill(run));
 }
 
 void RerollShop(RunState &run)
@@ -590,6 +602,17 @@ std::vector<Keyword> GetFuseChoices(const RunState &run)
     return choices;
 }
 
+std::vector<RelicId> GetFuseParts(const RunState &run, Keyword keyword)
+{
+    int first = FindPlainRelic(run, keyword, -1);
+    int second = first == -1 ? -1 : FindPlainRelic(run, keyword, first);
+    if (second == -1)
+    {
+        return {};
+    }
+    return {run.relics[first], run.relics[second]};
+}
+
 bool FuseRelics(RunState &run, Keyword keyword)
 {
     int first = FindPlainRelic(run, keyword, -1);
@@ -623,9 +646,20 @@ static void ChangeEveryMaxHp(RunState &run, int amount)
     }
 }
 
+static int GetLessonTier(const RunState &run)
+{
+    return std::min(highestTier, lessonTier + run.tower);
+}
+
+static bool CanGetLesson(const RunState &run, int hero)
+{
+    SkillOffer lesson;
+    return FindLesson(run, hero, GetLessonTier(run), lesson) || !GetUpgradeOffers(run, hero).empty();
+}
+
 static void OfferLessons(RunState &run, int hero)
 {
-    int topTier = std::min(highestTier, lessonTier + run.tower);
+    int topTier = GetLessonTier(run);
     run.rewardChoices = hero == -1 ? RollSkillOffers(run, rewardChoiceCount, topTier, true) : RollOffersFor(run, {hero}, rewardChoiceCount, topTier, true);
     if (run.rewardChoices.empty())
     {
@@ -696,19 +730,7 @@ static int GetLowestMaxHp(const RunState &run)
     return lowest;
 }
 
-static bool CanLearnAnySkill(const RunState &run)
-{
-    for (int i = 0; i < GetTeamSize(run); i++)
-    {
-        if (!GetLearnOffers(run, i).empty())
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-static const char *GetOutcomeBlock(const RunState &run, const Outcome &outcome)
+static const char *GetOutcomeBlock(const RunState &run, const Outcome &outcome, int hero)
 {
     switch (outcome.type)
     {
@@ -719,9 +741,15 @@ static const char *GetOutcomeBlock(const RunState &run, const Outcome &outcome)
     case OutcomeType::LoseMaxHp:
         return GetLowestMaxHp(run) > outcome.value + minMaxHpLeft ? "" : "not enough HP";
     case OutcomeType::UpgradeSkill:
-        return CanUpgradeAnySkill(run) ? "" : "no skill to upgrade";
+    {
+        bool open = hero == -1 ? CanUpgradeAnySkill(run) : !GetUpgradeOffers(run, hero).empty();
+        return open ? "" : "no skill to upgrade";
+    }
     case OutcomeType::LearnSkill:
-        return CanLearnAnySkill(run) ? "" : "no skill to learn";
+    {
+        bool open = hero == -1 ? CanLearnAnySkill(run) : CanGetLesson(run, hero);
+        return open ? "" : "no skill to learn";
+    }
     case OutcomeType::Heal:
     case OutcomeType::GainGold:
     case OutcomeType::GainRelic:
@@ -732,21 +760,34 @@ static const char *GetOutcomeBlock(const RunState &run, const Outcome &outcome)
     return "";
 }
 
-bool CanTryCheck(const RunState &run, int choiceIndex, int hero)
+const char *GetTryBlock(const RunState &run, int choiceIndex, int hero)
 {
-    if (hero < 0 || hero >= GetTeamSize(run))
-    {
-        return false;
-    }
+    const EventChoice &choice = GetEvent(run.event).choices[choiceIndex];
     int hp = GetRosterHero(run, hero).hp;
-    for (const Outcome &outcome : GetEvent(run.event).choices[choiceIndex].loseOutcomes)
+    if (hp <= 0)
+    {
+        return "Fallen";
+    }
+    for (const Outcome &outcome : choice.loseOutcomes)
     {
         if (outcome.type == OutcomeType::LoseHp && hp <= outcome.value)
         {
-            return false;
+            return "Too hurt";
         }
     }
-    return hp > 0;
+    for (const Outcome &outcome : choice.winOutcomes)
+    {
+        if (outcome.type == OutcomeType::LearnSkill && !CanGetLesson(run, hero))
+        {
+            return "Nothing to learn";
+        }
+    }
+    return "";
+}
+
+bool CanTryCheck(const RunState &run, int choiceIndex, int hero)
+{
+    return hero >= 0 && hero < GetTeamSize(run) && GetTryBlock(run, choiceIndex, hero)[0] == '\0';
 }
 
 static bool CanAnyoneTry(const RunState &run, int choiceIndex)
@@ -768,6 +809,11 @@ static int GetFriend(const RunState &run, const EventChoice &choice)
     return ready ? hero : -1;
 }
 
+bool IsFriendReady(const RunState &run, int choiceIndex)
+{
+    return GetFriend(run, GetEvent(run.event).choices[choiceIndex]) != -1;
+}
+
 const char *GetEventBlock(const RunState &run, int choiceIndex)
 {
     const EventChoice &choice = GetEvent(run.event).choices[choiceIndex];
@@ -777,7 +823,7 @@ const char *GetEventBlock(const RunState &run, int choiceIndex)
     }
     for (const Outcome &outcome : choice.outcomes)
     {
-        const char *block = GetOutcomeBlock(run, outcome);
+        const char *block = GetOutcomeBlock(run, outcome, GetFriend(run, choice));
         if (block[0] != '\0')
         {
             return block;

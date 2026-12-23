@@ -9,8 +9,7 @@ static std::vector<DiceRange> GetSkillDice(DeckCard skill)
     std::vector<DiceRange> dice;
     for (const Effect &effect : GetCard(skill).effects)
     {
-        bool isDie = effect.type == EffectType::Damage || effect.type == EffectType::Block || effect.type == EffectType::Evade || effect.type == EffectType::Counter;
-        if (isDie)
+        if (IsDie(effect.type))
         {
             dice.push_back(GetDiceRange(effect.value));
         }

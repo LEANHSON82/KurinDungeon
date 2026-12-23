@@ -1,4 +1,3 @@
-#include <algorithm>
 #include <raylib.h>
 #include "battleScreen.h"
 #include "battleLayout.h"
@@ -72,6 +71,7 @@ static void SelectPlan(BattleScreenState &state, const Battle &battle, int hero)
     state.selectedChoice = plan.choice;
     state.target = plan.target;
     state.targetSlot = plan.slot;
+    state.selectedTile = battle.GetGuardSlot(hero);
 }
 
 static bool IsPicked(const BattleScreenState &state, const Battle &battle, int hero, int choice)
@@ -134,6 +134,11 @@ static void PlaceChoice(BattleScreenState &state, Battle &battle, const Assets &
 
 static void PickNextChoice(BattleScreenState &state, Battle &battle, const Assets &assets, int hero)
 {
+    if (!battle.IsHeroAlive(hero))
+    {
+        PlayGameSound(assets.audio, SoundId::Denied);
+        return;
+    }
     const int order[choiceCount] = {0, 1, guardChoice, firstSpecial, firstSpecial + 1, firstSpecial + 2};
     int from = 0;
     for (int i = 0; i < choiceCount; i++)
@@ -231,6 +236,7 @@ static void UpdateDrag(BattleScreenState &state, Battle &battle, const Assets &a
     }
     state.selectedHero = hero;
     state.selectedChoice = choice;
+    state.selectedTile = state.holdTile;
     PlaceChoice(state, battle, assets, enemy, slot);
     ClearSelection(state);
 }

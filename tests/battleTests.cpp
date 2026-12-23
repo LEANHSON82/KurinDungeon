@@ -372,3 +372,67 @@ TEST(SameSeedGivesTheSameBattle)
     }
     CHECK_EQUAL(GetTeamHp(first), GetTeamHp(second));
 }
+
+TEST(KillingBlowStillRunsTheRestOfTheSkill)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeSolo(200, CharacterId::Alchemist, CardId::HealingDraught);
+    player.heroes[0].hp = 100;
+    Battle battle(player, {EnemyId::SmallSlime}, {}, 1);
+    CHECK(UseSkill(battle, 0, CardId::HealingDraught, 0));
+    while (!battle.IsOver())
+    {
+        int hp = player.heroes[0].hp;
+        UseSkill(battle, 0, CardId::HealingDraught, 0);
+        battle.EndPlayerTurn();
+        std::vector<BattleEvent> events = battle.TakeEvents();
+        if (battle.IsOver())
+        {
+            CHECK_EQUAL(CountEvents(events, BattleEventType::Heal), 1);
+            CHECK(player.heroes[0].hp <= hp + 2);
+        }
+    }
+    CHECK(battle.GetResult() == BattleResult::Won);
+}
+
+TEST(SplitEventNamesTheNewEnemy)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeTeam(200, std::vector<CharacterId>(3, CharacterId::Knight));
+    for (HeroState &hero : player.heroes)
+    {
+        hero.skills = {{CardId::Execute, false}};
+    }
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    for (int i = 0; i < 3; i++)
+    {
+        UseSkill(battle, i, CardId::Execute, 0);
+    }
+    battle.EndPlayerTurn();
+    int splits = 0;
+    for (const BattleEvent &event : battle.TakeEvents())
+    {
+        if (event.type == BattleEventType::Split)
+        {
+            splits++;
+            CHECK(event.newEnemy == EnemyId::SmallSlime);
+            CHECK_EQUAL(event.newMaxHp, battle.GetEnemies()[event.target].maxHp);
+        }
+    }
+    CHECK_EQUAL(splits, 2);
+}
+
+TEST(HealingAFullEnemyShowsNothing)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeSolo(9999, CharacterId::Knight, CardId::Strike);
+    Battle battle(player, {EnemyId::Priest, EnemyId::Bat}, {}, 1);
+    for (int turn = 0; turn < 5; turn++)
+    {
+        battle.EndPlayerTurn();
+        for (const BattleEvent &event : battle.TakeEvents())
+        {
+            CHECK(event.type != BattleEventType::Heal || event.value > 0);
+        }
+    }
+}

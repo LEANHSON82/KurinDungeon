@@ -10,7 +10,6 @@
 #include "combat/energy.h"
 #include "language/language.h"
 #include "relics/relicDatabase.h"
-#include "run/runState.h"
 #include "screen/cardView.h"
 #include "screen/hallView.h"
 #include "screen/portraitView.h"
@@ -248,7 +247,6 @@ static void DrawHardButton(const CharacterSelectState &state, const Assets &asse
     if (IsHovered(hardButton))
     {
         Rectangle hint{(screenWidth - hintWidth) / 2.0f, hintTop, hintWidth, hintHeight};
-        DrawTooltipPanel(assets, hint);
         DrawTooltipPanel(assets, hint);
         DrawTextFit(assets.font, "Hard: more enemy HP, stronger bosses, campfires heal 22% HP", {hint.x + hint.width / 2.0f, hint.y + hint.height / 2.0f}, smallText, hint.width - hintPadding, textColor);
     }

@@ -9,7 +9,6 @@
 #include "relics/relicDatabase.h"
 
 const float horizonDrop = 360.0f;
-const float shoreDrop = 42.0f;
 const float heroScale = 5.0f;
 const float usualHeight = 100.0f;
 
@@ -216,7 +215,6 @@ void LoadAssets(Assets &assets)
     assets.cave = LoadScene(assets, "cave", horizonDrop);
     assets.lagoon = LoadScene(assets, "lagoon");
     assets.hell = LoadScene(assets, "hell");
-    assets.lagoon.propDrop = shoreDrop;
     assets.menuSky = LoadGameTexture(assets, "images/backgrounds/menu_sky.png");
     assets.menuCastle = LoadGameTexture(assets, "images/backgrounds/menu_castle.png");
     assets.menuCloud = LoadGameTexture(assets, "images/backgrounds/menu_cloud.png");
@@ -242,7 +240,6 @@ void LoadAssets(Assets &assets)
     }
 
     assets.heartIcon = LoadGameTexture(assets, "images/ui/mini_icons/Icon_03.png");
-    assets.shieldIcon = LoadGameTexture(assets, "images/ui/mini_icons/Icon_10.png");
     assets.strengthIcon = LoadGameTexture(assets, "images/ui/kurin/status_strength.png");
     assets.swordIcon = LoadGameTexture(assets, "images/ui/mini_icons/Icon_09.png");
     assets.weakIcon = LoadGameTexture(assets, "images/ui/kurin/status_weak.png");
@@ -252,9 +249,6 @@ void LoadAssets(Assets &assets)
     assets.thornsIcon = LoadGameTexture(assets, "images/ui/kurin/status_thorns.png");
     assets.bleedIcon = LoadGameTexture(assets, "images/ui/kurin/status_bleed.png");
     assets.momentumIcon = LoadGameTexture(assets, "images/ui/kurin/status_momentum.png");
-    assets.pierceIcon = LoadGameTexture(assets, "images/icons/base/158_impale.png");
-    assets.drainIcon = LoadGameTexture(assets, "images/icons/base/169_bleeding.png");
-    assets.defendAllIcon = LoadGameTexture(assets, "images/icons/base/159_defense_buff.png");
     assets.chargeIcon = LoadGameTexture(assets, "images/icons/base/238_exclamation_mark_red.png");
     assets.slashIcon = LoadGameTexture(assets, "images/icons/base/153_sword_slash_yellow.png");
     assets.speedHero = LoadGameTexture(assets, "images/ui/kurin/speed_hero.png");
@@ -270,8 +264,6 @@ void LoadAssets(Assets &assets)
     assets.dieCounter = LoadGameTexture(assets, "images/ui/kurin/die_counter.png");
     assets.dieCounterPips = LoadGameTexture(assets, "images/ui/kurin/die_counter_pips.png");
     assets.dieBroken = LoadGameTexture(assets, "images/ui/kurin/die_broken.png");
-    assets.summonIcon = LoadGameTexture(assets, "images/icons/base/137_skull_big.png");
-    assets.healAllIcon = LoadGameTexture(assets, "images/icons/base/167_heal.png");
     for (int i = 0; i < cardCount; i++)
     {
         const Card &card = GetCard(static_cast<CardId>(i));

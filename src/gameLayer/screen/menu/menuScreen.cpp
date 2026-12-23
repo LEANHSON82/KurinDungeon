@@ -29,30 +29,28 @@ static Rectangle GetMenuButton(int row)
     return {menuLeft, firstButtonY + row * buttonGap, menuButtonWidth, buttonHeight};
 }
 
+static int GetMarkedRow(int count)
+{
+    for (int row = 0; row < count; row++)
+    {
+        if (IsHovered(GetMenuButton(row)))
+        {
+            return row;
+        }
+    }
+    return 0;
+}
+
 ScreenAction UpdateMenuScreen(bool hasSave)
 {
-    int first = hasSave ? 1 : 0;
-    if (hasSave && (IsKeyPressed(KEY_ENTER) || IsClicked(GetMenuButton(0))))
+    std::vector<ScreenAction> actions{ScreenAction::StartPressed, ScreenAction::HelpPressed, ScreenAction::SettingsPressed, ScreenAction::QuitPressed};
+    if (hasSave)
     {
-        return ScreenAction::ContinuePressed;
+        actions.insert(actions.begin(), ScreenAction::ContinuePressed);
     }
-    if ((!hasSave && IsKeyPressed(KEY_ENTER)) || IsClicked(GetMenuButton(first)))
-    {
-        return ScreenAction::StartPressed;
-    }
-    if (IsClicked(GetMenuButton(first + 1)))
-    {
-        return ScreenAction::HelpPressed;
-    }
-    if (IsClicked(GetMenuButton(first + 2)))
-    {
-        return ScreenAction::SettingsPressed;
-    }
-    if (IsClicked(GetMenuButton(first + 3)))
-    {
-        return ScreenAction::QuitPressed;
-    }
-    return ScreenAction::None;
+    int row = GetMarkedRow(static_cast<int>(actions.size()));
+    bool chosen = IsKeyPressed(KEY_ENTER) || IsClicked(GetMenuButton(row));
+    return chosen ? actions[row] : ScreenAction::None;
 }
 
 static void DrawMenuLayer(Texture2D layer, float moveX, float moveY)
@@ -101,18 +99,11 @@ void DrawMenuScreen(bool hasSave, const Assets &assets)
     }
     int count = static_cast<int>(labels.size());
 
-    int selected = 0;
-    for (int row = 0; row < count; row++)
-    {
-        if (IsHovered(GetMenuButton(row)))
-        {
-            selected = row;
-        }
-    }
+    int selected = GetMarkedRow(count);
 
     DrawMenuBackdrop(assets);
     DrawLogo(assets, {menuLeft + menuLogoWidth / 2.0f, menuLogoY}, menuLogoWidth, menuLogoHeight, 1.0f);
-    DrawMenuText(assets, "A dungeon deckbuilder", menuLeft, menuTextY, textColor);
+    DrawMenuText(assets, "A dice battle climb", menuLeft, menuTextY, textColor);
     for (int row = 0; row < count; row++)
     {
         DrawMenuButton(assets, row, labels[row], row == selected);

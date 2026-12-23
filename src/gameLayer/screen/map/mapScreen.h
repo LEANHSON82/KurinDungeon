@@ -8,6 +8,7 @@ struct MapScreenState
 {
     float look = 0.0f;
     float camera = 0.0f;
+    bool moving = false;
 };
 
 void OpenMapView(MapScreenState &view, const DungeonMap &map, int currentRoom);

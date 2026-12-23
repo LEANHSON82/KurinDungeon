@@ -1,6 +1,5 @@
 #include "relicView.h"
 #include <algorithm>
-#include <cmath>
 #include <string>
 #include "gameConfig.h"
 #include "language/language.h"

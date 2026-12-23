@@ -4,20 +4,13 @@
 
 const float lineLength = 1.6f;
 const float shortestLine = 0.7f;
-const float moodLength = 1.2f;
 const int badHitPercent = 15;
 const int lowHpPercent = 30;
-
-void ShowHeroMood(BattleScreenState &state, Mood mood)
-{
-    state.heroMood = mood;
-    state.moodTime = moodLength;
-}
 
 void ShoutCardName(BattleScreenState &state, const Card &card, int hero)
 {
     state.talker = hero;
-    ShowHeroMood(state, card.tier == highestTier ? Mood::Happy : Mood::Talking);
+    state.hurtLine = false;
     state.heroLine = GetCardName(card) + "!";
     state.lineTime = lineLength;
 }
@@ -39,16 +32,15 @@ void HeroReactToDamage(BattleScreenState &state, const Battle &battle, int hero,
 {
     if (lost == 0)
     {
-        ShowHeroMood(state, Mood::Happy);
         return;
     }
 
-    bool alreadyHurt = state.heroMood == Mood::Hit && state.lineTime > lineLength - shortestLine && state.talker == hero;
-    ShowHeroMood(state, Mood::Hit);
+    bool alreadyHurt = state.hurtLine && state.lineTime > lineLength - shortestLine && state.talker == hero;
     if (alreadyHurt)
     {
         return;
     }
+    state.hurtLine = true;
     const HeroState &player = battle.GetPlayer().heroes[hero];
     std::vector<std::string> lines = GetHeroLines(player.character, GetHurtMoment(lost, hpLeft, player.maxHp));
     state.talker = hero;
@@ -59,5 +51,4 @@ void HeroReactToDamage(BattleScreenState &state, const Battle &battle, int hero,
 void UpdateHeroTalk(BattleScreenState &state, float deltaTime)
 {
     state.lineTime = std::max(0.0f, state.lineTime - deltaTime);
-    state.moodTime = std::max(0.0f, state.moodTime - deltaTime);
 }

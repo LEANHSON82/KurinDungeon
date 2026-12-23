@@ -8,13 +8,11 @@
 #include "intentView.h"
 #include "cards/cardDatabase.h"
 #include "combat/autoPlan.h"
-#include "gameConfig.h"
 #include "screen/cardView.h"
 #include "screen/heroColor.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
-#include "screen/ui/widget.h"
 
 const float dangerAboveFeet = 144.0f;
 const float dangerIcon = 2.0f;

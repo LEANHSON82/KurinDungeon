@@ -45,14 +45,16 @@ bool CanHealHero(const RunState &run, int hero);
 bool BuyHeal(RunState &run, int hero);
 bool CanReviveHero(const RunState &run, int hero);
 bool BuyRevive(RunState &run, int hero);
-bool IsAnyoneHurt(const RunState &run);
 bool CanHealAll(const RunState &run);
 bool BuyHealAll(RunState &run);
 std::vector<Keyword> GetFuseChoices(const RunState &run);
+std::vector<RelicId> GetFuseParts(const RunState &run, Keyword keyword);
 bool FuseRelics(RunState &run, Keyword keyword);
 
 bool CanChooseEvent(const RunState &run, int choiceIndex);
 const char *GetEventBlock(const RunState &run, int choiceIndex);
+bool IsFriendReady(const RunState &run, int choiceIndex);
+const char *GetTryBlock(const RunState &run, int choiceIndex, int hero);
 bool CanTryCheck(const RunState &run, int choiceIndex, int hero);
 EventResult ApplyEventChoice(RunState &run, int choiceIndex, int hero = -1);
 void OpenTreasure(RunState &run);

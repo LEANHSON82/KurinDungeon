@@ -4,9 +4,11 @@
 #include "combat/enemies/enemyDatabase.h"
 #include "map/dungeonMap.h"
 
-Enemy Battle::MakeEnemy(EnemyId id) const
+Enemy Battle::MakeEnemy(EnemyId id)
 {
     Enemy enemy = CreateEnemy(id);
+    lastTag++;
+    enemy.tag = lastTag;
     if (hard)
     {
         bool boss = IsBoss(id);
@@ -15,6 +17,11 @@ Enemy Battle::MakeEnemy(EnemyId id) const
         enemy.status.strength = boss ? hardBossStrength : 0;
     }
     return enemy;
+}
+
+bool Battle::IsSameEnemy(int index, int tag) const
+{
+    return IsEnemyAlive(index) && enemies[index].tag == tag;
 }
 
 void Battle::StaggerCopies()
@@ -212,6 +219,7 @@ void Battle::UseTwist(int enemyIndex, int slot)
 void Battle::LandEnemyDie(int enemyIndex, int slot, int hero, int roll)
 {
     Intent skill = GetSkill(enemies[enemyIndex], slot);
+    int tag = enemies[enemyIndex].tag;
     if (roll > 0 && HasTrait(enemies[enemyIndex], EnemyTrait::BlockBreaker))
     {
         BreakBlocks(enemyIndex);
@@ -221,13 +229,13 @@ void Battle::LandEnemyDie(int enemyIndex, int slot, int hero, int roll)
     int dealt = 0;
     for (int victim : struck)
     {
-        if (IsEnemyAlive(enemyIndex))
+        if (IsSameEnemy(enemyIndex, tag))
         {
             dealt += HitHero(enemyIndex, skill, victim, roll);
         }
     }
     CheckResult();
-    if (IsOver() || roll <= 0 || !IsEnemyAlive(enemyIndex))
+    if (IsOver() || roll <= 0 || !IsSameEnemy(enemyIndex, tag))
     {
         return;
     }
@@ -264,6 +272,7 @@ void Battle::LandEnemyDie(int enemyIndex, int slot, int hero, int roll)
 void Battle::PerformIntent(int enemyIndex, int slot, int hero)
 {
     Intent intent = GetSkill(enemies[enemyIndex], slot);
+    int tag = enemies[enemyIndex].tag;
 
     switch (intent.type)
     {
@@ -277,12 +286,12 @@ void Battle::PerformIntent(int enemyIndex, int slot, int hero)
             int extra = GetSkill(enemies[enemyIndex], slot).extra;
             int roll = RollDie(GetEnemyDice(enemyIndex, slot, hero));
             Bleed(enemyIndex);
-            if (IsOver() || !IsEnemyAlive(enemyIndex))
+            if (IsOver() || !IsSameEnemy(enemyIndex, tag))
             {
                 return;
             }
             LandEnemyDie(enemyIndex, slot, hero, roll);
-            if (!IsEnemyAlive(enemyIndex))
+            if (!IsSameEnemy(enemyIndex, tag))
             {
                 return;
             }
@@ -342,27 +351,50 @@ void Battle::HealEnemy(int healer, int enemyIndex, int amount)
     }
 
     enemy.hp = std::min(enemy.hp + amount, enemy.maxHp);
-    AddEvent(BattleEventType::Heal, healer, enemyIndex, enemy.hp - hpBefore);
+    if (enemy.hp > hpBefore)
+    {
+        AddEvent(BattleEventType::Heal, healer, enemyIndex, enemy.hp - hpBefore);
+    }
+}
+
+void Battle::AddArrival(BattleEventType type, int source, int slot)
+{
+    AddEvent(type, source, slot, 0);
+    events.back().newEnemy = enemies[slot].id;
+    events.back().newMaxHp = enemies[slot].maxHp;
+}
+
+int Battle::FillSlot(int slot, const Enemy &enemy)
+{
+    if (slot == static_cast<int>(enemies.size()))
+    {
+        enemies.push_back(enemy);
+        enemyFresh.push_back(Statuses{});
+        return slot;
+    }
+    enemies[slot] = enemy;
+    enemyFresh[slot] = Statuses{};
+    return slot;
 }
 
 int Battle::SummonEnemy(int summoner)
 {
     Enemy summoned = MakeEnemy(GetEnemyDefinition(enemies[summoner].id).summon);
+    summoned.intent.done = true;
     for (int i = 0; i < static_cast<int>(enemies.size()); i++)
     {
         if (enemies[i].hp == 0)
         {
-            enemies[i] = summoned;
-            AddEvent(BattleEventType::Summon, summoner, i, 0);
+            AddArrival(BattleEventType::Summon, summoner, FillSlot(i, summoned));
             return i;
         }
     }
 
     if (static_cast<int>(enemies.size()) < maxEnemies)
     {
-        enemies.push_back(summoned);
-        AddEvent(BattleEventType::Summon, summoner, static_cast<int>(enemies.size()) - 1, 0);
-        return static_cast<int>(enemies.size()) - 1;
+        int slot = FillSlot(static_cast<int>(enemies.size()), summoned);
+        AddArrival(BattleEventType::Summon, summoner, slot);
+        return slot;
     }
     return -1;
 }
@@ -417,7 +449,7 @@ void Battle::SplitEnemy(int enemyIndex)
         int slot = PlaceEnemy(enemyIndex, child);
         if (slot != -1)
         {
-            AddEvent(BattleEventType::Split, enemyIndex, slot, 0);
+            AddArrival(BattleEventType::Split, enemyIndex, slot);
         }
     }
 }
@@ -429,23 +461,21 @@ int Battle::PlaceEnemy(int preferredSlot, EnemyId id)
     {
         ChooseNextIntent(placed, enemies);
     }
+    placed.intent.done = true;
     if (enemies[preferredSlot].hp == 0)
     {
-        enemies[preferredSlot] = placed;
-        return preferredSlot;
+        return FillSlot(preferredSlot, placed);
     }
     for (int i = 0; i < static_cast<int>(enemies.size()); i++)
     {
         if (enemies[i].hp == 0 && !AddsEnemies(enemies[i].id))
         {
-            enemies[i] = placed;
-            return i;
+            return FillSlot(i, placed);
         }
     }
     if (static_cast<int>(enemies.size()) < maxEnemies)
     {
-        enemies.push_back(placed);
-        return static_cast<int>(enemies.size()) - 1;
+        return FillSlot(static_cast<int>(enemies.size()), placed);
     }
     return -1;
 }

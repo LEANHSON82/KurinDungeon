@@ -681,3 +681,21 @@ TEST(SameSeedGivesTheSameRun)
     CHECK(a.hpAfterFloor == b.hpAfterFloor);
     CHECK_EQUAL(first.gold, second.gold);
 }
+
+TEST(HeroWithNothingToLearnCannotTryALessonCheck)
+{
+    RunState run;
+    StartTeamRun(run, 100);
+    run.tower = 2;
+    run.event = EventId::ForgettingPool;
+    int choice = FindCheck(run.event);
+    CHECK(CanTryCheck(run, choice, 0));
+    for (int card = 0; card < cardCount; card++)
+    {
+        TakeOffer(run, {0, static_cast<CardId>(card), false});
+        TakeOffer(run, {0, static_cast<CardId>(card), true});
+    }
+    CHECK(!CanTryCheck(run, choice, 0));
+    CHECK(std::string(GetTryBlock(run, choice, 0)) == "Nothing to learn");
+    CHECK(CanTryCheck(run, choice, 1));
+}

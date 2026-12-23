@@ -44,12 +44,12 @@ static bool StandsBefore(const Bystander &first, const Bystander &second)
     return first.x < second.x;
 }
 
-static const ActorView &GetView(const BattleScreenState &state, int actor)
+const ActorView &GetView(const BattleScreenState &state, int actor)
 {
     return IsHero(actor) ? state.heroes[GetHeroIndex(actor)] : state.enemies[actor];
 }
 
-static ActorView &GetView(BattleScreenState &state, int actor)
+ActorView &GetView(BattleScreenState &state, int actor)
 {
     return IsHero(actor) ? state.heroes[GetHeroIndex(actor)] : state.enemies[actor];
 }
@@ -77,9 +77,9 @@ void StopDuel(BattleScreenState &state)
     }
 }
 
-static float GetRoom(const Battle &battle, const Assets &assets, int enemy)
+static float GetRoom(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy)
 {
-    return std::min(widestGiant, GetActorSprites(battle, assets, enemy).headLift * giantRoom);
+    return std::min(widestGiant, GetActorSprites(state, battle, assets, enemy).headLift * giantRoom);
 }
 
 static float GetRangeGap(DuelRange range)
@@ -104,7 +104,7 @@ static void PlaceDuel(BattleScreenState &state, float center, float gap)
 
 static float GetStepGap(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    return std::min(GetRangeGap(state.duelRange), state.duelSpace * stepPart) + GetRoom(battle, assets, state.duelEnemy);
+    return std::min(GetRangeGap(state.duelRange), state.duelSpace * stepPart) + GetRoom(state, battle, assets, state.duelEnemy);
 }
 
 static float PlaceSide(const std::vector<Bystander> &crowd, int split, float left, float right, std::vector<float> &places)
@@ -207,7 +207,7 @@ static void PlaceArea(BattleScreenState &state, const Battle &battle, const Asse
         }
     }
     float gap = state.duelRange == DuelRange::Near ? areaNear : areaFar;
-    state.duelHeroX = front - gap - GetRoom(battle, assets, state.duelEnemy);
+    state.duelHeroX = front - gap - GetRoom(state, battle, assets, state.duelEnemy);
     state.duelY = home.y;
     state.duelEnemyX = home.x;
     state.duelEnemyY = home.y;
@@ -222,7 +222,7 @@ float OpenDuel(BattleScreenState &state, const Battle &battle, const Assets &ass
     state.duelEnemyY = state.duelY;
     MarkTargets(state);
     float gap = std::min(GetRangeGap(state.duelRange) + startExtra, state.duelSpace * openPart);
-    PlaceDuel(state, hero.x + (enemy.x - hero.x) * lean, gap + GetRoom(battle, assets, state.duelEnemy));
+    PlaceDuel(state, hero.x + (enemy.x - hero.x) * lean, gap + GetRoom(state, battle, assets, state.duelEnemy));
     if (state.area != AreaStyle::None)
     {
         PlaceArea(state, battle, assets);
@@ -249,12 +249,12 @@ void StepBackInDuel(BattleScreenState &state, const Battle &battle, const Assets
 void MeetInDuel(BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     float center = (state.duelHeroX + state.duelEnemyX) / 2.0f;
-    PlaceDuel(state, center, touchGap + GetRoom(battle, assets, state.duelEnemy));
+    PlaceDuel(state, center, touchGap + GetRoom(state, battle, assets, state.duelEnemy));
 }
 
 void ReachInDuel(BattleScreenState &state, const Battle &battle, const Assets &assets, int mover)
 {
-    float gap = touchGap + GetRoom(battle, assets, state.duelEnemy);
+    float gap = touchGap + GetRoom(state, battle, assets, state.duelEnemy);
     if (IsHero(mover))
     {
         state.duelHeroX = state.duelEnemyX - gap;

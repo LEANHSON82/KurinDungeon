@@ -113,7 +113,6 @@ public:
     DiceRange GetEnemyDice(int enemyIndex, int slot, int hero) const;
     DiceRange GetIntentDice(int enemyIndex, const Intent &skill, int hero) const;
     int CountFollowers(int enemyIndex) const;
-    int GetClashesWon() const { return clashesWon; }
     int GetDieBonus(int hero, int enemyIndex, int slot, bool clashing) const;
     bool IsEndHero(int hero, bool fastest) const;
     int ModifyDamage(int source, int target, int base) const;
@@ -121,7 +120,6 @@ public:
     const Statuses &GetStatuses(int actor) const;
     const PlayerState &GetPlayer() const { return player; }
     const std::vector<Enemy> &GetEnemies() const { return enemies; }
-    const std::vector<RelicId> &GetRelics() const { return relics; }
     bool IsEnemyAlive(int index) const;
     int GetFirstEnemyAlive() const;
     int GetEnemySlots() const { return enemySlots; }
@@ -132,7 +130,8 @@ public:
     std::vector<BattleEvent> TakeEvents();
 
 private:
-    Enemy MakeEnemy(EnemyId id) const;
+    Enemy MakeEnemy(EnemyId id);
+    bool IsSameEnemy(int index, int tag) const;
     int FindSpecial(int hero, int choice) const;
     int GetPlannedCost(int except) const;
     void StaggerCopies();
@@ -154,6 +153,7 @@ private:
     bool FaceEnemyDie(const Effect &effect, DiceRange dice);
     void ApplyRider(const Card &card, const Effect &effect);
     void PlaceRider(const Effect &effect, int enemyIndex);
+    void SpreadBurn(int from, int burn);
     void ApplyTeamEffect(const Effect &effect, int hero);
     void SpendEnemyDie();
     void EarnEnergy(int mine, int theirs);
@@ -172,6 +172,8 @@ private:
     void UseTwist(int enemyIndex, int slot);
     void RaiseEnemies(int summoner, const Intent &skill);
     int SummonEnemy(int summoner);
+    void AddArrival(BattleEventType type, int source, int slot);
+    int FillSlot(int slot, const Enemy &enemy);
     void KillSummonedEnemies(int summoner);
     void SplitEnemy(int enemyIndex);
     int PlaceEnemy(int preferredSlot, EnemyId id);
@@ -215,6 +217,7 @@ private:
 
     int RollDie(DiceRange range);
     int DealRoll(int source, int target, int amount, bool pierce = false);
+    void NoteHpLoss(int target);
     void HurtAttacker(int attacker, int target);
     void GainBlock(int source, int target, int amount);
     void LoseHp(int target, int amount, bool bleed = false);
@@ -237,7 +240,9 @@ private:
     int duelEnemy = -1;
     int duelSlot = -1;
     int aimedSlot = -1;
-    EnemyId duelId = EnemyId::Slime;
+    int lastTag = 0;
+    int duelTag = 0;
+    int duelBurn = 0;
     int dieBonus = 0;
     bool firstDie = false;
     bool landed = false;

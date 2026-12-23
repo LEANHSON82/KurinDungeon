@@ -9,7 +9,7 @@ const StatusDefinition &GetStatusDefinition(StatusType type)
         {"Poison", "loses that much HP at the end of each turn, then 1 less", false, true},
         {"Burn", "loses that much HP at the end of each turn, then the Burn is halved", false, true},
         {"Bleed", "loses that much HP for each attack die it rolls; halved at the end of the turn", false, true},
-        {"Thorns", "the attacker loses that much HP for each die that hits", false, false},
+        {"Thorns", "the attacker loses that much HP: heroes once per skill, enemies for each hit", false, false},
         {"Momentum", "added to every attack die; +1 for each clash won, halved by a lost clash", false, false},
     };
     return statuses[static_cast<int>(type)];

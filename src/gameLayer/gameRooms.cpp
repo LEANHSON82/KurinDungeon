@@ -123,12 +123,15 @@ void Game::UpdateBattle(float deltaTime)
         ChangeScreen(GameScreen::Map);
         return;
     }
-    if (UpdateBattleScreen(battleView, *battle, assets, deltaTime) != ScreenAction::LeaveBattle)
+    ScreenAction action = UpdateBattleScreen(battleView, *battle, assets, deltaTime);
+    if (battle->GetResult() == BattleResult::Lost && HasSave())
     {
-        return;
+        DeleteSave();
     }
-
-    OnBattleOver(battle->GetResult());
+    if (action == ScreenAction::LeaveBattle)
+    {
+        OnBattleOver(battle->GetResult());
+    }
 }
 
 void Game::OnBattleOver(BattleResult result)
@@ -137,7 +140,6 @@ void Game::OnBattleOver(BattleResult result)
 
     if (result == BattleResult::Lost)
     {
-        DeleteSave();
         ChangeScreen(GameScreen::GameOver);
         return;
     }
@@ -276,8 +278,9 @@ void Game::LeaveEvent()
     }
 }
 
-static bool FindUpgrade(const RunState &before, const RunState &after, DeckCard &skill)
+static std::vector<DeckCard> FindUpgrades(const RunState &before, const RunState &after)
 {
+    std::vector<DeckCard> found;
     for (int i = 0; i < GetRosterSize(after); i++)
     {
         const HeroState &hero = GetRosterHero(after, i);
@@ -289,12 +292,23 @@ static bool FindUpgrade(const RunState &before, const RunState &after, DeckCard 
             std::vector<DeckCard> past = GetAllSkills(old);
             if (now.upgraded && std::find(past.begin(), past.end(), plain) != past.end())
             {
-                skill = now;
-                return true;
+                found.push_back(now);
             }
         }
     }
-    return false;
+    return found;
+}
+
+void Game::SaveEventResult() const
+{
+    if (!run.eventEnemies.empty() || !run.rewardChoices.empty())
+    {
+        return;
+    }
+    RunState after = run;
+    after.map.MarkCleared(after.currentRoom);
+    BenchFallenHeroes(after);
+    SaveRun(after);
 }
 
 void Game::ChooseEventOption(int choiceIndex, int hero)
@@ -304,9 +318,11 @@ void Game::ChooseEventOption(int choiceIndex, int hero)
     eventView.chosen = choiceIndex;
     eventView.picking = -1;
     eventView.gotRelic = run.relics.size() > before.relics.size();
-    eventView.gotSkill = FindUpgrade(before, run, eventView.skill);
+    eventView.skills = FindUpgrades(before, run);
+    eventView.goldChange = run.gold - before.gold;
     eventView.rollTime = eventView.result.checked ? rollLength : 0.0f;
     PlayGameSound(assets.audio, eventView.gotRelic && !eventView.result.checked ? SoundId::Relic : SoundId::Click);
+    SaveEventResult();
 }
 
 void Game::UpdateShrine()

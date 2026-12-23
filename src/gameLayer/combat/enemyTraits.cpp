@@ -1,7 +1,6 @@
 #include <algorithm>
 #include "battle.h"
 #include "characters/characterDatabase.h"
-#include "combat/enemies/enemyAi.h"
 #include "combat/enemies/enemyDatabase.h"
 
 int Battle::CountFollowers(int enemyIndex) const

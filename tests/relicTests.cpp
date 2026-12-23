@@ -165,3 +165,24 @@ TEST(ThemeRelicsDropMoreOften)
     }
     CHECK(burn > 550 && burn < 780);
 }
+
+TEST(FirstHpLossRelicsAlsoWorkForLostHp)
+{
+    UseEvenDice(true);
+    for (std::uint32_t seed = 1; seed <= 20; seed++)
+    {
+        PlayerState player = MakeSolo(200, CharacterId::Berserker, CardId::BloodPrice);
+        Battle battle(player, {EnemyId::Slime}, {RelicId::WarriorScar}, seed);
+        UseSkill(battle, 0, CardId::BloodPrice, 0);
+        battle.EndPlayerTurn();
+        bool hurt = false;
+        for (const BattleEvent &event : battle.TakeEvents())
+        {
+            bool bleeds = event.type == BattleEventType::Status && event.status == StatusType::Bleed;
+            CHECK(!bleeds || hurt);
+            hurt = hurt || (event.type == BattleEventType::HpLoss && IsHero(event.target));
+        }
+        CHECK(hurt);
+        CHECK(battle.GetStatuses(0).bleed > 0 || !battle.IsEnemyAlive(0));
+    }
+}

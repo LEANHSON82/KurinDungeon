@@ -1,6 +1,5 @@
 #include "specialView.h"
 #include <vector>
-#include "battleLayout.h"
 #include "dashboardView.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"

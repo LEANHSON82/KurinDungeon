@@ -1,4 +1,3 @@
-#include <algorithm>
 #include <raylib.h>
 #include "lineupScreen.h"
 #include "gameConfig.h"

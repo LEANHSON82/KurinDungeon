@@ -144,6 +144,7 @@ static void MoveCamera(MapScreenState &view, const DungeonMap &map, int currentR
     {
         view.camera = goal;
     }
+    view.moving = view.camera != goal;
 }
 
 ScreenAction UpdateMapScreen(MapScreenState &view, const DungeonMap &map, int currentRoom, int &chosenRoom, float deltaTime)
@@ -320,7 +321,7 @@ static void DrawRoom(const MapScreenState &view, const DungeonMap &map, int curr
     }
     bool open = map.CanVisit(currentRoom, id);
     bool boss = room.type == RoomType::Boss;
-    float lift = UpdateHover(assets, GetRoomRect(room, position)) * iconLift;
+    float lift = view.moving ? 0.0f : UpdateHover(assets, GetRoomRect(room, position)) * iconLift;
     if (boss)
     {
         DrawBossRoom(room, open, position, wave, assets);

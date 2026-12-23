@@ -3,6 +3,7 @@
 #include <fstream>
 #include <string>
 #include <raylib.h>
+#include "save/saveFolder.h"
 #include "cards/cardDatabase.h"
 #include "cards/skillBag.h"
 #include "characters/characterDatabase.h"
@@ -10,11 +11,6 @@
 #include "run/runRules.h"
 
 const int saveVersion = 14;
-
-static std::string GetSaveFolder()
-{
-    return std::string(GetApplicationDirectory()) + "saves/";
-}
 
 static std::string GetSavePath()
 {

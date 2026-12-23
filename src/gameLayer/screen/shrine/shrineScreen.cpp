@@ -37,13 +37,13 @@ static Talk GetShrineTalk(const RunState &run, int selected, bool reacting)
 {
     if (reacting)
     {
-        return {"Ouch! There, take it!", Mood::Hit, "The gods are pleased!", Mood::Happy};
+        return {"Ouch! There, take it!", "The gods are pleased!", Mood::Happy};
     }
     if (selected == 1)
     {
-        return {"Maybe not today.", Mood::Normal, "They will be sad...", Mood::Sad};
+        return {"Maybe not today.", "They will be sad...", Mood::Sad};
     }
-    return {GetHeroLine(GetSpeaker(run.player), HeroMoment::EnterShrine), Mood::Normal, "What will you offer?", Mood::Normal};
+    return {GetHeroLine(GetSpeaker(run.player), HeroMoment::EnterShrine), "What will you offer?", Mood::Normal};
 }
 
 void DrawShrineScreen(const RunState &run, int selected, bool reacting, const Assets &assets)

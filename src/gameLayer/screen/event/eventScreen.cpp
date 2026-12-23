@@ -12,7 +12,6 @@
 #include "screen/cardView.h"
 #include "screen/hallView.h"
 #include "screen/relicView.h"
-#include "screen/stage.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
@@ -55,7 +54,10 @@ const float rollText = 200.0f;
 const float giftGlowSize = 6.0f;
 const float giftRelicSize = 8.0f;
 const float giftSkillSize = 7.0f;
+const float giftSkillPitch = 260.0f;
 const float giftNameY = 580.0f;
+const float giftGoldY = 746.0f;
+const float goldText = 72.0f;
 const float giftTextY = 630.0f;
 const float giftText = 32.0f;
 const float giftLine = 38.0f;
@@ -122,7 +124,7 @@ static std::string GetChoiceInfo(const EventChoice &choice)
 static std::string DescribeBlock(const RunState &run, int choice)
 {
     const EventChoice &data = GetEvent(run.event).choices[choice];
-    if (data.hasFriend)
+    if (data.hasFriend && !IsFriendReady(run, choice))
     {
         return TextFormat(Tr("needs %s"), GetCharacter(data.friendId).name.c_str());
     }
@@ -291,7 +293,7 @@ static std::vector<HeroNote> GetTryNotes(const RunState &run, int choice)
         note.text = GetCharacter(hero.character).name;
         if (i < team)
         {
-            note.text = Tr(CanTryCheck(run, choice, i) ? GetChanceName(chance) : (hero.hp > 0 ? "Too hurt" : "Fallen"));
+            note.text = Tr(CanTryCheck(run, choice, i) ? GetChanceName(chance) : GetTryBlock(run, choice, i));
         }
         notes.push_back(note);
     }
@@ -319,6 +321,30 @@ static std::string DescribeRoll(const EventScreenState &state)
     return TextFormat(Tr(text), name, result.total, result.target);
 }
 
+static void DrawGoldChange(const Assets &assets, int gold, Vector2 center, float size)
+{
+    if (gold != 0)
+    {
+        const char *text = gold > 0 ? TextFormat(Tr("+%d gold"), gold) : TextFormat(Tr("-%d gold"), -gold);
+        DrawTextCenter(assets.font, text, center, size, gold > 0 ? goldColor : warnColor);
+    }
+}
+
+static void DrawNewSkills(const Assets &assets, const std::vector<DeckCard> &skills, float middle, float width)
+{
+    int count = static_cast<int>(skills.size());
+    for (int i = 0; i < count; i++)
+    {
+        float x = middle + (i - (count - 1) / 2.0f) * giftSkillPitch;
+        DrawSkillPicture(assets, skills[i], {x, giftY}, giftSkillSize, WHITE);
+        DrawTextFit(assets.font, GetCardName(GetCard(skills[i])).c_str(), {middle, giftNameY + i * resultLine}, resultText, width, goldColor);
+    }
+    if (count == 1)
+    {
+        DrawTextLines(assets.font, DescribeEffects(GetCard(skills[0])).c_str(), {middle, giftTextY}, giftText, width, giftLine, textColor);
+    }
+}
+
 static void DrawResult(const EventScreenState &state, const RunState &run, const Assets &assets)
 {
     const EventChoice &choice = GetEvent(run.event).choices[state.chosen];
@@ -328,32 +354,30 @@ static void DrawResult(const EventScreenState &state, const RunState &run, const
     Color color = state.result.checked && !state.result.won && state.rollTime <= 0.0f ? warnColor : goldColor;
     DrawHallPanel(assets, hallSide);
     DrawTextLines(assets.font, text.c_str(), {middle, resultTop}, resultText, width, resultLine, color);
-    if (state.rollTime > 0.0f || (!state.gotRelic && !state.gotSkill))
+    bool rolling = state.rollTime > 0.0f;
+    if (rolling || (!state.gotRelic && state.skills.empty()))
     {
         if (state.result.checked)
         {
             DrawTextCenter(assets.font, TextFormat("%d", GetShownRoll(state)), {middle, giftY}, rollText, color);
         }
+        if (!rolling)
+        {
+            DrawGoldChange(assets, state.goldChange, {middle, state.result.checked ? giftNameY : giftY}, goldText);
+        }
         return;
     }
     DrawIcon(assets.giftGlow, {middle, giftY}, giftGlowSize, WHITE);
-    std::string name;
-    std::string effects;
-    if (state.gotRelic)
+    DrawGoldChange(assets, state.goldChange, {middle, giftGoldY}, resultText);
+    if (!state.gotRelic)
     {
-        const Relic &relic = GetRelic(run.relics.back());
-        DrawIcon(assets.relicArt[static_cast<int>(relic.id)], {middle, giftY}, giftRelicSize, WHITE);
-        name = GetRelicTitle(relic);
-        effects = DescribeRelic(relic);
+        DrawNewSkills(assets, state.skills, middle, width);
+        return;
     }
-    else
-    {
-        DrawSkillPicture(assets, state.skill, {middle, giftY}, giftSkillSize, WHITE);
-        name = GetCardName(GetCard(state.skill));
-        effects = DescribeEffects(GetCard(state.skill));
-    }
-    DrawTextFit(assets.font, name.c_str(), {middle, giftNameY}, resultText, width, goldColor);
-    DrawTextLines(assets.font, effects.c_str(), {middle, giftTextY}, giftText, width, giftLine, textColor);
+    const Relic &relic = GetRelic(run.relics.back());
+    DrawIcon(assets.relicArt[static_cast<int>(relic.id)], {middle, giftY}, giftRelicSize, WHITE);
+    DrawTextFit(assets.font, GetRelicTitle(relic).c_str(), {middle, giftNameY}, resultText, width, goldColor);
+    DrawTextLines(assets.font, DescribeRelic(relic).c_str(), {middle, giftTextY}, giftText, width, giftLine, textColor);
 }
 
 static const char *GetSideTitle(const EventScreenState &state)

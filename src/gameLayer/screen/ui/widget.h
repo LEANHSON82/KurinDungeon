@@ -21,11 +21,9 @@ void DrawRibbon(const Assets &assets, const char *title, Vector2 center);
 void DrawBoard(const Assets &assets, Rectangle board, const char *title);
 void DrawFloorShade();
 void DrawFireflies(const Assets &assets);
-void DrawIntentIcon(const Assets &assets, Texture2D icon, const char *text, Vector2 center);
 void DrawLogo(const Assets &assets, Vector2 center, float maxWidth, float maxHeight, float alpha);
 void DrawSpeech(const Assets &assets, const char *english, Vector2 tip, bool onRight);
 
-Rectangle GetPageButton(float y, int index);
 bool UpdatePageButtons(float y, int &page, int pageCount);
 void DrawPageButtons(const Assets &assets, float y, int page, int pageCount, const char *backLabel);
 

@@ -32,7 +32,7 @@ float GetAreaWait(const BattleScreenState &state, int enemy)
     return state.show.hits[enemy] - state.show.time;
 }
 
-int GetDashLeg(const AreaShow &show)
+static int GetDashLeg(const AreaShow &show)
 {
     return static_cast<int>((show.time - dashStart) / (dashLeg + dashRest));
 }

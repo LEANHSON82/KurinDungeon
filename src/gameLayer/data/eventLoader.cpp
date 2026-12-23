@@ -1,11 +1,10 @@
 #include "eventLoader.h"
 #include "enumNames.h"
 #include "jsonReader.h"
-#include "map/dungeonMap.h"
 
 const std::set<std::string> eventFields{"id", "name", "text", "npc", "talk", "choices", "towers", "enemies"};
 const std::set<std::string> choiceFields{"label", "talk", "outcomes", "target", "heart", "friend", "winOutcomes", "loseOutcomes", "loseTalk"};
-const std::set<std::string> talkFields{"heroLine", "heroMood", "npcLine", "npcMood"};
+const std::set<std::string> talkFields{"heroLine", "npcLine", "npcMood"};
 const std::set<std::string> outcomeFields{"type", "value"};
 
 static bool NeedsValue(OutcomeType type)
@@ -73,7 +72,6 @@ static Talk ReadTalk(const Json &data)
 
     Talk talk;
     talk.heroLine = data.at("heroLine").get<std::string>();
-    talk.heroMood = ReadName(data, "heroMood", moodNames);
     talk.npcLine = data.at("npcLine").get<std::string>();
     talk.npcMood = ReadName(data, "npcMood", moodNames);
     return talk;

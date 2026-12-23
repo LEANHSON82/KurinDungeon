@@ -70,14 +70,14 @@ Vector2 GetActorFeet(const Battle &battle, int actor)
     return GetEnemyFeet(actor, battle.GetEnemySlots());
 }
 
-Rectangle GetActorRect(const Battle &battle, int actor)
+static Rectangle GetActorRect(const Battle &battle, int actor)
 {
     Vector2 feet = GetActorFeet(battle, actor);
     float top = IsHero(actor) ? heroTop : actorTop;
     return {feet.x - actorHalf, feet.y - top, actorHalf * 2.0f, top + actorBottom};
 }
 
-Rectangle GetHeroPanel(int hero, int heroCount)
+static Rectangle GetHeroPanel(int hero, int heroCount)
 {
     float left = (screenWidth - panelWidth * heroCount) / 2.0f;
     return {left + hero * panelWidth, panelTop, panelWidth, screenHeight - panelTop};

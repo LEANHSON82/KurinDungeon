@@ -180,22 +180,3 @@ bool IsDie(EffectType type)
     return type == EffectType::Damage || IsGuard(type);
 }
 
-int CountHitDice(const Card &card)
-{
-    int dice = 0;
-    for (const Effect &effect : card.effects)
-    {
-        dice += IsHit(effect.type) ? 1 : 0;
-    }
-    return dice;
-}
-
-int CountBlockDice(const Card &card)
-{
-    int dice = 0;
-    for (const Effect &effect : card.effects)
-    {
-        dice += IsGuard(effect.type) ? 1 : 0;
-    }
-    return dice;
-}

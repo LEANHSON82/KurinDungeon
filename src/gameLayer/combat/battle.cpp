@@ -13,7 +13,7 @@ struct TurnAct
     int hero = -1;
     int enemy = -1;
     int slot = 0;
-    EnemyId id = EnemyId::Slime;
+    int tag = 0;
 };
 
 Battle::Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, const std::vector<RelicId> &relicIds, std::uint32_t seed,
@@ -401,14 +401,14 @@ void Battle::ResolveTurn()
     {
         if (HasPlan(i))
         {
-            acts.push_back({heroes[i].speed, i, -1, 0, EnemyId::Slime});
+            acts.push_back({heroes[i].speed, i, -1, 0, 0});
         }
     }
     for (int enemy = 0; enemy < static_cast<int>(enemies.size()); enemy++)
     {
         for (int slot = 0; IsEnemyAlive(enemy) && slot < CountSkills(enemies[enemy]); slot++)
         {
-            acts.push_back({GetSkill(enemies[enemy], slot).speed, -1, enemy, slot, enemies[enemy].id});
+            acts.push_back({GetSkill(enemies[enemy], slot).speed, -1, enemy, slot, enemies[enemy].tag});
         }
     }
     std::stable_sort(acts.begin(), acts.end(), ActsFirst);
@@ -424,7 +424,7 @@ void Battle::ResolveTurn()
             PlayHero(act.hero, played);
             continue;
         }
-        if (!IsEnemyAlive(act.enemy) || enemies[act.enemy].id != act.id || GetSkill(enemies[act.enemy], act.slot).done)
+        if (!IsSameEnemy(act.enemy, act.tag) || GetSkill(enemies[act.enemy], act.slot).done)
         {
             continue;
         }
@@ -469,12 +469,29 @@ void Battle::PlayHero(int hero, std::vector<bool> &played)
         plan.slot = 0;
         clashing = false;
     }
-    EnemyId id = enemies[plan.target].id;
+    if (plan.slot >= CountSkills(enemies[plan.target]))
+    {
+        plan.slot = 0;
+    }
+    int tag = enemies[plan.target].tag;
     ResolveSkill(hero, plan, clashing);
-    bool sameEnemy = IsEnemyAlive(plan.target) && enemies[plan.target].id == id;
-    if (clashing && !IsOver() && sameEnemy && !GetSkill(enemies[plan.target], plan.slot).done)
+    if (clashing && !IsOver() && IsSameEnemy(plan.target, tag) && !GetSkill(enemies[plan.target], plan.slot).done)
     {
         RunSkill(plan.target, plan.slot, PickLivingHero(hero));
+    }
+}
+
+static bool NeedsEnemy(EffectType type)
+{
+    switch (type)
+    {
+    case EffectType::ApplyStatus:
+    case EffectType::DoublePoison:
+    case EffectType::TriggerPoison:
+    case EffectType::SpreadBurn:
+        return true;
+    default:
+        return IsHit(type);
     }
 }
 
@@ -483,7 +500,7 @@ void Battle::ResolveSkill(int hero, const PlannedSkill &plan, bool clashing)
     const Card &card = GetCard(plan.card);
     actor = hero;
     duelEnemy = plan.target;
-    duelId = enemies[plan.target].id;
+    duelTag = enemies[plan.target].tag;
     duelSlot = clashing ? plan.slot : -1;
     aimedSlot = plan.slot;
     dieBonus = 0;
@@ -494,23 +511,37 @@ void Battle::ResolveSkill(int hero, const PlannedSkill &plan, bool clashing)
     scorched = false;
     charged = !EarnsEnergy(card);
     counted = false;
+    duelBurn = 0;
     for (const Effect &effect : card.effects)
     {
+        bool targetAlive = IsSameEnemy(duelEnemy, duelTag);
+        if (targetAlive)
+        {
+            duelBurn = enemies[duelEnemy].status.burn;
+        }
+        if (!targetAlive && effect.type == EffectType::SpreadBurn)
+        {
+            SpreadBurn(-1, duelBurn);
+        }
+        if (!targetAlive && NeedsEnemy(effect.type))
+        {
+            continue;
+        }
         ApplySkillEffect(card, effect);
         CheckResult();
-        if (IsOver() || !IsHeroAlive(hero))
+        if (result == BattleResult::Lost || !IsHeroAlive(hero))
         {
             break;
         }
-        if (!IsEnemyAlive(duelEnemy) || enemies[duelEnemy].id != duelId)
+        if (!IsSameEnemy(duelEnemy, duelTag))
         {
-            if (card.target != Target::AllEnemies)
-            {
-                break;
-            }
-            duelEnemy = GetFirstEnemyAlive();
-            duelId = enemies[duelEnemy].id;
             duelSlot = -1;
+            if (card.target == Target::AllEnemies && !IsOver())
+            {
+                duelEnemy = GetFirstEnemyAlive();
+                duelTag = enemies[duelEnemy].tag;
+                aimedSlot = 0;
+            }
         }
     }
     if (card.kind == CardKind::Attack && !IsOver())
@@ -606,7 +637,7 @@ void Battle::RollHeroDie(const Card &card, const Effect &effect)
         Bleed(duelEnemy);
     }
     Feel(actor, roll, theirs);
-    if (!IsEnemyAlive(enemy))
+    if (!IsSameEnemy(enemy, duelTag))
     {
         landed = true;
         return;
@@ -698,7 +729,7 @@ bool Battle::FaceEnemyDie(const Effect &effect, DiceRange dice)
     NoteClash(enemy, hero, mine, theirs);
     Bleed(enemy);
     Feel(hero, mine, theirs);
-    if (!IsEnemyAlive(enemy))
+    if (!IsSameEnemy(enemy, duelTag))
     {
         return true;
     }
@@ -712,11 +743,11 @@ bool Battle::FaceEnemyDie(const Effect &effect, DiceRange dice)
         return mine > theirs;
     }
     LandEnemyDie(enemy, slot, hero, std::max(0, theirs - mine));
-    if (effect.type == EffectType::Counter && mine > theirs && IsEnemyAlive(enemy))
+    if (effect.type == EffectType::Counter && mine > theirs && IsSameEnemy(enemy, duelTag))
     {
         DealRoll(GetHeroActor(hero), enemy, mine);
     }
-    return mine >= theirs;
+    return mine > theirs;
 }
 
 void Battle::RollGuardDie(const Effect &effect)
@@ -735,7 +766,7 @@ void Battle::RollGuardDie(const Effect &effect)
     }
     landed = FaceEnemyDie(effect, dice);
     bool again = landed && effect.type == EffectType::Evade;
-    while (again && !IsOver() && enemies[duelEnemy].id == duelId && CanClash(duelEnemy, duelSlot))
+    while (again && !IsOver() && IsSameEnemy(duelEnemy, duelTag) && CanClash(duelEnemy, duelSlot))
     {
         again = FaceEnemyDie(effect, dice);
     }
@@ -748,7 +779,7 @@ void Battle::RollGuardDie(const Effect &effect)
 void Battle::WinGuard(int hero)
 {
     bool counters = player.heroes[hero].character == CharacterId::Knight;
-    if (counters && IsEnemyAlive(duelEnemy) && enemies[duelEnemy].id == duelId)
+    if (counters && IsSameEnemy(duelEnemy, duelTag))
     {
         LoseHp(duelEnemy, counterHurt);
         CheckResult();
@@ -816,6 +847,17 @@ void Battle::ApplyRider(const Card &card, const Effect &effect)
     }
 }
 
+void Battle::SpreadBurn(int from, int burn)
+{
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    {
+        if (i != from && burn > 0 && IsEnemyAlive(i))
+        {
+            ApplyStatus(GetHeroActor(PickLivingHero(actor)), i, StatusType::Burn, burn);
+        }
+    }
+}
+
 void Battle::PlaceRider(const Effect &effect, int enemyIndex)
 {
     if (!IsEnemyAlive(enemyIndex))
@@ -839,13 +881,7 @@ void Battle::PlaceRider(const Effect &effect, int enemyIndex)
         LoseHp(enemyIndex, theirs.poison);
         break;
     case EffectType::SpreadBurn:
-        for (int i = 0; i < static_cast<int>(enemies.size()); i++)
-        {
-            if (i != enemyIndex && theirs.burn > 0 && IsEnemyAlive(i))
-            {
-                ApplyStatus(hero, i, StatusType::Burn, theirs.burn);
-            }
-        }
+        SpreadBurn(enemyIndex, theirs.burn);
         break;
     default:
         break;
@@ -1158,10 +1194,9 @@ int Battle::DealRoll(int source, int target, int amount, bool pierce)
         AddEvent(BattleEventType::Death, source, target, 0);
     }
     HurtAttacker(source, target);
-    if (IsHero(target) && hpAfter < hpBefore && !wasHurt)
+    if (hpAfter < hpBefore)
     {
-        wasHurt = true;
-        TriggerRelics(RelicTrigger::FirstHpLoss);
+        NoteHpLoss(target);
     }
     if (!IsHero(target) && hpAfter == 0)
     {
@@ -1177,6 +1212,15 @@ int Battle::DealRoll(int source, int target, int amount, bool pierce)
         }
     }
     return hpBefore - hpAfter;
+}
+
+void Battle::NoteHpLoss(int target)
+{
+    if (IsHero(target) && !wasHurt)
+    {
+        wasHurt = true;
+        TriggerRelics(RelicTrigger::FirstHpLoss);
+    }
 }
 
 void Battle::HurtAttacker(int attacker, int target)
@@ -1222,6 +1266,7 @@ void Battle::LoseHp(int target, int amount, bool bleed)
             OnEnemyKilled(target);
         }
     }
+    NoteHpLoss(target);
 }
 
 void Battle::HealPlayer(int hero, int amount)

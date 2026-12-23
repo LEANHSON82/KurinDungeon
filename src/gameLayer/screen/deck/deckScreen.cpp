@@ -7,13 +7,9 @@
 #include "characters/characterDatabase.h"
 #include "cards/skillBag.h"
 #include "combat/energy.h"
-#include "language/language.h"
-#include "run/roster.h"
 #include "screen/cardView.h"
 #include "screen/hallView.h"
 #include "screen/heroColor.h"
-#include "screen/stage.h"
-#include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
@@ -166,11 +162,17 @@ static Rectangle GetReservesButton()
     return {closeLeft + closeWidth + buttonGap, buttonsY, reservesWidth, buttonHeight};
 }
 
-ScreenAction UpdateDeckScreen(int &page)
+static int GetPageCount(const RunState &run)
+{
+    int bench = static_cast<int>(run.bench.size());
+    return 1 + std::max(1, (bench + maxTeamSize - 1) / maxTeamSize);
+}
+
+ScreenAction UpdateDeckScreen(int &page, const RunState &run)
 {
     if (IsKeyPressed(KEY_TAB) || IsClicked(GetReservesButton()))
     {
-        page = 1 - page;
+        page = (page + 1) % GetPageCount(run);
     }
     bool closes = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_D) || IsClicked(GetTeamCloseButton());
     return closes ? ScreenAction::BackPressed : ScreenAction::None;
@@ -179,12 +181,17 @@ ScreenAction UpdateDeckScreen(int &page)
 void DrawDeckScreen(const RunState &run, int page, const Assets &assets)
 {
     PlayerState shown;
-    for (int i = page * maxTeamSize; i < std::min(GetRosterSize(run), (page + 1) * maxTeamSize); i++)
+    if (page == 0)
     {
-        shown.heroes.push_back(GetRosterHero(run, i));
+        shown = run.player;
+    }
+    int bench = static_cast<int>(run.bench.size());
+    for (int i = (page - 1) * maxTeamSize; page > 0 && i < std::min(bench, page * maxTeamSize); i++)
+    {
+        shown.heroes.push_back(run.bench[i]);
     }
     DrawBoardOfSkills(shown, page == 0 ? "Team cards" : "Reserve cards", "Close", false, GetTeamCloseButton(), assets);
-    DrawButton(assets, GetReservesButton(), page == 0 ? "Show reserves" : "Show the team", false);
+    DrawButton(assets, GetReservesButton(), page < GetPageCount(run) - 1 ? "Show reserves" : "Show the team", false);
 }
 
 ScreenAction UpdateSkillPickScreen(const PlayerState &player, int &hero, int &skill)

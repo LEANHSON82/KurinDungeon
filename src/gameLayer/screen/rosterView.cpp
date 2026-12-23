@@ -25,7 +25,7 @@ const float noteText = 34.0f;
 const float numberIn = 26.0f;
 const Color fallenTint{78, 78, 80, 255};
 
-Rectangle GetRosterCell(CharacterId id)
+static Rectangle GetRosterCell(CharacterId id)
 {
     int index = static_cast<int>(id);
     return {rosterLeft + (index % rosterColumns) * cellPitchX, rosterTop + (index / rosterColumns) * cellPitchY, cellWidth, cellHeight};
