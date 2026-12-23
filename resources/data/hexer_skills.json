@@ -4,7 +4,7 @@
     "name": "Spirit Veil",
     "art": "spirit_veil.png",
     "kind": "Guard",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Evade", "value": 6 },
@@ -18,7 +18,7 @@
     "kind": "Attack",
     "hit": "Pierce",
     "damage": "Magic",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 3 },
@@ -33,12 +33,28 @@
     "kind": "Attack",
     "hit": "Slash",
     "damage": "Magic",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 },
       { "type": "Damage", "value": 5 }
+    ]
+  },
+  {
+    "id": "Wither",
+    "name": "Wither",
+    "art": "wither.png",
+    "kind": "Attack",
+    "hit": "Blunt",
+    "damage": "Poison",
+    "tier": 0,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 6 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 1 },
+      { "type": "Damage", "value": 6 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 2 }
     ]
   },
   {
@@ -48,26 +64,13 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Magic",
-    "rarity": "Starter",
+    "tier": 1,
+    "need": "Magic",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "HealAlly", "value": 2 },
-      { "type": "Damage", "value": 6 },
-      { "type": "Damage", "value": 8 }
-    ]
-  },
-  {
-    "id": "Wither",
-    "name": "Wither",
-    "art": "wither.png",
-    "kind": "Attack",
-    "hit": "Blunt",
-    "damage": "Magic",
-    "rarity": "Common",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "Damage", "value": 7 },
-      { "type": "ApplyStatus", "status": "Weak", "value": 2 }
+      { "type": "HealAlly", "value": 4 },
+      { "type": "Damage", "value": 9 },
+      { "type": "Damage", "value": 11 }
     ]
   },
   {
@@ -77,27 +80,12 @@
     "kind": "Attack",
     "hit": "Slash",
     "damage": "Magic",
-    "rarity": "Uncommon",
+    "tier": 2,
+    "need": "Magic",
     "target": "AllEnemies",
     "area": "Rise",
     "effects": [
-      { "type": "Damage", "value": 5 },
-      { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 }
-    ]
-  },
-  {
-    "id": "Haunt",
-    "name": "Haunt",
-    "art": "haunt.png",
-    "kind": "Attack",
-    "hit": "Slash",
-    "damage": "Magic",
-    "rarity": "Uncommon",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "Damage", "value": 5 },
-      { "type": "ApplyStatus", "status": "Weak", "value": 1 },
-      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 9 },
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 2 }
     ]
   },
@@ -108,12 +96,13 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Magic",
-    "rarity": "Rare",
+    "tier": 3,
+    "need": "Magic",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 9 },
+      { "type": "Damage", "value": 14 },
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 3 },
-      { "type": "Damage", "value": 9 }
+      { "type": "Damage", "value": 15 }
     ]
   }
 ]

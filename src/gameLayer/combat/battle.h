@@ -7,6 +7,7 @@
 #include "combat/battleRule.h"
 #include "combat/clash.h"
 #include "combat/enemies/enemy.h"
+#include "combat/energy.h"
 #include "relics/relic.h"
 #include "run/player.h"
 
@@ -19,7 +20,8 @@ enum class BattleResult
 
 const int noChoice = -1;
 const int guardChoice = offerSize;
-const int choiceCount = offerSize + 1;
+const int firstSpecial = guardChoice + 1;
+const int choiceCount = firstSpecial + highestTier;
 
 struct PlannedSkill
 {
@@ -71,7 +73,9 @@ public:
     Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, const std::vector<RelicId> &relicIds, std::uint32_t seed,
            BattleRule battleRule = BattleRule::None, bool hardMode = false);
 
+    bool HasChoice(int hero, int choice) const;
     DeckCard GetChoice(int hero, int choice) const;
+    bool CanAfford(int hero, int choice) const;
     bool CanUse(int hero, int choice) const;
     bool CanChoose(int hero, int choice, int target, int slot) const;
     bool Choose(int hero, int choice, int target, int slot);
@@ -80,6 +84,9 @@ public:
     int GetGuardSlot(int hero) const { return heroes[hero].guardSlot; }
     void EndPlayerTurn();
 
+    const EnergyPool &GetEnergyPool() const { return energy; }
+    EnergyPool GetEnergyLeft() const;
+    void GainEnergy(DamageType type, int amount);
     bool HasPlan(int hero) const { return heroes[hero].plan.choice != noChoice; }
     const PlannedSkill &GetPlan(int hero) const { return heroes[hero].plan; }
     const SkillBag &GetBag(int hero) const { return heroes[hero].bag; }
@@ -117,6 +124,8 @@ public:
 
 private:
     Enemy MakeEnemy(EnemyId id) const;
+    int FindSpecial(int hero, int choice) const;
+    std::vector<CardId> GetPlannedSpecials(int except) const;
     void StaggerCopies();
     void ChooseEnemyIntents();
     int CountWantedSkills() const;
@@ -196,6 +205,7 @@ private:
     bool wasHurt = false;
     bool enemyTurn = false;
     int enemySlots = 0;
+    EnergyPool energy;
     int attacksUsed = 0;
     int turn = 1;
     bool hard = false;

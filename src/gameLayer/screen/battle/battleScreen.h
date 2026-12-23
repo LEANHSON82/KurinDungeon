@@ -9,6 +9,7 @@
 const int noActor = -100;
 const float guardHoldTime = 0.4f;
 const float infoHoldTime = 0.25f;
+const float specialFadeTime = 0.3f;
 
 enum class ClashMode
 {
@@ -70,6 +71,8 @@ struct AreaShow
 struct HeroPanel
 {
     std::vector<DeckCard> choices;
+    std::vector<bool> known;
+    std::vector<bool> usable;
     PlannedSkill plan;
     int guardSlot = 0;
     int speed = 0;
@@ -107,7 +110,12 @@ struct BattleScreenState
     bool dragging = false;
     int holdActor = noActor;
     float holdActorTime = 0.0f;
+    bool holdFace = false;
+    int specialHero = -1;
+    float specialShow = 0.0f;
     std::vector<HeroPanel> panels;
+    EnergyPool energy;
+    EnergyPool energyLeft;
     int activeHero = -1;
 
     std::vector<BattleEvent> pending;

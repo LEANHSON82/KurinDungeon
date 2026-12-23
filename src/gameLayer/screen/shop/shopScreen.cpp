@@ -3,6 +3,7 @@
 #include "shopScreen.h"
 #include "gameConfig.h"
 #include "cards/cardDatabase.h"
+#include "combat/energy.h"
 #include "characters/characterDatabase.h"
 #include "characters/heroLines.h"
 #include "relics/relicDatabase.h"
@@ -205,7 +206,7 @@ static void DrawItem(const RunState &run, int index, const Assets &assets)
     else
     {
         const SkillOffer &offer = shop.skills[index];
-        DeckCard card{offer.card, offer.upgrade || GetReplacedSkill(run, offer).upgraded};
+        DeckCard card{offer.card, offer.upgrade};
         if (canBuy && IsHovered(GetItemRect(index)))
         {
             DrawSelection(assets, rect);
@@ -231,12 +232,11 @@ static void DrawItemInfo(const RunState &run, int index, const Assets &assets)
         return;
     }
     const SkillOffer &offer = run.shop.skills[index];
-    DeckCard old = GetReplacedSkill(run, offer);
-    DeckCard card{offer.card, offer.upgrade || old.upgraded};
+    DeckCard card{offer.card, offer.upgrade};
     std::string effects = DescribeEffects(GetCard(card));
     if (!offer.upgrade)
     {
-        effects += TextFormat(Tr(", Replaces %s"), Tr(GetCard(old).name.c_str()));
+        effects = DescribeCost(GetCard(card)) + ", " + effects;
     }
     DrawCardTooltip(assets, card, {rect.x + rect.width / 2.0f, tipBottom}, effects);
 }

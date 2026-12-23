@@ -4,7 +4,7 @@
     "name": "Dodge",
     "art": "dodge.png",
     "kind": "Guard",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Evade", "value": 7 }
@@ -17,7 +17,7 @@
     "kind": "Attack",
     "hit": "Pierce",
     "damage": "Physical",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 5 },
@@ -31,7 +31,7 @@
     "kind": "Attack",
     "hit": "Pierce",
     "damage": "Poison",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 5 },
@@ -41,33 +41,34 @@
     ]
   },
   {
-    "id": "TripleShot",
-    "name": "Triple Shot",
-    "art": "triple_shot.png",
-    "kind": "Attack",
-    "hit": "Pierce",
-    "damage": "Physical",
-    "rarity": "Starter",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "Damage", "value": 6 },
-      { "type": "Damage", "value": 7 },
-      { "type": "Damage", "value": 8 }
-    ]
-  },
-  {
     "id": "DoubleShot",
     "name": "Double Shot",
     "art": "double_shot.png",
     "kind": "Attack",
     "hit": "Pierce",
     "damage": "Physical",
-    "rarity": "Common",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "FastBoost", "value": 3 },
-      { "type": "Damage", "value": 6 },
-      { "type": "Damage", "value": 5 }
+      { "type": "Damage", "value": 8 },
+      { "type": "Damage", "value": 8 }
+    ]
+  },
+  {
+    "id": "TripleShot",
+    "name": "Triple Shot",
+    "art": "triple_shot.png",
+    "kind": "Attack",
+    "hit": "Pierce",
+    "damage": "Physical",
+    "tier": 1,
+    "need": "Physical",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 7 },
+      { "type": "Damage", "value": 8 },
+      { "type": "Damage", "value": 9 }
     ]
   },
   {
@@ -77,27 +78,13 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Poison",
-    "rarity": "Uncommon",
+    "tier": 2,
+    "need": "Poison",
     "target": "AllEnemies",
     "area": "Rain",
     "effects": [
-      { "type": "Damage", "value": 4 },
-      { "type": "ApplyStatus", "status": "Poison", "value": 3 }
-    ]
-  },
-  {
-    "id": "VenomBurst",
-    "name": "Venom Burst",
-    "art": "venom_burst.png",
-    "kind": "Attack",
-    "hit": "Blunt",
-    "damage": "Poison",
-    "rarity": "Uncommon",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "Damage", "value": 4 },
-      { "type": "ApplyStatus", "status": "Poison", "value": 3 },
-      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 7 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 4 },
       { "type": "TriggerPoison" }
     ]
   },
@@ -108,11 +95,13 @@
     "kind": "Attack",
     "hit": "Pierce",
     "damage": "Poison",
-    "rarity": "Rare",
+    "tier": 3,
+    "need": "Poison",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 6 },
-      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 10 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 4 },
+      { "type": "Damage", "value": 10 },
       { "type": "DoublePoison" }
     ]
   }

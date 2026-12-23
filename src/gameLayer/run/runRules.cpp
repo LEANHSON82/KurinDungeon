@@ -1,7 +1,6 @@
 #include "runRules.h"
 #include <algorithm>
 #include "cards/cardDatabase.h"
-#include "cards/skillBag.h"
 #include "characters/characterDatabase.h"
 #include "events/eventDatabase.h"
 #include "relics/relicDatabase.h"
@@ -9,6 +8,9 @@
 #include "roster.h"
 
 const int learnPercent = 60;
+const int lessonTier = 2;
+const int eliteTier = 2;
+const int shopTierWeights[highestTier] = {5, 3, 1};
 
 static int RollNumber(RunState &run, int low, int high)
 {
@@ -41,6 +43,8 @@ void StartNewRun(RunState &run, std::uint32_t seed, const std::vector<CharacterI
     run.hard = hard;
     run.rng.seed(seed);
     FillRoster(run, team);
+    HeroState &leader = run.player.heroes[0];
+    LearnSpecial(leader, GetSpecialSkills(GetCharacter(leader.character).cardOwner)[0]);
     run.relics.push_back(relic);
     OfferThemes(run);
 }
@@ -62,7 +66,7 @@ static std::vector<SkillOffer> GetLearnOffers(const RunState &run, int hero)
 {
     std::vector<SkillOffer> offers;
     const HeroState &state = GetRosterHero(run, hero);
-    for (CardId id : GetLearnableSkills(GetCharacter(state.character).cardOwner))
+    for (CardId id : GetSpecialSkills(GetCharacter(state.character).cardOwner))
     {
         if (!KnowsSkill(state, id))
         {
@@ -76,72 +80,63 @@ static std::vector<SkillOffer> GetUpgradeOffers(const RunState &run, int hero)
 {
     std::vector<SkillOffer> offers;
     const HeroState &state = GetRosterHero(run, hero);
-    for (const DeckCard &skill : state.skills)
+    for (const DeckCard &skill : GetAllSkills(state))
     {
         if (!skill.upgraded)
         {
             offers.push_back({hero, skill.id, true});
         }
     }
-    if (!state.guard.upgraded)
-    {
-        offers.push_back({hero, state.guard.id, true});
-    }
     return offers;
 }
 
-static int GetOfferWeight(const SkillOffer &offer)
-{
-    if (offer.upgrade)
-    {
-        return 1;
-    }
-    switch (GetCard(offer.card).rarity)
-    {
-    case CardRarity::Rare:
-        return 1;
-    case CardRarity::Uncommon:
-        return 3;
-    case CardRarity::Starter:
-    case CardRarity::Common:
-        break;
-    }
-    return 5;
-}
-
-static SkillOffer PickOffer(RunState &run, const std::vector<SkillOffer> &offers)
+static int RollShopTier(RunState &run)
 {
     int total = 0;
-    for (const SkillOffer &offer : offers)
+    for (int weight : shopTierWeights)
     {
-        total += GetOfferWeight(offer);
+        total += weight;
     }
     int roll = RollNumber(run, 1, total);
-    for (const SkillOffer &offer : offers)
+    int tier = 1;
+    while (tier < highestTier && roll > shopTierWeights[tier - 1])
     {
-        roll -= GetOfferWeight(offer);
-        if (roll <= 0)
-        {
-            return offer;
-        }
+        roll -= shopTierWeights[tier - 1];
+        tier++;
     }
-    return offers.back();
+    return tier;
 }
 
-static bool RollHeroOffer(RunState &run, int hero, bool learnOnly, SkillOffer &offer)
+static bool FindLesson(const RunState &run, int hero, int topTier, SkillOffer &lesson)
 {
-    std::vector<SkillOffer> learn = GetLearnOffers(run, hero);
-    std::vector<SkillOffer> upgrade;
-    if (!learnOnly)
+    bool found = false;
+    for (const SkillOffer &offer : GetLearnOffers(run, hero))
     {
-        upgrade = GetUpgradeOffers(run, hero);
+        if (GetCard(offer.card).tier <= topTier)
+        {
+            lesson = offer;
+            found = true;
+        }
     }
-    if (learn.empty() && upgrade.empty())
+    return found;
+}
+
+static bool RollHeroOffer(RunState &run, int hero, int topTier, bool learnOnly, SkillOffer &offer)
+{
+    SkillOffer lesson;
+    bool canLearn = FindLesson(run, hero, topTier == anyTier ? RollShopTier(run) : topTier, lesson);
+    std::vector<SkillOffer> upgrades = GetUpgradeOffers(run, hero);
+    if (!canLearn && (learnOnly || upgrades.empty()))
     {
         return false;
     }
-    bool learns = !learn.empty() && (upgrade.empty() || RollNumber(run, 1, 100) <= learnPercent);
-    offer = PickOffer(run, learns ? learn : upgrade);
+    bool mustLearn = learnOnly || upgrades.empty() || topTier >= eliteTier;
+    if (canLearn && (mustLearn || RollNumber(run, 1, 100) <= learnPercent))
+    {
+        offer = lesson;
+        return true;
+    }
+    offer = upgrades[RollNumber(run, 0, static_cast<int>(upgrades.size()) - 1)];
     return true;
 }
 
@@ -157,14 +152,14 @@ static bool HasOffer(const std::vector<SkillOffer> &offers, const SkillOffer &wa
     return false;
 }
 
-static std::vector<SkillOffer> RollOffersFor(RunState &run, const std::vector<int> &heroes, int count, bool learnOnly)
+static std::vector<SkillOffer> RollOffersFor(RunState &run, const std::vector<int> &heroes, int count, int topTier, bool learnOnly)
 {
     std::vector<SkillOffer> offers;
     for (int tries = 0; !heroes.empty() && tries < count * 6 && static_cast<int>(offers.size()) < count; tries++)
     {
         SkillOffer offer;
         int hero = heroes[tries % static_cast<int>(heroes.size())];
-        if (RollHeroOffer(run, hero, learnOnly, offer) && !HasOffer(offers, offer))
+        if (RollHeroOffer(run, hero, topTier, learnOnly, offer) && !HasOffer(offers, offer))
         {
             offers.push_back(offer);
         }
@@ -172,7 +167,7 @@ static std::vector<SkillOffer> RollOffersFor(RunState &run, const std::vector<in
     return offers;
 }
 
-std::vector<SkillOffer> RollSkillOffers(RunState &run, int count, bool learnOnly)
+std::vector<SkillOffer> RollSkillOffers(RunState &run, int count, int topTier, bool learnOnly)
 {
     std::vector<int> heroes;
     for (int i = 0; i < GetTeamSize(run); i++)
@@ -183,34 +178,7 @@ std::vector<SkillOffer> RollSkillOffers(RunState &run, int count, bool learnOnly
         }
     }
     std::shuffle(heroes.begin(), heroes.end(), run.rng);
-    return RollOffersFor(run, heroes, count, learnOnly);
-}
-
-static const DeckCard &GetHeroSkill(const HeroState &hero, int skill)
-{
-    return skill < static_cast<int>(hero.skills.size()) ? hero.skills[skill] : hero.guard;
-}
-
-static DeckCard &GetHeroSkill(HeroState &hero, int skill)
-{
-    return skill < static_cast<int>(hero.skills.size()) ? hero.skills[skill] : hero.guard;
-}
-
-DeckCard GetReplacedSkill(const RunState &run, const SkillOffer &offer)
-{
-    return GetHeroSkill(GetRosterHero(run, offer.hero), GetSkillSlot(offer.card));
-}
-
-static DeckCard *FindSkill(HeroState &hero, CardId id)
-{
-    for (DeckCard &skill : hero.skills)
-    {
-        if (skill.id == id)
-        {
-            return &skill;
-        }
-    }
-    return hero.guard.id == id ? &hero.guard : nullptr;
+    return RollOffersFor(run, heroes, count, topTier, learnOnly);
 }
 
 bool CanTakeOffer(const RunState &run, const SkillOffer &offer)
@@ -236,24 +204,24 @@ bool TakeOffer(RunState &run, const SkillOffer &offer)
     }
     else
     {
-        GetHeroSkill(hero, GetSkillSlot(offer.card)).id = offer.card;
+        LearnSpecial(hero, offer.card);
     }
     return true;
 }
 
 bool CanUpgradeSkill(const RunState &run, int hero, int skill)
 {
-    if (hero < 0 || hero >= GetRosterSize(run) || skill < 0)
+    if (hero < 0 || hero >= GetRosterSize(run))
     {
         return false;
     }
-    const HeroState &state = GetRosterHero(run, hero);
-    return skill <= static_cast<int>(state.skills.size()) && !GetHeroSkill(state, skill).upgraded;
+    std::vector<DeckCard> skills = GetAllSkills(GetRosterHero(run, hero));
+    return skill >= 0 && skill < static_cast<int>(skills.size()) && !skills[skill].upgraded;
 }
 
 bool UpgradeSkill(RunState &run, int hero, int skill)
 {
-    return CanUpgradeSkill(run, hero, skill) && TakeOffer(run, {hero, GetHeroSkill(GetRosterHero(run, hero), skill).id, true});
+    return CanUpgradeSkill(run, hero, skill) && TakeOffer(run, {hero, GetAllSkills(GetRosterHero(run, hero))[skill].id, true});
 }
 
 bool CanUpgradeAnySkill(const RunState &run)
@@ -331,7 +299,7 @@ static bool RollRunRelic(RunState &run, RelicId &relic)
 
 static void StockSkills(RunState &run)
 {
-    run.shop.skills = RollSkillOffers(run, shopSkillCount);
+    run.shop.skills = RollSkillOffers(run, shopSkillCount, anyTier);
     run.shop.skillSold.assign(run.shop.skills.size(), false);
 }
 
@@ -418,6 +386,15 @@ static void ApplyBattleWonRelics(RunState &run)
     }
 }
 
+static int GetRewardTier(RoomType type, bool elite)
+{
+    if (type == RoomType::Boss)
+    {
+        return highestTier;
+    }
+    return elite ? eliteTier : 1;
+}
+
 void GiveBattleRewards(RunState &run)
 {
     for (HeroState &hero : run.player.heroes)
@@ -439,7 +416,7 @@ void GiveBattleRewards(RunState &run)
     {
         run.relics.push_back(run.rewardRelic);
     }
-    run.rewardChoices = RollSkillOffers(run, rewardChoiceCount);
+    run.rewardChoices = RollSkillOffers(run, rewardChoiceCount, GetRewardTier(type, elite));
 }
 
 bool TakeReward(RunState &run, int choiceIndex)
@@ -657,7 +634,11 @@ static void ChangeEveryMaxHp(RunState &run, int amount)
 
 static void OfferLessons(RunState &run, int hero)
 {
-    run.rewardChoices = hero == -1 ? RollSkillOffers(run, rewardChoiceCount, true) : RollOffersFor(run, {hero}, rewardChoiceCount, true);
+    run.rewardChoices = hero == -1 ? RollSkillOffers(run, rewardChoiceCount, lessonTier, true) : RollOffersFor(run, {hero}, rewardChoiceCount, lessonTier, true);
+    if (run.rewardChoices.empty())
+    {
+        run.rewardChoices = hero == -1 ? RollSkillOffers(run, rewardChoiceCount, lessonTier) : RollOffersFor(run, {hero}, rewardChoiceCount, lessonTier, false);
+    }
     run.rewardGold = 0;
     run.hasRewardRelic = false;
 }

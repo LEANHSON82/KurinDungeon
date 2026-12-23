@@ -11,8 +11,7 @@ enum class CardId
     ShieldCharge,
     Defend,
     ThornStrike,
-    Taunt,
-    IronWall,
+    GuardianBlade,
     Execute,
     Shoot,
     PoisonArrow,
@@ -20,38 +19,33 @@ enum class CardId
     Dodge,
     DoubleShot,
     ToxicCloud,
-    VenomBurst,
     DeadlyPoison,
     Spark,
     Ignite,
     Fireball,
     IceShield,
+    IceLance,
     FlameWave,
-    Detonate,
-    Wildfire,
     Meteor,
     TwinSlash,
     CrossCut,
     Whirlwind,
     Parry,
     BattleTrance,
-    RecklessBlow,
     HeavyStrike,
     Finisher,
     QuickStab,
     Lacerate,
+    VenomDagger,
     Backstab,
     Vanish,
-    SerratedEdge,
     CrimsonDance,
     BloodHarvest,
-    Assassinate,
     AcidFlask,
     HealingDraught,
     Concoction,
     SmokeFlask,
     ToxicBomb,
-    IronTonic,
     FireFlask,
     GrandElixir,
     HighNote,
@@ -59,7 +53,6 @@ enum class CardId
     Crescendo,
     SoundWall,
     Discord,
-    WarMarch,
     Lullaby,
     GrandFinale,
     WildSwing,
@@ -68,7 +61,6 @@ enum class CardId
     Brace,
     Rampage,
     Cleave,
-    BloodRush,
     LastStand,
     SoulBolt,
     CursedMark,
@@ -76,7 +68,6 @@ enum class CardId
     SpiritVeil,
     Wither,
     Nightmare,
-    Haunt,
     Doom,
     RapidFists,
     RisingKick,
@@ -84,12 +75,12 @@ enum class CardId
     FlowingStep,
     SweepKick,
     IronBody,
-    InnerFire,
     HundredFists,
     Count,
 };
 
 const int cardCount = static_cast<int>(CardId::Count);
+const int highestTier = 3;
 
 enum class CardOwner
 {
@@ -109,14 +100,6 @@ enum class CardKind
 {
     Attack,
     Guard,
-};
-
-enum class CardRarity
-{
-    Starter,
-    Common,
-    Uncommon,
-    Rare,
 };
 
 enum class Target
@@ -147,6 +130,7 @@ enum class EffectType
     DamageFromThorns,
     DamageFromBleed,
     DamageFromMomentum,
+    DamageWhenHurt,
     Block,
     Evade,
     Counter,
@@ -183,7 +167,8 @@ struct Card
     CardKind kind = CardKind::Attack;
     HitType hit = HitType::Slash;
     DamageType damage = DamageType::Physical;
-    CardRarity rarity = CardRarity::Common;
+    int tier = 0;
+    DamageType need = DamageType::Physical;
     Target target = Target::SingleEnemy;
     AreaStyle area = AreaStyle::None;
     std::vector<Effect> effects;

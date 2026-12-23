@@ -4,7 +4,7 @@
     "name": "Vanish",
     "art": "vanish.png",
     "kind": "Guard",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Evade", "value": 7 }
@@ -17,7 +17,7 @@
     "kind": "Attack",
     "hit": "Pierce",
     "damage": "Physical",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
@@ -32,7 +32,7 @@
     "kind": "Attack",
     "hit": "Slash",
     "damage": "Physical",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
@@ -42,36 +42,35 @@
     ]
   },
   {
+    "id": "VenomDagger",
+    "name": "Venom Dagger",
+    "art": "poison_dart.png",
+    "kind": "Attack",
+    "hit": "Pierce",
+    "damage": "Poison",
+    "tier": 0,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 7 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 2 },
+      { "type": "Damage", "value": 7 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 2 }
+    ]
+  },
+  {
     "id": "Backstab",
     "name": "Backstab",
     "art": "backstab.png",
     "kind": "Attack",
     "hit": "Pierce",
     "damage": "Magic",
-    "rarity": "Starter",
+    "tier": 1,
+    "need": "Physical",
     "target": "SingleEnemy",
     "effects": [
       { "type": "FastBoost", "value": 5 },
-      { "type": "Damage", "value": 9 },
-      { "type": "Damage", "value": 9 }
-    ]
-  },
-  {
-    "id": "SerratedEdge",
-    "name": "Serrated Edge",
-    "art": "serrated_edge.png",
-    "kind": "Attack",
-    "hit": "Slash",
-    "damage": "Physical",
-    "rarity": "Common",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "Damage", "value": 3 },
-      { "type": "ApplyStatus", "status": "Bleed", "value": 1 },
-      { "type": "Damage", "value": 3 },
-      { "type": "ApplyStatus", "status": "Bleed", "value": 1 },
-      { "type": "Damage", "value": 3 },
-      { "type": "ApplyStatus", "status": "Bleed", "value": 1 }
+      { "type": "Damage", "value": 10 },
+      { "type": "Damage", "value": 10 }
     ]
   },
   {
@@ -81,11 +80,12 @@
     "kind": "Attack",
     "hit": "Slash",
     "damage": "Physical",
-    "rarity": "Uncommon",
+    "tier": 2,
+    "need": "Physical",
     "target": "AllEnemies",
     "area": "Dash",
     "effects": [
-      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 10 },
       { "type": "ApplyStatus", "status": "Bleed", "value": 3 }
     ]
   },
@@ -96,25 +96,14 @@
     "kind": "Attack",
     "hit": "Slash",
     "damage": "Magic",
-    "rarity": "Uncommon",
+    "tier": 3,
+    "need": "Physical",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 12 },
+      { "type": "ApplyStatus", "status": "Bleed", "value": 4 },
+      { "type": "Damage", "value": 12 },
       { "type": "DamageFromBleed" }
-    ]
-  },
-  {
-    "id": "Assassinate",
-    "name": "Assassinate",
-    "art": "assassinate.png",
-    "kind": "Attack",
-    "hit": "Pierce",
-    "damage": "Magic",
-    "rarity": "Rare",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "Damage", "value": 20 }
     ]
   }
 ]

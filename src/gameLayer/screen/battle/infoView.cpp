@@ -200,7 +200,7 @@ static void DrawHeroInfo(const BattleScreenState &state, const Battle &battle, c
 
 bool IsReadingInfo(const BattleScreenState &state)
 {
-    return state.holdActor != noActor && state.holdActorTime >= infoHoldTime;
+    return state.holdActor != noActor && !state.holdFace && state.holdActorTime >= infoHoldTime;
 }
 
 void DrawActorInfoPanel(const BattleScreenState &state, const Battle &battle, const Assets &assets)

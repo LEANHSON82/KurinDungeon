@@ -6,6 +6,7 @@
 #include "battlePlayback.h"
 #include "heroTalk.h"
 #include "intentView.h"
+#include "specialView.h"
 #include "combat/autoPlan.h"
 #include "screen/ui/widget.h"
 
@@ -127,7 +128,7 @@ static void PlaceChoice(BattleScreenState &state, Battle &battle, const Assets &
 
 static void PickNextChoice(BattleScreenState &state, Battle &battle, const Assets &assets, int hero)
 {
-    const int order[choiceCount] = {0, 1, guardChoice};
+    const int order[choiceCount] = {0, 1, guardChoice, firstSpecial, firstSpecial + 1, firstSpecial + 2};
     int from = 0;
     for (int i = 0; i < choiceCount; i++)
     {
@@ -290,6 +291,39 @@ static void ClickActor(BattleScreenState &state, Battle &battle, const Assets &a
     }
 }
 
+static void OpenSpecials(BattleScreenState &state, const Assets &assets, int hero)
+{
+    ClearSelection(state);
+    state.holdActor = noActor;
+    state.specialHero = hero;
+    PlayGameSound(assets.audio, SoundId::Click);
+}
+
+static void UpdateSpecials(BattleScreenState &state, Battle &battle, const Assets &assets)
+{
+    if (IsKeyPressed(KEY_ESCAPE) || IsMouseButtonPressed(MOUSE_BUTTON_RIGHT))
+    {
+        state.specialHero = -1;
+        return;
+    }
+    if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    {
+        return;
+    }
+    int hero = state.specialHero;
+    int special = GetSpecialUnderMouse();
+    if (special != -1 && !battle.CanUse(hero, firstSpecial + special))
+    {
+        PlayGameSound(assets.audio, SoundId::Denied);
+        return;
+    }
+    state.specialHero = -1;
+    if (special != -1)
+    {
+        PickChoice(state, battle, assets, hero, firstSpecial + special);
+    }
+}
+
 static void UpdateActorHold(BattleScreenState &state, Battle &battle, const Assets &assets, int enemy, int slot, float deltaTime)
 {
     int hero = GetHeroUnderMouse(battle);
@@ -302,6 +336,7 @@ static void UpdateActorHold(BattleScreenState &state, Battle &battle, const Asse
     {
         state.holdActor = actor;
         state.holdActorTime = 0.0f;
+        state.holdFace = GetFaceUnderMouse(battle) != -1;
         return;
     }
     if (state.holdActor == noActor)
@@ -311,6 +346,14 @@ static void UpdateActorHold(BattleScreenState &state, Battle &battle, const Asse
     if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
     {
         state.holdActorTime += deltaTime;
+        if (state.holdFace && actor != state.holdActor)
+        {
+            state.holdActor = noActor;
+        }
+        else if (state.holdFace && state.holdActorTime >= guardHoldTime)
+        {
+            OpenSpecials(state, assets, hero);
+        }
         return;
     }
     bool quick = state.holdActorTime < infoHoldTime && actor == state.holdActor;
@@ -367,10 +410,12 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
     UpdatePlayback(state, battle, assets, deltaTime);
     UpdateHeroTalk(state, deltaTime);
     KeepTargetAlive(state, battle);
+    state.specialShow = MoveToward(state.specialShow, IsChoosingSpecial(state) ? 1.0f : 0.0f, deltaTime / specialFadeTime);
     if (IsPlayingBack(state))
     {
         StopHold(state);
         state.holdActor = noActor;
+        state.specialHero = -1;
         return ScreenAction::None;
     }
 
@@ -378,6 +423,11 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
     {
         bool leaves = IsKeyPressed(KEY_ENTER) || IsClicked(GetContinueButton());
         return leaves ? ScreenAction::LeaveBattle : ScreenAction::None;
+    }
+    if (IsChoosingSpecial(state))
+    {
+        UpdateSpecials(state, battle, assets);
+        return ScreenAction::None;
     }
     if (IsKeyPressed(KEY_E) || IsClicked(GetEndTurnButton()))
     {

@@ -16,6 +16,7 @@ static void ReportTeam(int runs, bool hard, CharacterId starter)
     options.hard = hard;
     int wins = 0;
     int turns = 0;
+    int specials = 0;
     int battles = 0;
     int fallen = 0;
     int revives = 0;
@@ -35,6 +36,7 @@ static void ReportTeam(int runs, bool hard, CharacterId starter)
         options.team = RollTeam(static_cast<std::uint32_t>(seed), starter);
         RunReport report = PlayRun(static_cast<std::uint32_t>(seed), run, options);
         turns += report.turns;
+        specials += report.specials;
         fallen += report.fallen;
         revives += report.revives;
         heals += report.heals;
@@ -60,6 +62,7 @@ static void ReportTeam(int runs, bool hard, CharacterId starter)
 
     std::printf("\n%s: %d wins in %d runs (%d%%)\n", GetCharacter(starter).job.c_str(), wins, runs, wins * 100 / runs);
     std::printf("average turns in a battle: %.1f\n", static_cast<double>(turns) / battles);
+    std::printf("special skills in a battle: %.1f\n", static_cast<double>(specials) / battles);
     std::printf("in a run: %.1f heroes fallen, %.1f revived, %.1f healed, %d gold spent on care, %d gold left\n", static_cast<double>(fallen) / runs, static_cast<double>(revives) / runs, static_cast<double>(heals) / runs, care / runs, gold / runs);
     std::printf("event checks won: %d of %d\n", won, tried);
     std::printf("floor   average HP   deaths\n");

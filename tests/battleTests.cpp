@@ -128,16 +128,8 @@ TEST(DeadlyPoisonDoublesThePoison)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Archer, CardId::DeadlyPoison, {RelicId::PoisonVial}, battle, player), 5 + 8);
-    CHECK_EQUAL(battle->GetStatuses(0).poison, 7);
-}
-
-TEST(VenomBurstTriggersThePoisonAndKeepsIt)
-{
-    PlayerState player;
-    Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Archer, CardId::VenomBurst, {RelicId::PoisonVial}, battle, player), 3 / 2 + 4 + 4);
-    CHECK_EQUAL(battle->GetStatuses(0).poison, 3);
+    CHECK_EQUAL(PlaySkill(CharacterId::Archer, CardId::DeadlyPoison, {RelicId::PoisonVial}, battle, player), 10 + 11 + 16);
+    CHECK_EQUAL(battle->GetStatuses(0).poison, 15);
 }
 
 TEST(WizardHitsBurningEnemiesHarder)
@@ -150,26 +142,22 @@ TEST(WizardHitsBurningEnemiesHarder)
     CHECK_EQUAL(burning.GetHeroDice(0, {EffectType::Damage, 10}, 0).high, 18);
 }
 
-TEST(DetonateHitsForTheBurnOnTheTarget)
+TEST(MeteorUsesTheBurnAndSpreadsIt)
 {
-    PlayerState player;
-    Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Wizard, CardId::Detonate, {RelicId::MagicStaff}, battle, player), 7 + 7 + 5);
-}
-
-TEST(WildfireSpreadsBurnToTheOtherEnemies)
-{
-    PlayerState player;
-    Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Wizard, CardId::Wildfire, {RelicId::MagicStaff}, battle, player), 7 * 2 + 9);
-    CHECK_EQUAL(battle->GetEnemies()[1].maxHp - battle->GetEnemies()[1].hp, 14);
+    UseEvenDice(true);
+    PlayerState player = MakeSolo(200, CharacterId::Wizard, CardId::Meteor);
+    Battle battle(player, {EnemyId::Brute, EnemyId::Brute}, {RelicId::MagicStaff}, 1);
+    CHECK(UseSkill(battle, 0, CardId::Meteor, 0));
+    battle.EndPlayerTurn();
+    CHECK(battle.GetEnemies()[0].maxHp - battle.GetEnemies()[0].hp > 28);
+    CHECK_EQUAL(battle.GetEnemies()[1].maxHp - battle.GetEnemies()[1].hp, 5 + 5);
 }
 
 TEST(DuelistGainsMomentumForEachClashWon)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Duelist, CardId::RecklessBlow, {}, battle, player), 11 / 2 + 11 / 2);
+    CHECK_EQUAL(PlaySkill(CharacterId::Duelist, CardId::HeavyStrike, {}, battle, player), (11 + 4) / 2 + (11 + 1 + 1) / 2);
     CHECK_EQUAL(battle->GetStatuses(GetHeroActor(0)).momentum, 1);
 }
 
@@ -210,16 +198,20 @@ TEST(ThornsHurtTheAttackerAndPowerThornStrike)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Knight, CardId::ThornStrike, {}, battle, player), 2 + 1);
+    CHECK_EQUAL(PlaySkill(CharacterId::Knight, CardId::ThornStrike, {}, battle, player), 7 + 8 + 3);
     CHECK_EQUAL(battle->GetStatuses(GetHeroActor(0)).thorns, 2);
 }
 
 TEST(EffectAfterADieNeedsThatDieToHit)
 {
+    UseEvenDice(true);
+    PlayerState alchemist = MakeSolo(200, CharacterId::Alchemist, CardId::ToxicBomb);
+    Battle lost(alchemist, {EnemyId::Orc}, {}, 1);
+    CHECK(UseSkill(lost, 0, CardId::ToxicBomb, 0));
+    lost.EndPlayerTurn();
+    CHECK_EQUAL(lost.GetStatuses(0).poison, 0);
     PlayerState player;
     Battle *battle = nullptr;
-    PlaySkill(CharacterId::Alchemist, CardId::ToxicBomb, {}, battle, player);
-    CHECK_EQUAL(battle->GetStatuses(0).poison, 0);
     PlaySkill(CharacterId::Knight, CardId::ShieldCharge, {}, battle, player);
     CHECK_EQUAL(battle->GetStatuses(0).vulnerable, 2);
     battle->EndPlayerTurn();
@@ -262,7 +254,7 @@ TEST(TeamSkillsHelpEveryHero)
     battle.EndPlayerTurn();
     for (int hero = 0; hero < 3; hero++)
     {
-        CHECK_EQUAL(battle.GetStatuses(GetHeroActor(hero)).strength, 1);
+        CHECK_EQUAL(battle.GetStatuses(GetHeroActor(hero)).strength, 2);
     }
 }
 

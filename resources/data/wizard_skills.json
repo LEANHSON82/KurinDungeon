@@ -4,7 +4,7 @@
     "name": "Ice Shield",
     "art": "ice_shield.png",
     "kind": "Guard",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Block", "value": 8 },
@@ -18,7 +18,7 @@
     "kind": "Attack",
     "hit": "Pierce",
     "damage": "Fire",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
@@ -33,7 +33,7 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Fire",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 5 },
@@ -49,7 +49,7 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Fire",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 8 },
@@ -59,47 +59,35 @@
     ]
   },
   {
+    "id": "IceLance",
+    "name": "Ice Lance",
+    "art": "blizzard.png",
+    "kind": "Attack",
+    "hit": "Pierce",
+    "damage": "Magic",
+    "tier": 1,
+    "need": "Fire",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 10 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 2 },
+      { "type": "Damage", "value": 12 }
+    ]
+  },
+  {
     "id": "FlameWave",
     "name": "Flame Wave",
     "art": "flame_wave.png",
     "kind": "Attack",
     "hit": "Slash",
     "damage": "Fire",
-    "rarity": "Common",
+    "tier": 2,
+    "need": "Fire",
     "target": "AllEnemies",
     "area": "Flames",
     "effects": [
-      { "type": "Damage", "value": 7 },
-      { "type": "ApplyStatus", "status": "Burn", "value": 3 }
-    ]
-  },
-  {
-    "id": "Detonate",
-    "name": "Detonate",
-    "art": "detonate.png",
-    "kind": "Attack",
-    "hit": "Blunt",
-    "damage": "Fire",
-    "rarity": "Uncommon",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "DamageFromBurn" },
-      { "type": "Damage", "value": 4 }
-    ]
-  },
-  {
-    "id": "Wildfire",
-    "name": "Wildfire",
-    "art": "wildfire.png",
-    "kind": "Attack",
-    "hit": "Slash",
-    "damage": "Fire",
-    "rarity": "Uncommon",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "Damage", "value": 5 },
-      { "type": "ApplyStatus", "status": "Burn", "value": 4 },
-      { "type": "SpreadBurn" }
+      { "type": "Damage", "value": 12 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 4 }
     ]
   },
   {
@@ -109,10 +97,13 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Fire",
-    "rarity": "Rare",
+    "tier": 3,
+    "need": "Fire",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 24 }
+      { "type": "Damage", "value": 28 },
+      { "type": "DamageFromBurn" },
+      { "type": "SpreadBurn" }
     ]
   }
 ]

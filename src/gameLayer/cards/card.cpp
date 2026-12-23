@@ -35,6 +35,8 @@ std::string DescribeEffect(const Effect &effect, Target target, const Statuses &
         return Tr("Damage = its Bleed");
     case EffectType::DamageFromMomentum:
         return Format(Tr("Spend all Momentum: %d damage each"), effect.value);
+    case EffectType::DamageWhenHurt:
+        return FormatRoll(Tr("Below half HP: damage %d-%d"), ModifyDamage(effect.value, source, victim));
     case EffectType::Block:
         return FormatRoll(Tr("Block %d-%d"), effect.value);
     case EffectType::Evade:
@@ -161,6 +163,7 @@ bool IsHit(EffectType type)
     case EffectType::DamageFromThorns:
     case EffectType::DamageFromBleed:
     case EffectType::DamageFromMomentum:
+    case EffectType::DamageWhenHurt:
         return true;
     default:
         return false;

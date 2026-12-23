@@ -4,6 +4,9 @@
 #include <raylib.h>
 #include "helpScreen.h"
 #include "combat/enemies/enemy.h"
+#include "combat/energy.h"
+#include "combat/skillTone.h"
+#include "assets/toneImage.h"
 #include "gameConfig.h"
 #include "language/language.h"
 #include "screen/battle/intentView.h"
@@ -12,13 +15,14 @@
 #include "screen/cardView.h"
 #include "screen/portraitView.h"
 #include "screen/stage.h"
+#include "screen/typeMark.h"
 #include "screen/ui/healthBar.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const int helpPageCount = 10;
+const int helpPageCount = 11;
 const float boardWidth = 1524.0f;
 const float boardHeight = 864.0f;
 const float boardY = 130.0f;
@@ -220,7 +224,7 @@ static void DrawTurnPage(const Assets &assets)
 
     const char *const steps[] = {
         "Click 1 of the 2 skills of each hero. It aims at the best enemy skill by itself.",
-        "Or drag a skill onto the enemy skill you want. Hold a skill to defend instead.",
+        "Or drag it onto an enemy skill. Hold a skill to defend, a portrait for specials.",
         "The boxes at the top show your skill, the chance to win and the enemy skill.",
         "Press End Turn (E). The faster side acts first and the dice are rolled.",
         "Auto (A) picks for the whole team. You can still change it.",
@@ -247,10 +251,37 @@ static void DrawSkillPage(const Assets &assets)
 
     const char *const steps[] = {
         "Each hero has exactly 3 attack skills. Every turn 2 random ones come from the bag.",
-        "The bag holds 3 copies of the first skill, 2 of the second and 1 of the third, which is the strongest.",
-        "Hold a skill: it turns into the defence skill (guard, dodge or counter) and is spent. Hold again to undo.",
-        "A newly learned skill replaces an old one of the same slot.",
-        "The corner sign is the hit: slash, pierce or blunt. The colour is the element: fire, poison, magic, red is plain. The signs by an HP bar are weak points: +50% damage each.",
+        "The bag holds 3 of the first skill, 2 of the second, 1 of the strong third.",
+        "Hold a skill: it turns into guard, dodge or counter. Hold again to undo.",
+        "These 4 skills are fixed. They cost nothing and can only be upgraded once each.",
+        "Corner sign: hit type. Colour: element. Signs by an HP bar: weak, +50% each.",
+    };
+    DrawSteps(assets, steps, 5);
+}
+
+static void DrawSpecialPage(const Assets &assets)
+{
+    Vector2 box = DrawPictureBox();
+    const CardId shown[] = {CardId::ShieldCharge, CardId::GuardianBlade, CardId::Execute};
+    for (int i = 0; i < highestTier; i++)
+    {
+        Rectangle tile = DrawHeroTile(assets, shown[i], {box.x + 120.0f + i * 180.0f, box.y + 130.0f});
+        DrawTextOutlined(assets.font, TextFormat("%d", GetEnergyCost(GetCard(shown[i]))), {tile.x + tile.width, tile.y}, bigText, goldColor);
+    }
+    for (int i = 0; i < damageTypeCount; i++)
+    {
+        DamageType type = static_cast<DamageType>(i);
+        float y = box.y + 356.0f + i * 40.0f;
+        DrawElementMark(type, {box.x + 190.0f, y}, inkColor, WHITE);
+        DrawTextLeft(assets.font, GetToneName(GetDamageTone(type)), {box.x + 226.0f, y - stepText / 2.0f}, stepText, GetToneColor(GetDamageTone(type)));
+    }
+
+    const char *const steps[] = {
+        "Each basic attack gives the team 1 energy of its element. Guards give none.",
+        "Tier I costs 3 energy, tier II 5, tier III 8. A part must be the right element.",
+        "The team shares the energy, up to 9 of each. Every battle starts at 0.",
+        "Hold a portrait to open them. One replaces the lower skill. Gold dot: ready.",
+        "Battles teach tier I, elites II, bosses III. Your first hero starts with tier I.",
     };
     DrawSteps(assets, steps, 5);
 }
@@ -389,7 +420,7 @@ static void DrawRunPage(const Assets &assets)
 
 static const char *GetPageTitle(int page)
 {
-    const char *const titles[] = {"Your turn", "Skills", "Enemy skills", "Dice clash", "Speed", "Your heroes", "Statuses", "Relics", "The map", "Your run"};
+    const char *const titles[] = {"Your turn", "Skills", "Special skills", "Enemy skills", "Dice clash", "Speed", "Your heroes", "Statuses", "Relics", "The map", "Your run"};
     return titles[page];
 }
 
@@ -404,24 +435,27 @@ static void DrawPage(int page, const Assets &assets)
         DrawSkillPage(assets);
         break;
     case 2:
-        DrawEnemyPage(assets);
+        DrawSpecialPage(assets);
         break;
     case 3:
-        DrawClashPage(assets);
+        DrawEnemyPage(assets);
         break;
     case 4:
-        DrawSpeedPage(assets);
+        DrawClashPage(assets);
         break;
     case 5:
-        DrawHeroesPage(assets);
+        DrawSpeedPage(assets);
         break;
     case 6:
-        DrawStatusPage(assets);
+        DrawHeroesPage(assets);
         break;
     case 7:
-        DrawRelicPage(assets);
+        DrawStatusPage(assets);
         break;
     case 8:
+        DrawRelicPage(assets);
+        break;
+    case 9:
         DrawMapPage(assets);
         break;
     default:

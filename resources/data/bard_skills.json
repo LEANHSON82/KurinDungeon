@@ -4,7 +4,7 @@
     "name": "Sound Wall",
     "art": "sound_wall.png",
     "kind": "Guard",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Block", "value": 6 },
@@ -18,7 +18,7 @@
     "kind": "Attack",
     "hit": "Pierce",
     "damage": "Magic",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 5 },
@@ -32,56 +32,11 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Magic",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "TeamMorale", "value": 1 },
       { "type": "Damage", "value": 3 },
-      { "type": "Damage", "value": 5 }
-    ]
-  },
-  {
-    "id": "Crescendo",
-    "name": "Crescendo",
-    "art": "crescendo.png",
-    "kind": "Attack",
-    "hit": "Blunt",
-    "damage": "Magic",
-    "rarity": "Starter",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "Damage", "value": 4 },
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 7 }
-    ]
-  },
-  {
-    "id": "Discord",
-    "name": "Discord",
-    "art": "discord.png",
-    "kind": "Attack",
-    "hit": "Slash",
-    "damage": "Magic",
-    "rarity": "Common",
-    "target": "AllEnemies",
-    "area": "Rings",
-    "effects": [
-      { "type": "Damage", "value": 4 },
-      { "type": "ApplyStatus", "status": "Weak", "value": 1 }
-    ]
-  },
-  {
-    "id": "WarMarch",
-    "name": "War March",
-    "art": "war_march.png",
-    "kind": "Attack",
-    "hit": "Blunt",
-    "damage": "Physical",
-    "rarity": "Uncommon",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "GiveStatus", "status": "Strength", "value": 1 },
-      { "type": "Damage", "value": 5 },
       { "type": "Damage", "value": 5 }
     ]
   },
@@ -92,12 +47,45 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Magic",
-    "rarity": "Uncommon",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 1 },
       { "type": "Damage", "value": 6 },
-      { "type": "ApplyStatus", "status": "Weak", "value": 2 },
-      { "type": "HealTeam", "value": 2 }
+      { "type": "HealTeam", "value": 1 }
+    ]
+  },
+  {
+    "id": "Crescendo",
+    "name": "Crescendo",
+    "art": "crescendo.png",
+    "kind": "Attack",
+    "hit": "Blunt",
+    "damage": "Magic",
+    "tier": 1,
+    "need": "Magic",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 7 },
+      { "type": "Damage", "value": 10 }
+    ]
+  },
+  {
+    "id": "Discord",
+    "name": "Discord",
+    "art": "discord.png",
+    "kind": "Attack",
+    "hit": "Slash",
+    "damage": "Magic",
+    "tier": 2,
+    "need": "Magic",
+    "target": "AllEnemies",
+    "area": "Rings",
+    "effects": [
+      { "type": "Damage", "value": 10 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 2 }
     ]
   },
   {
@@ -107,12 +95,13 @@
     "kind": "Attack",
     "hit": "Pierce",
     "damage": "Magic",
-    "rarity": "Rare",
+    "tier": 3,
+    "need": "Magic",
     "target": "AllEnemies",
     "area": "Notes",
     "effects": [
-      { "type": "TeamMorale", "value": 1 },
-      { "type": "Damage", "value": 9 }
+      { "type": "TeamMorale", "value": 2 },
+      { "type": "Damage", "value": 18 }
     ]
   }
 ]

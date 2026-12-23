@@ -73,7 +73,6 @@ TEST(SavedRunLoadsBackTheSame)
     run.player.heroes[0].hp = 41;
     run.player.heroes[2].hp = 12;
     run.gold = 123;
-    TakeOffer(run, {0, CardId::Taunt, false});
     TakeOffer(run, {0, CardId::Execute, false});
     TakeOffer(run, {0, CardId::Execute, true});
     run.player.heroes[1].guard.upgraded = true;
@@ -110,9 +109,11 @@ TEST(SavedRunLoadsBackTheSame)
     CHECK_EQUAL(loaded.currentRoom, firstRoom);
     CHECK(loaded.player.heroes[0].skills == run.player.heroes[0].skills);
     CHECK(loaded.player.heroes[3].skills == run.player.heroes[3].skills);
-    CHECK(loaded.player.heroes[0].guard.id == CardId::Taunt);
+    CHECK_EQUAL(static_cast<int>(loaded.player.heroes[0].specials.size()), 2);
+    CHECK(loaded.player.heroes[0].specials == run.player.heroes[0].specials);
+    CHECK(loaded.player.heroes[0].specials[1].upgraded);
     CHECK(loaded.player.heroes[1].guard.upgraded);
-    CHECK(!loaded.player.heroes[0].guard.upgraded);
+    CHECK(loaded.player.heroes[0].guard == run.player.heroes[0].guard);
     CHECK(loaded.theme == run.theme);
     CHECK(loaded.themeChoices == run.themeChoices);
     CHECK(loaded.relics == run.relics);
@@ -126,7 +127,7 @@ TEST(SavedRunLoadsBackTheSame)
 TEST(DamagedSaveIsRejected)
 {
     std::ofstream file(testRunPath);
-    file << "version 12\nseed 5\nheroes 1\nhero 99 5 5 0 0 0\n";
+    file << "version 13\nseed 5\nheroes 1\nhero 99 5 5 0 0 0\n";
     file.close();
     RunState run;
     run.gold = 7;

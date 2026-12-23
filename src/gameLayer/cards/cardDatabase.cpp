@@ -1,10 +1,11 @@
 #include "cardDatabase.h"
-#include "cards/skillBag.h"
+#include <algorithm>
 #include "data/cardLoader.h"
 
 const int dicePerUpgrade = 4;
 const int statusUpgrade = 1;
 const int healUpgrade = 3;
+const int tierPrices[highestTier + 1] = {50, 60, 95, 150};
 
 static std::vector<Card> cards;
 static std::vector<Card> upgradedCards;
@@ -63,51 +64,26 @@ const Card &GetCard(DeckCard card)
     return card.upgraded ? upgradedCards[static_cast<int>(card.id)] : GetCard(card.id);
 }
 
-std::vector<CardId> GetLearnableSkills(CardOwner owner)
+static bool IsLowerTier(CardId a, CardId b)
+{
+    return GetCard(a).tier < GetCard(b).tier;
+}
+
+std::vector<CardId> GetSpecialSkills(CardOwner owner)
 {
     std::vector<CardId> found;
     for (const Card &card : cards)
     {
-        if (card.owner == owner && card.rarity != CardRarity::Starter)
+        if (card.owner == owner && card.tier > 0)
         {
             found.push_back(card.id);
         }
     }
+    std::sort(found.begin(), found.end(), IsLowerTier);
     return found;
-}
-
-int GetSkillSlot(CardId id)
-{
-    const Card &card = GetCard(id);
-    if (card.kind == CardKind::Guard)
-    {
-        return baseSkillCount;
-    }
-    switch (card.rarity)
-    {
-    case CardRarity::Uncommon:
-        return 1;
-    case CardRarity::Rare:
-        return 2;
-    case CardRarity::Starter:
-    case CardRarity::Common:
-        break;
-    }
-    return 0;
 }
 
 int GetCardPrice(CardId id)
 {
-    switch (GetCard(id).rarity)
-    {
-    case CardRarity::Starter:
-        return 50;
-    case CardRarity::Common:
-        return 60;
-    case CardRarity::Uncommon:
-        return 85;
-    case CardRarity::Rare:
-        return 130;
-    }
-    return 60;
+    return tierPrices[GetCard(id).tier];
 }

@@ -20,7 +20,7 @@
           "npcMood": "Happy"
         },
         "outcomes": [],
-        "target": 21,
+        "target": 18,
         "keyword": "Healing",
         "winOutcomes": [
           { "type": "GainRelic" }
@@ -70,7 +70,7 @@
           "npcMood": "Normal"
         },
         "outcomes": [],
-        "target": 23,
+        "target": 20,
         "keyword": "Guard",
         "winOutcomes": [
           { "type": "GainGold", "value": 70 }
@@ -120,7 +120,7 @@
           "npcMood": "Happy"
         },
         "outcomes": [],
-        "target": 22,
+        "target": 19,
         "keyword": "Burn",
         "winOutcomes": [
           { "type": "LearnSkill" }
@@ -170,7 +170,7 @@
           "npcMood": "Happy"
         },
         "outcomes": [],
-        "target": 20,
+        "target": 17,
         "keyword": "Healing",
         "winOutcomes": [
           { "type": "GainMaxHp", "value": 4 }
@@ -220,7 +220,7 @@
           "npcMood": "Happy"
         },
         "outcomes": [],
-        "target": 23,
+        "target": 20,
         "keyword": "Bleed",
         "winOutcomes": [
           { "type": "GainRelic" }
@@ -270,7 +270,7 @@
           "npcMood": "Happy"
         },
         "outcomes": [],
-        "target": 24,
+        "target": 21,
         "keyword": "Clash",
         "winOutcomes": [
           { "type": "UpgradeSkill", "value": 2 }
@@ -320,7 +320,7 @@
           "npcMood": "Happy"
         },
         "outcomes": [],
-        "target": 21,
+        "target": 18,
         "keyword": "Burn",
         "winOutcomes": [
           { "type": "UpgradeSkill", "value": 1 }
@@ -383,7 +383,7 @@
           "npcMood": "Happy"
         },
         "outcomes": [],
-        "target": 24,
+        "target": 21,
         "keyword": "Poison",
         "winOutcomes": [
           { "type": "LearnSkill" }
@@ -435,7 +435,7 @@
         "outcomes": [
           { "type": "LoseGold", "value": 30 }
         ],
-        "target": 23,
+        "target": 20,
         "keyword": "Clash",
         "winOutcomes": [
           { "type": "GainGold", "value": 90 }
@@ -457,7 +457,7 @@
           "npcMood": "Sad"
         },
         "outcomes": [],
-        "target": 24,
+        "target": 21,
         "keyword": "Bleed",
         "winOutcomes": [
           { "type": "GainRelic" }
@@ -516,7 +516,7 @@
           "npcMood": "Panic"
         },
         "outcomes": [],
-        "target": 24,
+        "target": 21,
         "keyword": "Guard",
         "winOutcomes": [
           { "type": "GainGold", "value": 50 }
@@ -582,7 +582,7 @@
           "npcMood": "Panic"
         },
         "outcomes": [],
-        "target": 24,
+        "target": 21,
         "keyword": "Burn",
         "winOutcomes": [
           { "type": "GainRelic" }
@@ -645,7 +645,7 @@
           "npcMood": "Happy"
         },
         "outcomes": [],
-        "target": 25,
+        "target": 22,
         "keyword": "Poison",
         "winOutcomes": [
           { "type": "UpgradeSkill", "value": 2 }

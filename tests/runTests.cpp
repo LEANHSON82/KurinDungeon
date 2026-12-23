@@ -203,7 +203,7 @@ TEST(SkillOffersFitTheTeam)
     {
         RunState run;
         StartTeamRun(run, seed);
-        std::vector<SkillOffer> offers = RollSkillOffers(run, rewardChoiceCount);
+        std::vector<SkillOffer> offers = RollSkillOffers(run, rewardChoiceCount, 1);
         CHECK_EQUAL(static_cast<int>(offers.size()), rewardChoiceCount);
         for (std::size_t i = 0; i < offers.size(); i++)
         {
@@ -214,31 +214,52 @@ TEST(SkillOffersFitTheTeam)
                 CHECK(offers[i].hero != offers[other].hero || offers[i].card != offers[other].card);
             }
         }
-        for (const SkillOffer &offer : RollSkillOffers(run, rewardChoiceCount, true))
+        for (const SkillOffer &offer : RollSkillOffers(run, rewardChoiceCount, 2, true))
         {
             CHECK(!offer.upgrade);
+            CHECK_EQUAL(GetCard(offer.card).tier, 2);
         }
     }
 }
 
-TEST(ALearnedSkillReplacesTheOneInItsSlot)
+TEST(SpecialSkillsAreAddedInOrderAndTheLeaderStartsWithOne)
 {
     RunState run;
     StartTeamRun(run, 100);
     HeroState &knight = run.player.heroes[0];
-    CHECK(UpgradeSkill(run, 0, 2));
-    CHECK(GetReplacedSkill(run, {0, CardId::Execute, false}).id == CardId::ShieldCharge);
+    CHECK_EQUAL(static_cast<int>(knight.specials.size()), 1);
+    CHECK(knight.specials[0].id == CardId::ShieldCharge);
+    CHECK(run.player.heroes[1].specials.empty());
     CHECK(TakeOffer(run, {0, CardId::Execute, false}));
-    CHECK(knight.skills[2].id == CardId::Execute);
-    CHECK(knight.skills[2].upgraded);
-    CHECK(TakeOffer(run, {0, CardId::ThornStrike, false}));
-    CHECK(knight.skills[0].id == CardId::ThornStrike);
-    CHECK(TakeOffer(run, {0, CardId::Taunt, false}));
-    CHECK(knight.guard.id == CardId::Taunt);
-    CHECK(!TakeOffer(run, {0, CardId::Taunt, false}));
+    CHECK(TakeOffer(run, {0, CardId::GuardianBlade, false}));
+    CHECK(knight.specials[1].id == CardId::GuardianBlade);
+    CHECK(knight.specials[2].id == CardId::Execute);
+    CHECK(!TakeOffer(run, {0, CardId::Execute, false}));
     CHECK(!TakeOffer(run, {0, CardId::Meteor, false}));
-    CHECK(!TakeOffer(run, {9, CardId::IronWall, false}));
+    CHECK(!TakeOffer(run, {0, CardId::Strike, false}));
+    CHECK(!TakeOffer(run, {characterCount, CardId::Execute, false}));
+    CHECK(UpgradeSkill(run, 0, baseSkillCount + 3));
+    CHECK(knight.specials[2].upgraded);
     CHECK_EQUAL(static_cast<int>(knight.skills.size()), baseSkillCount);
+}
+
+static void CheckRewardTier(RoomType room, int tier)
+{
+    RunState run;
+    CHECK(StartRunInRoom(run, room));
+    GiveBattleRewards(run);
+    CHECK(!run.rewardChoices.empty());
+    for (const SkillOffer &offer : run.rewardChoices)
+    {
+        CHECK(offer.upgrade || GetCard(offer.card).tier == tier);
+    }
+}
+
+TEST(HarderBattlesGiveHigherSpecialSkills)
+{
+    CheckRewardTier(RoomType::Combat, 1);
+    CheckRewardTier(RoomType::Elite, 2);
+    CheckRewardTier(RoomType::Boss, 3);
 }
 
 TEST(SkillsAndTheGuardCanBeUpgradedOnlyOnce)
@@ -249,12 +270,12 @@ TEST(SkillsAndTheGuardCanBeUpgradedOnlyOnce)
     CHECK(!UpgradeSkill(run, 0, 0));
     CHECK(UpgradeSkill(run, 0, baseSkillCount));
     CHECK(run.player.heroes[0].guard.upgraded);
-    CHECK(!UpgradeSkill(run, 0, baseSkillCount + 1));
+    CHECK(!UpgradeSkill(run, 0, baseSkillCount + 2));
     CHECK(!UpgradeSkill(run, 0, -1));
     CHECK_EQUAL(CountUpgraded(run), 2);
     for (int hero = 0; hero < maxTeamSize; hero++)
     {
-        for (int skill = 0; skill <= baseSkillCount; skill++)
+        for (int skill = 0; skill <= baseSkillCount + 1; skill++)
         {
             UpgradeSkill(run, hero, skill);
         }
@@ -316,13 +337,13 @@ TEST(ShopSellsEachItemOnceAndOnlyForEnoughGold)
     CHECK(BuyRelic(run, 0));
     CHECK_EQUAL(run.gold, 0);
     CHECK(run.relics.back() == run.shop.relics[0]);
-    run.shop.skills[0] = {0, CardId::Taunt, false};
+    run.shop.skills[0] = {0, CardId::GuardianBlade, false};
     CHECK(!BuySkill(run, 0));
     run.gold = 1000;
     CHECK(!BuyRelic(run, 0));
     CHECK(BuySkill(run, 0));
-    CHECK_EQUAL(run.gold, 1000 - GetCardPrice(CardId::Taunt));
-    CHECK(KnowsSkill(run.player.heroes[0], CardId::Taunt));
+    CHECK_EQUAL(run.gold, 1000 - GetCardPrice(CardId::GuardianBlade));
+    CHECK(KnowsSkill(run.player.heroes[0], CardId::GuardianBlade));
     CHECK(!BuySkill(run, 0));
 }
 
@@ -500,9 +521,10 @@ TEST(ALessonIsForTheHeroWhoWonTheCheck)
     int reserve = FindRosterHero(start, CharacterId::Monk);
     RunState run;
     TryUntil(run, start, choice, reserve, true);
-    CHECK_EQUAL(static_cast<int>(run.rewardChoices.size()), rewardChoiceCount);
+    CHECK_EQUAL(static_cast<int>(run.rewardChoices.size()), 1);
     for (const SkillOffer &offer : run.rewardChoices)
     {
+        CHECK(!offer.upgrade);
         CHECK_EQUAL(offer.hero, reserve);
         CHECK(GetCard(offer.card).owner == CardOwner::Monk);
     }

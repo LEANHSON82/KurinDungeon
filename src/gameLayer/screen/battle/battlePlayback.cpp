@@ -274,6 +274,7 @@ static void ShowEventResult(BattleScreenState &state, const BattleEvent &event)
 void StartRush(BattleScreenState &state)
 {
     StopDuel(state);
+    state.energy = state.energyLeft;
     state.rushing = true;
     state.eventTimer = rushTime;
 }
@@ -281,16 +282,18 @@ void StartRush(BattleScreenState &state)
 void ShowPanels(BattleScreenState &state, const Battle &battle)
 {
     state.turn = battle.GetTurn();
+    state.energy = battle.GetEnergyPool();
+    state.energyLeft = battle.GetEnergyLeft();
     state.panels.assign(battle.GetHeroCount(), HeroPanel{});
     for (int i = 0; i < battle.GetHeroCount(); i++)
     {
         HeroPanel &panel = state.panels[i];
         for (int choice = 0; choice < choiceCount; choice++)
         {
-            if (choice == guardChoice || choice < static_cast<int>(battle.GetBag(i).GetOffer().size()))
-            {
-                panel.choices.push_back(battle.GetChoice(i, choice));
-            }
+            bool known = battle.HasChoice(i, choice);
+            panel.known.push_back(known);
+            panel.usable.push_back(battle.CanUse(i, choice));
+            panel.choices.push_back(known ? battle.GetChoice(i, choice) : DeckCard{});
         }
         panel.plan = battle.GetPlan(i);
         panel.guardSlot = battle.GetGuardSlot(i);
@@ -344,6 +347,15 @@ static const char *GetHitText(const BattleEvent &event)
         return TextFormat(Tr("-%d weak"), event.value);
     }
     return TextFormat(event.resisted ? Tr("-%d resisted") : "-%d", event.value);
+}
+
+static void ShowNewEnergy(BattleScreenState &state, const Card &card)
+{
+    if (GivesEnergy(card))
+    {
+        AddEnergy(state.energy, card.damage, 1);
+        AddEnergy(state.energyLeft, card.damage, 1);
+    }
 }
 
 static void PlayEvent(BattleScreenState &state, const Battle &battle, const Assets &assets, const BattleEvent &event)
@@ -480,6 +492,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         state.activeHero = -1;
         state.activeHero = event.value;
         ShoutCardName(state, GetCard(state.panels[event.value].plan.card), event.value);
+        ShowNewEnergy(state, GetCard(state.panels[event.value].plan.card));
         PlayGameSound(assets.audio, SoundId::CardPlay);
         break;
     case BattleEventType::Death:

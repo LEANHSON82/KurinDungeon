@@ -4,7 +4,7 @@
     "name": "Flowing Step",
     "art": "flowing_step.png",
     "kind": "Guard",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Evade", "value": 5 },
@@ -18,41 +18,12 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Physical",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 3 },
       { "type": "Damage", "value": 3 },
       { "type": "Damage", "value": 3 }
-    ]
-  },
-  {
-    "id": "RisingKick",
-    "name": "Rising Kick",
-    "art": "rising_kick.png",
-    "kind": "Attack",
-    "hit": "Blunt",
-    "damage": "Physical",
-    "rarity": "Starter",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 7 }
-    ]
-  },
-  {
-    "id": "DragonPalm",
-    "name": "Dragon Palm",
-    "art": "dragon_palm.png",
-    "kind": "Attack",
-    "hit": "Blunt",
-    "damage": "Fire",
-    "rarity": "Starter",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 9 }
     ]
   },
   {
@@ -62,7 +33,7 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Physical",
-    "rarity": "Common",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
@@ -72,34 +43,50 @@
     ]
   },
   {
+    "id": "RisingKick",
+    "name": "Rising Kick",
+    "art": "rising_kick.png",
+    "kind": "Attack",
+    "hit": "Pierce",
+    "damage": "Physical",
+    "tier": 0,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 8 }
+    ]
+  },
+  {
     "id": "IronBody",
     "name": "Iron Body",
     "art": "iron_body.png",
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Physical",
-    "rarity": "Uncommon",
+    "tier": 1,
+    "need": "Physical",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Counter", "value": 6 },
-      { "type": "Damage", "value": 6 },
-      { "type": "Damage", "value": 6 }
+      { "type": "Counter", "value": 7 },
+      { "type": "Damage", "value": 8 },
+      { "type": "Damage", "value": 8 }
     ]
   },
   {
-    "id": "InnerFire",
-    "name": "Inner Fire",
-    "art": "inner_fire.png",
+    "id": "DragonPalm",
+    "name": "Dragon Palm",
+    "art": "dragon_palm.png",
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Fire",
-    "rarity": "Uncommon",
+    "tier": 2,
+    "need": "Physical",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "GainStatus", "status": "Strength", "value": 1 },
-      { "type": "Damage", "value": 4 },
-      { "type": "Damage", "value": 4 },
-      { "type": "Damage", "value": 4 }
+      { "type": "Damage", "value": 8 },
+      { "type": "Damage", "value": 8 },
+      { "type": "Damage", "value": 12 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 3 }
     ]
   },
   {
@@ -109,14 +96,15 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Physical",
-    "rarity": "Rare",
+    "tier": 3,
+    "need": "Physical",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 5 }
+      { "type": "Damage", "value": 7 },
+      { "type": "Damage", "value": 7 },
+      { "type": "Damage", "value": 7 },
+      { "type": "Damage", "value": 7 },
+      { "type": "Damage", "value": 7 }
     ]
   }
 ]

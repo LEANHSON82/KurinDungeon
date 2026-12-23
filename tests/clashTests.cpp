@@ -27,10 +27,11 @@ TEST(EveryHeroHasTwoSkillsAndAGuardToChooseFrom)
     Battle battle(player, {EnemyId::Slime}, {}, 1);
     for (int hero = 0; hero < battle.GetHeroCount(); hero++)
     {
-        for (int choice = 0; choice < choiceCount; choice++)
+        for (int choice = 0; choice <= guardChoice; choice++)
         {
             CHECK(battle.CanUse(hero, choice));
         }
+        CHECK(!battle.CanUse(hero, firstSpecial));
         CHECK(GetCard(battle.GetChoice(hero, guardChoice)).kind == CardKind::Guard);
     }
     CHECK(!battle.CanUse(0, choiceCount));
@@ -59,7 +60,7 @@ TEST(NothingHappensUntilTheTurnEnds)
     CHECK(UseSkill(battle, 0, CardId::Meteor, 0));
     CHECK_EQUAL(battle.GetEnemies()[0].hp, hp);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 24);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 28);
     CHECK_EQUAL(battle.GetTurn(), 2);
     CHECK(!battle.HasPlan(0));
 }
@@ -122,7 +123,7 @@ TEST(CounterDieThatWinsHitsBack)
     int hp = battle.GetEnemies()[0].hp;
     UseSkill(battle, 0, CardId::ShieldCharge, 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 8 / 2 - Battle::counterHurt - 7 - 9 / 2);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 8 - Battle::counterHurt - 8 / 2 - 10 / 2);
     CHECK_EQUAL(player.heroes[0].hp, 191);
 }
 
@@ -134,7 +135,7 @@ TEST(BeatingAGuardDieBreaksTheEnemySkill)
     int hp = battle.GetEnemies()[0].hp;
     UseSkill(battle, 0, CardId::Execute, 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 10 - 11 - 11);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 12 - 13 - 13);
     CHECK_EQUAL(CountEvents(battle.TakeEvents(), BattleEventType::Block), 0);
 }
 

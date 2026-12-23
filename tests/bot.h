@@ -7,6 +7,7 @@
 
 struct RunReport
 {
+    int specials = 0;
     bool won = false;
     int lastFloor = 0;
     int battlesWon = 0;
@@ -27,7 +28,7 @@ struct BotOptions
     std::vector<CharacterId> team;
 };
 
-bool PlayBattle(Battle &battle);
+bool PlayBattle(Battle &battle, int &specials);
 int GetFloorsBelow(int tower);
 std::vector<CharacterId> RollTeam(std::uint32_t seed, CharacterId first);
 RunReport PlayRun(std::uint32_t seed);

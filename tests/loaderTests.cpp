@@ -62,7 +62,7 @@ static std::string GetLoadError(const std::string &text, void (*load)(const std:
 static std::string MakeCardText(const std::string &kind, const std::string &target, const std::string &effect)
 {
     return "[{\"id\": \"Strike\", \"name\": \"Strike\", \"art\": \"a.png\", \"kind\": \"" + kind +
-           "\", \"hit\": \"Slash\", \"damage\": \"Fire\", \"rarity\": \"Common\", \"target\": \"" + target + "\", \"effects\": [" + effect + "]}]";
+           "\", \"hit\": \"Slash\", \"damage\": \"Fire\", \"tier\": 0, \"target\": \"" + target + "\", \"effects\": [" + effect + "]}]";
 }
 
 static bool Contains(const std::string &text, const std::string &part)

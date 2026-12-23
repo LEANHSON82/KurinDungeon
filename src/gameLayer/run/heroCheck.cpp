@@ -2,6 +2,7 @@
 #include <algorithm>
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
+#include "run/player.h"
 
 bool HasKeyword(CharacterId id, Keyword keyword)
 {
@@ -36,7 +37,7 @@ static int GetDiceTotal(const std::vector<DiceRange> &dice)
 DeckCard GetStrongestSkill(const HeroState &hero)
 {
     DeckCard best = hero.guard;
-    for (const DeckCard &skill : hero.skills)
+    for (const DeckCard &skill : GetAllSkills(hero))
     {
         if (GetDiceTotal(GetSkillDice(skill)) > GetDiceTotal(GetSkillDice(best)))
         {

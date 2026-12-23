@@ -16,11 +16,15 @@ const int upgradeWorth = 15;
 const int worthReviving = 3;
 const int goodChance = 55;
 
-bool PlayBattle(Battle &battle)
+bool PlayBattle(Battle &battle, int &specials)
 {
     for (int i = 0; i < maxBattleTurns && !battle.IsOver(); i++)
     {
         PlanTurn(battle);
+        for (int hero = 0; hero < battle.GetHeroCount(); hero++)
+        {
+            specials += battle.GetPlan(hero).choice >= firstSpecial ? 1 : 0;
+        }
         battle.EndPlayerTurn();
         battle.TakeEvents();
     }
@@ -81,8 +85,7 @@ static int ChooseNextRoom(const RunState &run)
 
 static int ScoreOffer(const SkillOffer &offer)
 {
-    int rarity = static_cast<int>(GetCard(offer.card).rarity);
-    return offer.upgrade ? 2 : 1 + rarity * 2;
+    return offer.upgrade ? 2 : 2 + GetCard(offer.card).tier * 2;
 }
 
 static void TakeBestReward(RunState &run)
@@ -100,7 +103,7 @@ static void TakeBestReward(RunState &run)
 
 static void UpgradeSomeSkill(RunState &run)
 {
-    for (int skill = 0; skill <= baseSkillCount; skill++)
+    for (int skill = baseSkillCount + highestTier; skill >= 0; skill--)
     {
         for (int hero = 0; hero < static_cast<int>(run.player.heroes.size()); hero++)
         {
@@ -127,8 +130,8 @@ static void VisitRest(RunState &run)
 
 static int CountUpgrades(const HeroState &hero)
 {
-    int count = hero.guard.upgraded ? 1 : 0;
-    for (const DeckCard &skill : hero.skills)
+    int count = static_cast<int>(hero.specials.size()) * 2;
+    for (const DeckCard &skill : GetAllSkills(hero))
     {
         count += skill.upgraded ? 1 : 0;
     }
@@ -226,7 +229,7 @@ static bool FightRoom(RunState &run, RunReport &report)
         PickTeam(run, {});
     }
     Battle battle(run.player, room.enemies, run.relics, static_cast<std::uint32_t>(run.rng()), room.rule, run.hard);
-    bool won = PlayBattle(battle);
+    bool won = PlayBattle(battle, report.specials);
     report.turns += battle.GetTurn();
     if (!won)
     {
@@ -299,7 +302,7 @@ static bool VisitEvent(RunState &run, RunReport &report)
     if (!run.eventEnemies.empty())
     {
         Battle battle(run.player, run.eventEnemies, run.relics, static_cast<std::uint32_t>(run.rng()), BattleRule::None, run.hard);
-        if (!PlayBattle(battle))
+        if (!PlayBattle(battle, report.specials))
         {
             return false;
         }

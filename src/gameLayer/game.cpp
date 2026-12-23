@@ -144,7 +144,7 @@ bool Game::IsInRun() const
 
 bool Game::UpdateRunButtons()
 {
-    bool choosingTarget = screen == GameScreen::Battle && battleView.selectedHero != -1;
+    bool choosingTarget = screen == GameScreen::Battle && (battleView.selectedHero != -1 || battleView.specialHero != -1);
     if (IsTeamRequested() && !choosingTarget)
     {
         overlay = Overlay::Team;

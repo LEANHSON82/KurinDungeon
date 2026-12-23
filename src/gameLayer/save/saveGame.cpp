@@ -9,7 +9,7 @@
 #include "run/roster.h"
 #include "run/runRules.h"
 
-const int saveVersion = 12;
+const int saveVersion = 13;
 
 static std::string GetSaveFolder()
 {
@@ -26,21 +26,26 @@ bool HasSave()
     return std::filesystem::exists(GetSavePath());
 }
 
-static void WriteHero(std::ofstream &file, const HeroState &hero)
+static void WriteSkills(std::ofstream &file, const char *key, const std::vector<DeckCard> &skills)
 {
-    file << "hero " << static_cast<int>(hero.character) << " " << hero.hp << " " << hero.maxHp << " " << static_cast<int>(hero.guard.id) << " " << (hero.guard.upgraded ? 1 : 0) << " " << (hero.fought ? 1 : 0) << "\n";
-    file << "skills " << hero.skills.size();
-    for (DeckCard skill : hero.skills)
+    file << key << " " << skills.size();
+    for (DeckCard skill : skills)
     {
         file << " " << static_cast<int>(skill.id);
     }
-    file << "\n";
-    file << "upgraded " << hero.skills.size();
-    for (DeckCard skill : hero.skills)
+    file << "\nupgraded " << skills.size();
+    for (DeckCard skill : skills)
     {
         file << " " << (skill.upgraded ? 1 : 0);
     }
     file << "\n";
+}
+
+static void WriteHero(std::ofstream &file, const HeroState &hero)
+{
+    file << "hero " << static_cast<int>(hero.character) << " " << hero.hp << " " << hero.maxHp << " " << static_cast<int>(hero.guard.id) << " " << (hero.guard.upgraded ? 1 : 0) << " " << (hero.fought ? 1 : 0) << "\n";
+    WriteSkills(file, "skills", hero.skills);
+    WriteSkills(file, "specials", hero.specials);
 }
 
 bool WriteRun(const RunState &run, const std::string &path)
@@ -148,6 +153,47 @@ static bool ReadList(std::ifstream &file, const char *key, int limit, std::vecto
     return true;
 }
 
+static bool ReadSkills(std::ifstream &file, const char *key, CardOwner owner, std::vector<DeckCard> &skills)
+{
+    std::vector<int> ids;
+    std::vector<int> upgraded;
+    if (!ReadList(file, key, cardCount, ids) || !ReadList(file, "upgraded", 2, upgraded) || upgraded.size() != ids.size())
+    {
+        return false;
+    }
+    skills.clear();
+    for (std::size_t i = 0; i < ids.size(); i++)
+    {
+        CardId id = static_cast<CardId>(ids[i]);
+        if (GetCard(id).owner != owner || GetCard(id).kind == CardKind::Guard)
+        {
+            return false;
+        }
+        skills.push_back({id, upgraded[i] == 1});
+    }
+    return true;
+}
+
+static bool ReadSpecials(std::ifstream &file, HeroState &hero, CardOwner owner)
+{
+    std::vector<DeckCard> specials;
+    if (!ReadSkills(file, "specials", owner, specials))
+    {
+        return false;
+    }
+    int tier = 0;
+    for (DeckCard special : specials)
+    {
+        if (GetCard(special.id).tier <= tier)
+        {
+            return false;
+        }
+        tier = GetCard(special.id).tier;
+    }
+    hero.specials = specials;
+    return true;
+}
+
 static bool ReadHero(std::ifstream &file, HeroState &hero)
 {
     int character = -1;
@@ -165,38 +211,21 @@ static bool ReadHero(std::ifstream &file, HeroState &hero)
     {
         return false;
     }
-    std::vector<int> skills;
-    std::vector<int> upgraded;
-    if (!ReadList(file, "skills", cardCount, skills) || !ReadList(file, "upgraded", 2, upgraded))
-    {
-        return false;
-    }
-    int count = static_cast<int>(skills.size());
-    if (upgraded.size() != skills.size() || count != baseSkillCount)
-    {
-        return false;
-    }
     hero = MakeHero(static_cast<CharacterId>(character));
     hero.hp = hp;
     hero.fought = fought == 1;
     hero.maxHp = maxHp;
     CardOwner owner = GetCharacter(hero.character).cardOwner;
     hero.guard = {static_cast<CardId>(guard), guardUpgraded == 1};
-    if (GetCard(hero.guard.id).owner != owner || GetSkillSlot(hero.guard.id) != baseSkillCount)
+    if (GetCard(hero.guard.id).owner != owner || GetCard(hero.guard.id).kind != CardKind::Guard)
     {
         return false;
     }
-    hero.skills.clear();
-    for (int i = 0; i < count; i++)
+    if (!ReadSkills(file, "skills", owner, hero.skills) || static_cast<int>(hero.skills.size()) != baseSkillCount)
     {
-        CardId id = static_cast<CardId>(skills[i]);
-        if (GetCard(id).owner != owner || GetCard(id).kind == CardKind::Guard)
-        {
-            return false;
-        }
-        hero.skills.push_back({id, upgraded[i] == 1});
+        return false;
     }
-    return true;
+    return ReadSpecials(file, hero, owner);
 }
 
 static bool ReadHeroes(std::ifstream &file, const char *key, std::vector<HeroState> &heroes)

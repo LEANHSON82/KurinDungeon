@@ -1,5 +1,6 @@
 #include "player.h"
 #include <algorithm>
+#include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 
 HeroState MakeHero(CharacterId id)
@@ -64,26 +65,63 @@ int GetHealthyHero(const PlayerState &player)
     return best;
 }
 
+std::vector<DeckCard> GetAllSkills(const HeroState &hero)
+{
+    std::vector<DeckCard> all = hero.skills;
+    all.push_back(hero.guard);
+    all.insert(all.end(), hero.specials.begin(), hero.specials.end());
+    return all;
+}
+
 int CountTeamSkills(const PlayerState &player)
 {
     int total = 0;
     for (const HeroState &hero : player.heroes)
     {
-        total += static_cast<int>(hero.skills.size()) + 1;
+        total += static_cast<int>(GetAllSkills(hero).size());
     }
     return total;
 }
 
+DeckCard *FindSkill(HeroState &hero, CardId id)
+{
+    for (DeckCard &skill : hero.skills)
+    {
+        if (skill.id == id)
+        {
+            return &skill;
+        }
+    }
+    for (DeckCard &skill : hero.specials)
+    {
+        if (skill.id == id)
+        {
+            return &skill;
+        }
+    }
+    return hero.guard.id == id ? &hero.guard : nullptr;
+}
+
 bool KnowsSkill(const HeroState &hero, CardId id)
 {
-    for (const DeckCard &skill : hero.skills)
+    for (const DeckCard &skill : GetAllSkills(hero))
     {
         if (skill.id == id)
         {
             return true;
         }
     }
-    return hero.guard.id == id;
+    return false;
+}
+
+void LearnSpecial(HeroState &hero, CardId id)
+{
+    std::size_t place = 0;
+    while (place < hero.specials.size() && GetCard(hero.specials[place].id).tier < GetCard(id).tier)
+    {
+        place++;
+    }
+    hero.specials.insert(hero.specials.begin() + static_cast<std::ptrdiff_t>(place), {id, false});
 }
 
 void HealHero(HeroState &hero, int amount)

@@ -22,13 +22,14 @@ const float actorTop = 145.0f;
 const float actorBottom = 90.0f;
 const float heroTop = 232.0f;
 
-const float panelWidth = 108.0f;
+const float panelWidth = 114.0f;
 const float panelTop = 812.0f;
 const float tileSize = 90.0f;
 const float tileTop = 810.0f;
 const float tileGap = 6.0f;
 const float faceTop = 1002.0f;
 const float faceHeight = 72.0f;
+const Rectangle energyBox{12.0f, 984.0f, 504.0f, 84.0f};
 const Rectangle endTurnButton{1602.0f, 866.0f, 304.0f, buttonHeight};
 const Rectangle autoButton{1602.0f, 974.0f, 304.0f, buttonHeight};
 
@@ -84,19 +85,28 @@ Rectangle GetHeroPanel(int hero, int heroCount)
 Rectangle GetHeroFace(int hero, int heroCount)
 {
     Rectangle panel = GetHeroPanel(hero, heroCount);
-    return {panel.x + (panelWidth - tileSize) / 2.0f, faceTop, tileSize, faceHeight};
+    return {panel.x + (panel.width - tileSize) / 2.0f, faceTop, tileSize, faceHeight};
 }
 
 Rectangle GetChoiceTile(int hero, int tile, int heroCount)
 {
     Rectangle panel = GetHeroPanel(hero, heroCount);
-    return {panel.x + (panelWidth - tileSize) / 2.0f, tileTop + tile * (tileSize + tileGap), tileSize, tileSize};
+    return {panel.x + (panel.width - tileSize) / 2.0f, tileTop + tile * (tileSize + tileGap), tileSize, tileSize};
 }
 
 int GetTileChoice(const Battle &battle, int hero, int tile)
 {
+    if (tile == specialTile && battle.GetPlan(hero).choice >= firstSpecial)
+    {
+        return battle.GetPlan(hero).choice;
+    }
     bool guarding = battle.GetPlan(hero).choice == guardChoice && battle.GetGuardSlot(hero) == tile;
     return guarding ? guardChoice : tile;
+}
+
+Rectangle GetEnergyBox()
+{
+    return energyBox;
 }
 
 Rectangle GetEndTurnButton()
@@ -121,7 +131,7 @@ bool GetChoiceUnderMouse(const Battle &battle, int &hero, int &tile)
     {
         for (int j = 0; j < offerSize; j++)
         {
-            if (battle.IsHeroAlive(i) && IsHovered(GetChoiceTile(i, j, count)))
+            if (battle.HasChoice(i, GetTileChoice(battle, i, j)) && battle.IsHeroAlive(i) && IsHovered(GetChoiceTile(i, j, count)))
             {
                 hero = i;
                 tile = j;
@@ -144,15 +154,26 @@ int GetEnemyUnderMouse(const Battle &battle)
     return -1;
 }
 
-int GetHeroUnderMouse(const Battle &battle)
+int GetFaceUnderMouse(const Battle &battle)
 {
     for (int i = 0; i < battle.GetHeroCount(); i++)
     {
-        bool hovered = IsHovered(GetActorRect(battle, GetHeroActor(i))) || IsHovered(GetHeroFace(i, battle.GetHeroCount()));
-        if (battle.IsHeroAlive(i) && hovered)
+        if (battle.IsHeroAlive(i) && IsHovered(GetHeroFace(i, battle.GetHeroCount())))
         {
             return i;
         }
     }
     return -1;
+}
+
+int GetHeroUnderMouse(const Battle &battle)
+{
+    for (int i = 0; i < battle.GetHeroCount(); i++)
+    {
+        if (battle.IsHeroAlive(i) && IsHovered(GetActorRect(battle, GetHeroActor(i))))
+        {
+            return i;
+        }
+    }
+    return GetFaceUnderMouse(battle);
 }

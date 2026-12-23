@@ -150,5 +150,5 @@ TEST(CardDescriptionFollowsTheLanguage)
     std::string vietnamese = DescribeEffects(meteor);
     SetLanguage(Language::English);
     CHECK(english != vietnamese);
-    CHECK(vietnamese.find("12-36") != std::string::npos);
+    CHECK(vietnamese.find("14-42") != std::string::npos);
 }

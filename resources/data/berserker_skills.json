@@ -4,7 +4,7 @@
     "name": "Brace",
     "art": "brace.png",
     "kind": "Guard",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Block", "value": 9 }
@@ -17,11 +17,12 @@
     "kind": "Attack",
     "hit": "Slash",
     "damage": "Physical",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
-      { "type": "Damage", "value": 6 }
+      { "type": "Damage", "value": 6 },
+      { "type": "ApplyStatus", "status": "Bleed", "value": 1 }
     ]
   },
   {
@@ -31,27 +32,12 @@
     "kind": "Attack",
     "hit": "Slash",
     "damage": "Physical",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "LoseHp", "value": 3 },
       { "type": "Damage", "value": 7 },
       { "type": "Damage", "value": 9 }
-    ]
-  },
-  {
-    "id": "SkullSplitter",
-    "name": "Skull Splitter",
-    "art": "skull_splitter.png",
-    "kind": "Attack",
-    "hit": "Blunt",
-    "damage": "Physical",
-    "rarity": "Starter",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "Damage", "value": 7 },
-      { "type": "Damage", "value": 10 },
-      { "type": "ApplyStatus", "status": "Vulnerable", "value": 2 }
     ]
   },
   {
@@ -61,13 +47,29 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Physical",
-    "rarity": "Common",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "LoseHp", "value": 2 },
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 5 }
+      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 6 }
+    ]
+  },
+  {
+    "id": "SkullSplitter",
+    "name": "Skull Splitter",
+    "art": "skull_splitter.png",
+    "kind": "Attack",
+    "hit": "Blunt",
+    "damage": "Physical",
+    "tier": 1,
+    "need": "Physical",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 9 },
+      { "type": "Damage", "value": 12 },
+      { "type": "ApplyStatus", "status": "Vulnerable", "value": 2 }
     ]
   },
   {
@@ -77,26 +79,12 @@
     "kind": "Attack",
     "hit": "Slash",
     "damage": "Physical",
-    "rarity": "Uncommon",
+    "tier": 2,
+    "need": "Physical",
     "target": "AllEnemies",
     "area": "Sweep",
     "effects": [
-      { "type": "Damage", "value": 10 }
-    ]
-  },
-  {
-    "id": "BloodRush",
-    "name": "Blood Rush",
-    "art": "blood_rush.png",
-    "kind": "Attack",
-    "hit": "Slash",
-    "damage": "Physical",
-    "rarity": "Uncommon",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "LoseHp", "value": 4 },
-      { "type": "GainStatus", "status": "Strength", "value": 2 },
-      { "type": "Damage", "value": 11 }
+      { "type": "Damage", "value": 14 }
     ]
   },
   {
@@ -106,11 +94,13 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Physical",
-    "rarity": "Rare",
+    "tier": 3,
+    "need": "Physical",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 13 },
-      { "type": "Damage", "value": 13 }
+      { "type": "Damage", "value": 16 },
+      { "type": "Damage", "value": 16 },
+      { "type": "DamageWhenHurt", "value": 12 }
     ]
   }
 ]

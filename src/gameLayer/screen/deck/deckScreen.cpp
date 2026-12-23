@@ -5,6 +5,7 @@
 #include "gameConfig.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
+#include "combat/energy.h"
 #include "language/language.h"
 #include "run/roster.h"
 #include "screen/cardView.h"
@@ -28,15 +29,21 @@ const float hpTop = 60.0f;
 const float passiveTop = 98.0f;
 const float passiveText = 30.0f;
 const float tilesLeft = 400.0f;
-const float tilePitch = 372.0f;
-const float tileWidth = 364.0f;
-const float pictureScale = 4.0f;
-const float pictureX = 58.0f;
-const float textLeft = 116.0f;
-const float textRoom = 240.0f;
-const float skillNameY = 30.0f;
+const float tilePitch = 208.0f;
+const float tileWidth = 202.0f;
+const float specialGap = 24.0f;
+const int firstSpecial = 4;
+const int tileCount = firstSpecial + highestTier;
+const float pictureScale = 3.0f;
+const float pictureX = 50.0f;
+const float pictureY = 94.0f;
+const float diceX = 144.0f;
+const float costX = 86.0f;
+const float costY = 60.0f;
+const float textRoom = 190.0f;
+const float skillNameY = 28.0f;
 const float skillNameText = 30.0f;
-const float diceTop = 46.0f;
+const float diceTop = 44.0f;
 const float buttonsY = 972.0f;
 const float tooltipGap = 8.0f;
 const float closeWidth = 360.0f;
@@ -71,17 +78,8 @@ static Rectangle GetRow(int hero, int heroCount)
 static Rectangle GetTile(int hero, int heroCount, int skill)
 {
     Rectangle row = GetRow(hero, heroCount);
-    return {tilesLeft + skill * tilePitch, row.y, tileWidth, row.height};
-}
-
-static int CountSkills(const HeroState &hero)
-{
-    return static_cast<int>(hero.skills.size()) + 1;
-}
-
-static DeckCard GetSkill(const HeroState &hero, int skill)
-{
-    return skill < static_cast<int>(hero.skills.size()) ? hero.skills[skill] : hero.guard;
+    float gap = skill >= firstSpecial ? specialGap : 0.0f;
+    return {tilesLeft + skill * tilePitch + gap, row.y, tileWidth, row.height};
 }
 
 static bool GetSkillUnderMouse(const PlayerState &player, int &hero, int &skill)
@@ -89,7 +87,7 @@ static bool GetSkillUnderMouse(const PlayerState &player, int &hero, int &skill)
     int count = static_cast<int>(player.heroes.size());
     for (int i = 0; i < count; i++)
     {
-        for (int tile = 0; tile < CountSkills(player.heroes[i]); tile++)
+        for (int tile = 0; tile < static_cast<int>(GetAllSkills(player.heroes[i]).size()); tile++)
         {
             if (IsHovered(GetTile(i, count, tile)))
             {
@@ -110,10 +108,14 @@ static void DrawTile(const Assets &assets, DeckCard id, Rectangle tile, bool hov
     {
         DrawRectangleLinesEx(tile, edgeWidth, goldColor);
     }
-    DrawSkillPicture(assets, id, {tile.x + pictureX, tile.y + tile.height / 2.0f}, pictureScale, tint);
-    Vector2 name{tile.x + textLeft + textRoom / 2.0f, tile.y + skillNameY};
+    DrawSkillPicture(assets, id, {tile.x + pictureX, tile.y + pictureY}, pictureScale, tint);
+    Vector2 name{tile.x + tile.width / 2.0f, tile.y + skillNameY};
     DrawTextFit(assets.font, GetCardName(card).c_str(), name, skillNameText, textRoom, id.upgraded ? goldColor : textColor);
-    DrawSkillDice(assets, GetCardChips(card), {name.x, tile.y + diceTop}, locked ? unplayableTint : textColor);
+    DrawSkillDice(assets, GetCardChips(card), {tile.x + diceX, tile.y + diceTop}, locked ? unplayableTint : textColor);
+    if (card.tier > 0)
+    {
+        DrawTextOutlined(assets.font, TextFormat("%d", GetEnergyCost(card)), {tile.x + costX, tile.y + costY}, smallText, locked ? unplayableTint : goldColor);
+    }
 }
 
 static void DrawHero(const Assets &assets, const HeroState &hero, Rectangle row)
@@ -139,10 +141,15 @@ static void DrawBoardOfSkills(const PlayerState &player, const char *title, cons
     for (int i = 0; i < count; i++)
     {
         const HeroState &hero = player.heroes[i];
+        std::vector<DeckCard> skills = GetAllSkills(hero);
         DrawHero(assets, hero, GetRow(i, count));
-        for (int tile = 0; tile < CountSkills(hero); tile++)
+        for (int tile = static_cast<int>(skills.size()); tile < tileCount; tile++)
         {
-            DeckCard id = GetSkill(hero, tile);
+            DrawRectangleRec(GetTile(i, count, tile), Fade(inkColor, rowShade));
+        }
+        for (int tile = 0; tile < static_cast<int>(skills.size()); tile++)
+        {
+            DeckCard id = skills[tile];
             bool locked = upgrading && id.upgraded;
             DrawTile(assets, id, GetTile(i, count, tile), !locked && i == hoveredHero && tile == hoveredSkill, locked);
         }
@@ -152,9 +159,13 @@ static void DrawBoardOfSkills(const PlayerState &player, const char *title, cons
     if (hoveredHero != -1)
     {
         Rectangle tile = GetTile(hoveredHero, count, hoveredSkill);
-        DeckCard shown = GetSkill(player.heroes[hoveredHero], hoveredSkill);
+        DeckCard shown = GetAllSkills(player.heroes[hoveredHero])[hoveredSkill];
         shown.upgraded = shown.upgraded || upgrading;
         std::string effects = DescribeEffects(GetCard(shown));
+        if (GetCard(shown).tier > 0)
+        {
+            effects = DescribeCost(GetCard(shown)) + ", " + effects;
+        }
         float height = GetCardTooltipHeight(assets, effects);
         float bottom = tile.y - tooltipGap;
         if (bottom < height)
@@ -203,7 +214,7 @@ ScreenAction UpdateSkillPickScreen(const PlayerState &player, int &hero, int &sk
         return ScreenAction::BackPressed;
     }
     bool pointed = GetSkillUnderMouse(player, hero, skill);
-    if (pointed && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !GetSkill(player.heroes[hero], skill).upgraded)
+    if (pointed && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !GetAllSkills(player.heroes[hero])[skill].upgraded)
     {
         return ScreenAction::SkillPicked;
     }

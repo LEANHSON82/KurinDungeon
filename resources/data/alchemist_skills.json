@@ -4,7 +4,7 @@
     "name": "Smoke Flask",
     "art": "smoke_flask.png",
     "kind": "Guard",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Block", "value": 6 },
@@ -18,7 +18,7 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Poison",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 3 },
@@ -33,7 +33,7 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Physical",
-    "rarity": "Starter",
+    "tier": 0,
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
@@ -42,18 +42,34 @@
     ]
   },
   {
+    "id": "FireFlask",
+    "name": "Fire Flask",
+    "art": "fire_flask.png",
+    "kind": "Attack",
+    "hit": "Pierce",
+    "damage": "Fire",
+    "tier": 0,
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 7 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 4 },
+      { "type": "Damage", "value": 5 }
+    ]
+  },
+  {
     "id": "Concoction",
     "name": "Concoction",
     "art": "concoction.png",
     "kind": "Attack",
-    "hit": "Slash",
+    "hit": "Pierce",
     "damage": "Fire",
-    "rarity": "Starter",
+    "tier": 1,
+    "need": "Physical",
     "target": "SingleEnemy",
     "effects": [
       { "type": "GiveStatus", "status": "Strength", "value": 1 },
-      { "type": "Damage", "value": 4 },
-      { "type": "Damage", "value": 6 }
+      { "type": "Damage", "value": 7 },
+      { "type": "Damage", "value": 9 }
     ]
   },
   {
@@ -63,39 +79,13 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Poison",
-    "rarity": "Common",
+    "tier": 2,
+    "need": "Poison",
     "target": "AllEnemies",
     "area": "Throw",
     "effects": [
-      { "type": "Damage", "value": 5 },
-      { "type": "ApplyStatus", "status": "Poison", "value": 2 }
-    ]
-  },
-  {
-    "id": "IronTonic",
-    "name": "Iron Tonic",
-    "art": "iron_tonic.png",
-    "kind": "Guard",
-    "rarity": "Uncommon",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "Block", "value": 7 },
-      { "type": "TeamBlock", "value": 3 }
-    ]
-  },
-  {
-    "id": "FireFlask",
-    "name": "Fire Flask",
-    "art": "fire_flask.png",
-    "kind": "Attack",
-    "hit": "Slash",
-    "damage": "Fire",
-    "rarity": "Uncommon",
-    "target": "SingleEnemy",
-    "effects": [
-      { "type": "Damage", "value": 7 },
-      { "type": "ApplyStatus", "status": "Burn", "value": 4 },
-      { "type": "Damage", "value": 5 }
+      { "type": "Damage", "value": 9 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 4 }
     ]
   },
   {
@@ -105,12 +95,13 @@
     "kind": "Attack",
     "hit": "Blunt",
     "damage": "Magic",
-    "rarity": "Rare",
+    "tier": 3,
+    "need": "Poison",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "HealTeam", "value": 2 },
-      { "type": "GiveStatus", "status": "Strength", "value": 1 },
-      { "type": "Damage", "value": 8 }
+      { "type": "HealTeam", "value": 5 },
+      { "type": "GiveStatus", "status": "Strength", "value": 2 },
+      { "type": "Damage", "value": 16 }
     ]
   }
 ]

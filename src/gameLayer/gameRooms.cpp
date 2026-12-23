@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <memory>
 #include <raylib.h>
 #include "game.h"
@@ -282,18 +283,16 @@ static bool FindUpgrade(const RunState &before, const RunState &after, DeckCard 
     {
         const HeroState &hero = GetRosterHero(after, i);
         const HeroState &old = GetRosterHero(before, i);
-        for (std::size_t j = 0; j < hero.skills.size(); j++)
+        std::vector<DeckCard> skills = GetAllSkills(hero);
+        for (const DeckCard &now : skills)
         {
-            if (hero.skills[j].upgraded && !old.skills[j].upgraded)
+            DeckCard plain{now.id, false};
+            std::vector<DeckCard> past = GetAllSkills(old);
+            if (now.upgraded && std::find(past.begin(), past.end(), plain) != past.end())
             {
-                skill = hero.skills[j];
+                skill = now;
                 return true;
             }
-        }
-        if (hero.guard.upgraded && !old.guard.upgraded)
-        {
-            skill = hero.guard;
-            return true;
         }
     }
     return false;

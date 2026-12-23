@@ -7,6 +7,7 @@
 #include "cards/cardDatabase.h"
 #include "cards/skillBag.h"
 #include "characters/characterDatabase.h"
+#include "combat/energy.h"
 #include "language/language.h"
 #include "relics/relicDatabase.h"
 #include "run/runState.h"
@@ -48,14 +49,22 @@ const float passiveText = 34.0f;
 const float weakY = 732.0f;
 const float skillsLeft = 850.0f;
 const float skillPitch = 256.0f;
-const float skillY = 618.0f;
-const float skillScale = 4.0f;
-const float skillNameX = 128.0f;
-const float skillNameTop = 562.0f;
+const float skillY = 590.0f;
+const float skillScale = 3.0f;
+const float skillNameX = 116.0f;
+const float skillNameTop = 552.0f;
 const float skillNameText = 32.0f;
-const float skillNameWidth = 124.0f;
-const float skillDiceTop = 582.0f;
-const float skillKindY = 712.0f;
+const float skillNameWidth = 144.0f;
+const float skillDiceTop = 566.0f;
+const float skillKindY = 658.0f;
+const int basicCount = 4;
+const float specialPitch = 341.0f;
+const float specialY = 718.0f;
+const float specialTextX = 44.0f;
+const float specialTextWidth = 262.0f;
+const float specialNameTop = 686.0f;
+const float specialCostTop = 718.0f;
+const float specialCostText = 28.0f;
 const float relicY = 828.0f;
 const float relicPitch = 116.0f;
 const float relicFirst = 670.0f;
@@ -90,7 +99,12 @@ static Rectangle GetRelicArea(int index)
 
 static Rectangle GetSkillArea(int index)
 {
-    return {skillsLeft + index * skillPitch - skillPitch / 4.0f, infoRect.y, skillPitch, infoRect.height};
+    float middle = (skillKindY + specialNameTop) / 2.0f;
+    if (index >= basicCount)
+    {
+        return {skillsLeft + (index - basicCount) * specialPitch - specialTextX, middle, specialPitch, infoRect.y + infoRect.height - middle};
+    }
+    return {skillsLeft + index * skillPitch - specialTextX, infoRect.y, skillPitch, middle - infoRect.y};
 }
 
 static Rectangle GetConfirmButton()
@@ -269,6 +283,26 @@ static void DrawStage(const CharacterSelectState &state, const Assets &assets)
     DrawTextFit(assets.font, DescribeHealth(character, state.progress.wins[state.focused], state.progress.hardWins[state.focused]).c_str(), {stageX, healthY}, healthText, healthWidth, textColor);
 }
 
+static void DrawBasicSkill(const Assets &assets, CardId skill, int index)
+{
+    DeckCard id{skill, false};
+    float x = skillsLeft + index * skillPitch;
+    bool guard = index == basicCount - 1;
+    DrawSkillPicture(assets, id, {x, skillY}, skillScale, WHITE);
+    DrawTextFit(assets.font, GetCard(id).name.c_str(), {x + skillNameX, skillNameTop}, skillNameText, skillNameWidth, textColor);
+    DrawSkillDice(assets, GetCardChips(GetCard(id)), {x + skillNameX, skillDiceTop}, textColor);
+    DrawTextFit(assets.font, guard ? "Defence skill" : TextFormat(Tr("%d in the bag of %d"), GetSkillCopies(index), bagSize), {x + skillPitch / 4.0f, skillKindY}, passiveText, skillPitch - hintPadding / 2.0f, peachColor);
+}
+
+static void DrawSpecialSkill(const Assets &assets, CardId skill, int index)
+{
+    DeckCard id{skill, false};
+    float x = skillsLeft + index * specialPitch;
+    DrawSkillTile(assets, id, {x, specialY}, WHITE);
+    DrawTextLeftFit(assets.font, GetCard(id).name.c_str(), {x + specialTextX, specialNameTop}, skillNameText, specialTextWidth, goldColor);
+    DrawTextLeftFit(assets.font, DescribeCost(GetCard(id)).c_str(), {x + specialTextX, specialCostTop}, specialCostText, specialTextWidth, peachColor);
+}
+
 static void DrawHeroInfo(const CharacterSelectState &state, const Assets &assets)
 {
     const CharacterDefinition &character = GetCharacter(static_cast<CharacterId>(state.focused));
@@ -281,22 +315,28 @@ static void DrawHeroInfo(const CharacterSelectState &state, const Assets &assets
 
     std::vector<CardId> skills = character.skills;
     skills.push_back(character.guard);
+    for (CardId special : GetSpecialSkills(character.cardOwner))
+    {
+        skills.push_back(special);
+    }
     int hovered = -1;
     for (int i = 0; i < static_cast<int>(skills.size()); i++)
     {
-        DeckCard id{skills[i], false};
-        float x = skillsLeft + i * skillPitch;
-        bool guard = i == static_cast<int>(skills.size()) - 1;
-        DrawSkillPicture(assets, id, {x, skillY}, skillScale, WHITE);
-        DrawTextFit(assets.font, GetCard(id).name.c_str(), {x + skillNameX, skillNameTop}, skillNameText, skillNameWidth, textColor);
-        DrawSkillDice(assets, GetCardChips(GetCard(id)), {x + skillNameX, skillDiceTop}, textColor);
-        DrawTextFit(assets.font, guard ? "Defence skill" : TextFormat(Tr("%d in the bag of %d"), GetSkillCopies(i), bagSize), {x + skillPitch / 4.0f, skillKindY}, passiveText, skillPitch - hintPadding / 2.0f, peachColor);
+        if (i < basicCount)
+        {
+            DrawBasicSkill(assets, skills[i], i);
+        }
+        else
+        {
+            DrawSpecialSkill(assets, skills[i], i - basicCount);
+        }
         hovered = IsHovered(GetSkillArea(i)) ? i : hovered;
     }
     if (hovered != -1)
     {
         DeckCard id{skills[hovered], false};
-        DrawCardTooltip(assets, id, {skillsLeft + hovered * skillPitch, infoRect.y}, DescribeEffects(GetCard(id)));
+        Rectangle area = GetSkillArea(hovered);
+        DrawCardTooltip(assets, id, {area.x + area.width / 2.0f, infoRect.y}, DescribeEffects(GetCard(id)));
     }
 }
 

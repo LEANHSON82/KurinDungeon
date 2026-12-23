@@ -9,6 +9,7 @@ const float lowHeroWeight = 1.6f;
 const float killBonus = 10.0f;
 const float focusWeight = 0.25f;
 const float wastedWeight = 0.1f;
+const float energyWorth = 1.0f;
 const float lowestScore = -1000.0f;
 
 struct Odds
@@ -312,6 +313,7 @@ static float ScoreChoice(const Battle &battle, int hero, int choice, int target,
     const Enemy &enemy = battle.GetEnemies()[target];
     float left = static_cast<float>(enemy.hp) - planned[target];
     float score = guess.damage;
+    float spent = static_cast<float>(GetEnergyCost(GetCard(battle.GetChoice(hero, choice)))) * energyWorth;
     if (left <= 0.0f)
     {
         score *= wastedWeight;
@@ -327,7 +329,7 @@ static float ScoreChoice(const Battle &battle, int hero, int choice, int target,
     const HeroState &victim = battle.GetPlayer().heroes[aim];
     bool low = victim.hp * 2 < victim.maxHp;
     score += guess.saved * (low ? lowHeroWeight : savedWeight);
-    return score + guess.extra;
+    return score + guess.extra - spent;
 }
 
 static bool FindBestSpot(const Battle &battle, int hero, int choice, const std::vector<float> &planned, PlannedSkill &best, float &bestScore)

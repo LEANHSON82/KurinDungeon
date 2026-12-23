@@ -17,7 +17,7 @@ void ShowHeroMood(BattleScreenState &state, Mood mood)
 void ShoutCardName(BattleScreenState &state, const Card &card, int hero)
 {
     state.talker = hero;
-    ShowHeroMood(state, card.rarity == CardRarity::Rare ? Mood::Happy : Mood::Talking);
+    ShowHeroMood(state, card.tier == highestTier ? Mood::Happy : Mood::Talking);
     state.heroLine = GetCardName(card) + "!";
     state.lineTime = lineLength;
 }

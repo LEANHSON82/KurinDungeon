@@ -30,8 +30,17 @@ const float cornerText = 40.0f;
 const float holdShown = 0.08f;
 const float holdIconScale = 4.0f;
 const float deadShade = 0.7f;
+const float costIn = 12.0f;
+const float gemPitch = 117.0f;
+const float gemIn = 48.0f;
+const float gemNumberIn = 42.0f;
+const float lampSize = 12.0f;
+const float lampEdge = 3.0f;
+const float lampPitch = 21.0f;
 const float dragSize = 90.0f;
 const Color holdTint{79, 143, 186, 170};
+const Color specialTint{232, 193, 112, 150};
+const Color lampOff{87, 114, 119, 255};
 const Color darkTint{90, 94, 112, 255};
 
 static EffectType GetGuardKind(const Card &card)
@@ -68,7 +77,7 @@ static void DrawHold(const BattleScreenState &state, const Battle &battle, const
     DrawRectangleRec({rect.x, rect.y + rect.height * (1.0f - part), rect.width, rect.height * part}, holdTint);
     if (GetTileChoice(battle, hero, tile) != guardChoice)
     {
-        EffectType kind = GetGuardKind(GetCard(state.panels[hero].choices.back()));
+        EffectType kind = GetGuardKind(GetCard(state.panels[hero].choices[guardChoice]));
         DrawIcon(GetDieIcon(assets, kind), {rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f}, holdIconScale, WHITE);
     }
 }
@@ -122,16 +131,64 @@ static void DrawPips(const Card &card, Rectangle rect, Color tint)
     DrawPipRow(pips, {rect.x + rect.width / 2.0f, rect.y + rect.height - pipUp}, tint);
 }
 
-static void DrawChoice(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero, int tile)
+static void DrawCost(const Assets &assets, const Card &card, Rectangle rect, Color tint)
 {
-    const HeroPanel &panel = state.panels[hero];
-    bool guarding = panel.plan.choice == guardChoice && panel.guardSlot == tile;
-    int choice = guarding ? guardChoice : tile;
-    if (choice >= static_cast<int>(panel.choices.size()))
+    Vector2 center{rect.x + rect.width - costIn, rect.y + costIn};
+    DrawTextOutlined(assets.font, TextFormat("%d", GetEnergyCost(card)), center, cornerText, ColorTint(goldColor, tint));
+}
+
+void DrawEnergy(const BattleScreenState &state, const Assets &assets)
+{
+    Rectangle box = GetEnergyBox();
+    float y = box.y + box.height / 2.0f;
+    DrawPanel(assets, box);
+    for (int i = 0; i < damageTypeCount; i++)
+    {
+        DamageType type = static_cast<DamageType>(i);
+        int left = GetEnergy(state.energyLeft, type);
+        bool spent = left < GetEnergy(state.energy, type);
+        float x = box.x + gemIn + i * gemPitch;
+        DrawElementMark(type, {x, y}, inkColor, WHITE);
+        DrawTextOutlined(assets.font, TextFormat("%d", left), {x + gemNumberIn, y}, bigText, spent ? goldColor : (left > 0 ? textColor : unplayableTint));
+    }
+}
+
+static void DrawFaceHold(const BattleScreenState &state, int hero, Rectangle face)
+{
+    if (!state.holdFace || state.holdActor != GetHeroActor(hero) || state.holdActorTime < holdShown)
     {
         return;
     }
+    float part = std::min(1.0f, state.holdActorTime / guardHoldTime);
+    DrawRectangleRec({face.x, face.y + face.height * (1.0f - part), face.width, face.height * part}, specialTint);
+}
+
+static void DrawSpecialPips(const HeroPanel &panel, Rectangle face)
+{
+    for (int i = 0; i < highestTier; i++)
+    {
+        if (!panel.known[firstSpecial + i])
+        {
+            continue;
+        }
+        float x = face.x + face.width / 2.0f + (i - 1) * lampPitch - lampSize / 2.0f;
+        float y = face.y + face.height - lampSize - lampEdge;
+        DrawRectangleRec({x - lampEdge, y - lampEdge, lampSize + lampEdge * 2.0f, lampSize + lampEdge * 2.0f}, inkColor);
+        DrawRectangleRec({x, y, lampSize, lampSize}, panel.usable[firstSpecial + i] ? goldColor : lampOff);
+    }
+}
+
+static void DrawChoice(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero, int tile)
+{
+    const HeroPanel &panel = state.panels[hero];
+    bool special = tile == specialTile && panel.plan.choice >= firstSpecial;
+    bool guarding = panel.plan.choice == guardChoice && panel.guardSlot == tile;
+    int choice = guarding || special ? panel.plan.choice : tile;
     Rectangle rect = GetChoiceTile(hero, tile, battle.GetHeroCount());
+    if (!panel.known[choice])
+    {
+        return;
+    }
     DeckCard id = panel.choices[choice];
     const Card &card = GetCard(id);
     bool chosen = panel.plan.choice == choice;
@@ -146,11 +203,15 @@ static void DrawChoice(const BattleScreenState &state, const Battle &battle, con
     }
     DrawSkillDie(assets, id, rect, tint);
     DrawPips(card, rect, tint);
-    if (id.upgraded)
+    if (special)
+    {
+        DrawCost(assets, card, rect, tint);
+    }
+    if (id.upgraded && !special)
     {
         DrawTextOutlined(assets.font, "+", {rect.x + plusIn, rect.y + riderIn}, cornerText, goldColor);
     }
-    if (HasBleed(card))
+    if (HasBleed(card) && !special)
     {
         DrawIcon(assets.bleedIcon, {rect.x + rect.width - riderIn, rect.y + riderIn}, riderScale, tint);
     }
@@ -173,6 +234,7 @@ void DrawDraggedSkill(const BattleScreenState &state, const Battle &battle, cons
 void DrawDashboard(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Focus &focus)
 {
     int count = battle.GetHeroCount();
+    DrawEnergy(state, assets);
     for (int hero = 0; hero < static_cast<int>(state.panels.size()); hero++)
     {
         bool active = hero == state.activeHero || hero == focus.hero;
@@ -182,6 +244,11 @@ void DrawDashboard(const BattleScreenState &state, const Battle &battle, const A
         if (state.heroes[hero].dead)
         {
             DrawRectangleRec(face, Fade(inkColor, deadShade));
+        }
+        else
+        {
+            DrawSpecialPips(state.panels[hero], face);
+            DrawFaceHold(state, hero, face);
         }
         for (int tile = 0; tile < offerSize; tile++)
         {

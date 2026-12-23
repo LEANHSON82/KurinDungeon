@@ -27,7 +27,7 @@ TEST(EveryCardHasDataAndAStrongerUpgrade)
     }
 }
 
-TEST(EveryHeroHasOneGuardThreeSkillsAndFourToLearn)
+TEST(EveryHeroHasOneGuardThreeSkillsAndThreeSpecials)
 {
     for (int i = 0; i < characterCount; i++)
     {
@@ -40,9 +40,22 @@ TEST(EveryHeroHasOneGuardThreeSkillsAndFourToLearn)
         for (CardId skill : hero.skills)
         {
             CHECK(GetCard(skill).owner == hero.cardOwner);
-            CHECK(GetCard(skill).rarity == CardRarity::Starter);
+            CHECK(GetCard(skill).tier == 0);
         }
-        CHECK_EQUAL(static_cast<int>(GetLearnableSkills(hero.cardOwner).size()), 4);
+        std::vector<CardId> specials = GetSpecialSkills(hero.cardOwner);
+        CHECK_EQUAL(static_cast<int>(specials.size()), highestTier);
+        for (int tier = 1; tier <= highestTier; tier++)
+        {
+            const Card &special = GetCard(specials[tier - 1]);
+            bool canMake = false;
+            for (CardId skill : hero.skills)
+            {
+                canMake = canMake || GetCard(skill).damage == special.need;
+            }
+            CHECK_EQUAL(special.tier, tier);
+            CHECK(special.kind == CardKind::Attack);
+            CHECK(canMake);
+        }
         CHECK(!hero.passiveName.empty() && !hero.passiveText.empty() && !hero.role.empty());
     }
 }
@@ -106,6 +119,6 @@ TEST(CardDescriptionShowsTheRealDice)
     strong.strength = 2;
     std::string plain = DescribeEffects(GetCard(CardId::Meteor));
     std::string raised = DescribeEffects(GetCard(CardId::Meteor), strong, Statuses{});
-    CHECK(plain.find("12-36") != std::string::npos);
-    CHECK(raised.find("13-39") != std::string::npos);
+    CHECK(plain.find("14-42") != std::string::npos);
+    CHECK(raised.find("15-45") != std::string::npos);
 }

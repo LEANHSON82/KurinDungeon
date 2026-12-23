@@ -87,8 +87,38 @@ void Battle::RollSpeeds()
     }
 }
 
+int Battle::FindSpecial(int hero, int choice) const
+{
+    const std::vector<DeckCard> &specials = player.heroes[hero].specials;
+    for (int i = 0; i < static_cast<int>(specials.size()); i++)
+    {
+        if (GetCard(specials[i].id).tier == choice - firstSpecial + 1)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+bool Battle::HasChoice(int hero, int choice) const
+{
+    if (hero < 0 || hero >= GetHeroCount() || choice < 0 || choice >= choiceCount)
+    {
+        return false;
+    }
+    if (choice >= firstSpecial)
+    {
+        return FindSpecial(hero, choice) != -1;
+    }
+    return choice == guardChoice || choice < static_cast<int>(heroes[hero].bag.GetOffer().size());
+}
+
 DeckCard Battle::GetChoice(int hero, int choice) const
 {
+    if (choice >= firstSpecial)
+    {
+        return player.heroes[hero].specials[FindSpecial(hero, choice)];
+    }
     if (choice == guardChoice)
     {
         return player.heroes[hero].guard;
@@ -96,17 +126,50 @@ DeckCard Battle::GetChoice(int hero, int choice) const
     return heroes[hero].bag.GetOffer()[choice];
 }
 
+std::vector<CardId> Battle::GetPlannedSpecials(int except) const
+{
+    std::vector<CardId> cards;
+    for (int i = 0; i < GetHeroCount(); i++)
+    {
+        if (i != except && heroes[i].plan.choice >= firstSpecial)
+        {
+            cards.push_back(heroes[i].plan.card.id);
+        }
+    }
+    return cards;
+}
+
+bool Battle::CanAfford(int hero, int choice) const
+{
+    std::vector<CardId> cards = GetPlannedSpecials(hero);
+    cards.push_back(GetChoice(hero, choice).id);
+    EnergyPool left = energy;
+    return PayEnergy(left, cards);
+}
+
+EnergyPool Battle::GetEnergyLeft() const
+{
+    EnergyPool left = energy;
+    PayEnergy(left, GetPlannedSpecials(-1));
+    return left;
+}
+
+void Battle::GainEnergy(DamageType type, int amount)
+{
+    AddEnergy(energy, type, amount);
+}
+
 bool Battle::CanUse(int hero, int choice) const
 {
-    if (IsOver() || !IsHeroAlive(hero) || choice < 0 || choice >= choiceCount)
+    if (IsOver() || !IsHeroAlive(hero) || !HasChoice(hero, choice))
     {
         return false;
     }
-    if (choice != guardChoice && choice >= static_cast<int>(heroes[hero].bag.GetOffer().size()))
+    if (choice >= firstSpecial)
     {
-        return false;
+        return CanAfford(hero, choice);
     }
-    return rule != BattleRule::NoSkills || GetCard(GetChoice(hero, choice)).kind != CardKind::Guard;
+    return rule != BattleRule::NoSkills || choice != guardChoice;
 }
 
 bool Battle::CanChoose(int hero, int choice, int target, int slot) const
@@ -264,6 +327,9 @@ DiceRange Battle::GetHeroDice(int hero, const Effect &effect, int enemyIndex, in
         base = mine.momentum * effect.value;
         mine.momentum = 0;
         break;
+    case EffectType::DamageWhenHurt:
+        base = player.heroes[hero].hp * 2 < player.heroes[hero].maxHp ? effect.value : 0;
+        break;
     default:
         break;
     }
@@ -314,6 +380,7 @@ static bool ActsFirst(const TurnAct &a, const TurnAct &b)
 
 void Battle::ResolveTurn()
 {
+    energy = GetEnergyLeft();
     std::vector<bool> played(heroes.size(), false);
     std::vector<TurnAct> acts;
     for (int i = 0; i < GetHeroCount(); i++)
@@ -372,7 +439,14 @@ void Battle::PlayHero(int hero, std::vector<bool> &played)
     {
         return;
     }
-    heroes[hero].bag.Use(plan.choice == guardChoice ? heroes[hero].guardSlot : plan.choice);
+    if (plan.choice < firstSpecial)
+    {
+        heroes[hero].bag.Use(plan.choice == guardChoice ? heroes[hero].guardSlot : plan.choice);
+    }
+    if (GivesEnergy(GetCard(plan.card)))
+    {
+        GainEnergy(GetCard(plan.card).damage, 1);
+    }
     AddEvent(BattleEventType::CardStart, GetHeroActor(hero), GetHeroActor(hero), hero);
     bool clashing = Meets(hero, plan.target, plan.slot);
     if (!IsEnemyAlive(plan.target))

@@ -7,6 +7,7 @@
 #include "dashboardView.h"
 #include "infoView.h"
 #include "intentView.h"
+#include "specialView.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "combat/autoPlan.h"
@@ -47,7 +48,7 @@ const float barEdge = 6.0f;
 Focus GetFocus(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     Focus focus;
-    if (IsPlayingBack(state) || battle.IsOver())
+    if (IsPlayingBack(state) || battle.IsOver() || IsChoosingSpecial(state))
     {
         return focus;
     }
@@ -117,7 +118,12 @@ static void DrawHeroSkill(const Battle &battle, const Assets &assets, const Focu
     DrawSkillPicture(assets, id, {heroBox.x + pictureIn, heroBox.y + pictureDown}, pictureScale, WHITE);
     SkillTone tone = GetSkillTone(GetCard(id));
     float left = heroBox.x + wordsIn;
-    DrawWords(assets, GetCardName(GetCard(id)) + " (" + DescribeTypes(GetCard(id)) + ")", tone, JoinEffects(DescribeChoice(battle, focus.hero, id, focus.enemy)), left, heroBox.y, left);
+    std::string effects = DescribeChoice(battle, focus.hero, id, focus.enemy);
+    if (focus.choice >= firstSpecial)
+    {
+        effects = DescribeCost(GetCard(id)) + ". " + effects;
+    }
+    DrawWords(assets, GetCardName(GetCard(id)) + " (" + DescribeTypes(GetCard(id)) + ")", tone, JoinEffects(effects), left, heroBox.y, left);
 }
 
 static void DrawEnemySkill(const Battle &battle, const Assets &assets, const Focus &focus)

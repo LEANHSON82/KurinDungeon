@@ -16,6 +16,7 @@
 #include "matchView.h"
 #include "planView.h"
 #include "shotMotion.h"
+#include "specialView.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
@@ -283,7 +284,11 @@ static void DrawHint(const Battle &battle, const Assets &assets)
     {
         hint = planned >= battle.CountHeroesAlive() ? "Everyone is ready: press End Turn" : "Plan the other heroes, or press End Turn";
     }
-    if (GetHeroUnderMouse(battle) != -1 || GetEnemyUnderMouse(battle) != -1)
+    if (GetFaceUnderMouse(battle) != -1)
+    {
+        hint = "Hold the portrait to choose a special skill";
+    }
+    else if (GetHeroUnderMouse(battle) != -1 || GetEnemyUnderMouse(battle) != -1)
     {
         hint = "Hold the mouse to read about this fighter";
     }
@@ -369,11 +374,12 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
     EndMode2D();
     DrawHud(state, battle, assets, focus);
     DrawMatch(state, battle, assets, focus);
-    if (!IsPlayingBack(state) && focus.enemy == -1 && focus.hero == -1)
+    if (!IsPlayingBack(state) && !IsChoosingSpecial(state) && focus.enemy == -1 && focus.hero == -1)
     {
         DrawHint(battle, assets);
     }
     DrawRelicBar(assets, battle.GetRelics(), relicBarPosition);
     DrawActorInfoPanel(state, battle, assets);
     DrawDraggedSkill(state, battle, assets, focus);
+    DrawSpecials(state, battle, assets);
 }
