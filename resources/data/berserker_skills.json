@@ -1,0 +1,100 @@
+[
+  {
+    "id": "Brace",
+    "name": "Brace",
+    "art": "brace.png",
+    "kind": "Guard",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Block", "value": 9 }
+    ]
+  },
+  {
+    "id": "WildSwing",
+    "name": "Wild Swing",
+    "art": "wild_swing.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 6 }
+    ]
+  },
+  {
+    "id": "BloodPrice",
+    "name": "Blood Price",
+    "art": "blood_price.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "LoseHp", "value": 3 },
+      { "type": "Damage", "value": 9 },
+      { "type": "Damage", "value": 7 }
+    ]
+  },
+  {
+    "id": "SkullSplitter",
+    "name": "Skull Splitter",
+    "art": "skull_splitter.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 14 },
+      { "type": "ApplyStatus", "status": "Vulnerable", "value": 2 }
+    ]
+  },
+  {
+    "id": "Rampage",
+    "name": "Rampage",
+    "art": "rampage.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "LoseHp", "value": 2 },
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 5 }
+    ]
+  },
+  {
+    "id": "Cleave",
+    "name": "Cleave",
+    "art": "cleave.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Damage", "value": 10 }
+    ]
+  },
+  {
+    "id": "BloodRush",
+    "name": "Blood Rush",
+    "art": "blood_rush.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "LoseHp", "value": 4 },
+      { "type": "GainStatus", "status": "Strength", "value": 2 },
+      { "type": "Damage", "value": 11 }
+    ]
+  },
+  {
+    "id": "LastStand",
+    "name": "Last Stand",
+    "art": "last_stand.png",
+    "kind": "Attack",
+    "rarity": "Rare",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 13 },
+      { "type": "Damage", "value": 13 }
+    ]
+  }
+]

@@ -15,5 +15,7 @@
   { "id": "Spikes", "picture": "spikes.png", "path": "Strike", "hitFrame": 1 },
   { "id": "EyeBeam", "picture": "eye_beam.png", "path": "Beam", "hitFrame": 1 },
   { "id": "FireBeam", "picture": "fire_beam.png", "path": "Beam", "hitFrame": 1 },
-  { "id": "Flask", "picture": "flask.png", "path": "Fly", "hitFrame": 1 }
+  { "id": "Flask", "picture": "flask.png", "path": "Fly", "hitFrame": 1 },
+  { "id": "Note", "picture": "note.png", "path": "Fly", "hitFrame": 1 },
+  { "id": "Soul", "picture": "soul.png", "path": "Fly", "hitFrame": 1 }
 ]

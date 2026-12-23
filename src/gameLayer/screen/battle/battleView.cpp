@@ -215,7 +215,7 @@ static void DrawHint(const BattleScreenState &state, const Battle &battle, const
     {
         planned += battle.HasPlan(i) ? 1 : 0;
     }
-    const char *hint = "Pick a skill below, then click an enemy skill";
+    const char *hint = "Pick a skill for each hero, or click a portrait to defend";
     if (planned > 0)
     {
         hint = planned >= battle.CountHeroesAlive() ? "Everyone is ready: press End Turn" : "Plan the other heroes, or press End Turn";

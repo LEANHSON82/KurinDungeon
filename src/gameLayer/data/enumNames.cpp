@@ -49,6 +49,38 @@ const std::map<std::string, CardId> cardIdNames{
     {"IronTonic", CardId::IronTonic},
     {"FireFlask", CardId::FireFlask},
     {"GrandElixir", CardId::GrandElixir},
+    {"HighNote", CardId::HighNote},
+    {"BattleHymn", CardId::BattleHymn},
+    {"Crescendo", CardId::Crescendo},
+    {"SoundWall", CardId::SoundWall},
+    {"Discord", CardId::Discord},
+    {"WarMarch", CardId::WarMarch},
+    {"Lullaby", CardId::Lullaby},
+    {"GrandFinale", CardId::GrandFinale},
+    {"WildSwing", CardId::WildSwing},
+    {"BloodPrice", CardId::BloodPrice},
+    {"SkullSplitter", CardId::SkullSplitter},
+    {"Brace", CardId::Brace},
+    {"Rampage", CardId::Rampage},
+    {"Cleave", CardId::Cleave},
+    {"BloodRush", CardId::BloodRush},
+    {"LastStand", CardId::LastStand},
+    {"SoulBolt", CardId::SoulBolt},
+    {"CursedMark", CardId::CursedMark},
+    {"SoulDrain", CardId::SoulDrain},
+    {"SpiritVeil", CardId::SpiritVeil},
+    {"Wither", CardId::Wither},
+    {"Nightmare", CardId::Nightmare},
+    {"Haunt", CardId::Haunt},
+    {"Doom", CardId::Doom},
+    {"RapidFists", CardId::RapidFists},
+    {"RisingKick", CardId::RisingKick},
+    {"DragonPalm", CardId::DragonPalm},
+    {"FlowingStep", CardId::FlowingStep},
+    {"SweepKick", CardId::SweepKick},
+    {"IronBody", CardId::IronBody},
+    {"InnerFire", CardId::InnerFire},
+    {"HundredFists", CardId::HundredFists},
 };
 
 const std::map<std::string, CardOwner> cardOwnerNames{
@@ -58,6 +90,10 @@ const std::map<std::string, CardOwner> cardOwnerNames{
     {"Duelist", CardOwner::Duelist},
     {"Assassin", CardOwner::Assassin},
     {"Alchemist", CardOwner::Alchemist},
+    {"Bard", CardOwner::Bard},
+    {"Berserker", CardOwner::Berserker},
+    {"Hexer", CardOwner::Hexer},
+    {"Monk", CardOwner::Monk},
 };
 
 const std::map<std::string, CardKind> cardKindNames{
@@ -193,6 +229,8 @@ const std::map<std::string, ShotId> shotIdNames{
     {"EyeBeam", ShotId::EyeBeam},
     {"FireBeam", ShotId::FireBeam},
     {"Flask", ShotId::Flask},
+    {"Note", ShotId::Note},
+    {"Soul", ShotId::Soul},
 };
 
 const std::map<std::string, ShotPath> shotPathNames{
@@ -316,6 +354,10 @@ const std::map<std::string, CharacterId> characterIdNames{
     {"Duelist", CharacterId::Duelist},
     {"Assassin", CharacterId::Assassin},
     {"Alchemist", CharacterId::Alchemist},
+    {"Bard", CharacterId::Bard},
+    {"Berserker", CharacterId::Berserker},
+    {"Hexer", CharacterId::Hexer},
+    {"Monk", CharacterId::Monk},
 };
 
 const std::map<std::string, Keyword> keywordNames{

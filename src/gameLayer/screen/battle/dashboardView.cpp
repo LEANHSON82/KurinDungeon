@@ -6,28 +6,36 @@
 #include "characters/characterDatabase.h"
 #include "language/language.h"
 #include "screen/cardView.h"
+#include "screen/portraitView.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float nameY = 806.0f;
-const float nameText = 34.0f;
-const float nameWidth = 128.0f;
-const float skillNameDown = 20.0f;
-const float skillNameText = 26.0f;
-const float skillDiceDown = 32.0f;
+const float textGap = 12.0f;
+const float textRight = 8.0f;
+const float skillNameDown = 16.0f;
+const float skillNameText = 30.0f;
+const float skillDiceDown = 22.0f;
+const float choiceScale = 3.0f;
+const float chosenEdge = 5.0f;
+const float riderScale = 2.0f;
+const float riderIn = 10.0f;
+const float allText = 24.0f;
+const float plusText = 30.0f;
+const float heroNameDown = 18.0f;
+const float heroNameText = 32.0f;
+const float badgeDown = 46.0f;
+const float badgeText = 26.0f;
+const float badgeIcon = 9.0f;
+const float badgeScale = 2.0f;
+const float speedDown = 74.0f;
 const float speedDieScale = 2.0f;
 const float speedText = 30.0f;
-const float speedInset = 26.0f;
-const float moraleInset = 40.0f;
-const float choiceScale = 4.0f;
-const float chosenLift = 8.0f;
-const float chosenEdge = 6.0f;
+const float speedInset = 18.0f;
+const float moraleLeft = 44.0f;
 const float moraleText = 26.0f;
-const float riderScale = 2.0f;
-const float riderIn = 14.0f;
-const float allText = 26.0f;
+const float portraitGap = 16.0f;
 const float tooltipBottom = 766.0f;
 const float tooltipWidth = 560.0f;
 const float activeEdge = 4.0f;
@@ -49,6 +57,31 @@ static std::vector<DieChip> GetChips(const BattleScreenState &state, const Battl
         AddChip(chips, IsHit(effect.type) ? EffectType::Damage : effect.type, dice);
     }
     return chips;
+}
+
+static EffectType GetGuardKind(const Card &card)
+{
+    for (const Effect &effect : card.effects)
+    {
+        if (IsGuard(effect.type))
+        {
+            return effect.type;
+        }
+    }
+    return EffectType::Block;
+}
+
+static const char *GetGuardName(EffectType kind)
+{
+    switch (kind)
+    {
+    case EffectType::Evade:
+        return "Dodge";
+    case EffectType::Counter:
+        return "Counter";
+    default:
+        return "Guard";
+    }
 }
 
 static bool GetRiderIcon(const Assets &assets, const Card &card, Texture2D &icon)
@@ -80,6 +113,9 @@ static bool GetRiderIcon(const Assets &assets, const Card &card, Texture2D &icon
         case EffectType::HealTeam:
             icon = assets.heartIcon;
             return true;
+        case EffectType::TeamMorale:
+            icon = assets.strengthIcon;
+            return true;
         case EffectType::TeamBlock:
             icon = assets.shieldIcon;
             return true;
@@ -90,7 +126,13 @@ static bool GetRiderIcon(const Assets &assets, const Card &card, Texture2D &icon
     return false;
 }
 
-static void DrawChoice(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero, int choice)
+static float GetTextWidth(const Battle &battle, int hero, float left)
+{
+    Rectangle panel = GetHeroPanel(hero, battle.GetHeroCount());
+    return panel.x + panel.width - textRight - left;
+}
+
+static void DrawChoice(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero, int choice, Rectangle rect)
 {
     const HeroPanel &panel = state.panels[hero];
     if (choice >= static_cast<int>(panel.choices.size()))
@@ -101,12 +143,10 @@ static void DrawChoice(const BattleScreenState &state, const Battle &battle, con
     const Card &card = GetCard(id);
     bool chosen = panel.plan.choice == choice;
     bool selected = hero == state.selectedHero && choice == state.selectedChoice;
-    bool other = panel.plan.choice != noChoice && !chosen;
     bool usable = battle.GetRule() != BattleRule::NoSkills || card.kind != CardKind::Guard;
-    bool dim = state.heroes[hero].dead || !usable || (other && !selected);
-    Color tint = dim ? darkTint : WHITE;
-    Rectangle rect = GetChoiceRect(hero, choice, battle.GetHeroCount());
-    rect.y -= UpdateHover(assets, rect) * chosenLift;
+    bool dim = state.heroes[hero].dead || !usable || (panel.plan.choice != noChoice && !chosen);
+    bool hovered = !IsPlayingBack(state) && UpdateHover(assets, rect) > 0.0f;
+    Color tint = dim && !hovered ? darkTint : WHITE;
     Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
     if (chosen || selected)
     {
@@ -124,53 +164,66 @@ static void DrawChoice(const BattleScreenState &state, const Battle &battle, con
     }
     if (id.upgraded)
     {
-        DrawTextOutlined(assets.font, "+", {rect.x + riderIn, rect.y + riderIn}, speedText, goldColor);
+        DrawTextOutlined(assets.font, "+", {rect.x + riderIn, rect.y + riderIn}, plusText, goldColor);
     }
-    float bottom = GetChoiceRect(hero, choice, battle.GetHeroCount()).y + rect.height;
-    DrawTextFit(assets.font, card.name.c_str(), {center.x, bottom + skillNameDown}, skillNameText, rect.width, dim ? peachColor : goldColor);
-    DrawSkillDice(assets, GetChips(state, battle, hero, card), {center.x, bottom + skillDiceDown}, dim ? peachColor : textColor);
+    float left = rect.x + rect.width + textGap;
+    float width = GetTextWidth(battle, hero, left);
+    float middle = left + width / 2.0f;
+    Color nameColor = chosen ? goldColor : (dim ? peachColor : textColor);
+    DrawTextFit(assets.font, card.name.c_str(), {middle, rect.y + skillNameDown}, skillNameText, width, nameColor);
+    DrawSkillDice(assets, GetChips(state, battle, hero, card), {middle, rect.y + skillDiceDown}, dim ? peachColor : textColor);
 }
 
-static void DrawHeader(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero)
+static void DrawHeroRow(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero)
 {
     const HeroPanel &panel = state.panels[hero];
-    Rectangle area = GetHeroPanel(hero, battle.GetHeroCount());
-    float middle = area.x + area.width / 2.0f;
+    CharacterId id = battle.GetPlayer().heroes[hero].character;
+    Rectangle rect = GetPortraitTile(hero, battle.GetHeroCount());
     bool dead = state.heroes[hero].dead;
-    const char *name = Tr(GetCharacter(battle.GetPlayer().heroes[hero].character).name.c_str());
-    DrawTextFit(assets.font, name, {middle, nameY}, nameText, nameWidth, dead ? unplayableTint : goldColor);
+    bool guarding = panel.plan.choice == guardChoice;
+    bool hovered = !dead && !IsPlayingBack(state) && UpdateHover(assets, rect) > 0.0f;
+    DrawPortrait(assets, id, rect, dead ? darkTint : WHITE, guarding || hovered ? goldColor : tealColor);
+
+    float left = rect.x + rect.width + portraitGap;
+    float width = GetTextWidth(battle, hero, left);
+    DrawTextFit(assets.font, GetCharacter(id).name.c_str(), {left + width / 2.0f, rect.y + heroNameDown}, heroNameText, width, dead ? unplayableTint : goldColor);
     if (dead)
     {
         return;
     }
-    Rectangle first = GetChoiceRect(hero, 0, battle.GetHeroCount());
-    Rectangle last = GetChoiceRect(hero, choiceCount - 1, battle.GetHeroCount());
-    Vector2 speed{first.x + speedInset, nameY};
+    EffectType kind = GetGuardKind(GetCard(panel.choices.back()));
+    float badge = left + badgeIcon;
+    DrawIcon(GetDieIcon(assets, kind), {badge, rect.y + badgeDown}, badgeScale, WHITE);
+    float badgeLeft = badge + badgeIcon * 2.0f;
+    DrawTextLeftFit(assets.font, GetGuardName(kind), {badgeLeft, rect.y + badgeDown - badgeText / 2.0f}, badgeText, left + width - badgeLeft, guarding ? goldColor : tealColor);
+
+    Vector2 speed{left + speedInset, rect.y + speedDown};
     DrawIcon(assets.dieHero, speed, speedDieScale, WHITE);
     DrawTextOutlined(assets.font, TextFormat("%d", panel.speed), speed, speedText, textColor);
     if (panel.morale != 0)
     {
         Color color = panel.morale > 0 ? goldColor : warnColor;
-        DrawTextOutlined(assets.font, TextFormat(Tr("Morale %+d"), panel.morale), {last.x + last.width - moraleInset, nameY}, moraleText, color);
+        float moraleRoom = width - moraleLeft;
+        DrawTextFit(assets.font, TextFormat(Tr("Morale %+d"), panel.morale), {left + moraleLeft + moraleRoom / 2.0f, speed.y}, moraleText, moraleRoom, color);
     }
 }
 
 void DrawDashboard(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    Rectangle first = GetHeroPanel(0, battle.GetHeroCount());
+    int count = battle.GetHeroCount();
     for (int hero = 0; hero < static_cast<int>(state.panels.size()); hero++)
     {
-        Rectangle area = GetHeroPanel(hero, battle.GetHeroCount());
-        DrawRectangleRec({area.x + 3.0f, first.y, area.width - 6.0f, area.height}, panelTint);
+        Rectangle area = GetHeroPanel(hero, count);
+        Rectangle back{area.x + 3.0f, area.y, area.width - 6.0f, area.height};
+        DrawRectangleRec(back, panelTint);
         if (hero == state.activeHero)
         {
-            DrawRectangleLinesEx({area.x + 3.0f, first.y, area.width - 6.0f, area.height}, activeEdge, goldColor);
+            DrawRectangleLinesEx(back, activeEdge, goldColor);
         }
-        DrawHeader(state, battle, assets, hero);
-        for (int choice = 0; choice < choiceCount; choice++)
-        {
-            DrawChoice(state, battle, assets, hero, choice);
-        }
+        int lower = state.panels[hero].plan.choice == guardChoice ? guardChoice : 0;
+        DrawChoice(state, battle, assets, hero, 1, GetUpperTile(hero, count));
+        DrawChoice(state, battle, assets, hero, lower, GetLowerTile(hero, count));
+        DrawHeroRow(state, battle, assets, hero);
     }
 }
 
@@ -189,11 +242,11 @@ void DrawChoiceTooltip(const BattleScreenState &state, const Battle &battle, con
 {
     int hero = -1;
     int choice = -1;
-    if (IsPlayingBack(state) || !GetChoiceUnderMouse(battle, hero, choice) || choice >= static_cast<int>(state.panels[hero].choices.size()))
+    Rectangle rect{};
+    if (IsPlayingBack(state) || !GetChoiceUnderMouse(battle, hero, choice, rect) || choice >= static_cast<int>(state.panels[hero].choices.size()))
     {
         return;
     }
-    Rectangle rect = GetChoiceRect(hero, choice, battle.GetHeroCount());
     DeckCard id = state.panels[hero].choices[choice];
     DrawCardTooltip(assets, id, {rect.x + rect.width / 2.0f, tooltipBottom}, DescribeChoice(battle, hero, id, -1), tooltipWidth);
 }

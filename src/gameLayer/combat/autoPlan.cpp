@@ -9,6 +9,7 @@ const float lowHeroWeight = 1.6f;
 const float killBonus = 10.0f;
 const float focusWeight = 0.25f;
 const float wastedWeight = 0.1f;
+const float lowestScore = -1000.0f;
 
 struct Odds
 {
@@ -97,6 +98,12 @@ static float GetTeamWorth(const Battle &battle, const Effect &effect)
         return worth;
     case EffectType::TeamBlock:
         return static_cast<float>(effect.value * battle.CountHeroesAlive()) * 0.3f;
+    case EffectType::TeamMorale:
+        for (int i = 0; i < battle.GetHeroCount(); i++)
+        {
+            worth += battle.IsHeroAlive(i) && battle.GetMorale(i) < battle.GetMoraleLimit() ? effect.value * 3.0f : 0.0f;
+        }
+        return worth;
     case EffectType::GiveStatus:
         return GetStatusWorth(effect.status, effect.value) * static_cast<float>(battle.CountHeroesAlive());
     default:
@@ -222,6 +229,8 @@ SkillGuess GuessSkill(const Battle &battle, int hero, int choice, int target, in
             Odds odds = GetOdds(mine, battle.GetEnemyDice(target, slot, hero));
             float worth = GetEnemyDieWorth(battle, target, slot, hero);
             landed = odds.win;
+            bool flows = hits && odds.win >= 0.5f && battle.GetPlayer().heroes[hero].character == CharacterId::Monk;
+            boost += flows ? Battle::flowDie : 0;
             winTotal += odds.win;
             guess.extra += (odds.win - odds.lose) * 1.5f;
             if (guards)
@@ -307,39 +316,69 @@ static float ScoreChoice(const Battle &battle, int hero, int choice, int target,
     return score + guess.extra;
 }
 
-static void PlanHero(Battle &battle, int hero, std::vector<float> &planned)
+static bool FindBestSpot(const Battle &battle, int hero, int choice, const std::vector<float> &planned, PlannedSkill &best, float &bestScore)
 {
-    int bestChoice = noChoice;
-    int bestTarget = 0;
-    int bestSlot = 0;
-    float bestScore = -1000.0f;
     const std::vector<Enemy> &enemies = battle.GetEnemies();
-    for (int choice = 0; choice < choiceCount; choice++)
+    bool found = false;
+    for (int target = 0; target < static_cast<int>(enemies.size()); target++)
     {
-        for (int target = 0; target < static_cast<int>(enemies.size()); target++)
+        for (int slot = 0; battle.IsEnemyAlive(target) && slot < CountSkills(enemies[target]); slot++)
         {
-            for (int slot = 0; battle.IsEnemyAlive(target) && slot < CountSkills(enemies[target]); slot++)
+            if (!battle.CanChoose(hero, choice, target, slot) || IsStolen(battle, hero, target, slot))
             {
-                if (!battle.CanChoose(hero, choice, target, slot) || IsStolen(battle, hero, target, slot))
-                {
-                    continue;
-                }
-                float score = ScoreChoice(battle, hero, choice, target, slot, planned);
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    bestChoice = choice;
-                    bestTarget = target;
-                    bestSlot = slot;
-                }
+                continue;
+            }
+            float score = ScoreChoice(battle, hero, choice, target, slot, planned);
+            if (score > bestScore)
+            {
+                bestScore = score;
+                best = {choice, battle.GetChoice(hero, choice), target, slot};
+                found = true;
             }
         }
     }
-    if (bestChoice != noChoice)
+    return found;
+}
+
+static void PlanHero(Battle &battle, int hero, std::vector<float> &planned)
+{
+    PlannedSkill best;
+    float bestScore = lowestScore;
+    for (int choice = 0; choice < choiceCount; choice++)
     {
-        battle.Choose(hero, bestChoice, bestTarget, bestSlot);
-        planned[bestTarget] += GuessSkill(battle, hero, bestChoice, bestTarget, bestSlot).damage;
+        FindBestSpot(battle, hero, choice, planned, best, bestScore);
     }
+    if (best.choice != noChoice)
+    {
+        battle.Choose(hero, best.choice, best.target, best.slot);
+        planned[best.target] += GuessSkill(battle, hero, best.choice, best.target, best.slot).damage;
+    }
+}
+
+bool PlanChoice(Battle &battle, int hero, int choice)
+{
+    if (!battle.CanUse(hero, choice))
+    {
+        return false;
+    }
+    battle.ClearChoice(hero);
+    std::vector<float> planned(battle.GetEnemies().size(), 0.0f);
+    for (int i = 0; i < battle.GetHeroCount(); i++)
+    {
+        const PlannedSkill &plan = battle.GetPlan(i);
+        if (battle.HasPlan(i) && battle.IsEnemyAlive(plan.target))
+        {
+            planned[plan.target] += GuessSkill(battle, i, plan.choice, plan.target, plan.slot).damage;
+        }
+    }
+    PlannedSkill best;
+    float bestScore = lowestScore;
+    if (!FindBestSpot(battle, hero, choice, planned, best, bestScore))
+    {
+        int first = battle.GetFirstEnemyAlive();
+        return battle.Choose(hero, choice, first, 0);
+    }
+    return battle.Choose(hero, choice, best.target, best.slot);
 }
 
 void PlanTurn(Battle &battle)

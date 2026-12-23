@@ -27,6 +27,7 @@ const int shrineHpCost = 14;
 const int minMaxHpLeft = 20;
 const std::uint32_t towerSeedStep = 7919;
 const int startTeamSize = 3;
+const int recruitChoiceCount = 3;
 
 struct SkillOffer
 {

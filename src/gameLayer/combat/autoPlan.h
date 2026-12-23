@@ -12,3 +12,4 @@ struct SkillGuess
 
 SkillGuess GuessSkill(const Battle &battle, int hero, int choice, int target, int slot);
 void PlanTurn(Battle &battle);
+bool PlanChoice(Battle &battle, int hero, int choice);

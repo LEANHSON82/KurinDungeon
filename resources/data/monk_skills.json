@@ -1,0 +1,108 @@
+[
+  {
+    "id": "FlowingStep",
+    "name": "Flowing Step",
+    "art": "flowing_step.png",
+    "kind": "Guard",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Evade", "value": 5 },
+      { "type": "Counter", "value": 4 }
+    ]
+  },
+  {
+    "id": "RapidFists",
+    "name": "Rapid Fists",
+    "art": "rapid_fists.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 3 },
+      { "type": "Damage", "value": 3 },
+      { "type": "Damage", "value": 3 }
+    ]
+  },
+  {
+    "id": "RisingKick",
+    "name": "Rising Kick",
+    "art": "rising_kick.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 7 }
+    ]
+  },
+  {
+    "id": "DragonPalm",
+    "name": "Dragon Palm",
+    "art": "dragon_palm.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 9 }
+    ]
+  },
+  {
+    "id": "SweepKick",
+    "name": "Sweep Kick",
+    "art": "sweep_kick.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 1 },
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 4 }
+    ]
+  },
+  {
+    "id": "IronBody",
+    "name": "Iron Body",
+    "art": "iron_body.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Counter", "value": 6 },
+      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 6 }
+    ]
+  },
+  {
+    "id": "InnerFire",
+    "name": "Inner Fire",
+    "art": "inner_fire.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "GainStatus", "status": "Strength", "value": 1 },
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 4 }
+    ]
+  },
+  {
+    "id": "HundredFists",
+    "name": "Hundred Fists",
+    "art": "hundred_fists.png",
+    "kind": "Attack",
+    "rarity": "Rare",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 5 }
+    ]
+  }
+]

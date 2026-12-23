@@ -74,7 +74,9 @@ TEST(SavedRunLoadsBackTheSame)
     run.player.heroes[0].hp = 41;
     run.player.heroes[2].hp = 12;
     run.gold = 123;
-    run.player.heroes[0].skills.push_back({CardId::Taunt, true});
+    TakeOffer(run, {0, CardId::Taunt, false});
+    TakeOffer(run, {0, CardId::Execute, false});
+    TakeOffer(run, {0, CardId::Execute, true});
     run.player.heroes[1].guard.upgraded = true;
     run.relics.push_back(RelicId::WolfFang);
     run.relics.push_back(RelicId::BurningInk);
@@ -103,6 +105,7 @@ TEST(SavedRunLoadsBackTheSame)
     CHECK_EQUAL(loaded.currentRoom, firstRoom);
     CHECK(loaded.player.heroes[0].skills == run.player.heroes[0].skills);
     CHECK(loaded.player.heroes[3].skills == run.player.heroes[3].skills);
+    CHECK(loaded.player.heroes[0].guard.id == CardId::Taunt);
     CHECK(loaded.player.heroes[1].guard.upgraded);
     CHECK(!loaded.player.heroes[0].guard.upgraded);
     CHECK(loaded.theme == run.theme);
@@ -118,7 +121,7 @@ TEST(SavedRunLoadsBackTheSame)
 TEST(DamagedSaveIsRejected)
 {
     std::ofstream file(testRunPath);
-    file << "version 10\nseed 5\nheroes 1\nhero 99 5 5 0\n";
+    file << "version 11\nseed 5\nheroes 1\nhero 99 5 5 0 0\n";
     file.close();
     RunState run;
     run.gold = 7;
@@ -137,7 +140,7 @@ TEST(OldSaveVersionIsRejected)
     std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
     file.close();
     std::ofstream old(testRunPath);
-    old << "version 9" << text.substr(text.find("\n"));
+    old << "version 10" << text.substr(text.find("\n"));
     old.close();
     CHECK(!ReadRun(run, testRunPath));
     std::remove(testRunPath);

@@ -14,6 +14,7 @@ DungeonMap GenerateTowerMap(std::uint32_t seed, int tower, ThemeId theme);
 std::vector<SkillOffer> RollSkillOffers(RunState &run, int count, bool learnOnly = false);
 bool CanTakeOffer(const RunState &run, const SkillOffer &offer);
 bool TakeOffer(RunState &run, const SkillOffer &offer);
+DeckCard GetReplacedSkill(const RunState &run, const SkillOffer &offer);
 bool CanUpgradeSkill(const RunState &run, int hero, int skill);
 bool UpgradeSkill(RunState &run, int hero, int skill);
 bool CanUpgradeAnySkill(const RunState &run);

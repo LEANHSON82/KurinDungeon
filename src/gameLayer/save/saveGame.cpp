@@ -8,7 +8,7 @@
 #include "characters/characterDatabase.h"
 #include "run/runRules.h"
 
-const int saveVersion = 10;
+const int saveVersion = 11;
 
 static std::string GetSaveFolder()
 {
@@ -27,7 +27,7 @@ bool HasSave()
 
 static void WriteHero(std::ofstream &file, const HeroState &hero)
 {
-    file << "hero " << static_cast<int>(hero.character) << " " << hero.hp << " " << hero.maxHp << " " << (hero.guard.upgraded ? 1 : 0) << "\n";
+    file << "hero " << static_cast<int>(hero.character) << " " << hero.hp << " " << hero.maxHp << " " << static_cast<int>(hero.guard.id) << " " << (hero.guard.upgraded ? 1 : 0) << "\n";
     file << "skills " << hero.skills.size();
     for (DeckCard skill : hero.skills)
     {
@@ -153,13 +153,14 @@ static bool ReadHero(std::ifstream &file, HeroState &hero)
     int character = -1;
     int hp = 0;
     int maxHp = 0;
+    int guard = -1;
     int guardUpgraded = 0;
     if (!ReadValue(file, "hero", character))
     {
         return false;
     }
-    file >> hp >> maxHp >> guardUpgraded;
-    if (!file || character < 0 || character >= characterCount || maxHp <= 0 || hp <= 0 || hp > maxHp)
+    file >> hp >> maxHp >> guard >> guardUpgraded;
+    if (!file || character < 0 || character >= characterCount || maxHp <= 0 || hp <= 0 || hp > maxHp || guard < 0 || guard >= cardCount)
     {
         return false;
     }
@@ -170,19 +171,24 @@ static bool ReadHero(std::ifstream &file, HeroState &hero)
         return false;
     }
     int count = static_cast<int>(skills.size());
-    if (upgraded.size() != skills.size() || count < baseSkillCount || count > maxSkillCount)
+    if (upgraded.size() != skills.size() || count != baseSkillCount)
     {
         return false;
     }
     hero = MakeHero(static_cast<CharacterId>(character));
     hero.hp = hp;
     hero.maxHp = maxHp;
-    hero.guard.upgraded = guardUpgraded == 1;
+    CardOwner owner = GetCharacter(hero.character).cardOwner;
+    hero.guard = {static_cast<CardId>(guard), guardUpgraded == 1};
+    if (GetCard(hero.guard.id).owner != owner || GetSkillSlot(hero.guard.id) != baseSkillCount)
+    {
+        return false;
+    }
     hero.skills.clear();
     for (int i = 0; i < count; i++)
     {
         CardId id = static_cast<CardId>(skills[i]);
-        if (GetCard(id).owner != GetCharacter(hero.character).cardOwner)
+        if (GetCard(id).owner != owner || GetCard(id).kind == CardKind::Guard)
         {
             return false;
         }

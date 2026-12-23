@@ -52,5 +52,9 @@ std::vector<Card> ReadAllCards(const std::string &folder)
     AddCards(cards, ReadCardFile(folder + "duelist_skills.json", CardOwner::Duelist));
     AddCards(cards, ReadCardFile(folder + "assassin_skills.json", CardOwner::Assassin));
     AddCards(cards, ReadCardFile(folder + "alchemist_skills.json", CardOwner::Alchemist));
+    AddCards(cards, ReadCardFile(folder + "bard_skills.json", CardOwner::Bard));
+    AddCards(cards, ReadCardFile(folder + "berserker_skills.json", CardOwner::Berserker));
+    AddCards(cards, ReadCardFile(folder + "hexer_skills.json", CardOwner::Hexer));
+    AddCards(cards, ReadCardFile(folder + "monk_skills.json", CardOwner::Monk));
     return SortById(cards, cardIdNames);
 }

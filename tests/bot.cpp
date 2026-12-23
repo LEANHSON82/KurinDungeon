@@ -93,7 +93,7 @@ static void TakeBestReward(RunState &run)
 
 static void UpgradeSomeSkill(RunState &run)
 {
-    for (int skill = 0; skill <= maxSkillCount; skill++)
+    for (int skill = 0; skill <= baseSkillCount; skill++)
     {
         for (int hero = 0; hero < static_cast<int>(run.player.heroes.size()); hero++)
         {

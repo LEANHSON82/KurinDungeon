@@ -265,6 +265,11 @@ DiceRange Battle::GetHeroDice(int hero, const Effect &effect, int enemyIndex, in
     {
         bonus += kindleHit;
     }
+    const HeroState &state = player.heroes[hero];
+    if (state.character == CharacterId::Berserker && state.hp * 2 < state.maxHp)
+    {
+        bonus += rageDie;
+    }
     mine.strength += mine.momentum;
     return Shift(GetDiceRange(::ModifyDamage(base + bonus, mine, theirs)), heroes[hero].morale);
 }
@@ -272,11 +277,10 @@ DiceRange Battle::GetHeroDice(int hero, const Effect &effect, int enemyIndex, in
 DiceRange Battle::GetEnemyDice(int enemyIndex, int slot, int hero) const
 {
     const Intent &skill = GetSkill(enemies[enemyIndex], slot);
-    if (HasGuardDie(skill.type))
-    {
-        return GetDiceRange(skill.die);
-    }
-    return GetDiceRange(ModifyDamage(enemyIndex, GetHeroActor(hero), GetDieBase(skill)));
+    const Statuses &theirs = enemies[enemyIndex].status;
+    bool hexed = player.heroes[hero].character == CharacterId::Hexer && (theirs.weak > 0 || theirs.vulnerable > 0);
+    int base = HasGuardDie(skill.type) ? skill.die : ModifyDamage(enemyIndex, GetHeroActor(hero), GetDieBase(skill));
+    return Shift(GetDiceRange(base), hexed ? -hexDie : 0);
 }
 
 int Battle::RollDie(DiceRange range)
@@ -354,10 +358,7 @@ void Battle::PlayHero(int hero, std::vector<bool> &played)
     {
         return;
     }
-    if (plan.choice != guardChoice)
-    {
-        heroes[hero].bag.Use(plan.choice);
-    }
+    heroes[hero].bag.Use(plan.choice == guardChoice ? 0 : plan.choice);
     AddEvent(BattleEventType::CardStart, GetHeroActor(hero), GetHeroActor(hero), hero);
     bool clashing = Meets(hero, plan.target, plan.slot);
     if (!IsEnemyAlive(plan.target))
@@ -506,6 +507,7 @@ void Battle::RollHeroDie(const Card &card, const Effect &effect)
     }
     if (landed)
     {
+        dieBonus += player.heroes[actor].character == CharacterId::Monk ? flowDie : 0;
         LandHeroDie(card, roll, false, false);
     }
     else if (theirs > roll && !guards)
@@ -620,6 +622,22 @@ void Battle::WinGuard(int hero)
     }
 }
 
+void Battle::CheerTeam(int hero)
+{
+    int lowest = -1;
+    for (int i = 0; i < GetHeroCount(); i++)
+    {
+        if (i != hero && IsHeroAlive(i) && (lowest == -1 || heroes[i].morale < heroes[lowest].morale))
+        {
+            lowest = i;
+        }
+    }
+    if (lowest != -1)
+    {
+        heroes[lowest].morale = std::min(GetMoraleLimit(), heroes[lowest].morale + 1);
+    }
+}
+
 void Battle::Feel(int hero, int mine, int theirs)
 {
     HeroFighter &fighter = heroes[hero];
@@ -630,6 +648,10 @@ void Battle::Feel(int hero, int mine, int theirs)
         if (duelist && fighter.status.momentum < maxMomentum)
         {
             ApplyStatus(GetHeroActor(hero), GetHeroActor(hero), StatusType::Momentum, 1);
+        }
+        if (player.heroes[hero].character == CharacterId::Bard)
+        {
+            CheerTeam(hero);
         }
         TriggerRelics(RelicTrigger::ClashWon);
     }

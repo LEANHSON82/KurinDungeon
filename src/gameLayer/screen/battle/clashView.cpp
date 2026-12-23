@@ -41,11 +41,12 @@ const float plateHighest = 200.0f;
 const float forecastCenterX = 960.0f;
 const float forecastTop = 100.0f;
 const float forecastWidth = 640.0f;
-const float forecastHeight = 178.0f;
+const float forecastHeight = 212.0f;
 const float forecastTitleY = 30.0f;
 const float forecastBarY = 66.0f;
 const float forecastVerdictY = 102.0f;
-const float forecastWorthY = 144.0f;
+const float forecastWorthY = 140.0f;
+const float forecastHintY = 178.0f;
 const float forecastTitleText = 32.0f;
 const float forecastRoom = 590.0f;
 const float forecastBarWidth = 480.0f;
@@ -329,4 +330,5 @@ void DrawForecast(const BattleScreenState &state, const Battle &battle, const As
     int damage = static_cast<int>(std::round(guess.damage));
     int saved = static_cast<int>(std::round(guess.saved));
     DrawTextFit(assets.font, TextFormat(Tr("About %d damage dealt, %d stopped"), damage, saved), {forecastCenterX, box.y + forecastWorthY}, forecastTitleText, forecastRoom, tealColor);
+    DrawTextFit(assets.font, Tr("Click an enemy skill to change the target"), {forecastCenterX, box.y + forecastHintY}, forecastTitleText, forecastRoom, peachColor);
 }

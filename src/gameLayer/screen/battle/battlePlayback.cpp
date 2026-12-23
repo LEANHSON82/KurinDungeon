@@ -141,6 +141,12 @@ static AttackSounds GetAttackSounds(const Battle &battle, int actor)
             return fireSounds;
         case CharacterId::Alchemist:
             return slimeSounds;
+        case CharacterId::Hexer:
+            return fireSounds;
+        case CharacterId::Berserker:
+            return orcSounds;
+        case CharacterId::Monk:
+            return clawSounds;
         default:
             return swordSounds;
         }

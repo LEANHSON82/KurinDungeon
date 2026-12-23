@@ -1,0 +1,101 @@
+[
+  {
+    "id": "SoundWall",
+    "name": "Sound Wall",
+    "art": "sound_wall.png",
+    "kind": "Guard",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Block", "value": 6 },
+      { "type": "TeamBlock", "value": 2 }
+    ]
+  },
+  {
+    "id": "HighNote",
+    "name": "High Note",
+    "art": "high_note.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 4 }
+    ]
+  },
+  {
+    "id": "BattleHymn",
+    "name": "Battle Hymn",
+    "art": "battle_hymn.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "TeamMorale", "value": 1 },
+      { "type": "Damage", "value": 5 }
+    ]
+  },
+  {
+    "id": "Crescendo",
+    "name": "Crescendo",
+    "art": "crescendo.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 7 }
+    ]
+  },
+  {
+    "id": "Discord",
+    "name": "Discord",
+    "art": "discord.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 1 }
+    ]
+  },
+  {
+    "id": "WarMarch",
+    "name": "War March",
+    "art": "war_march.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "GiveStatus", "status": "Strength", "value": 1 },
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 5 }
+    ]
+  },
+  {
+    "id": "Lullaby",
+    "name": "Lullaby",
+    "art": "lullaby.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 6 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 2 },
+      { "type": "HealTeam", "value": 2 }
+    ]
+  },
+  {
+    "id": "GrandFinale",
+    "name": "Grand Finale",
+    "art": "grand_finale.png",
+    "kind": "Attack",
+    "rarity": "Rare",
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "TeamMorale", "value": 1 },
+      { "type": "Damage", "value": 9 }
+    ]
+  }
+]

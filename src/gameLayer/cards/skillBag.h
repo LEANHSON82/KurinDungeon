@@ -7,9 +7,8 @@
 const int offerSize = 2;
 const int bagSize = 6;
 const int baseSkillCount = 3;
-const int maxSkillCount = 5;
 
-int GetSkillCopies(int index, int skillCount);
+int GetSkillCopies(int slot);
 
 class SkillBag
 {

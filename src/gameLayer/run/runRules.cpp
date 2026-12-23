@@ -82,16 +82,17 @@ void OfferRecruits(RunState &run)
             run.joinChoices.push_back(id);
         }
     }
+    std::shuffle(run.joinChoices.begin(), run.joinChoices.end(), run.rng);
+    if (static_cast<int>(run.joinChoices.size()) > recruitChoiceCount)
+    {
+        run.joinChoices.resize(recruitChoiceCount);
+    }
 }
 
 static std::vector<SkillOffer> GetLearnOffers(const RunState &run, int hero)
 {
     std::vector<SkillOffer> offers;
     const HeroState &state = run.player.heroes[hero];
-    if (static_cast<int>(state.skills.size()) >= maxSkillCount)
-    {
-        return offers;
-    }
     for (CardId id : GetLearnableSkills(GetCharacter(state.character).cardOwner))
     {
         if (!KnowsSkill(state, id))
@@ -209,6 +210,21 @@ std::vector<SkillOffer> RollSkillOffers(RunState &run, int count, bool learnOnly
     return offers;
 }
 
+static const DeckCard &GetHeroSkill(const HeroState &hero, int skill)
+{
+    return skill < static_cast<int>(hero.skills.size()) ? hero.skills[skill] : hero.guard;
+}
+
+static DeckCard &GetHeroSkill(HeroState &hero, int skill)
+{
+    return skill < static_cast<int>(hero.skills.size()) ? hero.skills[skill] : hero.guard;
+}
+
+DeckCard GetReplacedSkill(const RunState &run, const SkillOffer &offer)
+{
+    return GetHeroSkill(run.player.heroes[offer.hero], GetSkillSlot(offer.card));
+}
+
 static DeckCard *FindSkill(HeroState &hero, CardId id)
 {
     for (DeckCard &skill : hero.skills)
@@ -244,14 +260,9 @@ bool TakeOffer(RunState &run, const SkillOffer &offer)
     }
     else
     {
-        hero.skills.push_back({offer.card, false});
+        GetHeroSkill(hero, GetSkillSlot(offer.card)).id = offer.card;
     }
     return true;
-}
-
-static const DeckCard &GetHeroSkill(const HeroState &hero, int skill)
-{
-    return skill < static_cast<int>(hero.skills.size()) ? hero.skills[skill] : hero.guard;
 }
 
 bool CanUpgradeSkill(const RunState &run, int hero, int skill)

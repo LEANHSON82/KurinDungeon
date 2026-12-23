@@ -20,6 +20,8 @@ enum class ShotId
     EyeBeam,
     FireBeam,
     Flask,
+    Note,
+    Soul,
     None,
 };
 

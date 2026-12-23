@@ -148,7 +148,7 @@ static void DrawItem(const RunState &run, int index, const Assets &assets)
     else
     {
         const SkillOffer &offer = shop.skills[index];
-        DeckCard card{offer.card, offer.upgrade};
+        DeckCard card{offer.card, offer.upgrade || GetReplacedSkill(run, offer).upgraded};
         if (canBuy && IsHovered(GetItemRect(index)))
         {
             DrawSelection(assets, rect);
@@ -174,8 +174,14 @@ static void DrawItemInfo(const RunState &run, int index, const Assets &assets)
         return;
     }
     const SkillOffer &offer = run.shop.skills[index];
-    DeckCard card{offer.card, offer.upgrade};
-    DrawCardTooltip(assets, card, {rect.x + rect.width / 2.0f, tipBottom}, DescribeEffects(GetCard(card)));
+    DeckCard old = GetReplacedSkill(run, offer);
+    DeckCard card{offer.card, offer.upgrade || old.upgraded};
+    std::string effects = DescribeEffects(GetCard(card));
+    if (!offer.upgrade)
+    {
+        effects += TextFormat(Tr(", Replaces %s"), Tr(GetCard(old).name.c_str()));
+    }
+    DrawCardTooltip(assets, card, {rect.x + rect.width / 2.0f, tipBottom}, effects);
 }
 
 static const char *GetShopkeeperLine()

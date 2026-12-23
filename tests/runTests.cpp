@@ -82,7 +82,7 @@ TEST(AHeroJoinsAfterEachBossUntilTheTeamHasFive)
     {
         EnterNextTower(run);
         CHECK_EQUAL(run.player.heroes[0].hp, run.player.heroes[0].maxHp);
-        CHECK_EQUAL(static_cast<int>(run.joinChoices.size()), characterCount - size);
+        CHECK_EQUAL(static_cast<int>(run.joinChoices.size()), recruitChoiceCount);
         for (CharacterId id : run.joinChoices)
         {
             CHECK(!IsInTeam(run, id));
@@ -93,7 +93,8 @@ TEST(AHeroJoinsAfterEachBossUntilTheTeamHasFive)
         CHECK(!RecruitHero(run, 0));
         CHECK(IsInTeam(run, chosen));
         CHECK_EQUAL(static_cast<int>(run.player.heroes.size()), size + 1);
-        CHECK(static_cast<int>(run.player.heroes.back().skills.size()) > baseSkillCount);
+        CHECK_EQUAL(static_cast<int>(run.player.heroes.back().skills.size()), baseSkillCount);
+        CHECK(CountUpgraded(run) > 0);
         CHECK(ChooseTheme(run, 0));
         CHECK_EQUAL(GetTheme(run.theme).tower, run.tower);
     }
@@ -126,17 +127,24 @@ TEST(SkillOffersFitTheTeam)
     }
 }
 
-TEST(AHeroNeverKnowsMoreThanFiveSkills)
+TEST(ALearnedSkillReplacesTheOneInItsSlot)
 {
     RunState run;
     StartTeamRun(run, 100);
+    HeroState &knight = run.player.heroes[0];
+    CHECK(UpgradeSkill(run, 0, 2));
+    CHECK(GetReplacedSkill(run, {0, CardId::Execute, false}).id == CardId::ShieldCharge);
+    CHECK(TakeOffer(run, {0, CardId::Execute, false}));
+    CHECK(knight.skills[2].id == CardId::Execute);
+    CHECK(knight.skills[2].upgraded);
+    CHECK(TakeOffer(run, {0, CardId::ThornStrike, false}));
+    CHECK(knight.skills[0].id == CardId::ThornStrike);
     CHECK(TakeOffer(run, {0, CardId::Taunt, false}));
+    CHECK(knight.guard.id == CardId::Taunt);
     CHECK(!TakeOffer(run, {0, CardId::Taunt, false}));
     CHECK(!TakeOffer(run, {0, CardId::Meteor, false}));
-    CHECK(TakeOffer(run, {0, CardId::Execute, false}));
-    CHECK(!TakeOffer(run, {0, CardId::IronWall, false}));
-    CHECK_EQUAL(static_cast<int>(run.player.heroes[0].skills.size()), maxSkillCount);
     CHECK(!TakeOffer(run, {9, CardId::IronWall, false}));
+    CHECK_EQUAL(static_cast<int>(knight.skills.size()), baseSkillCount);
 }
 
 TEST(SkillsAndTheGuardCanBeUpgradedOnlyOnce)

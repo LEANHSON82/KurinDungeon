@@ -56,6 +56,9 @@ public:
     static constexpr int ambushDie = 3;
     static constexpr int medicineHeal = 2;
     static constexpr int quiverDie = 3;
+    static constexpr int rageDie = 3;
+    static constexpr int hexDie = 2;
+    static constexpr int flowDie = 2;
 
     static constexpr int strongEnemyStrength = 3;
     static constexpr int hardEnemyHpPercent = 115;
@@ -128,6 +131,7 @@ private:
     void SpendEnemyDie();
     void Feel(int hero, int mine, int theirs);
     void WinGuard(int hero);
+    void CheerTeam(int hero);
 
     void RunSkill(int enemyIndex, int slot, int hero);
     void PerformIntent(int enemyIndex, int slot, int hero);

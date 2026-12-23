@@ -31,7 +31,7 @@
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 5 },
       { "type": "HealAlly", "value": 2 }
     ]
   },
@@ -43,7 +43,7 @@
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 5 },
       { "type": "GiveStatus", "status": "Strength", "value": 1 }
     ]
   },
@@ -68,7 +68,7 @@
     "target": "SingleEnemy",
     "effects": [
       { "type": "Block", "value": 7 },
-      { "type": "TeamBlock", "value": 5 }
+      { "type": "TeamBlock", "value": 3 }
     ]
   },
   {
@@ -92,8 +92,8 @@
     "rarity": "Rare",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "HealTeam", "value": 3 },
-      { "type": "GiveStatus", "status": "Strength", "value": 2 },
+      { "type": "HealTeam", "value": 2 },
+      { "type": "GiveStatus", "status": "Strength", "value": 1 },
       { "type": "Damage", "value": 8 }
     ]
   }

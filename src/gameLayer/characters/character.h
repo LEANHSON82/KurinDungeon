@@ -12,6 +12,10 @@ enum class CharacterId
     Duelist,
     Assassin,
     Alchemist,
+    Bard,
+    Berserker,
+    Hexer,
+    Monk,
     Count,
 };
 

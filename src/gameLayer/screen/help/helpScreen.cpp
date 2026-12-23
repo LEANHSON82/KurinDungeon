@@ -10,6 +10,7 @@
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "screen/cardView.h"
+#include "screen/portraitView.h"
 #include "screen/ui/healthBar.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
@@ -55,8 +56,17 @@ const float lineWidth = 5.0f;
 const float lineEdge = 2.0f;
 const float lineRise = 60.0f;
 const float heroLineX = 230.0f;
-const float heroRowGap = 84.0f;
-const float heroPictureScale = 2.0f;
+const int heroRows = 5;
+const float heroRowTop = 96.0f;
+const float heroRowGap = 112.0f;
+const float heroColumnLeft = 64.0f;
+const float heroColumnGap = 704.0f;
+const float heroFaceSize = 92.0f;
+const float heroTextLeft = 108.0f;
+const float heroTextWidth = 572.0f;
+const float heroNameText = 34.0f;
+const float heroPassiveText = 28.0f;
+const float heroPassiveLine = 29.0f;
 const float bigDieScale = 6.0f;
 const float pointerScale = 8.0f;
 
@@ -97,7 +107,7 @@ static void DrawLine(const Assets &assets, int row, Texture2D icon, const char *
     DrawTextLeftFit(assets.font, text, {board.x + textX, y}, smallText, boardWidth - textX - textMargin, textColor);
 }
 
-static float DrawWrapped(const Font &font, const char *text, Vector2 topLeft, float maxWidth)
+static float DrawWrapped(const Font &font, const char *text, Vector2 topLeft, float maxWidth, float size = stepText, float lineHeight = stepLine)
 {
     std::istringstream words(Tr(text));
     std::string word;
@@ -106,10 +116,10 @@ static float DrawWrapped(const Font &font, const char *text, Vector2 topLeft, fl
     while (words >> word)
     {
         std::string longer = line.empty() ? word : line + " " + word;
-        if (!line.empty() && MeasureTextEx(font, longer.c_str(), stepText, 0.0f).x > maxWidth)
+        if (!line.empty() && MeasureTextEx(font, longer.c_str(), size, 0.0f).x > maxWidth)
         {
-            DrawTextEx(font, line.c_str(), {topLeft.x, y}, stepText, 0.0f, textColor);
-            y += stepLine;
+            DrawTextEx(font, line.c_str(), {topLeft.x, y}, size, 0.0f, textColor);
+            y += lineHeight;
             line = word;
         }
         else
@@ -117,8 +127,8 @@ static float DrawWrapped(const Font &font, const char *text, Vector2 topLeft, fl
             line = longer;
         }
     }
-    DrawTextEx(font, line.c_str(), {topLeft.x, y}, stepText, 0.0f, textColor);
-    return y + stepLine - topLeft.y;
+    DrawTextEx(font, line.c_str(), {topLeft.x, y}, size, 0.0f, textColor);
+    return y + lineHeight - topLeft.y;
 }
 
 static void DrawSteps(const Assets &assets, const char *const steps[], int count)
@@ -206,8 +216,8 @@ static void DrawTurnPage(const Assets &assets)
     DrawButton(assets, {box.x + 170.0f, box.y + 398.0f, 320.0f, buttonHeight}, "End Turn", true);
 
     const char *const steps[] = {
-        "Click a skill of a hero at the bottom. Each hero uses 1 skill per turn.",
-        "Click the enemy skill to fight. Click the skill again to take it back.",
+        "Click 1 of the 2 skills of each hero. It aims at the best enemy skill by itself.",
+        "Click another enemy skill to change the target. Click the hero portrait to defend instead.",
         "Press End Turn (E). The faster side acts first and the dice are rolled.",
         "Auto (A) picks for the whole team. You can still change it.",
     };
@@ -232,11 +242,12 @@ static void DrawSkillPage(const Assets &assets)
     DrawTextLeft(assets.font, "Counter: guards and hits back", {box.x + 96.0f, box.y + 454.0f}, stepText, textColor);
 
     const char *const steps[] = {
-        "Each hero has only a few skills. Every turn 2 are offered, and the guard skill (blue edge) is always ready.",
-        "The first skill comes up most often, the third one is rare but strong.",
-        "Battles, shops and events teach new skills or upgrade old ones. A hero can know up to 5.",
+        "Each hero has exactly 3 attack skills. Every turn 2 random ones come from the bag.",
+        "The bag holds 3 copies of the first skill, 2 of the second and 1 of the third, which is the strongest.",
+        "Click the portrait: the lower skill turns into the defence skill (guard, dodge or counter) and is spent. Click again to undo.",
+        "A newly learned skill replaces an old one of the same slot.",
     };
-    DrawSteps(assets, steps, 3);
+    DrawSteps(assets, steps, 4);
 }
 
 static void DrawEnemyPage(const Assets &assets)
@@ -311,11 +322,13 @@ static void DrawHeroesPage(const Assets &assets)
     Rectangle board = GetBoard();
     for (int i = 0; i < characterCount; i++)
     {
-        const CharacterDefinition &hero = GetCharacter(static_cast<CharacterId>(i));
-        float y = board.y + firstLineY + 34.0f + i * heroRowGap;
-        DrawSkillPicture(assets, {hero.skills[0], false}, {board.x + iconX, y}, heroPictureScale, WHITE);
-        DrawTextLeftFit(assets.font, TextFormat("%s: %s", Tr(hero.name.c_str()), Tr(hero.role.c_str())), {board.x + textX, y - 38.0f}, stepText, boardWidth - textX - textMargin, goldColor);
-        DrawTextLeftFit(assets.font, hero.passiveText.c_str(), {board.x + textX, y}, stepText, boardWidth - textX - textMargin, textColor);
+        CharacterId id = static_cast<CharacterId>(i);
+        const CharacterDefinition &hero = GetCharacter(id);
+        float x = board.x + heroColumnLeft + (i / heroRows) * heroColumnGap;
+        float y = board.y + heroRowTop + (i % heroRows) * heroRowGap;
+        DrawPortrait(assets, id, {x, y, heroFaceSize, heroFaceSize}, WHITE, peachColor);
+        DrawTextLeftFit(assets.font, TextFormat("%s: %s", Tr(hero.name.c_str()), Tr(hero.role.c_str())), {x + heroTextLeft, y}, heroNameText, heroTextWidth, goldColor);
+        DrawWrapped(assets.font, hero.passiveText.c_str(), {x + heroTextLeft, y + heroNameText}, heroTextWidth, heroPassiveText, heroPassiveLine);
     }
 }
 

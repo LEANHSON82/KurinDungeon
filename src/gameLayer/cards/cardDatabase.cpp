@@ -1,4 +1,5 @@
 #include "cardDatabase.h"
+#include "cards/skillBag.h"
 #include "data/cardLoader.h"
 
 const int dicePerUpgrade = 4;
@@ -73,6 +74,26 @@ std::vector<CardId> GetLearnableSkills(CardOwner owner)
         }
     }
     return found;
+}
+
+int GetSkillSlot(CardId id)
+{
+    const Card &card = GetCard(id);
+    if (card.kind == CardKind::Guard)
+    {
+        return baseSkillCount;
+    }
+    switch (card.rarity)
+    {
+    case CardRarity::Uncommon:
+        return 1;
+    case CardRarity::Rare:
+        return 2;
+    case CardRarity::Starter:
+    case CardRarity::Common:
+        break;
+    }
+    return 0;
 }
 
 int GetCardPrice(CardId id)

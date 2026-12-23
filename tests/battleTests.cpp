@@ -242,7 +242,7 @@ TEST(TeamSkillsHelpEveryHero)
     battle.EndPlayerTurn();
     for (int hero = 0; hero < 3; hero++)
     {
-        CHECK_EQUAL(battle.GetStatuses(GetHeroActor(hero)).strength, 2);
+        CHECK_EQUAL(battle.GetStatuses(GetHeroActor(hero)).strength, 1);
     }
 }
 

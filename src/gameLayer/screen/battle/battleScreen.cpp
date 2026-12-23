@@ -64,25 +64,35 @@ static void ClearPlan(BattleScreenState &state, Battle &battle, const Assets &as
     PlayGameSound(assets.audio, SoundId::CardPick);
 }
 
+static void SelectPlan(BattleScreenState &state, const Battle &battle, int hero)
+{
+    const PlannedSkill &plan = battle.GetPlan(hero);
+    state.selectedHero = hero;
+    state.selectedChoice = plan.choice;
+    state.target = plan.target;
+    state.targetSlot = plan.slot;
+}
+
 static void PickChoice(BattleScreenState &state, Battle &battle, const Assets &assets, int hero, int choice)
 {
     if (battle.GetPlan(hero).choice == choice)
     {
-        ClearPlan(state, battle, assets, hero);
+        if (state.selectedHero == hero || choice == guardChoice)
+        {
+            ClearPlan(state, battle, assets, hero);
+            return;
+        }
+        SelectPlan(state, battle, hero);
+        PlayGameSound(assets.audio, SoundId::CardPick);
         return;
     }
-    if (!battle.CanUse(hero, choice))
+    if (!PlanChoice(battle, hero, choice))
     {
         PlayGameSound(assets.audio, SoundId::Denied);
         return;
     }
-    bool again = state.selectedHero == hero && state.selectedChoice == choice;
-    ClearSelection(state);
-    if (!again)
-    {
-        state.selectedHero = hero;
-        state.selectedChoice = choice;
-    }
+    SelectPlan(state, battle, hero);
+    ShowPanels(state, battle);
     PlayGameSound(assets.audio, SoundId::CardPick);
 }
 
@@ -93,26 +103,27 @@ static void PlaceChoice(BattleScreenState &state, Battle &battle, const Assets &
         PlayGameSound(assets.audio, SoundId::Denied);
         return;
     }
-    ClearSelection(state);
     ShowPanels(state, battle);
     PlayGameSound(assets.audio, SoundId::CardPlay);
 }
 
 static void PickNextChoice(BattleScreenState &state, Battle &battle, const Assets &assets, int hero)
 {
-    int from = state.selectedHero == hero ? state.selectedChoice + 1 : 0;
+    const int order[choiceCount] = {1, 0, guardChoice};
+    int from = 0;
+    for (int i = 0; i < choiceCount; i++)
+    {
+        from = battle.GetPlan(hero).choice == order[i] ? i + 1 : from;
+    }
     for (int i = from; i < choiceCount; i++)
     {
-        if (battle.CanUse(hero, i))
+        if (battle.CanUse(hero, order[i]))
         {
-            ClearSelection(state);
-            state.selectedHero = hero;
-            state.selectedChoice = i;
-            PlayGameSound(assets.audio, SoundId::CardPick);
+            PickChoice(state, battle, assets, hero, order[i]);
             return;
         }
     }
-    ClearSelection(state);
+    ClearPlan(state, battle, assets, hero);
 }
 
 static void ClearLastPlan(BattleScreenState &state, Battle &battle, const Assets &assets)
@@ -127,21 +138,30 @@ static void ClearLastPlan(BattleScreenState &state, Battle &battle, const Assets
     }
 }
 
+static void MoveAim(BattleScreenState &state, Battle &battle, const Assets &assets, int step)
+{
+    MoveTarget(state, battle, step);
+    if (state.selectedHero != -1)
+    {
+        PlaceChoice(state, battle, assets, state.target, state.targetSlot);
+    }
+}
+
 static bool UpdateKeyboard(BattleScreenState &state, Battle &battle, const Assets &assets)
 {
     if (IsKeyPressed(KEY_RIGHT))
     {
-        MoveTarget(state, battle, 1);
+        MoveAim(state, battle, assets, 1);
         return true;
     }
     if (IsKeyPressed(KEY_LEFT))
     {
-        MoveTarget(state, battle, -1);
+        MoveAim(state, battle, assets, -1);
         return true;
     }
     if (IsKeyPressed(KEY_ENTER) && state.selectedHero != -1)
     {
-        PlaceChoice(state, battle, assets, state.target, state.targetSlot);
+        ClearSelection(state);
         return true;
     }
     if (IsKeyPressed(KEY_BACKSPACE))
@@ -175,6 +195,10 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
         state.target = enemy;
         state.targetSlot = slot;
     }
+    else if (enemy == -1 && state.selectedHero != -1)
+    {
+        SelectPlan(state, battle, state.selectedHero);
+    }
     if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         return;
@@ -182,7 +206,8 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
 
     int hero = -1;
     int choice = -1;
-    if (GetChoiceUnderMouse(battle, hero, choice))
+    Rectangle tile{};
+    if (GetChoiceUnderMouse(battle, hero, choice, tile))
     {
         PickChoice(state, battle, assets, hero, choice);
         return;
@@ -190,6 +215,7 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
     if (enemy != -1 && state.selectedHero != -1)
     {
         PlaceChoice(state, battle, assets, enemy, slot);
+        ClearSelection(state);
         return;
     }
     int planned = GetPlanUnderMouse(state, battle, assets);

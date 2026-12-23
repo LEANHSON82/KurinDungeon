@@ -168,6 +168,118 @@ static std::vector<std::string> GetAlchemistLines(HeroMoment moment)
     return {};
 }
 
+static std::vector<std::string> GetBardLines(HeroMoment moment)
+{
+    switch (moment)
+    {
+    case HeroMoment::Hurt:
+        return {"Ow!", "Off key!", "That hurt!"};
+    case HeroMoment::BadlyHurt:
+        return {"My strings!", "That was a terrible solo!"};
+    case HeroMoment::LowHp:
+        return {"The song is not over...", "One last verse..."};
+    case HeroMoment::EnterShop:
+        return {"Do you take songs as payment?"};
+    case HeroMoment::SitByFire:
+        return {"Fire, friends and a lute. Perfect."};
+    case HeroMoment::Healed:
+        return {"My voice is back! Any requests?"};
+    case HeroMoment::FindTreasure:
+        return {"Oh! This deserves a ballad!"};
+    case HeroMoment::TakeTreasure:
+        return {"I will write a verse about this!"};
+    case HeroMoment::EnterShrine:
+        return {"Even the echo sings along here."};
+    case HeroMoment::Count:
+        break;
+    }
+    return {};
+}
+
+static std::vector<std::string> GetBerserkerLines(HeroMoment moment)
+{
+    switch (moment)
+    {
+    case HeroMoment::Hurt:
+        return {"Hah!", "That tickles!", "Harder!"};
+    case HeroMoment::BadlyHurt:
+        return {"Now I am angry!", "Good hit! My turn!"};
+    case HeroMoment::LowHp:
+        return {"Finally, a real fight!", "I am just warming up!"};
+    case HeroMoment::EnterShop:
+        return {"Got anything heavier?"};
+    case HeroMoment::SitByFire:
+        return {"Meat. Fire. Good."};
+    case HeroMoment::Healed:
+        return {"I could eat a whole boar!"};
+    case HeroMoment::FindTreasure:
+        return {"Stand back. I will open it with the axe."};
+    case HeroMoment::TakeTreasure:
+        return {"Mine! Fight me for it!"};
+    case HeroMoment::EnterShrine:
+        return {"I will not kneel. I will nod."};
+    case HeroMoment::Count:
+        break;
+    }
+    return {};
+}
+
+static std::vector<std::string> GetHexerLines(HeroMoment moment)
+{
+    switch (moment)
+    {
+    case HeroMoment::Hurt:
+        return {"Ouch...", "How rude!", "That hurt!"};
+    case HeroMoment::BadlyHurt:
+        return {"You will be haunted for that!", "My lantern!"};
+    case HeroMoment::LowHp:
+        return {"The spirits are calling me...", "Not my turn to be a ghost..."};
+    case HeroMoment::EnterShop:
+        return {"Do you sell candles? Black ones?"};
+    case HeroMoment::SitByFire:
+        return {"The spirits like the warmth too."};
+    case HeroMoment::Healed:
+        return {"They kept watch while I slept."};
+    case HeroMoment::FindTreasure:
+        return {"Someone died for this. They told me."};
+    case HeroMoment::TakeTreasure:
+        return {"The old owner says you can keep it."};
+    case HeroMoment::EnterShrine:
+        return {"Oh, hello. You are very old."};
+    case HeroMoment::Count:
+        break;
+    }
+    return {};
+}
+
+static std::vector<std::string> GetMonkLines(HeroMoment moment)
+{
+    switch (moment)
+    {
+    case HeroMoment::Hurt:
+        return {"Hm!", "I felt that!", "That hurt!"};
+    case HeroMoment::BadlyHurt:
+        return {"My stance broke!", "A strong fist!"};
+    case HeroMoment::LowHp:
+        return {"Breathe... just breathe.", "Fall seven times, stand up eight."};
+    case HeroMoment::EnterShop:
+        return {"I only need a pair of straps."};
+    case HeroMoment::SitByFire:
+        return {"A calm fire, a calm mind."};
+    case HeroMoment::Healed:
+        return {"Body light, fists heavy."};
+    case HeroMoment::FindTreasure:
+        return {"Patience. Then we open it."};
+    case HeroMoment::TakeTreasure:
+        return {"I will carry it with care."};
+    case HeroMoment::EnterShrine:
+        return {"A quiet place. I like it."};
+    case HeroMoment::Count:
+        break;
+    }
+    return {};
+}
+
 std::vector<std::string> GetHeroLines(CharacterId hero, HeroMoment moment)
 {
     switch (hero)
@@ -184,6 +296,14 @@ std::vector<std::string> GetHeroLines(CharacterId hero, HeroMoment moment)
         return GetAssassinLines(moment);
     case CharacterId::Alchemist:
         return GetAlchemistLines(moment);
+    case CharacterId::Bard:
+        return GetBardLines(moment);
+    case CharacterId::Berserker:
+        return GetBerserkerLines(moment);
+    case CharacterId::Hexer:
+        return GetHexerLines(moment);
+    case CharacterId::Monk:
+        return GetMonkLines(moment);
     case CharacterId::Count:
         break;
     }

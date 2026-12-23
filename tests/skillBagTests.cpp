@@ -3,23 +3,21 @@
 
 static const std::vector<DeckCard> threeSkills{{CardId::Strike, false}, {CardId::ShieldBash, false}, {CardId::ShieldCharge, false}};
 
-TEST(BagAlwaysHoldsSixSkills)
+TEST(BagHoldsSixSkills)
 {
-    for (int count = 1; count <= maxSkillCount; count++)
+    int total = 0;
+    for (int slot = 0; slot < baseSkillCount; slot++)
     {
-        int total = 0;
-        for (int i = 0; i < count; i++)
-        {
-            CHECK(GetSkillCopies(i, count) > 0);
-            total += GetSkillCopies(i, count);
-        }
-        CHECK_EQUAL(total, bagSize);
+        CHECK(GetSkillCopies(slot) > 0);
+        total += GetSkillCopies(slot);
     }
+    CHECK_EQUAL(total, bagSize);
+    CHECK_EQUAL(GetSkillCopies(baseSkillCount), 0);
 }
 
 TEST(FirstSkillComesUpMoreOftenThanTheLast)
 {
-    CHECK(GetSkillCopies(0, baseSkillCount) > GetSkillCopies(baseSkillCount - 1, baseSkillCount));
+    CHECK(GetSkillCopies(0) > GetSkillCopies(baseSkillCount - 1));
 }
 
 TEST(OneBagGivesEverySkillItsCopies)

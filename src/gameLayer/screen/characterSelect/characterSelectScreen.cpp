@@ -11,6 +11,7 @@
 #include "relics/relicDatabase.h"
 #include "run/runState.h"
 #include "screen/cardView.h"
+#include "screen/portraitView.h"
 #include "screen/relicView.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
@@ -18,15 +19,24 @@
 #include "screen/ui/widget.h"
 
 const float titleY = 70.0f;
-const float heroPitch = 310.0f;
-const float heroTop = 130.0f;
-const float heroHeight = 350.0f;
-const float stoneY = 350.0f;
-const float nameY = 420.0f;
+const int heroColumns = 5;
+const float heroLeft = 40.0f;
+const float heroPitch = 252.0f;
+const float heroTop = 122.0f;
+const float heroHeight = 186.0f;
+const float faceWidth = 176.0f;
+const float faceHeight = 136.0f;
+const float faceDown = 10.0f;
+const float cardNameDown = 164.0f;
+const float cardNameText = 34.0f;
+const float pickIn = 22.0f;
+const float stageX = 1600.0f;
+const float stageY = 372.0f;
+const float nameY = 432.0f;
 const float nameText = 48.0f;
-const float healthY = 462.0f;
+const float healthY = 474.0f;
 const float healthText = 32.0f;
-const float pickY = 150.0f;
+const float healthWidth = 520.0f;
 const Rectangle infoRect{40.0f, 506.0f, 1840.0f, 260.0f};
 const float infoLeft = 80.0f;
 const float infoWidth = 640.0f;
@@ -69,8 +79,7 @@ const unsigned char warningShade = 170;
 
 static Rectangle GetHeroArea(int index)
 {
-    float left = (screenWidth - heroPitch * characterCount) / 2.0f;
-    return {left + index * heroPitch, heroTop, heroPitch, heroHeight};
+    return {heroLeft + (index % heroColumns) * heroPitch, heroTop + (index / heroColumns) * heroHeight, heroPitch, heroHeight};
 }
 
 static Rectangle GetRelicArea(int index)
@@ -140,6 +149,14 @@ static void UpdateChoices(CharacterSelectState &state)
     if (IsKeyPressed(KEY_RIGHT))
     {
         state.focused = std::min(characterCount - 1, state.focused + 1);
+    }
+    if (IsKeyPressed(KEY_UP) && state.focused >= heroColumns)
+    {
+        state.focused -= heroColumns;
+    }
+    if (IsKeyPressed(KEY_DOWN) && state.focused + heroColumns < characterCount)
+    {
+        state.focused += heroColumns;
     }
     if (IsKeyPressed(KEY_SPACE))
     {
@@ -220,25 +237,35 @@ static void DrawHero(const CharacterSelectState &state, const Assets &assets, in
     CharacterId id = static_cast<CharacterId>(index);
     bool picked = IsPicked(state, id);
     bool focused = index == state.focused;
-    const CharacterDefinition &character = GetCharacter(id);
     Rectangle area = GetHeroArea(index);
-    Vector2 stone{area.x + area.width / 2.0f, stoneY};
-
+    float middle = area.x + area.width / 2.0f;
+    Rectangle face{middle - faceWidth / 2.0f, area.y + faceDown, faceWidth, faceHeight};
+    Color edge = focused || IsHovered(area) ? textColor : inkColor;
     if (picked)
     {
-        DrawIcon(assets.giftGlow, stone, uiScale, WHITE);
+        DrawSelection(assets, face);
+        edge = goldColor;
     }
-    DrawIcon(picked ? assets.openStone : assets.roomStone, stone, uiScale, WHITE);
-    const SpriteSheet &idle = GetHeroSprites(assets, id).idle;
-    float time = picked || focused ? static_cast<float>(GetTime()) : 0.0f;
-    DrawSprite(idle, GetLoopFrame(idle, time), stone, false, WHITE);
+    DrawPortrait(assets, id, face, WHITE, edge);
     if (picked)
     {
         int place = static_cast<int>(std::find(state.team.begin(), state.team.end(), id) - state.team.begin());
-        DrawTextOutlined(assets.font, TextFormat("%d", place + 1), {stone.x, pickY}, bigText, goldColor);
+        DrawTextOutlined(assets.font, TextFormat("%d", place + 1), {face.x + pickIn, face.y + pickIn}, bigText, goldColor);
     }
-    DrawTextOutlined(assets.titleFont, character.name.c_str(), {stone.x, nameY}, nameText, picked ? goldColor : (focused ? textColor : peachColor));
-    DrawTextFit(assets.font, DescribeHealth(character, state.progress.wins[index], state.progress.hardWins[index]).c_str(), {stone.x, healthY}, healthText, area.width, textColor);
+    DrawTextFit(assets.font, GetCharacter(id).name.c_str(), {middle, area.y + cardNameDown}, cardNameText, area.width, picked ? goldColor : (focused ? textColor : peachColor));
+}
+
+static void DrawStage(const CharacterSelectState &state, const Assets &assets)
+{
+    CharacterId id = static_cast<CharacterId>(state.focused);
+    const CharacterDefinition &character = GetCharacter(id);
+    Vector2 stone{stageX, stageY};
+    DrawIcon(assets.giftGlow, stone, uiScale, WHITE);
+    DrawIcon(assets.openStone, stone, uiScale, WHITE);
+    const SpriteSheet &idle = GetHeroSprites(assets, id).idle;
+    DrawSprite(idle, GetLoopFrame(idle, static_cast<float>(GetTime())), stone, false, WHITE);
+    DrawTextOutlined(assets.titleFont, character.name.c_str(), {stageX, nameY}, nameText, IsPicked(state, id) ? goldColor : textColor);
+    DrawTextFit(assets.font, DescribeHealth(character, state.progress.wins[state.focused], state.progress.hardWins[state.focused]).c_str(), {stageX, healthY}, healthText, healthWidth, textColor);
 }
 
 static void DrawHeroInfo(const CharacterSelectState &state, const Assets &assets)
@@ -260,7 +287,7 @@ static void DrawHeroInfo(const CharacterSelectState &state, const Assets &assets
         DrawSkillPicture(assets, id, {x, skillY}, skillScale, WHITE);
         DrawTextFit(assets.font, GetCard(id).name.c_str(), {x + skillNameX, skillNameTop}, skillNameText, skillNameWidth, textColor);
         DrawSkillDice(assets, GetCardChips(GetCard(id)), {x + skillNameX, skillDiceTop}, textColor);
-        DrawTextFit(assets.font, guard ? "Always ready" : TextFormat(Tr("%d in the bag of %d"), GetSkillCopies(i, baseSkillCount), bagSize), {x + skillPitch / 4.0f, skillKindY}, passiveText, skillPitch - hintPadding / 2.0f, peachColor);
+        DrawTextFit(assets.font, guard ? "Defence skill" : TextFormat(Tr("%d in the bag of %d"), GetSkillCopies(i), bagSize), {x + skillPitch / 4.0f, skillKindY}, passiveText, skillPitch - hintPadding / 2.0f, peachColor);
         hovered = IsHovered(GetSkillArea(i)) ? i : hovered;
     }
     if (hovered != -1)
@@ -307,6 +334,7 @@ void DrawCharacterSelectScreen(const CharacterSelectState &state, const Assets &
     {
         DrawHero(state, assets, i);
     }
+    DrawStage(state, assets);
     DrawRelicChoice(state, assets);
     DrawButton(assets, backButton, "Back", false);
     if (IsTeamReady(state))

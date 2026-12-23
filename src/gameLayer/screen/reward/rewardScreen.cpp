@@ -4,6 +4,7 @@
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "language/language.h"
+#include "run/runRules.h"
 #include "screen/cardView.h"
 #include "screen/relicView.h"
 #include "relics/relicDatabase.h"
@@ -79,12 +80,14 @@ static void DrawLoot(int gold, bool hasRelic, RelicId id, const Assets &assets)
 
 static void DrawOffer(const RunState &run, const SkillOffer &offer, Rectangle rect, const Assets &assets)
 {
-    DeckCard card{offer.card, offer.upgrade};
+    DeckCard old = GetReplacedSkill(run, offer);
+    DeckCard card{offer.card, offer.upgrade || old.upgraded};
+    std::string label = offer.upgrade ? Tr("Upgrade") : TextFormat(Tr("Replaces %s"), Tr(GetCard(old).name.c_str()));
     bool hovered = IsHovered(rect);
     Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
     const char *hero = Tr(GetCharacter(run.player.heroes[offer.hero].character).name.c_str());
     DrawTextOutlined(assets.font, hero, {center.x, ownerY}, bigText, goldColor);
-    DrawTextOutlined(assets.font, offer.upgrade ? "Upgrade" : "New skill", {center.x, kindY}, smallText, offer.upgrade ? tealColor : peachColor);
+    DrawTextOutlined(assets.font, label.c_str(), {center.x, kindY}, smallText, offer.upgrade ? tealColor : peachColor);
     DrawEffectLines(assets.font, DescribeEffects(GetCard(card)), {center.x, effectsY}, smallText, effectsWidth, effectsLineHeight, hovered ? goldColor : textColor);
     rect.y -= UpdateHover(assets, rect) * choiceLift;
     center.y = rect.y + rect.height / 2.0f;

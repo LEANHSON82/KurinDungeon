@@ -1,20 +1,10 @@
 #include "skillBag.h"
 #include <algorithm>
 
-int GetSkillCopies(int index, int skillCount)
+int GetSkillCopies(int slot)
 {
-    const int copies[maxSkillCount][maxSkillCount] = {
-        {6, 0, 0, 0, 0},
-        {3, 3, 0, 0, 0},
-        {3, 2, 1, 0, 0},
-        {2, 2, 1, 1, 0},
-        {2, 1, 1, 1, 1},
-    };
-    if (index < 0 || index >= skillCount || skillCount > maxSkillCount)
-    {
-        return 0;
-    }
-    return copies[skillCount - 1][index];
+    const int copies[baseSkillCount] = {3, 2, 1};
+    return slot >= 0 && slot < baseSkillCount ? copies[slot] : 0;
 }
 
 void SkillBag::Init(const std::vector<DeckCard> &skills, std::uint32_t seed)
@@ -26,7 +16,7 @@ void SkillBag::Init(const std::vector<DeckCard> &skills, std::uint32_t seed)
     int count = static_cast<int>(skills.size());
     for (int i = 0; i < count; i++)
     {
-        for (int copy = 0; copy < GetSkillCopies(i, count); copy++)
+        for (int copy = 0; copy < GetSkillCopies(i); copy++)
         {
             all.push_back(skills[i]);
         }
