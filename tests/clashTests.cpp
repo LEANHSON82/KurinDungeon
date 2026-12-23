@@ -207,6 +207,24 @@ TEST(AiPlansAValidSkillForEveryLivingHero)
     }
 }
 
+TEST(AiLeavesNobodyIdleAgainstOneOrTwoEnemies)
+{
+    const std::vector<std::vector<EnemyId>> groups{{EnemyId::Slime}, {EnemyId::Bat, EnemyId::Bat}, {EnemyId::Skeleton, EnemyId::Skeleton}};
+    for (std::uint32_t seed = 1; seed <= 100; seed++)
+    {
+        for (const std::vector<EnemyId> &group : groups)
+        {
+            PlayerState player = MakeTeam(100, fullTeam);
+            Battle battle(player, group, {}, seed);
+            PlanTurn(battle);
+            for (int hero = 0; hero < battle.GetHeroCount(); hero++)
+            {
+                CHECK(battle.HasPlan(hero));
+            }
+        }
+    }
+}
+
 TEST(SkillColourFollowsItsHeart)
 {
     CHECK(GetSkillTone(GetCard(CardId::Strike)) == SkillTone::Valor);

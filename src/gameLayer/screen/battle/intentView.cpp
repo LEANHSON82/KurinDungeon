@@ -29,8 +29,6 @@ const float nameText = 40.0f;
 const float nameUp = 20.0f;
 const float chargeScale = 2.0f;
 const float checkScale = 3.0f;
-const float offerText = 34.0f;
-const float offerDown = 6.0f;
 const float cornerDieScale = 3.0f;
 const float cornerNumber = 40.0f;
 const float cornerOut = 12.0f;
@@ -155,17 +153,6 @@ Color GetOddsColor(int winPercent)
     return winPercent < badOdds ? warnColor : textColor;
 }
 
-static void DrawOffer(const Battle &battle, const Assets &assets, const Focus &focus, int enemy, int slot, Vector2 side)
-{
-    SkillGuess guess = GuessSkill(battle, focus.hero, focus.choice, enemy, slot);
-    if (!guess.clashing)
-    {
-        DrawPlated(assets, "Free", side, offerText, peachColor);
-        return;
-    }
-    DrawPlated(assets, TextFormat("%d%%", guess.winPercent), side, offerText, GetOddsColor(guess.winPercent));
-}
-
 static void DrawPips(const ActorView &view, int slot, Rectangle tile)
 {
     const Intent &skill = view.skills[slot];
@@ -234,10 +221,6 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
         DrawIcon(assets.checkIcon, center, checkScale, WHITE);
     }
     DrawSpeedDie(assets, rect, skill.speed);
-    if (focus.choosing && battle.CanChoose(focus.hero, focus.choice, enemy, slot))
-    {
-        DrawOffer(battle, assets, focus, enemy, slot, {center.x, rect.y + rect.height + offerDown});
-    }
 }
 
 bool ShowsSpecialName(const Battle &battle, const Intent &skill, int enemy)

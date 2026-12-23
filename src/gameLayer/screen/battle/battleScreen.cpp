@@ -6,6 +6,7 @@
 #include "battlePlayback.h"
 #include "heroTalk.h"
 #include "intentView.h"
+#include "matchView.h"
 #include "specialView.h"
 #include "combat/autoPlan.h"
 #include "screen/ui/widget.h"
@@ -73,40 +74,47 @@ static void SelectPlan(BattleScreenState &state, const Battle &battle, int hero)
     state.targetSlot = plan.slot;
 }
 
-static void PickChoice(BattleScreenState &state, Battle &battle, const Assets &assets, int hero, int choice)
+static bool IsPicked(const BattleScreenState &state, const Battle &battle, int hero, int choice)
 {
-    if (battle.GetPlan(hero).choice == choice)
+    bool aiming = hero == state.selectedHero && choice == state.selectedChoice;
+    return aiming || battle.GetPlan(hero).choice == choice;
+}
+
+static void PickChoice(BattleScreenState &state, Battle &battle, const Assets &assets, int hero, int choice, int tile)
+{
+    if (IsPicked(state, battle, hero, choice))
     {
         ClearPlan(state, battle, assets, hero);
         return;
     }
-    if (!PlanChoice(battle, hero, choice))
+    if (!battle.CanUse(hero, choice))
     {
         PlayGameSound(assets.audio, SoundId::Denied);
         return;
     }
-    SelectPlan(state, battle, hero);
+    PlannedSkill old = battle.GetPlan(hero);
+    battle.ClearChoice(hero);
+    state.selectedHero = hero;
+    state.selectedChoice = choice;
+    state.selectedTile = tile;
+    if (old.choice != noChoice && battle.Choose(hero, choice, old.target, old.slot))
+    {
+        battle.SetGuardSlot(hero, tile);
+        ClearSelection(state);
+    }
     ShowPanels(state, battle);
-    PlayGameSound(assets.audio, SoundId::CardPick);
+    PlayGameSound(assets.audio, choice == guardChoice ? SoundId::Block : SoundId::CardPick);
 }
 
 static void SwitchGuard(BattleScreenState &state, Battle &battle, const Assets &assets, int hero, int tile)
 {
-    if (GetTileChoice(battle, hero, tile) == guardChoice)
+    if (battle.GetPlan(hero).choice == guardChoice && battle.GetGuardSlot(hero) != tile)
     {
-        ClearPlan(state, battle, assets, hero);
+        battle.SetGuardSlot(hero, tile);
+        ShowPanels(state, battle);
         return;
     }
-    bool guarding = battle.GetPlan(hero).choice == guardChoice;
-    if (!guarding && !PlanChoice(battle, hero, guardChoice))
-    {
-        PlayGameSound(assets.audio, SoundId::Denied);
-        return;
-    }
-    battle.SetGuardSlot(hero, tile);
-    SelectPlan(state, battle, hero);
-    ShowPanels(state, battle);
-    PlayGameSound(assets.audio, SoundId::Block);
+    PickChoice(state, battle, assets, hero, guardChoice, tile);
 }
 
 static void PlaceChoice(BattleScreenState &state, Battle &battle, const Assets &assets, int target, int slot)
@@ -115,6 +123,10 @@ static void PlaceChoice(BattleScreenState &state, Battle &battle, const Assets &
     {
         PlayGameSound(assets.audio, SoundId::Denied);
         return;
+    }
+    if (state.selectedChoice == guardChoice)
+    {
+        battle.SetGuardSlot(state.selectedHero, state.selectedTile);
     }
     ShowPanels(state, battle);
     PlayGameSound(assets.audio, SoundId::CardPlay);
@@ -126,13 +138,13 @@ static void PickNextChoice(BattleScreenState &state, Battle &battle, const Asset
     int from = 0;
     for (int i = 0; i < choiceCount; i++)
     {
-        from = battle.GetPlan(hero).choice == order[i] ? i + 1 : from;
+        from = IsPicked(state, battle, hero, order[i]) ? i + 1 : from;
     }
     for (int i = from; i < choiceCount; i++)
     {
         if (battle.CanUse(hero, order[i]))
         {
-            PickChoice(state, battle, assets, hero, order[i]);
+            PickChoice(state, battle, assets, hero, order[i], 0);
             return;
         }
     }
@@ -174,6 +186,10 @@ static bool UpdateKeyboard(BattleScreenState &state, Battle &battle, const Asset
     }
     if (IsKeyPressed(KEY_ENTER) && state.selectedHero != -1)
     {
+        if (IsAiming(state, battle))
+        {
+            PlaceChoice(state, battle, assets, state.target, state.targetSlot);
+        }
         ClearSelection(state);
         return true;
     }
@@ -206,7 +222,7 @@ static void UpdateDrag(BattleScreenState &state, Battle &battle, const Assets &a
         return;
     }
     int hero = state.holdHero;
-    int choice = GetTileChoice(battle, hero, state.holdTile);
+    int choice = state.holdChoice;
     StopHold(state);
     if (enemy == -1)
     {
@@ -229,14 +245,11 @@ static void UpdateHold(BattleScreenState &state, Battle &battle, const Assets &a
     int hero = -1;
     int tile = -1;
     bool onTile = GetChoiceUnderMouse(battle, hero, tile);
-    if (hero != state.quietHero || tile != state.quietTile)
-    {
-        state.quietHero = -1;
-    }
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         state.holdHero = onTile ? hero : -1;
         state.holdTile = tile;
+        state.holdChoice = onTile ? GetShownChoice(state, battle, hero, tile) : noChoice;
         state.holdTime = 0.0f;
         return;
     }
@@ -246,7 +259,7 @@ static void UpdateHold(BattleScreenState &state, Battle &battle, const Assets &a
     }
     if (hero != state.holdHero || tile != state.holdTile)
     {
-        bool usable = battle.CanUse(state.holdHero, GetTileChoice(battle, state.holdHero, state.holdTile));
+        bool usable = battle.CanUse(state.holdHero, state.holdChoice);
         if (!usable || !IsMouseButtonDown(MOUSE_BUTTON_LEFT))
         {
             state.holdHero = -1;
@@ -260,9 +273,7 @@ static void UpdateHold(BattleScreenState &state, Battle &battle, const Assets &a
     if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT))
     {
         state.holdHero = -1;
-        PickChoice(state, battle, assets, hero, GetTileChoice(battle, hero, tile));
-        state.quietHero = battle.HasPlan(hero) ? -1 : hero;
-        state.quietTile = tile;
+        PickChoice(state, battle, assets, hero, state.holdChoice, tile);
         return;
     }
     state.holdTime += deltaTime;
@@ -320,7 +331,7 @@ static void UpdateSpecials(BattleScreenState &state, Battle &battle, const Asset
     state.specialHero = -1;
     if (special != -1)
     {
-        PickChoice(state, battle, assets, hero, firstSpecial + special);
+        PickChoice(state, battle, assets, hero, firstSpecial + special, specialTile);
     }
 }
 
@@ -379,7 +390,7 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
         state.target = enemy;
         state.targetSlot = slot;
     }
-    else if (enemy == -1 && state.selectedHero != -1)
+    else if (enemy == -1 && state.selectedHero != -1 && battle.HasPlan(state.selectedHero))
     {
         SelectPlan(state, battle, state.selectedHero);
     }

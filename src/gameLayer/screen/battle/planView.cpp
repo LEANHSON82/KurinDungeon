@@ -36,14 +36,13 @@ const float brightHead = 32.0f;
 const float headWide = 0.55f;
 const float curveSteps = 64.0f;
 const float curveStep = 0.005f;
-const float dashPitch = 40.0f;
-const float dashPart = 0.62f;
 const Color teamArrow{232, 164, 20, 255};
 const Color enemyArrow{196, 24, 28, 255};
 const Color teamCalm{214, 190, 138, 255};
 const Color enemyCalm{208, 132, 126, 255};
 const float arcAbove = 21.0f;
 const float nameLift = 60.0f;
+const float aimBottom = 758.0f;
 const float landSpread = 15.0f;
 const float quietFade = 0.75f;
 const float hiddenFade = 0.16f;
@@ -63,7 +62,6 @@ struct Arc
     Vector2 to{};
     Color color = WHITE;
     float fade = 1.0f;
-    bool solid = true;
 };
 
 static Vector2 GetArcPoint(const Arc &arc, Vector2 bend, float part)
@@ -90,22 +88,6 @@ static void DrawCurve(const Arc &arc, Vector2 bend, float start, float end, floa
     DrawTriangleStrip(strip.data(), static_cast<int>(strip.size()), color);
 }
 
-static void DrawArcLine(const Arc &arc, Vector2 bend, float end, float thick, Color color)
-{
-    if (arc.solid)
-    {
-        DrawCurve(arc, bend, 0.0f, end, thick, color);
-        return;
-    }
-    float length = std::hypot(arc.to.x - arc.from.x, arc.to.y - arc.from.y);
-    int dashes = std::max(3, static_cast<int>(length / dashPitch));
-    for (int i = 0; i < dashes; i++)
-    {
-        float start = end * static_cast<float>(i) / static_cast<float>(dashes);
-        DrawCurve(arc, bend, start, start + end / static_cast<float>(dashes) * dashPart, thick, color);
-    }
-}
-
 static void DrawArcHead(Vector2 tip, Vector2 way, float size, float edge, Color color)
 {
     Vector2 side{-way.y, way.x};
@@ -129,12 +111,12 @@ static void DrawArc(const Arc &arc, float peak)
     float end = 1.0f - head * 0.8f / (length * 2.0f);
     if (arc.fade > hiddenFade)
     {
-        DrawArcLine(arc, bend, end, thick + arcEdge * 2.0f + softEdge, Fade(inkColor, arc.fade * softShade));
-        DrawArcLine(arc, bend, end, thick + arcEdge * 2.0f, Fade(inkColor, arc.fade));
+        DrawCurve(arc, bend, 0.0f, end, thick + arcEdge * 2.0f + softEdge, Fade(inkColor, arc.fade * softShade));
+        DrawCurve(arc, bend, 0.0f, end, thick + arcEdge * 2.0f, Fade(inkColor, arc.fade));
         DrawArcHead(arc.to, way, head, arcEdge, Fade(inkColor, arc.fade));
     }
-    DrawArcLine(arc, bend, end, thick + softEdge, Fade(arc.color, arc.fade * softShade));
-    DrawArcLine(arc, bend, end, thick, Fade(arc.color, arc.fade));
+    DrawCurve(arc, bend, 0.0f, end, thick + softEdge, Fade(arc.color, arc.fade * softShade));
+    DrawCurve(arc, bend, 0.0f, end, thick, Fade(arc.color, arc.fade));
     DrawArcHead(arc.to, way, head, 0.0f, Fade(arc.color, arc.fade));
 }
 
@@ -218,18 +200,20 @@ static Color GetArcColor(const Battle &battle, int hero)
 static void AddEnemyArcs(std::vector<Arc> &arcs, const BattleScreenState &state, const Battle &battle, const Assets &assets, const Focus &focus, int watched)
 {
     std::vector<int> landed(battle.GetHeroCount(), 0);
+    bool idle = watched != -1 && GetHeroUnderMouse(battle) == watched && !battle.HasPlan(watched);
     for (int enemy = 0; enemy < static_cast<int>(battle.GetEnemies().size()); enemy++)
     {
         for (int slot = 0; slot < CountShownSkills(state, enemy); slot++)
         {
             bool aimed = enemy == focus.enemy && slot == focus.slot;
+            bool pointed = aimed && focus.onEnemy;
             bool answered = aimed && focus.hero != -1 && battle.CanTakeClash(focus.hero, enemy, slot);
-            if (!IsUnanswered(battle, enemy, slot) || answered)
+            if (!pointed && (!IsUnanswered(battle, enemy, slot) || answered))
             {
                 continue;
             }
             int aim = GetSkill(battle.GetEnemies()[enemy], slot).aim;
-            bool hot = aimed || (aim == watched && GetHeroUnderMouse(battle) == watched);
+            bool hot = pointed || (aim == watched && idle);
             Arc arc;
             arc.from = GetSkillTop(state, battle, assets, enemy, slot, battle.GetHeroCount() / 2);
             arc.to = GetHeroTop(state, battle, aim);
@@ -241,13 +225,12 @@ static void AddEnemyArcs(std::vector<Arc> &arcs, const BattleScreenState &state,
             landed[aim]++;
             for (int hero = 0; hero < battle.GetHeroCount(); hero++)
             {
-                bool wide = GetSkill(battle.GetEnemies()[enemy], slot).wide && (aimed || (hero == watched && GetHeroUnderMouse(battle) == watched));
+                bool wide = GetSkill(battle.GetEnemies()[enemy], slot).wide && (pointed || (hero == watched && idle));
                 if (wide && hero != aim && battle.IsHeroAlive(hero))
                 {
                     arc.to = GetHeroTop(state, battle, hero);
                     arc.fade = 1.0f;
                     arc.color = enemyArrow;
-                    arc.solid = false;
                     arcs.push_back(arc);
                 }
             }
@@ -255,14 +238,13 @@ static void AddEnemyArcs(std::vector<Arc> &arcs, const BattleScreenState &state,
     }
 }
 
-static void AddHeroArc(std::vector<Arc> &arcs, const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero, int target, int slot, bool clashes, float fade)
+static void AddHeroArc(std::vector<Arc> &arcs, const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero, int target, int slot, float fade)
 {
     Arc arc;
     arc.from = GetHeroTop(state, battle, hero);
     arc.to = GetSkillTop(state, battle, assets, target, slot, hero);
     arc.color = fade >= 1.0f ? teamArrow : teamCalm;
     arc.fade = fade;
-    arc.solid = clashes;
     arcs.push_back(arc);
 }
 
@@ -280,7 +262,6 @@ static void AddSpreadArcs(std::vector<Arc> &arcs, const BattleScreenState &state
             arc.from = GetSkillTop(state, battle, assets, target, slot, battle.GetHeroCount() / 2);
             arc.to = GetSkillTop(state, battle, assets, enemy, 0, battle.GetHeroCount() / 2);
             arc.color = teamArrow;
-            arc.solid = false;
             arcs.push_back(arc);
         }
     }
@@ -293,16 +274,17 @@ void DrawArcs(const BattleScreenState &state, const Battle &battle, const Assets
         return;
     }
     std::vector<Arc> arcs;
-    int watched = focus.hero != -1 ? focus.hero : GetHeroUnderMouse(battle);
+    int watched = focus.hero != -1 && !focus.onEnemy ? focus.hero : GetHeroUnderMouse(battle);
     bool busy = watched != -1 || focus.enemy != -1;
     AddEnemyArcs(arcs, state, battle, assets, focus, watched);
     for (int hero = 0; hero < battle.GetHeroCount(); hero++)
     {
         const PlannedSkill &plan = battle.GetPlan(hero);
-        if (battle.HasPlan(hero) && battle.IsEnemyAlive(plan.target) && hero != focus.hero)
+        if (battle.HasPlan(hero) && battle.IsEnemyAlive(plan.target) && (hero != focus.hero || focus.enemy == -1 || focus.onEnemy))
         {
             bool aimed = plan.target == focus.enemy && plan.slot == focus.slot && !focus.choosing;
-            AddHeroArc(arcs, state, battle, assets, hero, plan.target, plan.slot, battle.GetClasher(plan.target, plan.slot) == hero, aimed ? 1.0f : (busy ? hiddenFade : quietFade));
+            bool shown = aimed || !busy;
+            AddHeroArc(arcs, state, battle, assets, hero, plan.target, plan.slot, shown ? quietFade : hiddenFade);
         }
     }
     if (watched != -1 && focus.enemy == -1 && battle.HasPlan(watched))
@@ -310,18 +292,18 @@ void DrawArcs(const BattleScreenState &state, const Battle &battle, const Assets
         const PlannedSkill &plan = battle.GetPlan(watched);
         AddSpreadArcs(arcs, state, battle, assets, plan.card, plan.target, plan.slot);
     }
-    if (focus.hero != -1 && focus.enemy != -1)
+    if (focus.hero != -1 && focus.enemy != -1 && !focus.onEnemy)
     {
         if (focus.choice != noChoice)
         {
             AddSpreadArcs(arcs, state, battle, assets, battle.GetChoice(focus.hero, focus.choice), focus.enemy, focus.slot);
         }
-        AddHeroArc(arcs, state, battle, assets, focus.hero, focus.enemy, focus.slot, battle.CanTakeClash(focus.hero, focus.enemy, focus.slot), 1.0f);
+        AddHeroArc(arcs, state, battle, assets, focus.hero, focus.enemy, focus.slot, 1.0f);
     }
-    else if (state.dragging)
+    else if (state.dragging || (IsAiming(state, battle) && focus.hero == state.selectedHero && GetMousePosition().y < aimBottom))
     {
         Arc arc;
-        arc.from = GetHeroTop(state, battle, state.holdHero);
+        arc.from = GetHeroTop(state, battle, focus.hero);
         arc.to = GetMousePosition();
         arc.color = teamArrow;
         arcs.push_back(arc);

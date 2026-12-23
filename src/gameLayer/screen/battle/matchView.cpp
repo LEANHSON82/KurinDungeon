@@ -46,50 +46,78 @@ const float barWidth = 480.0f;
 const float barHeight = 24.0f;
 const float barEdge = 6.0f;
 
+bool IsAiming(const BattleScreenState &state, const Battle &battle)
+{
+    return state.selectedHero != -1 && !battle.HasPlan(state.selectedHero);
+}
+
+int GetShownChoice(const BattleScreenState &state, const Battle &battle, int hero, int tile)
+{
+    bool aiming = IsAiming(state, battle) && hero == state.selectedHero;
+    if (aiming && state.selectedChoice == guardChoice && tile == state.selectedTile)
+    {
+        return guardChoice;
+    }
+    if (aiming && state.selectedChoice >= firstSpecial && tile == specialTile)
+    {
+        return state.selectedChoice;
+    }
+    return GetTileChoice(battle, hero, tile);
+}
+
+static Focus GetPlanFocus(const Battle &battle, int hero)
+{
+    const PlannedSkill &plan = battle.GetPlan(hero);
+    return {hero, plan.choice, plan.target, plan.slot, false};
+}
+
+static bool HasLivingTarget(const Battle &battle, int hero)
+{
+    return battle.HasPlan(hero) && battle.IsEnemyAlive(battle.GetPlan(hero).target);
+}
+
 Focus GetFocus(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    Focus focus;
     if (IsPlayingBack(state) || battle.IsOver() || IsChoosingSpecial(state))
     {
-        return focus;
+        return {};
     }
+    int enemy = GetEnemyUnderMouse(battle);
+    int slot = 0;
+    bool onSkill = GetSkillUnderMouse(state, battle, assets, enemy, slot);
+    bool aimed = onSkill || enemy != -1;
     if (state.dragging)
     {
-        int enemy = GetEnemyUnderMouse(battle);
-        int slot = 0;
-        bool aimed = GetSkillUnderMouse(state, battle, assets, enemy, slot) || enemy != -1;
-        return {state.holdHero, GetTileChoice(battle, state.holdHero, state.holdTile), aimed ? state.target : -1, state.targetSlot, true};
+        return {state.holdHero, state.holdChoice, aimed ? state.target : -1, state.targetSlot, true};
     }
     int hero = -1;
     int tile = -1;
-    if (GetChoiceUnderMouse(battle, hero, tile) && (hero != state.quietHero || tile != state.quietTile))
+    if (GetChoiceUnderMouse(battle, hero, tile))
     {
-        int choice = GetTileChoice(battle, hero, tile);
-        if (battle.CanUse(hero, choice))
+        int choice = GetShownChoice(state, battle, hero, tile);
+        if (HasLivingTarget(battle, hero) && battle.GetPlan(hero).choice == choice)
         {
-            bool planned = battle.GetPlan(hero).choice == choice;
-            PlannedSkill spot = planned ? battle.GetPlan(hero) : FindTarget(battle, hero, choice);
-            return {hero, choice, spot.target, spot.slot, true};
+            return GetPlanFocus(battle, hero);
         }
-    }
-    if (state.selectedHero != -1 && battle.CanChoose(state.selectedHero, state.selectedChoice, state.target, state.targetSlot))
-    {
-        return {state.selectedHero, state.selectedChoice, state.target, state.targetSlot, true};
-    }
-    int enemy = -1;
-    int slot = 0;
-    if (GetSkillUnderMouse(state, battle, assets, enemy, slot))
-    {
-        int clasher = battle.GetClasher(enemy, slot);
-        return {clasher, clasher == -1 ? noChoice : battle.GetPlan(clasher).choice, enemy, slot, false};
+        bool aiming = IsAiming(state, battle) && hero == state.selectedHero && choice == state.selectedChoice;
+        return {hero, choice, -1, 0, aiming};
     }
     hero = GetHeroUnderMouse(battle);
-    if (hero != -1 && battle.HasPlan(hero) && battle.IsEnemyAlive(battle.GetPlan(hero).target))
+    if (hero != -1 && !(IsAiming(state, battle) && hero == state.selectedHero))
     {
-        const PlannedSkill &plan = battle.GetPlan(hero);
-        return {hero, plan.choice, plan.target, plan.slot, false};
+        return HasLivingTarget(battle, hero) ? GetPlanFocus(battle, hero) : Focus{};
     }
-    return focus;
+    if (state.selectedHero != -1)
+    {
+        bool placed = aimed || battle.HasPlan(state.selectedHero);
+        return {state.selectedHero, state.selectedChoice, placed ? state.target : -1, state.targetSlot, true};
+    }
+    if (onSkill)
+    {
+        int clasher = battle.GetClasher(enemy, slot);
+        return {clasher, clasher == -1 ? noChoice : battle.GetPlan(clasher).choice, enemy, slot, false, true};
+    }
+    return {};
 }
 
 static std::string JoinEffects(std::string effects)
@@ -178,13 +206,13 @@ static const char *GetVerdict(int winPercent)
     return winPercent < badOdds ? "Risky: %d%% to win" : "Even: %d%% to win";
 }
 
-static void DrawOdds(const Battle &battle, const Assets &assets, const Focus &focus)
+static void DrawOdds(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Focus &focus)
 {
     float middle = oddsBox.x + oddsBox.width / 2.0f;
     DrawPanel(assets, oddsBox);
     if (focus.enemy == -1)
     {
-        DrawTextFit(assets.font, "Drop it on an enemy skill", {middle, oddsBox.y + oddsBox.height / 2.0f}, smallText, oddsRoom, goldColor);
+        DrawTextFit(assets.font, state.dragging ? "Drop it on an enemy skill" : "Now click an enemy skill", {middle, oddsBox.y + oddsBox.height / 2.0f}, smallText, oddsRoom, goldColor);
         return;
     }
     SkillGuess guess = GuessSkill(battle, focus.hero, focus.choice, focus.enemy, focus.slot);
@@ -223,7 +251,10 @@ void DrawMatch(const BattleScreenState &state, const Battle &battle, const Asset
     if (focus.hero != -1)
     {
         DrawHeroSkill(battle, assets, focus);
-        DrawOdds(battle, assets, focus);
+    }
+    if (focus.hero != -1 && (focus.enemy != -1 || focus.choosing))
+    {
+        DrawOdds(state, battle, assets, focus);
     }
     if (focus.enemy != -1)
     {

@@ -210,7 +210,7 @@ static void DrawWeakMark(const Battle &battle, int enemy, Vector2 feet, float wi
     const EnemyDefinition &definition = GetEnemyDefinition(battle.GetEnemies()[enemy].id);
     bool hitFits = false;
     bool heartFits = false;
-    if (focus.choosing && focus.hero != -1 && focus.choice != noChoice)
+    if (enemy == focus.enemy && focus.hero != -1 && focus.choice != noChoice)
     {
         const Card &card = GetCard(battle.GetChoice(focus.hero, focus.choice));
         hitFits = card.kind == CardKind::Attack && card.hit == definition.weakHit;
@@ -358,7 +358,7 @@ static void DrawHint(const Battle &battle, const Assets &assets)
     {
         planned += battle.HasPlan(i) ? 1 : 0;
     }
-    const char *hint = "Click a skill or drag it onto an enemy skill. Hold it to defend";
+    const char *hint = "Click a skill, then an enemy skill. Hold a skill to defend";
     if (planned > 0)
     {
         hint = "Plan the other heroes, or press End Turn";
@@ -475,6 +475,6 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
         DrawHint(battle, assets);
     }
     DrawActorInfoPanel(state, battle, assets);
-    DrawDraggedSkill(state, battle, assets, focus);
+    DrawDraggedSkill(state, assets, focus);
     DrawSpecials(state, battle, assets);
 }

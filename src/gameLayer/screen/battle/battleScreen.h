@@ -111,14 +111,14 @@ struct BattleScreenState
     Scene scene;
     int selectedHero = -1;
     int selectedChoice = -1;
+    int selectedTile = 0;
     int target = 0;
     int targetSlot = 0;
     int holdHero = -1;
     int holdTile = 0;
+    int holdChoice = noChoice;
     float holdTime = 0.0f;
     bool dragging = false;
-    int quietHero = -1;
-    int quietTile = 0;
     int holdActor = noActor;
     float holdActorTime = 0.0f;
     bool holdFace = false;
@@ -190,6 +190,7 @@ struct Focus
     int enemy = -1;
     int slot = 0;
     bool choosing = false;
+    bool onEnemy = false;
 };
 
 void PrepareBattleView(BattleScreenState &state, const Battle &battle);

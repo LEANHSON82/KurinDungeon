@@ -81,7 +81,7 @@ static void DrawHold(const BattleScreenState &state, const Battle &battle, const
     }
     float part = std::min(1.0f, state.holdTime / guardHoldTime);
     DrawRectangleRec({rect.x, rect.y + rect.height * (1.0f - part), rect.width, rect.height * part}, holdTint);
-    if (GetTileChoice(battle, hero, tile) != guardChoice)
+    if (GetShownChoice(state, battle, hero, tile) != guardChoice)
     {
         EffectType kind = GetGuardKind(GetCard(state.panels[hero].choices[guardChoice]));
         DrawIcon(GetDieIcon(assets, kind), {rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f}, holdIconScale, WHITE);
@@ -179,9 +179,11 @@ static void DrawFaceHold(const BattleScreenState &state, int hero, Rectangle fac
 static void DrawChoice(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero, int tile)
 {
     const HeroPanel &panel = state.panels[hero];
-    bool special = tile == specialTile && panel.plan.choice >= firstSpecial;
-    bool guarding = panel.plan.choice == guardChoice && panel.guardSlot == tile;
-    int choice = guarding || special ? panel.plan.choice : tile;
+    bool aiming = IsAiming(state, battle) && hero == state.selectedHero;
+    int picked = aiming ? state.selectedChoice : panel.plan.choice;
+    bool special = tile == specialTile && picked >= firstSpecial;
+    bool guarding = picked == guardChoice && (aiming ? state.selectedTile : panel.guardSlot) == tile;
+    int choice = guarding || special ? picked : tile;
     Rectangle rect = GetChoiceTile(hero, tile, battle.GetHeroCount());
     if (!panel.known[choice])
     {
@@ -189,13 +191,12 @@ static void DrawChoice(const BattleScreenState &state, const Battle &battle, con
     }
     DeckCard id = panel.choices[choice];
     const Card &card = GetCard(id);
-    bool chosen = panel.plan.choice == choice;
-    bool selected = hero == state.selectedHero && choice == state.selectedChoice;
+    bool chosen = picked == choice;
     bool dragged = state.dragging && hero == state.holdHero && tile == state.holdTile;
     bool hovered = !IsPlayingBack(state) && !state.dragging && !state.heroes[hero].dead && UpdateHover(assets, rect) > 0.0f;
-    bool dim = !hovered && (dragged || state.heroes[hero].dead || (panel.plan.choice != noChoice && !chosen));
+    bool dim = !hovered && (dragged || state.heroes[hero].dead || (picked != noChoice && !chosen));
     Color tint = dim ? darkTint : WHITE;
-    if (chosen || selected || hovered)
+    if (chosen || hovered)
     {
         DrawDieShape({rect.x - chosenEdge, rect.y - chosenEdge, rect.width + chosenEdge * 2.0f, rect.height + chosenEdge * 2.0f}, chosen ? goldColor : textColor);
     }
@@ -216,7 +217,7 @@ static void DrawChoice(const BattleScreenState &state, const Battle &battle, con
     DrawHold(state, battle, assets, hero, tile, rect);
 }
 
-void DrawDraggedSkill(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Focus &focus)
+void DrawDraggedSkill(const BattleScreenState &state, const Assets &assets, const Focus &focus)
 {
     if (!state.dragging || focus.enemy != -1)
     {
@@ -224,7 +225,7 @@ void DrawDraggedSkill(const BattleScreenState &state, const Battle &battle, cons
     }
     Vector2 mouse = GetMousePosition();
     Rectangle rect{mouse.x - dragSize / 2.0f, mouse.y, dragSize, dragSize};
-    DeckCard id = state.panels[state.holdHero].choices[GetTileChoice(battle, state.holdHero, state.holdTile)];
+    DeckCard id = state.panels[state.holdHero].choices[state.holdChoice];
     DrawSkillDie(assets, id, rect, WHITE);
     DrawPips(GetCard(id), rect, WHITE);
 }

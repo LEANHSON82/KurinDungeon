@@ -231,7 +231,7 @@ static void DrawTurnPage(const Assets &assets)
     DrawButton(assets, {box.x + 170.0f, box.y + 398.0f, 320.0f, buttonHeight}, "End Turn", true);
 
     const char *const steps[] = {
-        "Click 1 of the 2 skills of each hero. It aims at the best enemy skill by itself.",
+        "Click 1 of the 2 skills of each hero, then click the enemy skill to meet.",
         "Or drag it onto an enemy skill. Hold a skill to defend, a portrait for specials.",
         "The boxes at the top show your skill, the chance to win and the enemy skill.",
         "Press End Turn (E). The faster side acts first and the dice are rolled.",
