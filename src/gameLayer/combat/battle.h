@@ -130,6 +130,7 @@ private:
     void ApplySkillEffect(const Card &card, const Effect &effect);
     void RollHeroDie(const Card &card, const Effect &effect);
     void LandHeroDie(const Card &card, int roll, bool direct, bool spent);
+    void DealTyped(int hero, int enemyIndex, int roll, DamageType type);
     void RollGuardDie(const Effect &effect);
     bool FaceEnemyDie(const Effect &effect, DiceRange dice);
     void ApplyRider(const Card &card, const Effect &effect);

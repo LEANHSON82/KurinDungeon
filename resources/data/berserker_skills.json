@@ -15,6 +15,7 @@
     "name": "Wild Swing",
     "art": "wild_swing.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
@@ -27,12 +28,13 @@
     "name": "Blood Price",
     "art": "blood_price.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
       { "type": "LoseHp", "value": 3 },
-      { "type": "Damage", "value": 9 },
-      { "type": "Damage", "value": 7 }
+      { "type": "Damage", "value": 7 },
+      { "type": "Damage", "value": 9 }
     ]
   },
   {
@@ -40,10 +42,12 @@
     "name": "Skull Splitter",
     "art": "skull_splitter.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 14 },
+      { "type": "Damage", "value": 7 },
+      { "type": "Damage", "value": 10 },
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 2 }
     ]
   },
@@ -52,6 +56,7 @@
     "name": "Rampage",
     "art": "rampage.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Common",
     "target": "SingleEnemy",
     "effects": [
@@ -66,6 +71,7 @@
     "name": "Cleave",
     "art": "cleave.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Uncommon",
     "target": "AllEnemies",
     "effects": [
@@ -77,6 +83,7 @@
     "name": "Blood Rush",
     "art": "blood_rush.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Uncommon",
     "target": "SingleEnemy",
     "effects": [
@@ -90,6 +97,7 @@
     "name": "Last Stand",
     "art": "last_stand.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Rare",
     "target": "SingleEnemy",
     "effects": [

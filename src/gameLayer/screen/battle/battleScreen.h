@@ -26,6 +26,7 @@ struct ActorView
     bool placed = false;
     Vector2 spot{};
     Vector2 speed{};
+    float shade = 0.0f;
     int hp = 0;
     int block = 0;
     HealthBar bar;
@@ -89,7 +90,6 @@ struct BattleScreenState
     int lastVictim = noActor;
     bool finished = false;
     int turn = 1;
-    float shakeTime = 0.0f;
     int diceTurn = 0;
     int clashEnemy = noActor;
     int clashHero = playerActor;
@@ -97,6 +97,7 @@ struct BattleScreenState
     float clashTime = 0.0f;
     float clashPull = 0.0f;
     float clashStay = 0.0f;
+    float plateShow = 0.0f;
     bool clashOver = false;
     int clashMine = 0;
     int clashTheirs = 0;

@@ -120,8 +120,8 @@ TEST(ArcherAddsPoisonWithEveryFreeHit)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Archer, CardId::Shoot, {}, battle, player), 3 + 3 + 2);
-    CHECK_EQUAL(battle->GetStatuses(0).poison, 1);
+    CHECK_EQUAL(PlaySkill(CharacterId::Archer, CardId::Shoot, {}, battle, player), 5 + Battle::toxicHit);
+    CHECK_EQUAL(battle->GetStatuses(0).poison, 0);
 }
 
 TEST(DeadlyPoisonDoublesThePoison)
@@ -154,14 +154,14 @@ TEST(DetonateHitsForTheBurnOnTheTarget)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Wizard, CardId::Detonate, {RelicId::MagicStaff}, battle, player), 7 + 7 + 5);
+    CHECK_EQUAL(PlaySkill(CharacterId::Wizard, CardId::Detonate, {RelicId::MagicStaff}, battle, player), 10 + 10 + 5);
 }
 
 TEST(WildfireSpreadsBurnToTheOtherEnemies)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Wizard, CardId::Wildfire, {RelicId::MagicStaff}, battle, player), 7 + 9);
+    CHECK_EQUAL(PlaySkill(CharacterId::Wizard, CardId::Wildfire, {RelicId::MagicStaff}, battle, player), 10 + 9);
     CHECK_EQUAL(battle->GetEnemies()[1].maxHp - battle->GetEnemies()[1].hp, 14);
 }
 
@@ -218,8 +218,8 @@ TEST(EffectAfterADieNeedsThatDieToHit)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    PlaySkill(CharacterId::Alchemist, CardId::AcidFlask, {}, battle, player);
-    CHECK_EQUAL(battle->GetStatuses(0).vulnerable, 0);
+    PlaySkill(CharacterId::Alchemist, CardId::ToxicBomb, {}, battle, player);
+    CHECK_EQUAL(battle->GetStatuses(0).poison, 0);
     PlaySkill(CharacterId::Knight, CardId::ShieldCharge, {}, battle, player);
     CHECK_EQUAL(battle->GetStatuses(0).vulnerable, 2);
     battle->EndPlayerTurn();

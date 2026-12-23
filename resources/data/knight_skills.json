@@ -16,11 +16,13 @@
     "name": "Strike",
     "art": "strike.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 5 },
-      { "type": "Damage", "value": 4 }
+      { "type": "Damage", "value": 4 },
+      { "type": "BoostNextDie", "value": 2 },
+      { "type": "Damage", "value": 5 }
     ]
   },
   {
@@ -28,6 +30,7 @@
     "name": "Shield Bash",
     "art": "shield_bash.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
@@ -41,11 +44,13 @@
     "name": "Shield Charge",
     "art": "shield_charge.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
       { "type": "Counter", "value": 8 },
-      { "type": "Damage", "value": 10 },
+      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 8 },
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 2 }
     ]
   },
@@ -54,6 +59,7 @@
     "name": "Thorn Strike",
     "art": "thorn_strike.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Common",
     "target": "SingleEnemy",
     "effects": [
@@ -93,6 +99,7 @@
     "name": "Execute",
     "art": "execute.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Rare",
     "target": "SingleEnemy",
     "effects": [

@@ -16,10 +16,12 @@
     "name": "Acid Flask",
     "art": "acid_flask.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 3 },
+      { "type": "Damage", "value": 4 },
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 }
     ]
   },
@@ -28,10 +30,12 @@
     "name": "Healing Draught",
     "art": "healing_draught.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 4 },
       { "type": "HealAlly", "value": 2 }
     ]
   },
@@ -40,11 +44,13 @@
     "name": "Concoction",
     "art": "concoction.png",
     "kind": "Attack",
+    "damage": "Fire",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 5 },
-      { "type": "GiveStatus", "status": "Strength", "value": 1 }
+      { "type": "GiveStatus", "status": "Strength", "value": 1 },
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 6 }
     ]
   },
   {
@@ -52,6 +58,7 @@
     "name": "Toxic Bomb",
     "art": "toxic_bomb.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Common",
     "target": "AllEnemies",
     "effects": [
@@ -76,6 +83,7 @@
     "name": "Fire Flask",
     "art": "fire_flask.png",
     "kind": "Attack",
+    "damage": "Fire",
     "rarity": "Uncommon",
     "target": "SingleEnemy",
     "effects": [
@@ -89,6 +97,7 @@
     "name": "Grand Elixir",
     "art": "grand_elixir.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Rare",
     "target": "SingleEnemy",
     "effects": [

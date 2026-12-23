@@ -1,6 +1,7 @@
 #include "intentView.h"
 #include <algorithm>
 #include <string>
+#include "assets/toneImage.h"
 #include "battleLayout.h"
 #include "battleMotion.h"
 #include "clashView.h"
@@ -37,7 +38,6 @@ const float pipStep = 25.0f;
 const float pipUp = 14.0f;
 const float rangeDown = 15.0f;
 const float markSize = 28.0f;
-const float markIn = 8.0f;
 const float hotEdge = 3.0f;
 const float plateEdge = 6.0f;
 const float plateShade = 0.92f;
@@ -78,35 +78,12 @@ static Texture2D GetIntentIcon(const Assets &assets, const Intent &intent)
     return assets.swordIcon;
 }
 
-static Color GetIntentColor(IntentType type)
-{
-    switch (type)
-    {
-    case IntentType::Attack:
-    case IntentType::Pierce:
-    case IntentType::Drain:
-    case IntentType::Explode:
-        return redColor;
-    case IntentType::Defend:
-    case IntentType::DefendAll:
-    case IntentType::HealAll:
-        return tealColor;
-    case IntentType::Buff:
-    case IntentType::Charge:
-    case IntentType::Summon:
-        return goldColor;
-    case IntentType::Debuff:
-        return debuffColor;
-    }
-    return redColor;
-}
-
-void DrawIntentPicture(Texture2D picture, Vector2 center, float scale, IntentType type, Color tint)
+void DrawIntentPicture(Texture2D picture, Vector2 center, float scale, SkillTone tone, Color tint)
 {
     Rectangle rect{center.x - picture.width * scale / 2.0f, center.y - picture.height * scale / 2.0f, picture.width * scale, picture.height * scale};
     float edge = scale;
     DrawRectangleRec({rect.x - edge * 2.0f, rect.y - edge * 2.0f, rect.width + edge * 4.0f, rect.height + edge * 4.0f}, inkColor);
-    DrawRectangleRec({rect.x - edge, rect.y - edge, rect.width + edge * 2.0f, rect.height + edge * 2.0f}, GetIntentColor(type));
+    DrawRectangleRec({rect.x - edge, rect.y - edge, rect.width + edge * 2.0f, rect.height + edge * 2.0f}, GetToneColor(tone));
     DrawIcon(picture, center, scale, tint);
 }
 
@@ -189,11 +166,6 @@ static void DrawPlated(const Assets &assets, const char *text, Vector2 center, f
     DrawTextOutlined(assets.font, text, center, textSize, color);
 }
 
-static bool HasRider(IntentType type)
-{
-    return type != IntentType::Attack;
-}
-
 static void DrawDiceSide(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, int slot, Vector2 side)
 {
     const ActorView &view = state.enemies[enemy];
@@ -206,6 +178,10 @@ static void DrawDiceSide(const BattleScreenState &state, const Battle &battle, c
     {
         float x = side.x + (i - (total - 1) / 2.0f) * step;
         DrawIcon(i < live ? die : assets.dieBroken, {x, side.y - pipUp}, pipScale, WHITE);
+    }
+    if (live == 0 && IsPlayingBack(state))
+    {
+        return;
     }
     DrawPlated(assets, GetRangeText(battle, skill, enemy), {side.x, side.y + rangeDown}, smallText, live > 0 ? textColor : peachColor);
 }
@@ -266,7 +242,7 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
     }
     if (skill.picture < static_cast<int>(tiles.size()))
     {
-        DrawIntentPicture(tiles[skill.picture], center, tileScale, skill.type, dice && skill.hits <= 0 ? brokenTint : WHITE);
+        DrawIntentPicture(tiles[skill.picture], center, tileScale, GetIntentTone(skill), dice && skill.hits <= 0 ? brokenTint : WHITE);
     }
     DrawSpeedDie(assets, rect, skill.speed);
     Vector2 side{rect.x + rect.width + sideGap + sideWidth / 2.0f, center.y};
@@ -281,10 +257,6 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
     else
     {
         DrawValueSide(battle, assets, skill, enemy, side);
-    }
-    if (dice && HasRider(skill.type))
-    {
-        DrawSized(GetIntentIcon(assets, skill), {rect.x + rect.width - markIn, rect.y + rect.height - markIn}, markSize, WHITE);
     }
 }
 

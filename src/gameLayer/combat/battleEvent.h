@@ -52,4 +52,6 @@ struct BattleEvent
     bool bleed = false;
     bool direct = false;
     bool spent = false;
+    bool weak = false;
+    bool resisted = false;
 };

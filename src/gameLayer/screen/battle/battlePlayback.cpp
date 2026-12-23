@@ -19,16 +19,16 @@ const float cardBeat = 0.55f;
 const float textLifetime = 0.9f;
 const float textRiseSpeed = 170.0f;
 const float textHeight = 90.0f;
-const float rushTime = 0.5f;
+const float rushTime = 0.9f;
 const float dashStay = 0.5f;
 const float enemyTextHeight = 36.0f;
 const float textSpacing = 74.0f;
 const float hitPoint = 0.6f;
 const float shotPoint = 0.67f;
 const float longestWindup = 0.8f;
-const float shakeDuration = 0.35f;
 const float clashPullSpeed = 5.0f;
 const float clashStayTime = 0.6f;
+const float plateSpeed = 6.0f;
 
 static ActorView &GetActor(BattleScreenState &state, int actor)
 {
@@ -232,10 +232,6 @@ static void ShowPain(BattleScreenState &state, const Battle &battle, const Battl
     {
         return;
     }
-    if (event.value > 0)
-    {
-        state.shakeTime = shakeDuration;
-    }
     HeroReactToDamage(state, battle, GetHeroIndex(event.target), event.value, event.hpAfter);
 }
 
@@ -324,6 +320,15 @@ void PrepareBattleView(BattleScreenState &state, const Battle &battle)
     ShowPanels(state, battle);
 }
 
+static const char *GetHitText(const BattleEvent &event)
+{
+    if (event.weak)
+    {
+        return TextFormat(Tr("-%d weak"), event.value);
+    }
+    return TextFormat(event.resisted ? Tr("-%d resisted") : "-%d", event.value);
+}
+
 static void PlayEvent(BattleScreenState &state, const Battle &battle, const Assets &assets, const BattleEvent &event)
 {
     switch (event.type)
@@ -337,7 +342,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         }
         if (event.value > 0)
         {
-            AddText(state, battle, assets, event.target, TextFormat("-%d", event.value), redColor);
+            AddText(state, battle, assets, event.target, GetHitText(event), event.weak ? goldColor : redColor);
             PlayGameSound(assets.audio, GetAttackSounds(battle, event.source).hit);
         }
         else
@@ -493,6 +498,7 @@ static void UpdateClash(BattleScreenState &state, const Battle &battle, const As
     }
     state.clashTime += deltaTime;
     state.clashStay = std::max(0.0f, state.clashStay - deltaTime);
+    state.plateShow = MoveToward(state.plateShow, state.clashTime < clashLength ? 1.0f : 0.0f, plateSpeed * deltaTime);
     bool follows = !state.pending.empty() && IsSameFight(state, state.pending.front());
     bool holding = state.clashTime < clashLength || follows || state.clashStay > 0.0f;
     state.clashPull = MoveToward(state.clashPull, holding ? 1.0f : 0.0f, clashPullSpeed * deltaTime);
@@ -503,7 +509,6 @@ static void UpdateClash(BattleScreenState &state, const Battle &battle, const As
     if (state.clashTime >= clashHit && !state.clashLanded)
     {
         state.clashLanded = true;
-        state.shakeTime = state.clashMine == state.clashTheirs ? 0.0f : shakeDuration;
         if (state.clashMode != ClashMode::Both)
         {
             bool held = state.clashMode == ClashMode::EnemyAttacks ? state.clashMine >= state.clashTheirs : state.clashMine <= state.clashTheirs;
@@ -514,6 +519,7 @@ static void UpdateClash(BattleScreenState &state, const Battle &battle, const As
     if (!holding && state.clashPull <= 0.0f)
     {
         state.clashEnemy = noActor;
+        state.plateShow = 0.0f;
     }
 }
 
@@ -661,7 +667,6 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
         state.texts.erase(state.texts.begin());
     }
 
-    state.shakeTime = std::max(0.0f, state.shakeTime - deltaTime);
     state.eventTimer = std::max(0.0f, state.eventTimer - deltaTime);
     if (state.eventTimer <= 0.0f && !state.pending.empty())
     {

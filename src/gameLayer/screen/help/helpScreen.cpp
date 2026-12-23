@@ -176,7 +176,9 @@ static Rectangle DrawEnemyTile(const Assets &assets, int move, IntentType type, 
 {
     Texture2D picture = assets.skills[static_cast<int>(EnemyId::Skeleton)][move];
     Rectangle tile{center.x - picture.width * tileScale / 2.0f, center.y - picture.height * tileScale / 2.0f, picture.width * tileScale, picture.height * tileScale};
-    DrawIntentPicture(picture, center, tileScale, type, WHITE);
+    Intent skill;
+    skill.type = type;
+    DrawIntentPicture(picture, center, tileScale, GetIntentTone(skill), WHITE);
     Vector2 corner{tile.x + tile.width + tileDieOut - 8.0f * tileDieScale, tile.y - tileDieOut + 8.0f * tileDieScale};
     DrawIcon(assets.speedEnemy, corner, tileDieScale, WHITE);
     DrawTextCenter(assets.font, TextFormat("%d", speed), corner, tileDieNumber, textColor);
@@ -248,8 +250,9 @@ static void DrawSkillPage(const Assets &assets)
         "The bag holds 3 copies of the first skill, 2 of the second and 1 of the third, which is the strongest.",
         "Hold a skill: it turns into the defence skill (guard, dodge or counter) and is spent. Hold again to undo.",
         "A newly learned skill replaces an old one of the same slot.",
+        "The colour is the damage: red physical, orange fire, purple magic. Blue only defends. The mark by an enemy's HP is its weak point: +50% damage.",
     };
-    DrawSteps(assets, steps, 4);
+    DrawSteps(assets, steps, 5);
 }
 
 static void DrawEnemyPage(const Assets &assets)

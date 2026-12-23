@@ -12,14 +12,14 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float knockBack = 30.0f;
-const float knockTime = 0.3f;
+const float knockBack = 20.0f;
+const float knockTime = 0.45f;
 const float dieScale = 5.0f;
-const float dieWinScale = 6.5f;
+const float dieWinScale = 5.8f;
 const float dieNumberSize = 60.0f;
-const float rollStep = 0.05f;
+const float rollStep = 0.22f;
 const float slashScale = 6.0f;
-const float slashTime = 0.28f;
+const float slashTime = 0.4f;
 const float slashAboveFeet = 70.0f;
 const float shotStart = 60.0f;
 const float skillOut = 80.0f;
@@ -33,7 +33,6 @@ const float resultUp = 104.0f;
 const float resultRise = 16.0f;
 const float outcomeDown = 96.0f;
 const float brokenNumberFade = 0.7f;
-
 
 static float Ease(float x)
 {
@@ -82,8 +81,8 @@ static void DrawDie(const BattleScreenState &state, const Assets &assets, Textur
     float sinceHit = state.clashTime - clashRoll;
     if (sinceHit > 0.0f && !won)
     {
-        DrawIcon(assets.dieBroken, center, dieScale, WHITE);
-        DrawTextCenter(assets.font, TextFormat("%d", roll), center, dieNumberSize, Fade(textColor, brokenNumberFade));
+        DrawIcon(assets.dieBroken, center, dieScale, Fade(WHITE, state.plateShow));
+        DrawTextCenter(assets.font, TextFormat("%d", roll), center, dieNumberSize, Fade(textColor, brokenNumberFade * state.plateShow));
         return;
     }
     float scale = dieScale;
@@ -91,8 +90,8 @@ static void DrawDie(const BattleScreenState &state, const Assets &assets, Textur
     {
         scale = dieWinScale - (dieWinScale - dieScale) * Ease(sinceHit / knockTime);
     }
-    DrawIcon(die, center, scale, WHITE);
-    DrawTextCenter(assets.font, TextFormat("%d", roll), center, dieNumberSize * scale / dieScale, numberColor);
+    DrawIcon(die, center, scale, Fade(WHITE, state.plateShow));
+    DrawTextCenter(assets.font, TextFormat("%d", roll), center, dieNumberSize * scale / dieScale, Fade(numberColor, state.plateShow));
 }
 
 static void DrawSlash(const Assets &assets, Vector2 center, float age)
@@ -192,27 +191,23 @@ void DrawClash(const BattleScreenState &state, const Battle &battle, const Asset
     DrawSlash(assets, {meeting.x, meeting.y - slashAboveFeet}, state.clashMode == ClashMode::Both && state.clashMine == state.clashTheirs ? -1.0f : state.clashTime - clashHit);
 
     DrawClashSkill(state, assets);
-    if (state.clashTime > clashLength)
-    {
-        return;
-    }
     bool heroWon = state.clashMode == ClashMode::EnemyAttacks ? state.clashMine >= state.clashTheirs : state.clashMine > state.clashTheirs;
     bool landed = state.clashTime >= clashRoll;
     Vector2 center = clashPlate;
-    DrawBox(assets.speechBox, {center.x - plateWidth / 2.0f, center.y - plateHeight / 2.0f, plateWidth, plateHeight}, WHITE);
+    DrawBox(assets.speechBox, {center.x - plateWidth / 2.0f, center.y - plateHeight / 2.0f, plateWidth, plateHeight}, Fade(WHITE, state.plateShow));
     Texture2D mine = state.clashMode == ClashMode::EnemyAttacks ? GetGuardDie(state, assets) : assets.dieHero;
     Texture2D theirs = state.clashMode == ClashMode::HeroAttacks ? assets.dieBlock : assets.dieEnemy;
     DrawDie(state, assets, mine, {center.x - plateDieGap, center.y}, GetShownRoll(state, state.clashMine, 1), heroWon, state.clashMode == ClashMode::EnemyAttacks ? textColor : inkColor);
     DrawDie(state, assets, theirs, {center.x + plateDieGap, center.y}, GetShownRoll(state, state.clashTheirs, 2), !heroWon, textColor);
     if (!landed)
     {
-        DrawTextCenter(assets.font, "VS", center, smallText, peachColor);
+        DrawTextCenter(assets.font, "VS", center, smallText, Fade(peachColor, state.plateShow));
         return;
     }
     const char *sign = heroWon ? (state.clashMine == state.clashTheirs ? "=" : ">") : (state.clashMine == state.clashTheirs ? "=" : "<");
-    Color color = heroWon ? goldColor : redColor;
+    Color color = Fade(heroWon ? goldColor : redColor, state.plateShow);
     float rise = Ease((state.clashTime - clashRoll) / knockTime) * resultRise;
     DrawTextCenter(assets.font, sign, center, bigText, color);
     DrawTextOutlined(assets.font, GetClashTitle(state, heroWon), {center.x, center.y - resultUp - rise}, bigText, color);
-    DrawTextOutlined(assets.font, GetClashOutcome(state, heroWon), {center.x, center.y + outcomeDown}, smallText, textColor);
+    DrawTextOutlined(assets.font, GetClashOutcome(state, heroWon), {center.x, center.y + outcomeDown}, smallText, Fade(textColor, state.plateShow));
 }

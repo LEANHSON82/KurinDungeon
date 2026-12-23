@@ -1,4 +1,5 @@
 #include "cardView.h"
+#include "assets/toneImage.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -45,9 +46,9 @@ const float dieLineTop = 20.0f;
 const float dieLineHeight = 29.0f;
 const float dieLineText = 30.0f;
 
-static Texture2D GetCardFrame(const Assets &assets, CardKind kind)
+static Texture2D GetCardFrame(const Assets &assets, const Card &card)
 {
-    return kind == CardKind::Attack ? assets.attackFrame : assets.skillFrame;
+    return assets.cardFrames[static_cast<int>(GetSkillTone(card))];
 }
 
 void AddChip(std::vector<DieChip> &chips, EffectType kind, DiceRange range)
@@ -133,7 +134,7 @@ void DrawSkillPicture(const Assets &assets, DeckCard id, Vector2 center, float s
     float width = picture.width * scale;
     float height = picture.height * scale;
     Rectangle rect{center.x - width / 2.0f, center.y - height / 2.0f, width, height};
-    Color edge = GetCard(id).kind == CardKind::Attack ? redColor : tealColor;
+    Color edge = GetToneColor(GetSkillTone(GetCard(id)));
     DrawRectangleRec({rect.x - pictureEdge * 2.0f, rect.y - pictureEdge * 2.0f, rect.width + pictureEdge * 4.0f, rect.height + pictureEdge * 4.0f}, inkColor);
     DrawRectangleRec({rect.x - pictureEdge, rect.y - pictureEdge, rect.width + pictureEdge * 2.0f, rect.height + pictureEdge * 2.0f}, edge);
     DrawIcon(picture, center, scale, tint);
@@ -159,7 +160,7 @@ void DrawCardFace(const Assets &assets, DeckCard id, Rectangle rect, Color tint,
     const Card &card = GetCard(id);
     float centerX = rect.x + rect.width / 2.0f;
     DrawIcon(assets.cardPictures[static_cast<int>(id.id)], {centerX, rect.y + cardPictureY}, cardPictureScale, tint);
-    DrawIcon(GetCardFrame(assets, card.kind), {centerX, rect.y + rect.height / 2.0f}, cardFrameScale, tint);
+    DrawIcon(GetCardFrame(assets, card), {centerX, rect.y + rect.height / 2.0f}, cardFrameScale, tint);
     DrawTextFit(assets.font, GetCardName(card).c_str(), {centerX, rect.y + cardNameY}, cardNameSize, cardNameWidth, nameColor);
 }
 
@@ -168,7 +169,7 @@ void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center)
     const Card &card = GetCard(id);
     float pictureY = center.y - bigCardHeight / 2.0f + bigPictureY;
     DrawIcon(assets.cardPictures[static_cast<int>(id.id)], {center.x, pictureY}, bigCardScale, WHITE);
-    DrawIcon(GetCardFrame(assets, card.kind), center, bigCardScale / 2.0f, WHITE);
+    DrawIcon(GetCardFrame(assets, card), center, bigCardScale / 2.0f, WHITE);
     DrawTextFit(assets.font, GetCardName(card).c_str(), {center.x, center.y + bigNameY}, bigNameSize, bigNameWidth, textColor);
     DrawCardInfo(assets, id, {center.x - bigCardWidth / 2.0f, center.y - bigCardHeight / 2.0f, bigCardWidth, bigCardHeight}, WHITE);
 }

@@ -16,10 +16,12 @@
     "name": "Soul Bolt",
     "art": "soul_bolt.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 3 },
+      { "type": "Damage", "value": 5 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 }
     ]
   },
@@ -28,12 +30,13 @@
     "name": "Cursed Mark",
     "art": "cursed_mark.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 },
-      { "type": "Damage", "value": 4 }
+      { "type": "Damage", "value": 5 }
     ]
   },
   {
@@ -41,12 +44,13 @@
     "name": "Soul Drain",
     "art": "soul_drain.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 6 },
       { "type": "HealAlly", "value": 2 },
-      { "type": "Damage", "value": 6 }
+      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 8 }
     ]
   },
   {
@@ -54,6 +58,7 @@
     "name": "Wither",
     "art": "wither.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Common",
     "target": "SingleEnemy",
     "effects": [
@@ -66,6 +71,7 @@
     "name": "Nightmare",
     "art": "nightmare.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Uncommon",
     "target": "AllEnemies",
     "effects": [
@@ -78,6 +84,7 @@
     "name": "Haunt",
     "art": "haunt.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Uncommon",
     "target": "SingleEnemy",
     "effects": [
@@ -92,6 +99,7 @@
     "name": "Doom",
     "art": "doom.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Rare",
     "target": "SingleEnemy",
     "effects": [

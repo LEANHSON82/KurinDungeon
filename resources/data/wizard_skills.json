@@ -16,10 +16,13 @@
     "name": "Spark",
     "art": "spark.png",
     "kind": "Attack",
+    "damage": "Fire",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 9 }
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 5 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 1 }
     ]
   },
   {
@@ -27,12 +30,13 @@
     "name": "Ignite",
     "art": "ignite.png",
     "kind": "Attack",
+    "damage": "Fire",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 5 },
       { "type": "ApplyStatus", "status": "Burn", "value": 3 },
-      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 5 },
       { "type": "ApplyStatus", "status": "Burn", "value": 3 }
     ]
   },
@@ -41,13 +45,14 @@
     "name": "Fireball",
     "art": "fireball.png",
     "kind": "Attack",
+    "damage": "Fire",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "SlowBoost", "value": 4 },
-      { "type": "Damage", "value": 11 },
-      { "type": "ApplyStatus", "status": "Burn", "value": 5 },
-      { "type": "Damage", "value": 8 }
+      { "type": "Damage", "value": 8 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 2 },
+      { "type": "Damage", "value": 12 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 4 }
     ]
   },
   {
@@ -55,6 +60,7 @@
     "name": "Flame Wave",
     "art": "flame_wave.png",
     "kind": "Attack",
+    "damage": "Fire",
     "rarity": "Common",
     "target": "AllEnemies",
     "effects": [
@@ -67,6 +73,7 @@
     "name": "Detonate",
     "art": "detonate.png",
     "kind": "Attack",
+    "damage": "Fire",
     "rarity": "Uncommon",
     "target": "SingleEnemy",
     "effects": [
@@ -79,6 +86,7 @@
     "name": "Wildfire",
     "art": "wildfire.png",
     "kind": "Attack",
+    "damage": "Fire",
     "rarity": "Uncommon",
     "target": "SingleEnemy",
     "effects": [
@@ -92,6 +100,7 @@
     "name": "Meteor",
     "art": "meteor.png",
     "kind": "Attack",
+    "damage": "Fire",
     "rarity": "Rare",
     "target": "SingleEnemy",
     "effects": [

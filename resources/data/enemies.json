@@ -5,6 +5,7 @@
     "folder": "slime",
     "attacks": ["attack01", "attack02"],
     "maxHp": 109,
+    "weak": "Fire",
     "skills": 2,
     "speedLow": 1,
     "speedHigh": 3,
@@ -13,7 +14,7 @@
     "moves": [
       { "name": "Slam", "type": "Attack", "value": 6 },
       { "name": "Acid Splash", "type": "Attack", "value": 6, "attack": 2 },
-      { "name": "Intimidate", "die": 4, "type": "Debuff", "status": "Weak", "value": 1 },
+      { "name": "Intimidate", "die": 4, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 1 },
       { "name": "Rage", "die": 4, "type": "Buff", "value": 1 }
     ]
   },
@@ -24,6 +25,7 @@
     "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
     "maxHp": 221,
+    "weak": "Magic",
     "skills": 2,
     "speedLow": 1,
     "speedHigh": 3,
@@ -31,7 +33,7 @@
       { "name": "Shield Wall", "die": 5, "type": "DefendAll", "value": 8 },
       { "name": "Cleave", "type": "Attack", "value": 11 },
       { "name": "Mend", "die": 5, "type": "HealAll", "value": 8, "attack": 3 },
-      { "name": "Expose", "die": 5, "type": "Debuff", "status": "Vulnerable", "value": 2 },
+      { "name": "Expose", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 2 },
       { "name": "Heavy Chop", "type": "Attack", "value": 11, "attack": 2 },
       { "name": "Rage", "die": 5, "type": "Buff", "value": 2 }
     ]
@@ -42,13 +44,14 @@
     "folder": "elite_orc",
     "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 215,
+    "weak": "Fire",
     "skills": 3,
     "speedLow": 2,
     "speedHigh": 4,
     "anger": 1,
     "moves": [
       { "name": "Smash", "type": "Attack", "value": 6, "hits": 2 },
-      { "name": "Intimidate", "die": 5, "type": "Debuff", "status": "Weak", "value": 2, "attack": 3 },
+      { "name": "Intimidate", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2, "attack": 3 },
       { "name": "Double Smash", "type": "Attack", "value": 6, "hits": 2, "attack": 2 },
       { "name": "Brace", "die": 5, "type": "Defend", "value": 10 }
     ]
@@ -59,13 +62,14 @@
     "folder": "armored_axeman",
     "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 187,
+    "weak": "Magic",
     "skills": 3,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
       { "name": "Gather Power", "die": 7, "type": "Charge" },
       { "name": "Execution", "type": "Attack", "value": 21, "attack": 3, "slow": 1 },
-      { "name": "Expose", "die": 7, "type": "Debuff", "status": "Vulnerable", "value": 2 },
+      { "name": "Expose", "die": 7, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 2 },
       { "name": "Axe Spin", "type": "Attack", "value": 6, "hits": 2, "attack": 2 },
       { "name": "Rage", "die": 7, "type": "Buff", "value": 2 }
     ]
@@ -76,23 +80,25 @@
     "folder": "necromancer_boss",
     "attacks": ["attack01", "attack02", "summon"],
     "maxHp": 359,
+    "weak": "Physical",
+    "resist": "Magic",
     "skills": 5,
     "speedLow": 2,
     "speedHigh": 5,
     "summon": "Skeleton",
     "moves": [
       { "name": "Call Minions", "die": 4, "type": "Summon", "value": 1, "attack": 3, "shot": "SummonCircle" },
-      { "name": "Intimidate", "die": 4, "type": "Debuff", "status": "Weak", "value": 2, "attack": 2, "shot": "GhostRain" },
-      { "name": "Dark Bolt", "type": "Attack", "value": 5, "hits": 2 },
+      { "name": "Intimidate", "die": 4, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2, "attack": 2, "shot": "GhostRain" },
+      { "name": "Dark Bolt", "damage": "Magic", "type": "Attack", "value": 5, "hits": 2 },
       { "name": "Brace", "die": 4, "type": "Defend", "value": 10 },
-      { "name": "Soul Rend", "type": "Attack", "value": 6, "hits": 2, "attack": 2, "shot": "GhostRain" },
+      { "name": "Soul Rend", "damage": "Magic", "type": "Attack", "value": 6, "hits": 2, "attack": 2, "shot": "GhostRain" },
       { "name": "Rage", "die": 4, "type": "Buff", "value": 1 }
     ],
     "rageMoves": [
-      { "name": "Life Drain", "type": "Drain", "value": 3, "hits": 2, "attack": 1 },
-      { "name": "Soul Rend", "type": "Attack", "value": 6, "hits": 2, "attack": 2, "shot": "GhostRain" },
+      { "name": "Life Drain", "damage": "Magic", "type": "Drain", "value": 3, "hits": 2, "attack": 1 },
+      { "name": "Soul Rend", "damage": "Magic", "type": "Attack", "value": 6, "hits": 2, "attack": 2, "shot": "GhostRain" },
       { "name": "Call Minions", "die": 4, "type": "Summon", "value": 1, "attack": 3, "shot": "SummonCircle" },
-      { "name": "Life Drain", "type": "Drain", "value": 3, "hits": 2 },
+      { "name": "Life Drain", "damage": "Magic", "type": "Drain", "value": 3, "hits": 2 },
       { "name": "Rage", "die": 4, "type": "Buff", "value": 1 }
     ]
   },
@@ -103,12 +109,13 @@
     "idle": "flying",
     "attacks": ["attack01", "attack02"],
     "maxHp": 77,
+    "weak": "Physical",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Bite", "type": "Attack", "value": 3, "hits": 2 },
-      { "name": "Life Drain", "type": "Drain", "value": 5, "attack": 2 },
+      { "name": "Life Drain", "damage": "Magic", "type": "Drain", "value": 5, "attack": 2 },
       { "name": "Rage", "die": 2, "type": "Buff", "value": 1 }
     ]
   },
@@ -120,6 +127,7 @@
     "appear": "summon",
     "canBlock": true,
     "maxHp": 122,
+    "weak": "Fire",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
@@ -136,6 +144,7 @@
     "folder": "werewolf",
     "attacks": ["attack01", "attack02"],
     "maxHp": 250,
+    "weak": "Fire",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
@@ -156,6 +165,7 @@
     "folder": "orc",
     "attacks": ["attack01", "attack02"],
     "maxHp": 192,
+    "weak": "Magic",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
@@ -172,12 +182,13 @@
     "attacks": ["attack"],
     "appear": "summon",
     "maxHp": 120,
+    "weak": "Fire",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Bone Arrow", "type": "Attack", "value": 5, "hits": 2, "shot": "BoneArrow" },
-      { "name": "Ignite", "die": 2, "type": "Debuff", "status": "Burn", "value": 4, "shot": "BoneArrow" },
+      { "name": "Ignite", "die": 2, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 4, "shot": "BoneArrow" },
       { "name": "Bone Arrow", "type": "Attack", "value": 5, "hits": 2, "shot": "BoneArrow" },
       { "name": "Rage", "die": 2, "type": "Buff", "value": 1 }
     ]
@@ -189,13 +200,15 @@
     "attacks": ["attack01", "attack02"],
     "appear": "summon",
     "maxHp": 207,
+    "weak": "Fire",
+    "resist": "Physical",
     "skills": 2,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
       { "name": "Brace", "die": 6, "type": "Defend", "value": 14 },
       { "name": "Bone Slash", "type": "Attack", "value": 11 },
-      { "name": "Intimidate", "die": 6, "type": "Debuff", "status": "Weak", "value": 1 },
+      { "name": "Intimidate", "die": 6, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 1 },
       { "name": "Brace", "die": 6, "type": "Defend", "value": 14 },
       { "name": "Heavy Blow", "type": "Attack", "value": 11, "attack": 2 },
       { "name": "Rage", "die": 6, "type": "Buff", "value": 1 }
@@ -207,12 +220,13 @@
     "folder": "swordsman",
     "attacks": ["attack01", "attack02", "attack3"],
     "maxHp": 211,
+    "weak": "Physical",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Quick Cut", "type": "Attack", "value": 5, "hits": 2 },
-      { "name": "Envenom", "die": 4, "type": "Debuff", "status": "Poison", "value": 3, "attack": 3 },
+      { "name": "Envenom", "die": 4, "damage": "Magic", "type": "Debuff", "status": "Poison", "value": 3, "attack": 3 },
       { "name": "Double Cut", "type": "Attack", "value": 5, "hits": 2, "attack": 2 },
       { "name": "Rage", "die": 4, "type": "Buff", "value": 1 }
     ]
@@ -224,6 +238,7 @@
     "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
     "maxHp": 248,
+    "weak": "Magic",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
@@ -232,7 +247,7 @@
       { "name": "Sword Swing", "type": "Attack", "value": 12 },
       { "name": "Brace", "die": 6, "type": "Defend", "value": 9 },
       { "name": "Combo", "type": "Attack", "value": 12, "attack": 2 },
-      { "name": "Expose", "die": 6, "type": "Debuff", "status": "Vulnerable", "value": 1, "attack": 3 },
+      { "name": "Expose", "die": 6, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 1, "attack": 3 },
       { "name": "Rage", "die": 6, "type": "Buff", "value": 1 }
     ]
   },
@@ -243,6 +258,7 @@
     "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
     "maxHp": 260,
+    "weak": "Magic",
     "skills": 3,
     "speedLow": 2,
     "speedHigh": 4,
@@ -250,7 +266,7 @@
       { "name": "Gather Power", "die": 8, "type": "Charge" },
       { "name": "Overrun", "type": "Attack", "value": 23, "attack": 3, "slow": 1 },
       { "name": "Lance Charge", "type": "Attack", "value": 6, "hits": 2 },
-      { "name": "Intimidate", "die": 8, "type": "Debuff", "status": "Weak", "value": 2, "attack": 2 },
+      { "name": "Intimidate", "die": 8, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2, "attack": 2 },
       { "name": "Rage", "die": 8, "type": "Buff", "value": 1 }
     ]
   },
@@ -261,6 +277,7 @@
     "attacks": ["attack01", "attack02", "attack03"],
     "appear": "summon",
     "maxHp": 236,
+    "weak": "Fire",
     "skills": 3,
     "speedLow": 1,
     "speedHigh": 3,
@@ -276,13 +293,15 @@
     "folder": "lancer",
     "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 236,
+    "weak": "Magic",
+    "resist": "Physical",
     "skills": 3,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Thrust", "type": "Pierce", "value": 4, "hits": 2 },
       { "name": "Twin Thrust", "type": "Attack", "value": 7, "hits": 2, "attack": 2 },
-      { "name": "Intimidate", "die": 4, "type": "Debuff", "status": "Weak", "value": 2 },
+      { "name": "Intimidate", "die": 4, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2 },
       { "name": "Impale", "type": "Pierce", "value": 4, "hits": 2, "attack": 3 },
       { "name": "Rage", "die": 4, "type": "Buff", "value": 1 }
     ]
@@ -293,12 +312,13 @@
     "folder": "werebear_boss",
     "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 404,
+    "weak": "Fire",
     "skills": 5,
     "speedLow": 2,
     "speedHigh": 5,
     "moves": [
       { "name": "Maul", "type": "Attack", "value": 7, "hits": 2 },
-      { "name": "Expose", "die": 6, "type": "Debuff", "status": "Vulnerable", "value": 2 },
+      { "name": "Expose", "die": 6, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 2 },
       { "name": "Bear Swipe", "type": "Attack", "value": 7, "hits": 2, "attack": 2 },
       { "name": "Brace", "die": 6, "type": "Defend", "value": 12 },
       { "name": "Rage", "die": 6, "type": "Buff", "value": 1 }
@@ -316,12 +336,13 @@
     "folder": "slime",
     "attacks": ["attack01", "attack02"],
     "maxHp": 24,
+    "weak": "Fire",
     "skills": 1,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
       { "name": "Slam", "type": "Attack", "value": 3 },
-      { "name": "Intimidate", "die": 2, "type": "Debuff", "status": "Weak", "value": 1 },
+      { "name": "Intimidate", "die": 2, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 1 },
       { "name": "Acid Splash", "type": "Attack", "value": 3, "attack": 2 }
     ]
   },
@@ -331,13 +352,15 @@
     "folder": "hellbat",
     "attacks": ["attack01", "attack02"],
     "maxHp": 147,
+    "weak": "Physical",
+    "resist": "Fire",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Fire Bite", "type": "Attack", "value": 6, "hits": 2 },
-      { "name": "Ignite", "die": 5, "type": "Debuff", "status": "Burn", "value": 2 },
-      { "name": "Life Drain", "type": "Drain", "value": 8, "attack": 2 },
+      { "name": "Fire Bite", "damage": "Fire", "type": "Attack", "value": 6, "hits": 2 },
+      { "name": "Ignite", "die": 5, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 2 },
+      { "name": "Life Drain", "damage": "Magic", "type": "Drain", "value": 8, "attack": 2 },
       { "name": "Rage", "die": 5, "type": "Buff", "value": 1 }
     ]
   },
@@ -347,13 +370,15 @@
     "folder": "lava_slime",
     "attacks": ["attack01", "attack02"],
     "maxHp": 264,
+    "weak": "Magic",
+    "resist": "Fire",
     "skills": 2,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
-      { "name": "Lava Slam", "type": "Attack", "value": 12 },
-      { "name": "Ignite", "die": 5, "type": "Debuff", "status": "Burn", "value": 4, "attack": 2, "shot": "Spikes" },
-      { "name": "Lava Slam", "type": "Attack", "value": 12 },
+      { "name": "Lava Slam", "damage": "Fire", "type": "Attack", "value": 12 },
+      { "name": "Ignite", "die": 5, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 4, "attack": 2, "shot": "Spikes" },
+      { "name": "Lava Slam", "damage": "Fire", "type": "Attack", "value": 12 },
       { "name": "Brace", "die": 5, "type": "Defend", "value": 8 }
     ]
   },
@@ -363,14 +388,16 @@
     "folder": "evil_eye",
     "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 190,
+    "weak": "Physical",
+    "resist": "Magic",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Expose", "die": 5, "type": "Debuff", "status": "Vulnerable", "value": 2, "attack": 2 },
-      { "name": "Death Ray", "type": "Pierce", "value": 8, "attack": 3, "shot": "EyeBeam" },
-      { "name": "Intimidate", "die": 5, "type": "Debuff", "status": "Weak", "value": 2 },
-      { "name": "Death Ray", "type": "Pierce", "value": 8, "attack": 3, "shot": "EyeBeam" },
+      { "name": "Expose", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 2, "attack": 2 },
+      { "name": "Death Ray", "damage": "Magic", "type": "Pierce", "value": 8, "attack": 3, "shot": "EyeBeam" },
+      { "name": "Intimidate", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2 },
+      { "name": "Death Ray", "damage": "Magic", "type": "Pierce", "value": 8, "attack": 3, "shot": "EyeBeam" },
       { "name": "Rage", "die": 5, "type": "Buff", "value": 1 }
     ]
   },
@@ -380,13 +407,15 @@
     "folder": "imp",
     "attacks": ["attack01", "attack02"],
     "maxHp": 243,
+    "weak": "Physical",
+    "resist": "Fire",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Scratch", "type": "Attack", "value": 8, "hits": 2 },
       { "name": "Rage", "die": 5, "type": "Buff", "value": 1 },
-      { "name": "Fire Poke", "type": "Attack", "value": 14, "attack": 2 }
+      { "name": "Fire Poke", "damage": "Fire", "type": "Attack", "value": 14, "attack": 2 }
     ]
   },
   {
@@ -395,14 +424,16 @@
     "folder": "hellhound",
     "attacks": ["attack01", "attack02"],
     "maxHp": 300,
+    "weak": "Physical",
+    "resist": "Fire",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Bite", "type": "Attack", "value": 6, "hits": 3 },
       { "name": "Rage", "die": 5, "type": "Buff", "value": 1 },
-      { "name": "Fire Fang", "type": "Attack", "value": 6, "hits": 3, "attack": 2 },
-      { "name": "Ignite", "die": 5, "type": "Debuff", "status": "Burn", "value": 3 }
+      { "name": "Fire Fang", "damage": "Fire", "type": "Attack", "value": 6, "hits": 3, "attack": 2 },
+      { "name": "Ignite", "die": 5, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 3 }
     ]
   },
   {
@@ -411,13 +442,15 @@
     "folder": "demon_archer",
     "attacks": ["attack01", "attack02"],
     "maxHp": 221,
+    "weak": "Magic",
+    "resist": "Fire",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Dark Arrow", "type": "Attack", "value": 8, "hits": 2, "shot": "DemonArrow" },
-      { "name": "Ignite", "die": 5, "type": "Debuff", "status": "Burn", "value": 5, "attack": 2 },
-      { "name": "Dark Arrow", "type": "Attack", "value": 8, "hits": 2, "shot": "DemonArrow" },
+      { "name": "Dark Arrow", "damage": "Magic", "type": "Attack", "value": 8, "hits": 2, "shot": "DemonArrow" },
+      { "name": "Ignite", "die": 5, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 5, "attack": 2 },
+      { "name": "Dark Arrow", "damage": "Magic", "type": "Attack", "value": 8, "hits": 2, "shot": "DemonArrow" },
       { "name": "Rage", "die": 5, "type": "Buff", "value": 1 }
     ]
   },
@@ -427,16 +460,17 @@
     "folder": "blood_fiend",
     "attacks": ["attack01", "attack02"],
     "maxHp": 334,
+    "weak": "Fire",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
     "splitCount": 2,
     "splitInto": "BloodOrb",
     "moves": [
-      { "name": "Life Drain", "type": "Drain", "value": 12, "attack": 2 },
+      { "name": "Life Drain", "damage": "Magic", "type": "Drain", "value": 12, "attack": 2 },
       { "name": "Rend", "type": "Attack", "value": 16 },
       { "name": "Rage", "die": 7, "type": "Buff", "value": 1 },
-      { "name": "Life Drain", "type": "Drain", "value": 12, "attack": 2 }
+      { "name": "Life Drain", "damage": "Magic", "type": "Drain", "value": 12, "attack": 2 }
     ]
   },
   {
@@ -445,13 +479,15 @@
     "folder": "ghostfire",
     "attacks": ["attack01", "attack02"],
     "maxHp": 123,
+    "weak": "Magic",
+    "resist": "Fire",
     "skills": 1,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Ignite", "die": 7, "type": "Debuff", "status": "Burn", "value": 3 },
+      { "name": "Ignite", "die": 7, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 3 },
       { "name": "Gather Power", "die": 7, "type": "Charge" },
-      { "name": "Self-destruct", "type": "Explode", "value": 24, "attack": 2, "shot": "FireBeam", "slow": 1 }
+      { "name": "Self-destruct", "damage": "Fire", "type": "Explode", "value": 24, "attack": 2, "shot": "FireBeam", "slow": 1 }
     ]
   },
   {
@@ -460,6 +496,8 @@
     "folder": "dark_spearman",
     "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 329,
+    "weak": "Fire",
+    "resist": "Magic",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
@@ -477,6 +515,7 @@
     "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
     "maxHp": 369,
+    "weak": "Magic",
     "skills": 2,
     "speedLow": 1,
     "speedHigh": 3,
@@ -484,7 +523,7 @@
     "moves": [
       { "name": "Shield Wall", "die": 7, "type": "DefendAll", "value": 10 },
       { "name": "Halberd Swing", "type": "Attack", "value": 14 },
-      { "name": "Intimidate", "die": 7, "type": "Debuff", "status": "Weak", "value": 2, "attack": 3, "shot": "Cannonball" },
+      { "name": "Intimidate", "die": 7, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2, "attack": 3, "shot": "Cannonball" },
       { "name": "Heavy Chop", "type": "Attack", "value": 14, "attack": 2 },
       { "name": "Rage", "die": 7, "type": "Buff", "value": 1 }
     ]
@@ -495,6 +534,7 @@
     "folder": "minotaur",
     "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 418,
+    "weak": "Fire",
     "skills": 3,
     "speedLow": 1,
     "speedHigh": 3,
@@ -503,7 +543,7 @@
       { "name": "Gather Power", "die": 11, "type": "Charge" },
       { "name": "Earthshaker", "type": "Attack", "value": 30, "attack": 3, "slow": 1 },
       { "name": "Axe Sweep", "type": "Attack", "value": 8, "hits": 2, "attack": 2 },
-      { "name": "Expose", "die": 11, "type": "Debuff", "status": "Vulnerable", "value": 2 },
+      { "name": "Expose", "die": 11, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 2 },
       { "name": "Rage", "die": 11, "type": "Buff", "value": 2 }
     ]
   },
@@ -513,14 +553,16 @@
     "folder": "flame_golem",
     "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 469,
+    "weak": "Physical",
+    "resist": "Fire",
     "skills": 3,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
       { "name": "Brace", "die": 9, "type": "Defend", "value": 15 },
-      { "name": "Fire Fist", "type": "Attack", "value": 9, "hits": 2 },
-      { "name": "Ignite", "die": 9, "type": "Debuff", "status": "Burn", "value": 6, "attack": 3 },
-      { "name": "Magma Slam", "type": "Attack", "value": 9, "hits": 2, "attack": 2 },
+      { "name": "Fire Fist", "damage": "Fire", "type": "Attack", "value": 9, "hits": 2 },
+      { "name": "Ignite", "die": 9, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 6, "attack": 3 },
+      { "name": "Magma Slam", "damage": "Fire", "type": "Attack", "value": 9, "hits": 2, "attack": 2 },
       { "name": "Rage", "die": 9, "type": "Buff", "value": 1 }
     ]
   },
@@ -530,13 +572,14 @@
     "folder": "demoness",
     "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 386,
+    "weak": "Physical",
     "skills": 3,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Life Drain", "type": "Drain", "value": 7, "hits": 2 },
-      { "name": "Dark Kiss", "type": "Attack", "value": 8, "hits": 2, "attack": 2 },
-      { "name": "Intimidate", "die": 5, "type": "Debuff", "status": "Weak", "value": 2 },
+      { "name": "Life Drain", "damage": "Magic", "type": "Drain", "value": 7, "hits": 2 },
+      { "name": "Dark Kiss", "damage": "Magic", "type": "Attack", "value": 8, "hits": 2, "attack": 2 },
+      { "name": "Intimidate", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2 },
       { "name": "Heartpiercer", "type": "Pierce", "value": 6, "hits": 2, "attack": 3 },
       { "name": "Rage", "die": 5, "type": "Buff", "value": 1 }
     ]
@@ -547,14 +590,16 @@
     "folder": "warlock",
     "attacks": ["attack01", "attack02"],
     "maxHp": 359,
+    "weak": "Physical",
+    "resist": "Magic",
     "skills": 3,
     "speedLow": 2,
     "speedHigh": 4,
     "summon": "Hellbat",
     "moves": [
       { "name": "Call Minions", "die": 7, "type": "Summon", "value": 1, "attack": 2, "shot": "Hellfire" },
-      { "name": "Ignite", "die": 7, "type": "Debuff", "status": "Burn", "value": 5, "attack": 2, "shot": "Hellfire" },
-      { "name": "Shadow Bolt", "type": "Attack", "value": 8, "hits": 2 },
+      { "name": "Ignite", "die": 7, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 5, "attack": 2, "shot": "Hellfire" },
+      { "name": "Shadow Bolt", "damage": "Magic", "type": "Attack", "value": 8, "hits": 2 },
       { "name": "Brace", "die": 7, "type": "Defend", "value": 12 },
       { "name": "Call Minions", "die": 7, "type": "Summon", "value": 1, "attack": 2, "shot": "Hellfire" },
       { "name": "Rage", "die": 7, "type": "Buff", "value": 1 }
@@ -566,24 +611,26 @@
     "folder": "demon_lord",
     "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 735,
+    "weak": "Physical",
+    "resist": "Fire",
     "skills": 5,
     "speedLow": 2,
     "speedHigh": 5,
     "summon": "Ghostfire",
     "moves": [
-      { "name": "Infernal Slash", "type": "Attack", "value": 9, "hits": 2 },
-      { "name": "Ignite", "die": 9, "type": "Debuff", "status": "Burn", "value": 4 },
+      { "name": "Infernal Slash", "damage": "Fire", "type": "Attack", "value": 9, "hits": 2 },
+      { "name": "Ignite", "die": 9, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 4 },
       { "name": "Twin Blades", "type": "Attack", "value": 8, "hits": 2, "attack": 2 },
       { "name": "Brace", "die": 9, "type": "Defend", "value": 15 },
       { "name": "Rage", "die": 9, "type": "Buff", "value": 1 },
       { "name": "Gather Power", "die": 9, "type": "Charge" },
-      { "name": "Cataclysm", "type": "Attack", "value": 30, "attack": 3, "slow": 1 }
+      { "name": "Cataclysm", "damage": "Fire", "type": "Attack", "value": 30, "attack": 3, "slow": 1 }
     ],
     "rageMoves": [
       { "name": "Call Minions", "die": 9, "type": "Summon", "value": 1, "attack": 2 },
       { "name": "Twin Blades", "type": "Attack", "value": 6, "hits": 3, "attack": 2 },
       { "name": "Rage", "die": 9, "type": "Buff", "value": 1 },
-      { "name": "Cataclysm", "type": "Attack", "value": 20, "attack": 3 }
+      { "name": "Cataclysm", "damage": "Fire", "type": "Attack", "value": 20, "attack": 3 }
     ]
   },
   {
@@ -592,6 +639,7 @@
     "folder": "soldier",
     "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 101,
+    "weak": "Magic",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
@@ -611,13 +659,15 @@
     "folder": "priest",
     "attacks": ["attack", "heal"],
     "maxHp": 128,
+    "weak": "Physical",
+    "resist": "Magic",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
     "moves": [
-      { "name": "Smite", "type": "Attack", "value": 5, "shot": "HolyLight" },
-      { "name": "Expose", "die": 4, "type": "Debuff", "status": "Vulnerable", "value": 1, "shot": "HolyLight" },
-      { "name": "Smite", "type": "Attack", "value": 5, "shot": "HolyLight" },
+      { "name": "Smite", "damage": "Magic", "type": "Attack", "value": 5, "shot": "HolyLight" },
+      { "name": "Expose", "die": 4, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 1, "shot": "HolyLight" },
+      { "name": "Smite", "damage": "Magic", "type": "Attack", "value": 5, "shot": "HolyLight" },
       { "name": "Rage", "die": 4, "type": "Buff", "value": 1 }
     ],
     "helpMove": { "name": "Mend", "die": 4, "type": "HealAll", "value": 10, "attack": 2, "shot": "HealingLight" }
@@ -629,12 +679,14 @@
     "attacks": ["attack01", "attack02", "attack03"],
     "canBlock": true,
     "maxHp": 201,
+    "weak": "Magic",
+    "resist": "Physical",
     "skills": 2,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
       { "name": "Shield Wall", "die": 6, "type": "DefendAll", "value": 10 },
-      { "name": "Holy Slash", "type": "Attack", "value": 9 }
+      { "name": "Holy Slash", "damage": "Magic", "type": "Attack", "value": 9 }
     ],
     "aloneMoves": [
       { "name": "Lance of Light", "type": "Pierce", "value": 9, "attack": 2 },
@@ -647,12 +699,13 @@
     "folder": "elf_ranger",
     "attacks": ["attack01", "attack02"],
     "maxHp": 153,
+    "weak": "Fire",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Arrow Shot", "type": "Attack", "value": 4, "hits": 3, "shot": "ElfArrow" },
-      { "name": "Expose", "die": 4, "type": "Debuff", "status": "Vulnerable", "value": 1, "attack": 2, "shot": "ElfArrow" },
+      { "name": "Expose", "die": 4, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 1, "attack": 2, "shot": "ElfArrow" },
       { "name": "Arrow Shot", "type": "Attack", "value": 4, "hits": 3, "shot": "ElfArrow" },
       { "name": "Rage", "die": 4, "type": "Buff", "value": 1 }
     ],
@@ -667,14 +720,16 @@
     "folder": "old_mage",
     "attacks": ["attack01", "attack02"],
     "maxHp": 160,
+    "weak": "Physical",
+    "resist": "Magic",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
     "moves": [
-      { "name": "Ignite", "die": 4, "type": "Debuff", "status": "Burn", "value": 4, "attack": 2, "shot": "Fireball" },
-      { "name": "Arcane Missile", "type": "Attack", "value": 9, "shot": "Ice" },
-      { "name": "Intimidate", "die": 4, "type": "Debuff", "status": "Weak", "value": 1, "attack": 2, "shot": "Fireball" },
-      { "name": "Arcane Missile", "type": "Attack", "value": 9, "shot": "Ice" }
+      { "name": "Ignite", "die": 4, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 4, "attack": 2, "shot": "Fireball" },
+      { "name": "Arcane Missile", "damage": "Magic", "type": "Attack", "value": 9, "shot": "Ice" },
+      { "name": "Intimidate", "die": 4, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 1, "attack": 2, "shot": "Fireball" },
+      { "name": "Arcane Missile", "damage": "Magic", "type": "Attack", "value": 9, "shot": "Ice" }
     ]
   },
   {
@@ -683,12 +738,13 @@
     "folder": "blood_orb",
     "attacks": ["attack01", "attack02"],
     "maxHp": 96,
+    "weak": "Physical",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Blood Shot", "type": "Attack", "value": 6 },
-      { "name": "Life Drain", "type": "Drain", "value": 6, "attack": 2 },
+      { "name": "Blood Shot", "damage": "Magic", "type": "Attack", "value": 6 },
+      { "name": "Life Drain", "damage": "Magic", "type": "Drain", "value": 6, "attack": 2 },
       { "name": "Rage", "die": 5, "type": "Buff", "value": 1 }
     ]
   },
@@ -698,6 +754,8 @@
     "folder": "trident_demon",
     "attacks": ["attack01", "attack02"],
     "maxHp": 273,
+    "weak": "Physical",
+    "resist": "Fire",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
@@ -714,13 +772,14 @@
     "folder": "whip_demoness",
     "attacks": ["attack01", "attack02"],
     "maxHp": 243,
+    "weak": "Magic",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Intimidate", "die": 5, "type": "Debuff", "status": "Weak", "value": 2, "attack": 2 },
+      { "name": "Intimidate", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2, "attack": 2 },
       { "name": "Whip Crack", "type": "Attack", "value": 12 },
-      { "name": "Expose", "die": 5, "type": "Debuff", "status": "Vulnerable", "value": 2, "attack": 2 },
+      { "name": "Expose", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 2, "attack": 2 },
       { "name": "Whip Crack", "type": "Attack", "value": 6, "hits": 2 }
     ]
   },
@@ -730,13 +789,15 @@
     "folder": "hammer_demon",
     "attacks": ["attack01", "attack03"],
     "maxHp": 405,
+    "weak": "Magic",
+    "resist": "Fire",
     "skills": 3,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
       { "name": "Gather Power", "die": 11, "type": "Charge" },
       { "name": "Quake", "type": "Attack", "value": 30, "attack": 2, "slow": 1 },
-      { "name": "Ignite", "die": 11, "type": "Debuff", "status": "Burn", "value": 5, "attack": 2 },
+      { "name": "Ignite", "die": 11, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 5, "attack": 2 },
       { "name": "Hammer Blow", "type": "Attack", "value": 8, "hits": 2 },
       { "name": "Rage", "die": 11, "type": "Buff", "value": 1 }
     ]
@@ -747,23 +808,24 @@
     "folder": "hell_knight",
     "attacks": ["attack01", "attack02", "attack03"],
     "maxHp": 754,
+    "weak": "Magic",
     "skills": 5,
     "speedLow": 2,
     "speedHigh": 5,
     "moves": [
-      { "name": "Hell Slash", "type": "Attack", "value": 9, "hits": 2 },
+      { "name": "Hell Slash", "damage": "Fire", "type": "Attack", "value": 9, "hits": 2 },
       { "name": "Impale", "type": "Pierce", "value": 6, "hits": 2, "attack": 2 },
       { "name": "Brace", "die": 9, "type": "Defend", "value": 14 },
       { "name": "Rage", "die": 9, "type": "Buff", "value": 1 },
       { "name": "Gather Power", "die": 9, "type": "Charge" },
-      { "name": "Doom Blade", "type": "Attack", "value": 30, "attack": 3, "shot": "HellPillar", "slow": 1 }
+      { "name": "Doom Blade", "damage": "Magic", "type": "Attack", "value": 30, "attack": 3, "shot": "HellPillar", "slow": 1 }
     ],
     "rageMoves": [
       { "name": "Impale", "type": "Attack", "value": 10, "hits": 2, "attack": 2 },
-      { "name": "Ignite", "die": 9, "type": "Debuff", "status": "Burn", "value": 5, "attack": 3, "shot": "HellPillar" },
+      { "name": "Ignite", "die": 9, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 5, "attack": 3, "shot": "HellPillar" },
       { "name": "Impale", "type": "Pierce", "value": 7, "hits": 2, "attack": 2 },
       { "name": "Rage", "die": 9, "type": "Buff", "value": 1 },
-      { "name": "Doom Blade", "type": "Attack", "value": 20, "attack": 3, "shot": "HellPillar" }
+      { "name": "Doom Blade", "damage": "Magic", "type": "Attack", "value": 20, "attack": 3, "shot": "HellPillar" }
     ]
   }
 ]

@@ -1,5 +1,6 @@
 #pragma once
 #include <raylib.h>
+#include "combat/skillTone.h"
 #include <vector>
 #include "audio.h"
 #include "cards/card.h"
@@ -103,6 +104,7 @@ struct Assets
     Texture2D drainIcon{};
     Texture2D defendAllIcon{};
     Texture2D chargeIcon{};
+    Texture2D magicIcon{};
     Texture2D slashIcon{};
     Texture2D dieHero{};
     Texture2D speedHero{};
@@ -183,8 +185,7 @@ struct Assets
     Texture2D blockBadge{};
     Texture2D menuIcon{};
     Texture2D deckIcon{};
-    Texture2D attackFrame{};
-    Texture2D skillFrame{};
+    Texture2D cardFrames[skillToneCount]{};
 
     GameAudio audio;
 

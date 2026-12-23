@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include "combat/damageType.h"
 #include "combat/status.h"
 
 enum class CardId
@@ -166,6 +167,7 @@ struct Card
     std::string name;
     std::string picture;
     CardKind kind = CardKind::Attack;
+    DamageType damage = DamageType::Physical;
     CardRarity rarity = CardRarity::Common;
     Target target = Target::SingleEnemy;
     std::vector<Effect> effects;

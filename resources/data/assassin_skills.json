@@ -15,11 +15,13 @@
     "name": "Quick Stab",
     "art": "quick_stab.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
-      { "type": "Damage", "value": 4 }
+      { "type": "Damage", "value": 5 },
+      { "type": "ApplyStatus", "status": "Bleed", "value": 1 }
     ]
   },
   {
@@ -27,6 +29,7 @@
     "name": "Lacerate",
     "art": "lacerate.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
@@ -41,6 +44,7 @@
     "name": "Backstab",
     "art": "backstab.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
@@ -54,6 +58,7 @@
     "name": "Serrated Edge",
     "art": "serrated_edge.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Common",
     "target": "SingleEnemy",
     "effects": [
@@ -70,6 +75,7 @@
     "name": "Crimson Dance",
     "art": "crimson_dance.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Uncommon",
     "target": "AllEnemies",
     "effects": [
@@ -82,6 +88,7 @@
     "name": "Blood Harvest",
     "art": "blood_harvest.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Uncommon",
     "target": "SingleEnemy",
     "effects": [
@@ -95,6 +102,7 @@
     "name": "Assassinate",
     "art": "assassinate.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Rare",
     "target": "SingleEnemy",
     "effects": [

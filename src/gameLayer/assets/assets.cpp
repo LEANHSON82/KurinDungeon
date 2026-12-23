@@ -1,5 +1,6 @@
 #include <algorithm>
 #include "assets.h"
+#include "toneImage.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
@@ -20,6 +21,17 @@ const char *ResourcePath(const char *file)
 static Texture2D LoadGameTexture(Assets &assets, const char *file)
 {
     Texture2D texture = LoadTexture(ResourcePath(file));
+    SetTextureFilter(texture, TEXTURE_FILTER_POINT);
+    assets.textures.push_back(texture);
+    return texture;
+}
+
+static Texture2D LoadTonedTexture(Assets &assets, const char *file, SkillTone tone)
+{
+    Image image = LoadImage(ResourcePath(file));
+    PaintInTone(image, tone);
+    Texture2D texture = LoadTextureFromImage(image);
+    UnloadImage(image);
     SetTextureFilter(texture, TEXTURE_FILTER_POINT);
     assets.textures.push_back(texture);
     return texture;
@@ -87,15 +99,18 @@ static float MeasureHeadLift(const EnemyDefinition &enemy, float scale)
 static void LoadSkills(Assets &assets, const std::string &name, EnemyId id)
 {
     const EnemyDefinition &enemy = GetEnemyDefinition(id);
-    std::size_t count = enemy.moves.size() + enemy.rageMoves.size() + enemy.aloneMoves.size() + 1;
-    for (std::size_t i = 0; i < count; i++)
+    std::vector<Intent> moves = enemy.moves;
+    moves.insert(moves.end(), enemy.rageMoves.begin(), enemy.rageMoves.end());
+    moves.insert(moves.end(), enemy.aloneMoves.begin(), enemy.aloneMoves.end());
+    moves.push_back(enemy.helpMove);
+    for (std::size_t i = 0; i < moves.size(); i++)
     {
         const char *file = TextFormat("images/skills/%s_%d.png", name.c_str(), static_cast<int>(i));
         if (!FileExists(ResourcePath(file)))
         {
             return;
         }
-        assets.skills[static_cast<int>(id)].push_back(LoadGameTexture(assets, file));
+        assets.skills[static_cast<int>(id)].push_back(LoadTonedTexture(assets, file, GetIntentTone(moves[i])));
     }
 }
 
@@ -248,6 +263,7 @@ void LoadAssets(Assets &assets)
     assets.drainIcon = LoadGameTexture(assets, "images/icons/base/169_bleeding.png");
     assets.defendAllIcon = LoadGameTexture(assets, "images/icons/base/159_defense_buff.png");
     assets.chargeIcon = LoadGameTexture(assets, "images/icons/base/238_exclamation_mark_red.png");
+    assets.magicIcon = LoadTonedTexture(assets, "images/icons/base/122_magic_star.png", SkillTone::Magic);
     assets.slashIcon = LoadGameTexture(assets, "images/icons/base/153_sword_slash_yellow.png");
     assets.speedHero = LoadGameTexture(assets, "images/ui/kurin/speed_hero.png");
     assets.speedEnemy = LoadGameTexture(assets, "images/ui/kurin/speed_enemy.png");
@@ -267,7 +283,7 @@ void LoadAssets(Assets &assets)
     for (int i = 0; i < cardCount; i++)
     {
         const Card &card = GetCard(static_cast<CardId>(i));
-        assets.cardPictures[i] = LoadGameTexture(assets, card.picture.c_str());
+        assets.cardPictures[i] = LoadTonedTexture(assets, card.picture.c_str(), GetSkillTone(card));
     }
     for (int i = 0; i < relicCount; i++)
     {
@@ -348,8 +364,10 @@ void LoadAssets(Assets &assets)
     assets.blockBadge = LoadGameTexture(assets, "images/ui/kurin/block.png");
     assets.menuIcon = LoadGameTexture(assets, "images/ui/kurin/menu.png");
     assets.deckIcon = LoadGameTexture(assets, "images/ui/kurin/deck.png");
-    assets.attackFrame = LoadGameTexture(assets, "images/ui/kurin/card_attack.png");
-    assets.skillFrame = LoadGameTexture(assets, "images/ui/kurin/card_skill.png");
+    for (int i = 0; i < skillToneCount; i++)
+    {
+        assets.cardFrames[i] = LoadTonedTexture(assets, "images/ui/kurin/card_attack.png", static_cast<SkillTone>(i));
+    }
 
     LoadAudio(assets.audio);
 }

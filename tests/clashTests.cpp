@@ -2,6 +2,8 @@
 #include "testHelpers.h"
 #include "cards/cardDatabase.h"
 #include "combat/autoPlan.h"
+#include "characters/characterDatabase.h"
+#include "combat/skillTone.h"
 
 static const std::vector<CharacterId> fullTeam{CharacterId::Knight, CharacterId::Archer, CharacterId::Wizard, CharacterId::Duelist, CharacterId::Assassin};
 
@@ -57,7 +59,7 @@ TEST(NothingHappensUntilTheTurnEnds)
     CHECK(UseSkill(battle, 0, CardId::Meteor, 0));
     CHECK_EQUAL(battle.GetEnemies()[0].hp, hp);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 24);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 36);
     CHECK_EQUAL(battle.GetTurn(), 2);
     CHECK(!battle.HasPlan(0));
 }
@@ -71,7 +73,7 @@ TEST(LosingAClashHurtsTheHeroAndTheNextDieHitsFreely)
     UseSkill(battle, 0, CardId::Strike, 0);
     battle.EndPlayerTurn();
     CHECK_EQUAL(player.heroes[0].hp, 200 - 6 - 6);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 3);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 4);
     CHECK_EQUAL(battle.GetMorale(0), -1);
 }
 
@@ -120,11 +122,23 @@ TEST(CounterDieThatWinsHitsBack)
     int hp = battle.GetEnemies()[0].hp;
     UseSkill(battle, 0, CardId::ShieldCharge, 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 8 - Battle::counterHurt - 11);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 8 - Battle::counterHurt - 7 - 9);
     CHECK_EQUAL(player.heroes[0].hp, 194);
 }
 
 TEST(BeatingAGuardDieBreaksTheEnemySkill)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeSolo(200, CharacterId::Knight, CardId::Execute);
+    Battle battle(player, {EnemyId::Skeleton}, {}, 1);
+    int hp = battle.GetEnemies()[0].hp;
+    UseSkill(battle, 0, CardId::Execute, 0);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 10 - 11 - 11);
+    CHECK_EQUAL(CountEvents(battle.TakeEvents(), BattleEventType::Block), 0);
+}
+
+TEST(TieAgainstAGuardDieLetsTheSkillHappen)
 {
     UseEvenDice(true);
     PlayerState player = MakeSolo(200, CharacterId::Knight, CardId::Strike);
@@ -132,19 +146,7 @@ TEST(BeatingAGuardDieBreaksTheEnemySkill)
     int hp = battle.GetEnemies()[0].hp;
     UseSkill(battle, 0, CardId::Strike, 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 5 - 5);
-    CHECK_EQUAL(CountEvents(battle.TakeEvents(), BattleEventType::Block), 0);
-}
-
-TEST(TieAgainstAGuardDieLetsTheSkillHappen)
-{
-    UseEvenDice(true);
-    PlayerState player = MakeSolo(200, CharacterId::Archer, CardId::Shoot);
-    Battle battle(player, {EnemyId::Skeleton}, {}, 1);
-    int hp = battle.GetEnemies()[0].hp;
-    UseSkill(battle, 0, CardId::Shoot, 0);
-    battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 8 - 2);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 5);
     CHECK_EQUAL(CountEvents(battle.TakeEvents(), BattleEventType::Block), 1);
 }
 
@@ -200,5 +202,37 @@ TEST(AiPlansAValidSkillForEveryLivingHero)
             CHECK_EQUAL(battle.HasPlan(hero), hero != 2);
             CHECK(hero == 2 || battle.CanChoose(hero, plan.choice, plan.target, plan.slot));
         }
+    }
+}
+
+TEST(SkillColourFollowsItsDamage)
+{
+    CHECK(GetSkillTone(GetCard(CardId::Strike)) == SkillTone::Physical);
+    CHECK(GetSkillTone(GetCard(CardId::Fireball)) == SkillTone::Fire);
+    CHECK(GetSkillTone(GetCard(CardId::PoisonArrow)) == SkillTone::Magic);
+    CHECK(GetSkillTone(GetCard(CardId::Defend)) == SkillTone::Guard);
+}
+
+TEST(WeakEnemiesTakeHalfMoreAndResistantOnesHalf)
+{
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, DamageType::Magic), weakPercent);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, DamageType::Fire), resistPercent);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, DamageType::Physical), 100);
+}
+
+TEST(EveryHeroHasAStrongerThirdSkill)
+{
+    for (int i = 0; i < characterCount; i++)
+    {
+        const CharacterDefinition &hero = GetCharacter(static_cast<CharacterId>(i));
+        int totals[baseSkillCount] = {};
+        for (int skill = 0; skill < baseSkillCount; skill++)
+        {
+            for (const Effect &effect : GetCard(hero.skills[skill]).effects)
+            {
+                totals[skill] += IsHit(effect.type) || IsGuard(effect.type) ? effect.value : 0;
+            }
+        }
+        CHECK(totals[2] > totals[0] && totals[2] > totals[1]);
     }
 }

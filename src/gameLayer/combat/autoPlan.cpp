@@ -185,6 +185,19 @@ static float GetEnemyDieWorth(const Battle &battle, int enemy, int slot, int her
     return worth;
 }
 
+static float GetTargetPower(const Battle &battle, const Card &card, int target)
+{
+    int percent = 0;
+    for (int i = 0; i < static_cast<int>(battle.GetEnemies().size()); i++)
+    {
+        if (battle.IsEnemyAlive(i) && (i == target || card.target == Target::AllEnemies))
+        {
+            percent += GetTypePercent(battle.GetEnemies()[i].id, card.damage);
+        }
+    }
+    return static_cast<float>(percent) / 100.0f;
+}
+
 SkillGuess GuessSkill(const Battle &battle, int hero, int choice, int target, int slot)
 {
     SkillGuess guess;
@@ -195,6 +208,7 @@ SkillGuess GuessSkill(const Battle &battle, int hero, int choice, int target, in
     int left = guess.clashing ? skill.hits : 0;
     int boost = 0;
     int others = card.target == Target::AllEnemies ? CountEnemiesAlive(battle) - 1 : 0;
+    float power = GetTargetPower(battle, card, target);
     float landed = 1.0f;
     float winTotal = 0.0f;
     int clashes = 0;
@@ -219,7 +233,7 @@ SkillGuess GuessSkill(const Battle &battle, int hero, int choice, int target, in
             if (!clash)
             {
                 landed = hits ? 1.0f : 0.0f;
-                guess.damage += hits ? average * static_cast<float>(1 + others) : 0.0f;
+                guess.damage += hits ? average * power : 0.0f;
                 bool useful = !hits && effect.type != EffectType::Evade && IsAimed(battle, hero);
                 guess.saved += useful ? average * 0.7f : 0.0f;
                 continue;
@@ -235,12 +249,12 @@ SkillGuess GuessSkill(const Battle &battle, int hero, int choice, int target, in
             guess.extra += (odds.win - odds.lose) * 1.5f;
             if (guards)
             {
-                guess.damage += odds.win * average * static_cast<float>(1 + others);
+                guess.damage += odds.win * average * power;
                 guess.extra += left == 0 ? odds.win * GetBreakWorth(skill) : 0.0f;
             }
             else if (hits)
             {
-                guess.damage += odds.win * average * static_cast<float>(1 + others);
+                guess.damage += odds.win * average * power;
                 guess.saved += (1.0f - odds.lose) * worth;
             }
             else if (effect.type == EffectType::Evade)

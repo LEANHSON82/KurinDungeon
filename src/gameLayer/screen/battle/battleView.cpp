@@ -14,6 +14,8 @@
 #include "matchView.h"
 #include "planView.h"
 #include "shotMotion.h"
+#include "assets/toneImage.h"
+#include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "gameConfig.h"
@@ -30,6 +32,10 @@ const float heroBarWidth = 132.0f;
 const float barHeight = 36.0f;
 const float blockInset = 20.0f;
 const float blockAbove = 32.0f;
+const float markOut = 10.0f;
+const float markSize = 18.0f;
+const float markEdge = 4.0f;
+const float markIconScale = 1.0f;
 const float blockScale = 4.0f;
 const float blockText = 30.0f;
 const int crowdSize = 4;
@@ -44,17 +50,11 @@ const float infoBelowFeet = 40.0f;
 const float statusBelowFeet = 78.0f;
 
 const float longestText = 240.0f;
-const int ghostCount = 2;
-const float ghostDelay = 0.035f;
-const float ghostFade = 0.45f;
-const float hopSpeed = 18.0f;
-const float hopHeight = 12.0f;
-const Color waitingTint{150, 152, 172, 255};
-const float lungeDistance = 60.0f;
+const Color waitingTint{168, 170, 188, 255};
+const float lungeDistance = 40.0f;
 const float lungeTime = 0.35f;
-const float knockDistance = 24.0f;
+const float knockDistance = 16.0f;
 const float knockTime = 0.25f;
-const float flashTime = 0.12f;
 const float heroSpeechRight = 60.0f;
 const float heroSpeechAbove = 108.0f;
 
@@ -79,28 +79,24 @@ static float GetLunge(const ActorView &actor)
     return 0.0f;
 }
 
-static void DrawActor(const ActorView &actor, const CharacterSprites &sprites, Vector2 feet, bool flip, Color tint)
+static unsigned char Mix(int from, int to, float part)
+{
+    return static_cast<unsigned char>(from + (to - from) * part);
+}
+
+static Color MixTint(float part)
+{
+    return {Mix(255, waitingTint.r, part), Mix(255, waitingTint.g, part), Mix(255, waitingTint.b, part), 255};
+}
+
+static void DrawActor(const ActorView &actor, const CharacterSprites &sprites, Vector2 feet, bool flip)
 {
     SpriteSheet sheet = GetAnimation(sprites, actor.animation, actor.attack);
     sheet.scale -= battleShrink;
     int frame = GetActorFrame(actor, sheet);
     feet.x += flip ? -GetLunge(actor) : GetLunge(actor);
-    if (IsRunning(actor))
-    {
-        for (int i = ghostCount; i > 0; i--)
-        {
-            Vector2 behind{feet.x - actor.speed.x * ghostDelay * i, feet.y - actor.speed.y * ghostDelay * i};
-            DrawSprite(sheet, frame, behind, flip, Fade(tint, ghostFade / i));
-        }
-        feet.y -= std::abs(std::sin(static_cast<float>(GetTime()) * hopSpeed)) * hopHeight;
-    }
-    DrawSprite(sheet, frame, feet, flip, tint);
-    if (actor.animation == AnimationType::Hurt && actor.time < flashTime)
-    {
-        BeginBlendMode(BLEND_ADDITIVE);
-        DrawSprite(sheet, frame, feet, flip, WHITE);
-        EndBlendMode();
-    }
+    feet.y -= GetStepLift(actor);
+    DrawSprite(sheet, frame, feet, flip, MixTint(actor.shade));
 }
 
 static bool StandsBehind(const std::pair<float, int> &a, const std::pair<float, int> &b)
@@ -124,9 +120,8 @@ static void DrawActors(const BattleScreenState &state, const Battle &battle, con
     {
         int actor = place.second;
         Vector2 feet = GetActorSpot(state, battle, actor);
-        bool waits = IsClashing(state) && actor != state.clashHero && actor != state.clashEnemy;
         const ActorView &view = IsHero(actor) ? state.heroes[GetHeroIndex(actor)] : state.enemies[actor];
-        DrawActor(view, GetActorSprites(battle, assets, actor), {feet.x + GetClashPush(state, actor), feet.y}, !IsHero(actor), waits ? waitingTint : WHITE);
+        DrawActor(view, GetActorSprites(battle, assets, actor), {feet.x + GetClashPush(state, actor), feet.y}, !IsHero(actor));
     }
     DrawShots(state, battle, assets);
 }
@@ -172,6 +167,35 @@ static void DrawActorInfo(const Assets &assets, const ActorView &view, Vector2 f
     DrawStatuses(assets, view.status, {feet.x, feet.y + statusBelowFeet});
 }
 
+static Texture2D GetDamageIcon(const Assets &assets, DamageType type)
+{
+    switch (type)
+    {
+    case DamageType::Fire:
+        return assets.burnIcon;
+    case DamageType::Magic:
+        return assets.magicIcon;
+    default:
+        return assets.swordIcon;
+    }
+}
+
+static void DrawWeakMark(const Battle &battle, const Assets &assets, int enemy, Vector2 feet, float width, const Focus &focus)
+{
+    DamageType weak = GetEnemyDefinition(battle.GetEnemies()[enemy].id).weak;
+    Vector2 center{feet.x + width / 2.0f + markOut, feet.y + infoBelowFeet};
+    bool matches = false;
+    if (focus.choosing && focus.hero != -1 && focus.choice != noChoice)
+    {
+        const Card &card = GetCard(battle.GetChoice(focus.hero, focus.choice));
+        matches = card.kind == CardKind::Attack && card.damage == weak;
+    }
+    DrawPoly(center, 4, markSize + markEdge * 2.0f, 0.0f, matches ? goldColor : inkColor);
+    DrawPoly(center, 4, markSize, 0.0f, GetToneColor(GetDamageTone(weak)));
+    DrawPoly(center, 4, markSize - markEdge, 0.0f, inkColor);
+    DrawIcon(GetDamageIcon(assets, weak), center, markIconScale, WHITE);
+}
+
 static void DrawInfo(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Focus &focus)
 {
     for (int i = 0; i < static_cast<int>(state.heroes.size()); i++)
@@ -187,6 +211,7 @@ static void DrawInfo(const BattleScreenState &state, const Battle &battle, const
         if (!state.enemies[i].dead)
         {
             DrawActorInfo(assets, state.enemies[i], GetActorSpot(state, battle, i), width, battle.GetEnemies()[i].maxHp);
+            DrawWeakMark(battle, assets, i, GetActorSpot(state, battle, i), width, focus);
         }
     }
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
@@ -259,11 +284,11 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
 {
     DrawStageScene(state.scene);
     DrawStageBar();
-    if (!IsClashing(state))
+    if (!state.rushing)
     {
         DrawTextOutlined(assets.font, TextFormat(Tr("Turn %d"), state.turn), {screenWidth / 2.0f, turnLabelY}, smallText, peachColor);
     }
-    if (!IsClashing(state) && battle.GetRule() != BattleRule::None)
+    if (!state.rushing && battle.GetRule() != BattleRule::None)
     {
         DrawTextOutlined(assets.font, GetBattleRuleText(battle.GetRule()), {screenWidth / 2.0f, ruleLabelY}, ruleText, goldColor);
     }

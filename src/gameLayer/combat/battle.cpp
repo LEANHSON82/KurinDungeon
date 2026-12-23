@@ -530,13 +530,25 @@ void Battle::RollHeroDie(const Card &card, const Effect &effect)
     }
 }
 
+void Battle::DealTyped(int hero, int enemyIndex, int roll, DamageType type)
+{
+    int percent = GetTypePercent(enemies[enemyIndex].id, type);
+    std::size_t next = events.size();
+    DealRoll(hero, enemyIndex, std::max(1, roll * percent / 100));
+    if (next < events.size())
+    {
+        events[next].weak = percent > 100;
+        events[next].resisted = percent < 100;
+    }
+}
+
 void Battle::LandHeroDie(const Card &card, int roll, bool direct, bool spent)
 {
     landed = true;
     int hero = GetHeroActor(actor);
     int main = duelEnemy;
     std::size_t next = events.size();
-    DealRoll(hero, main, roll);
+    DealTyped(hero, main, roll, card.damage);
     if (direct && next < events.size())
     {
         events[next].direct = true;
@@ -555,7 +567,7 @@ void Battle::LandHeroDie(const Card &card, int roll, bool direct, bool spent)
     {
         if (i != main && IsEnemyAlive(i))
         {
-            DealRoll(hero, i, roll);
+            DealTyped(hero, i, roll, card.damage);
         }
     }
 }

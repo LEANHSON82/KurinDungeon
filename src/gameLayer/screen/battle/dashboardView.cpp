@@ -1,5 +1,6 @@
 #include "dashboardView.h"
 #include <algorithm>
+#include "assets/toneImage.h"
 #include "battleLayout.h"
 #include "battlePlayback.h"
 #include "intentView.h"
@@ -44,43 +45,13 @@ static EffectType GetGuardKind(const Card &card)
     return EffectType::Block;
 }
 
-static bool GetRiderIcon(const Assets &assets, const Card &card, Texture2D &icon)
+static bool HasBleed(const Card &card)
 {
     for (const Effect &effect : card.effects)
     {
-        switch (effect.type)
+        if (effect.type == EffectType::DamageFromBleed || (effect.type == EffectType::ApplyStatus && effect.status == StatusType::Bleed))
         {
-        case EffectType::ApplyStatus:
-        case EffectType::GainStatus:
-        case EffectType::GiveStatus:
-            icon = GetStatusIcon(assets, effect.status);
             return true;
-        case EffectType::DoublePoison:
-        case EffectType::TriggerPoison:
-            icon = assets.poisonIcon;
-            return true;
-        case EffectType::SpreadBurn:
-        case EffectType::DamageFromBurn:
-            icon = assets.burnIcon;
-            return true;
-        case EffectType::DamageFromBleed:
-            icon = assets.bleedIcon;
-            return true;
-        case EffectType::DamageFromMomentum:
-            icon = assets.momentumIcon;
-            return true;
-        case EffectType::HealAlly:
-        case EffectType::HealTeam:
-            icon = assets.heartIcon;
-            return true;
-        case EffectType::TeamMorale:
-            icon = assets.strengthIcon;
-            return true;
-        case EffectType::TeamBlock:
-            icon = assets.shieldIcon;
-            return true;
-        default:
-            break;
         }
     }
     return false;
@@ -110,7 +81,7 @@ static void DrawDieShape(Rectangle rect, Color color)
 static void DrawSkillDie(const Assets &assets, DeckCard id, Rectangle rect, Color tint)
 {
     const Card &card = GetCard(id);
-    Color rim = ColorTint(card.kind == CardKind::Attack ? redColor : tealColor, tint);
+    Color rim = ColorTint(GetToneColor(GetSkillTone(card)), tint);
     Texture2D picture = assets.cardPictures[static_cast<int>(id.id)];
     Rectangle source{0.0f, (picture.height - squareSource) / 2.0f, squareSource, squareSource};
     DrawDieShape(rect, inkColor);
@@ -164,10 +135,9 @@ static void DrawChoice(const BattleScreenState &state, const Battle &battle, con
     {
         DrawTextOutlined(assets.font, "+", {rect.x + riderIn, rect.y + riderIn}, cornerText, goldColor);
     }
-    Texture2D rider{};
-    if (!guarding && GetRiderIcon(assets, card, rider))
+    if (HasBleed(card))
     {
-        DrawIcon(rider, {rect.x + rect.width - riderIn, rect.y + riderIn}, riderScale, tint);
+        DrawIcon(assets.bleedIcon, {rect.x + rect.width - riderIn, rect.y + riderIn}, riderScale, tint);
     }
     DrawHold(state, battle, assets, hero, tile, rect);
 }

@@ -3,9 +3,9 @@
 #include "enumNames.h"
 #include "jsonReader.h"
 
-const std::set<std::string> enemyFields{"id", "name", "folder", "idle", "attacks", "appear", "canBlock", "maxHp", "skills", "speedLow", "speedHigh", "thorns", "anger", "summon",
+const std::set<std::string> enemyFields{"id", "name", "folder", "idle", "attacks", "appear", "canBlock", "maxHp", "weak", "resist", "skills", "speedLow", "speedHigh", "thorns", "anger", "summon",
                                         "splitCount", "splitInto", "moves", "rageMoves", "aloneMoves", "helpMove"};
-const std::set<std::string> moveFields{"name", "die", "type", "status", "value", "hits", "attack", "shot", "slow"};
+const std::set<std::string> moveFields{"name", "die", "type", "status", "value", "damage", "hits", "attack", "shot", "slow"};
 
 static Intent ReadMove(const Json &data)
 {
@@ -21,6 +21,10 @@ static Intent ReadMove(const Json &data)
     if (move.type == IntentType::Debuff)
     {
         move.status = ReadName(data, "status", statusNames);
+    }
+    if (data.contains("damage"))
+    {
+        move.damage = ReadName(data, "damage", damageTypeNames);
     }
     if (!IsAttack(move.type))
     {
@@ -100,6 +104,16 @@ static EnemyDefinition ReadEnemy(const Json &data)
     enemy.id = ReadName(data, "id", enemyIdNames);
     enemy.name = data.at("name").get<std::string>();
     enemy.maxHp = ReadPositiveNumber(data, "maxHp");
+    enemy.weak = ReadName(data, "weak", damageTypeNames);
+    if (data.contains("resist"))
+    {
+        enemy.resists = true;
+        enemy.resist = ReadName(data, "resist", damageTypeNames);
+        if (enemy.resist == enemy.weak)
+        {
+            throw std::runtime_error("an enemy cannot resist the damage it is weak to");
+        }
+    }
     if (data.contains("skills"))
     {
         enemy.skills = ReadPositiveNumber(data, "skills");

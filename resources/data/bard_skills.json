@@ -16,6 +16,7 @@
     "name": "High Note",
     "art": "high_note.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
@@ -28,10 +29,12 @@
     "name": "Battle Hymn",
     "art": "battle_hymn.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
       { "type": "TeamMorale", "value": 1 },
+      { "type": "Damage", "value": 3 },
       { "type": "Damage", "value": 5 }
     ]
   },
@@ -40,11 +43,12 @@
     "name": "Crescendo",
     "art": "crescendo.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
       { "type": "Damage", "value": 4 },
-      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 5 },
       { "type": "Damage", "value": 7 }
     ]
   },
@@ -53,6 +57,7 @@
     "name": "Discord",
     "art": "discord.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Common",
     "target": "AllEnemies",
     "effects": [
@@ -65,6 +70,7 @@
     "name": "War March",
     "art": "war_march.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Uncommon",
     "target": "SingleEnemy",
     "effects": [
@@ -78,6 +84,7 @@
     "name": "Lullaby",
     "art": "lullaby.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Uncommon",
     "target": "SingleEnemy",
     "effects": [
@@ -91,6 +98,7 @@
     "name": "Grand Finale",
     "art": "grand_finale.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Rare",
     "target": "AllEnemies",
     "effects": [

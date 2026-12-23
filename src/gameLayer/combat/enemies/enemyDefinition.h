@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include "combat/damageType.h"
 #include "combat/shots/shot.h"
 #include "combat/status.h"
 
@@ -73,6 +74,7 @@ struct Intent
 {
     IntentType type = IntentType::Attack;
     int value = 0;
+    DamageType damage = DamageType::Physical;
     int hits = 1;
     StatusType status = StatusType::Weak;
     int attack = 1;
@@ -96,6 +98,9 @@ struct EnemyDefinition
     std::string appear;
     bool canBlock = false;
     int maxHp = 0;
+    DamageType weak = DamageType::Physical;
+    bool resists = false;
+    DamageType resist = DamageType::Physical;
     int skills = 1;
     int speedLow = 1;
     int speedHigh = 5;

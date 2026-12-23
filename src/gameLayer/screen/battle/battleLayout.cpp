@@ -4,16 +4,16 @@
 #include "screen/ui/widget.h"
 
 const int fewActors = 3;
-const float fewHeroX[fewActors] = {720.0f, 500.0f, 280.0f};
+const float fewHeroX[fewActors] = {700.0f, 460.0f, 220.0f};
 const float fewHeroY[fewActors] = {705.0f, 645.0f, 715.0f};
-const float heroFront = 760.0f;
-const float enemyFront = 1184.0f;
-const float enemyGap = 154.0f;
-const float crowdGap = 145.0f;
+const float heroFront = 716.0f;
+const float enemyFront = 1236.0f;
+const float enemyGap = 144.0f;
+const float crowdGap = 144.0f;
 const float lowRow = 705.0f;
 const float highRow = 582.0f;
-const float fewEnemyCenter = 1440.0f;
-const float fewEnemyGap = 240.0f;
+const float fewEnemyCenter = 1500.0f;
+const float fewEnemyGap = 260.0f;
 const float fewEnemyY = 705.0f;
 const int fewPlaces[fewActors] = {1, 0, 2};
 const int crowdPlaces[Battle::maxEnemies] = {2, 0, 4, 1, 3};

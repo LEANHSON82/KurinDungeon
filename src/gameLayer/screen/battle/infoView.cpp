@@ -2,6 +2,7 @@
 #include <algorithm>
 #include "characters/characterDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
+#include "combat/skillTone.h"
 #include "gameConfig.h"
 #include "language/language.h"
 #include "screen/stage.h"
@@ -162,6 +163,12 @@ static void DrawEnemyInfo(const BattleScreenState &state, const Battle &battle, 
     const Enemy &enemy = battle.GetEnemies()[index];
     std::vector<std::string> lines{Tr(GetEnemyDefinition(enemy.id).name.c_str())};
     lines.push_back(TextFormat(Tr("HP %d/%d"), enemy.hp, enemy.maxHp));
+    const EnemyDefinition &definition = GetEnemyDefinition(enemy.id);
+    lines.push_back(TextFormat(Tr("Weak to %s: takes 50%% more damage"), Tr(GetToneName(GetDamageTone(definition.weak)))));
+    if (definition.resists)
+    {
+        lines.push_back(TextFormat(Tr("Resists %s: takes half the damage"), Tr(GetToneName(GetDamageTone(definition.resist)))));
+    }
     for (int slot = 0; slot < CountSkills(enemy); slot++)
     {
         lines.push_back(std::string(Tr(GetSkill(enemy, slot).name.c_str())) + ": " + DescribeIntent(battle, index, slot));

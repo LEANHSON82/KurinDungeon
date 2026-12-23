@@ -5,23 +5,23 @@
 #include "battlePlayback.h"
 #include "clashView.h"
 #include "shotMotion.h"
+#include "screen/ui/widget.h"
 
 const float clashGap = 84.0f;
-const float heroHome = 760.0f;
-const float enemyHome = 1184.0f;
-const float heroCrowd = 706.0f;
-const float enemyCrowd = 1214.0f;
-const float heroSqueeze = 0.61f;
-const float enemySqueeze = 0.57f;
-const float fewSqueeze = 0.85f;
+const float heroHome = 716.0f;
+const float enemyHome = 1236.0f;
+const float heroCrowd = 690.0f;
+const float enemyCrowd = 1244.0f;
+const float heroSqueeze = 0.87f;
+const float enemySqueeze = 0.87f;
+const float fewSqueeze = 0.9f;
 const int fewActors = 3;
-const float swayWidth = 12.0f;
-const float swaySpeed = 2.4f;
 const float dashReach = 150.0f;
-const float runRate = 8.0f;
-const float runRateStep = 1.4f;
+const float glideTime = 0.24f;
 const float longestStep = 0.05f;
-const float runningSpeed = 160.0f;
+const float highestLift = 10.0f;
+const float liftPart = 0.012f;
+const float shadeSpeed = 2.5f;
 const float giantRoom = 0.5f;
 const float widestGiant = 70.0f;
 
@@ -36,9 +36,9 @@ Vector2 GetActorSpot(const BattleScreenState &state, const Battle &battle, int a
     return view.placed ? view.spot : GetActorFeet(battle, actor);
 }
 
-bool IsRunning(const ActorView &actor)
+float GetStepLift(const ActorView &actor)
 {
-    return !actor.dead && std::abs(actor.speed.x) + std::abs(actor.speed.y) > runningSpeed;
+    return actor.dead ? 0.0f : std::min(highestLift, std::abs(actor.speed.x) * liftPart);
 }
 
 void StartDash(BattleScreenState &state, int actor, int target, float time)
@@ -51,13 +51,12 @@ void StartDash(BattleScreenState &state, int actor, int target, float time)
 static Vector2 GetCrowdSpot(const Battle &battle, int actor)
 {
     Vector2 home = GetActorFeet(battle, actor);
-    float sway = std::sin(static_cast<float>(GetTime()) * swaySpeed + actor * 1.7f) * swayWidth;
     if (IsHero(actor))
     {
-        return {heroCrowd - (heroHome - home.x) * heroSqueeze + sway, home.y};
+        return {heroCrowd - (heroHome - home.x) * heroSqueeze, home.y};
     }
     float squeeze = battle.GetEnemySlots() <= fewActors ? fewSqueeze : enemySqueeze;
-    return {enemyCrowd + (home.x - enemyHome) * squeeze + sway, home.y};
+    return {enemyCrowd + (home.x - enemyHome) * squeeze, home.y};
 }
 
 static bool ShootsInClash(const BattleScreenState &state, const Battle &battle, int actor)
@@ -90,6 +89,17 @@ static Vector2 GetGoal(const BattleScreenState &state, const Battle &battle, con
     return GetCrowdSpot(battle, actor);
 }
 
+static float Glide(float from, float goal, float &speed, float deltaTime)
+{
+    float pull = 2.0f / glideTime;
+    float step = pull * deltaTime;
+    float slow = 1.0f / (1.0f + step + 0.48f * step * step + 0.235f * step * step * step);
+    float gap = from - goal;
+    float push = (speed + pull * gap) * deltaTime;
+    speed = (speed - pull * push) * slow;
+    return goal + (gap + push) * slow;
+}
+
 static void MoveActor(BattleScreenState &state, const Battle &battle, const Assets &assets, ActorView &view, int actor, float deltaTime)
 {
     if (!view.placed)
@@ -104,14 +114,28 @@ static void MoveActor(BattleScreenState &state, const Battle &battle, const Asse
         return;
     }
     Vector2 goal = GetGoal(state, battle, assets, actor);
-    float rate = runRate + std::abs(actor) % 3 * runRateStep;
-    float part = std::min(1.0f, rate * std::min(deltaTime, longestStep));
-    Vector2 step{(goal.x - view.spot.x) * part, (goal.y - view.spot.y) * part};
-    view.spot = {view.spot.x + step.x, view.spot.y + step.y};
-    if (deltaTime > 0.0f)
+    float time = std::min(deltaTime, longestStep);
+    view.spot.x = Glide(view.spot.x, goal.x, view.speed.x, time);
+    view.spot.y = Glide(view.spot.y, goal.y, view.speed.y, time);
+}
+
+static bool IsFighting(const BattleScreenState &state, const ActorView &view, int actor)
+{
+    if (view.animation != AnimationType::Idle)
     {
-        view.speed = {step.x / deltaTime, step.y / deltaTime};
+        return true;
     }
+    if (IsClashing(state))
+    {
+        return actor == state.clashHero || actor == state.clashEnemy;
+    }
+    return state.dashTime > 0.0f && (actor == state.dashActor || actor == state.dashTarget);
+}
+
+static void ShadeActor(const BattleScreenState &state, ActorView &view, int actor, float deltaTime)
+{
+    bool waits = state.rushing && !IsFighting(state, view, actor);
+    view.shade = MoveToward(view.shade, waits ? 1.0f : 0.0f, shadeSpeed * deltaTime);
 }
 
 void UpdateMotion(BattleScreenState &state, const Battle &battle, const Assets &assets, float deltaTime)
@@ -120,9 +144,11 @@ void UpdateMotion(BattleScreenState &state, const Battle &battle, const Assets &
     for (int i = 0; i < static_cast<int>(state.heroes.size()); i++)
     {
         MoveActor(state, battle, assets, state.heroes[i], GetHeroActor(i), deltaTime);
+        ShadeActor(state, state.heroes[i], GetHeroActor(i), deltaTime);
     }
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
     {
         MoveActor(state, battle, assets, state.enemies[i], i, deltaTime);
+        ShadeActor(state, state.enemies[i], i, deltaTime);
     }
 }

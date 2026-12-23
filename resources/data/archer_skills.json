@@ -15,12 +15,12 @@
     "name": "Shoot",
     "art": "shoot.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
-      { "type": "Damage", "value": 4 },
-      { "type": "Damage", "value": 4 },
-      { "type": "Damage", "value": 4 }
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 6 }
     ]
   },
   {
@@ -28,6 +28,7 @@
     "name": "Poison Arrow",
     "art": "poison_arrow.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
@@ -42,12 +43,13 @@
     "name": "Triple Shot",
     "art": "triple_shot.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Starter",
     "target": "SingleEnemy",
     "effects": [
+      { "type": "Damage", "value": 6 },
       { "type": "Damage", "value": 7 },
-      { "type": "Damage", "value": 7 },
-      { "type": "Damage", "value": 7 }
+      { "type": "Damage", "value": 8 }
     ]
   },
   {
@@ -55,6 +57,7 @@
     "name": "Double Shot",
     "art": "double_shot.png",
     "kind": "Attack",
+    "damage": "Physical",
     "rarity": "Common",
     "target": "SingleEnemy",
     "effects": [
@@ -68,6 +71,7 @@
     "name": "Toxic Cloud",
     "art": "toxic_cloud.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Uncommon",
     "target": "AllEnemies",
     "effects": [
@@ -80,6 +84,7 @@
     "name": "Venom Burst",
     "art": "venom_burst.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Uncommon",
     "target": "SingleEnemy",
     "effects": [
@@ -94,6 +99,7 @@
     "name": "Deadly Poison",
     "art": "deadly_poison.png",
     "kind": "Attack",
+    "damage": "Magic",
     "rarity": "Rare",
     "target": "SingleEnemy",
     "effects": [

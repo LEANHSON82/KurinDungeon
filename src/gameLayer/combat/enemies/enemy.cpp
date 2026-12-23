@@ -76,3 +76,13 @@ const char *GetIntentName(IntentType type)
     }
     return "Unknown";
 }
+
+int GetTypePercent(EnemyId id, DamageType type)
+{
+    const EnemyDefinition &enemy = GetEnemyDefinition(id);
+    if (enemy.weak == type)
+    {
+        return weakPercent;
+    }
+    return enemy.resists && enemy.resist == type ? resistPercent : 100;
+}
