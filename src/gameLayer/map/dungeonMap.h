@@ -3,11 +3,10 @@
 #include <random>
 #include <vector>
 #include "combat/battleRule.h"
-#include "combat/enemies/enemyDefinition.h"
+#include "theme.h"
 
 const int mapColumns = 4;
 const int mapPaths = 3;
-const int towerCount = 3;
 
 enum class RoomType
 {
@@ -44,7 +43,7 @@ bool IsBoss(EnemyId id);
 class DungeonMap
 {
 public:
-    static DungeonMap Generate(std::uint32_t seed, int tower = 0);
+    static DungeonMap Generate(std::uint32_t seed, ThemeId theme = ThemeId::OldForest);
 
     bool CanVisit(int fromRoom, int toRoom) const;
     void MarkCleared(int roomId);
@@ -59,16 +58,16 @@ public:
     const Room &GetRoom(int roomId) const { return rooms[roomId]; }
 
 private:
-    static DungeonMap GenerateOnce(std::uint32_t seed, int tower);
+    static DungeonMap GenerateOnce(std::uint32_t seed, ThemeId theme);
 
     int AddRoom(RoomType type, int floor, int column);
     void AddEdge(int fromRoom, int toRoom);
     int PickNextColumn(const std::vector<std::vector<int>> &grid, std::mt19937 &rng, int fromFloor, int column) const;
     void AddPath(std::vector<std::vector<int>> &grid, std::mt19937 &rng, int firstColumn);
-    void AddBoss(const std::vector<std::vector<int>> &grid, std::mt19937 &rng, int tower);
+    void AddBoss(const std::vector<std::vector<int>> &grid, std::mt19937 &rng, ThemeId theme);
     bool HasParentOfType(int roomId, RoomType type) const;
-    RoomType RollRoomType(std::mt19937 &rng, int roomId, int tower) const;
-    void AssignRooms(std::mt19937 &rng, int tower);
+    RoomType RollRoomType(std::mt19937 &rng, int roomId, ThemeId theme) const;
+    void AssignRooms(std::mt19937 &rng, ThemeId theme);
     void AddMissingShop(std::mt19937 &rng);
 
     int FindBoss() const;

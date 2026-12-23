@@ -8,6 +8,7 @@
 #include "language/language.h"
 #include "screen/battle/intentView.h"
 #include "cards/cardDatabase.h"
+#include "characters/characterDatabase.h"
 #include "screen/cardView.h"
 #include "screen/ui/healthBar.h"
 #include "screen/ui/image.h"
@@ -41,7 +42,7 @@ const float stepLeft = 720.0f;
 const float stepNumberWidth = 56.0f;
 const float stepText = 36.0f;
 const float stepLine = 44.0f;
-const float stepGap = 30.0f;
+const float stepGap = 18.0f;
 const float stepRight = 64.0f;
 
 const float tileScale = 4.0f;
@@ -50,12 +51,12 @@ const float tileDieOut = 6.0f;
 const float tileDieNumber = 22.0f;
 const float tilePipDown = 26.0f;
 const float tileRangeDown = 40.0f;
-const float slotWidth = 96.0f;
-const float slotHeight = 112.0f;
-const float slotStep = 116.0f;
 const float lineWidth = 5.0f;
 const float lineEdge = 2.0f;
-const float lineRise = 110.0f;
+const float lineRise = 60.0f;
+const float heroLineX = 230.0f;
+const float heroRowGap = 84.0f;
+const float heroPictureScale = 2.0f;
 const float bigDieScale = 6.0f;
 const float pointerScale = 8.0f;
 
@@ -160,11 +161,11 @@ static void DrawDie(const Assets &assets, Texture2D die, Vector2 center, int val
     DrawTextCenter(assets.font, TextFormat("%d", value), center, bigText, color);
 }
 
-static Rectangle DrawSkillTile(const Assets &assets, int move, IntentType type, Vector2 center, int speed, const char *range)
+static Rectangle DrawEnemyTile(const Assets &assets, int move, IntentType type, Vector2 center, int speed, const char *range)
 {
     Texture2D picture = assets.skills[static_cast<int>(EnemyId::Skeleton)][move];
     Rectangle tile{center.x - picture.width * tileScale / 2.0f, center.y - picture.height * tileScale / 2.0f, picture.width * tileScale, picture.height * tileScale};
-    DrawSkillPicture(picture, center, tileScale, type, WHITE);
+    DrawIntentPicture(picture, center, tileScale, type, WHITE);
     Vector2 corner{tile.x - tileDieOut + 8.0f * tileDieScale, tile.y - tileDieOut + 8.0f * tileDieScale};
     DrawIcon(assets.dieEnemy, corner, tileDieScale, WHITE);
     DrawTextCenter(assets.font, TextFormat("%d", speed), corner, tileDieNumber, textColor);
@@ -174,79 +175,68 @@ static Rectangle DrawSkillTile(const Assets &assets, int move, IntentType type, 
     return tile;
 }
 
-static Rectangle DrawSlot(const Assets &assets, Vector2 center, int speed, bool chosen)
-{
-    Rectangle slot{center.x - slotWidth / 2.0f, center.y - slotHeight / 2.0f, slotWidth, slotHeight};
-    DrawRectangleRec(slot, Fade(inkColor, pictureShade));
-    DrawRectangleLinesEx(slot, pictureEdge, chosen ? goldColor : peachColor);
-    Vector2 corner{slot.x - tileDieOut + 8.0f * tileDieScale, slot.y - tileDieOut + 8.0f * tileDieScale};
-    DrawIcon(assets.dieHero, corner, tileDieScale, WHITE);
-    DrawTextCenter(assets.font, TextFormat("%d", speed), corner, tileDieNumber, inkColor);
-    return slot;
-}
-
 static void DrawAimLine(Rectangle tile, Rectangle slot, Color color)
 {
-    Vector2 from{tile.x, tile.y + tile.height / 2.0f};
+    Vector2 from{tile.x + tile.width / 2.0f, tile.y};
     Vector2 to{slot.x + slot.width / 2.0f, slot.y};
     Vector2 bend{(from.x + to.x) / 2.0f, std::min(from.y, to.y) - lineRise};
     DrawSplineSegmentBezierQuadratic(from, bend, to, lineWidth + lineEdge * 2.0f, inkColor);
     DrawSplineSegmentBezierQuadratic(from, bend, to, lineWidth, color);
 }
 
-static void DrawCardDie(const Assets &assets, Texture2D die, Vector2 under, const char *range)
+static Rectangle DrawHeroTile(const Assets &assets, CardId card, Vector2 center)
 {
-    DrawIcon(die, {under.x, under.y + 30.0f}, tileDieScale, WHITE);
-    DrawTextOutlined(assets.font, range, {under.x, under.y + 66.0f}, stepText, textColor);
+    DeckCard id{card, false};
+    DrawSkillPicture(assets, id, center, tileScale, WHITE);
+    Texture2D picture = assets.cardPictures[static_cast<int>(card)];
+    Rectangle tile{center.x - picture.width * tileScale / 2.0f, center.y - picture.height * tileScale / 2.0f, picture.width * tileScale, picture.height * tileScale};
+    DrawSkillDice(assets, GetCardChips(GetCard(id)), {center.x, tile.y + tile.height}, textColor);
+    return tile;
 }
 
 static void DrawTurnPage(const Assets &assets)
 {
     Vector2 box = DrawPictureBox();
-    Rectangle card{box.x + 56.0f, box.y + 40.0f, cardWidth, cardHeight};
-    DrawSelection(assets, card);
-    DrawCardFace(assets, {CardId::Strike, false}, card, WHITE, textColor);
-    DrawNumber(assets, 1, {card.x + card.width / 2.0f, card.y + card.height + 44.0f});
-    DrawPointer(assets, {box.x + 310.0f, box.y + 150.0f}, -90.0f);
-    Rectangle tile = DrawSkillTile(assets, 2, IntentType::Attack, {box.x + 440.0f, box.y + 130.0f}, 3, "2-6");
-    DrawNumber(assets, 2, {tile.x + tile.width / 2.0f, card.y + card.height + 44.0f});
+    Rectangle card = DrawHeroTile(assets, CardId::Strike, {box.x + 140.0f, box.y + 150.0f});
+    DrawNumber(assets, 1, {card.x + card.width / 2.0f, box.y + 330.0f});
+    DrawPointer(assets, {box.x + 300.0f, box.y + 150.0f}, -90.0f);
+    Rectangle tile = DrawEnemyTile(assets, 2, IntentType::Attack, {box.x + 450.0f, box.y + 150.0f}, 3, "2-6");
+    DrawNumber(assets, 2, {tile.x + tile.width / 2.0f, box.y + 330.0f});
     DrawNumber(assets, 3, {box.x + 110.0f, box.y + 440.0f});
     DrawButton(assets, {box.x + 170.0f, box.y + 398.0f, 320.0f, buttonHeight}, "End Turn", true);
 
     const char *const steps[] = {
-        "Click a card in your hand.",
-        "Click the enemy skill you want to fight. You can place several cards.",
-        "Press End Turn (or E). Both sides roll their dice and the higher roll wins.",
-        "Skills you leave alone hit you directly.",
+        "Click a skill of a hero at the bottom. Each hero uses 1 skill per turn.",
+        "Click the enemy skill to fight. Click the skill again to take it back.",
+        "Press End Turn (E). The faster side acts first and the dice are rolled.",
+        "Auto (A) picks for the whole team. You can still change it.",
     };
     DrawSteps(assets, steps, 4);
 }
 
-static void DrawCardPage(const Assets &assets)
+static void DrawSkillPage(const Assets &assets)
 {
     Vector2 box = DrawPictureBox();
-    Rectangle strike{box.x + 96.0f, box.y + 36.0f, cardWidth, cardHeight};
-    Rectangle defend{box.x + 336.0f, box.y + 36.0f, cardWidth, cardHeight};
-    DrawCardFace(assets, {CardId::Strike, false}, strike, WHITE, textColor);
-    DrawCostBadge(assets, {strike.x, strike.y}, GetCard({CardId::Strike, false}));
-    DrawCardDie(assets, assets.dieHeroPips, {strike.x + 40.0f, strike.y + cardHeight}, "3-9");
-    DrawCardDie(assets, assets.dieHeroPips, {strike.x + 128.0f, strike.y + cardHeight}, "2-6");
-    DrawCardFace(assets, {CardId::Defend, false}, defend, WHITE, textColor);
-    DrawCostBadge(assets, {defend.x, defend.y}, GetCard({CardId::Defend, false}));
-    DrawCardDie(assets, assets.dieBlockPips, {defend.x + 40.0f, defend.y + cardHeight}, "3-7");
-    DrawCardDie(assets, assets.dieCounterPips, {defend.x + 128.0f, defend.y + cardHeight}, "2-6");
-    for (int i = 0; i < 5; i++)
+    const CardId shown[] = {CardId::Strike, CardId::ShieldBash, CardId::Defend};
+    for (int i = 0; i < 3; i++)
     {
-        DrawIcon(i < 3 ? assets.energyFull : assets.energyEmpty, {box.x + pictureWidth / 2.0f + (i - 2) * 72.0f, box.y + 450.0f}, 5.0f, WHITE);
+        DrawHeroTile(assets, shown[i], {box.x + 120.0f + i * 180.0f, box.y + 160.0f});
     }
+    DrawIcon(assets.dieHeroPips, {box.x + 60.0f, box.y + 340.0f}, tileDieScale, WHITE);
+    DrawTextLeft(assets.font, "Attack: deals its roll", {box.x + 96.0f, box.y + 322.0f}, stepText, textColor);
+    DrawIcon(assets.dieBlockPips, {box.x + 60.0f, box.y + 384.0f}, tileDieScale, WHITE);
+    DrawTextLeft(assets.font, "Guard: takes its roll off a hit", {box.x + 96.0f, box.y + 366.0f}, stepText, textColor);
+    DrawIcon(assets.dieEvadePips, {box.x + 60.0f, box.y + 428.0f}, tileDieScale, WHITE);
+    DrawTextLeft(assets.font, "Dodge: avoids the whole hit", {box.x + 96.0f, box.y + 410.0f}, stepText, textColor);
+    DrawIcon(assets.dieCounterPips, {box.x + 60.0f, box.y + 472.0f}, tileDieScale, WHITE);
+    DrawTextLeft(assets.font, "Counter: guards and hits back", {box.x + 96.0f, box.y + 454.0f}, stepText, textColor);
 
     const char *const steps[] = {
-        "The flame in the corner of a card is its Energy cost. Your Energy is shown at the bottom left.",
-        "White dice attack, blue dice guard, gold dice are kept until the turn ends to guard skills that act later. The two numbers are the lowest and highest roll.",
-        "Dice are used from left to right, one against each die of the enemy skill.",
-        "Each turn every hero draws 1 card and gets 1 Energy back for each speed die. Unused cards and Energy are kept.",
+        "Each hero has only a few skills. Every turn 2 are offered, and the guard skill (blue edge) is always ready.",
+        "The first skill comes up most often, the third one is rare but strong.",
+        "Battles, shops and events teach new skills or upgrade old ones. A hero can know up to 5.",
     };
-    DrawSteps(assets, steps, 4);
+    DrawSteps(assets, steps, 3);
 }
 
 static void DrawEnemyPage(const Assets &assets)
@@ -258,8 +248,8 @@ static void DrawEnemyPage(const Assets &assets)
     ResetHealthBar(bar, 21);
     DrawSprite(idle, GetLoopFrame(idle, static_cast<float>(GetTime())), feet, true, WHITE);
     DrawHealthBar(assets, bar, {feet.x, feet.y + 40.0f}, 192.0f, 36.0f, 21);
-    DrawSkillTile(assets, 0, IntentType::Defend, {feet.x - 62.0f, box.y + 96.0f}, 3, "1-3");
-    DrawSkillTile(assets, 2, IntentType::Attack, {feet.x + 62.0f, box.y + 96.0f}, 3, "2-6");
+    DrawEnemyTile(assets, 0, IntentType::Defend, {feet.x - 62.0f, box.y + 96.0f}, 3, "1-3");
+    DrawEnemyTile(assets, 2, IntentType::Attack, {feet.x + 62.0f, box.y + 96.0f}, 3, "2-6");
 
     const char *const steps[] = {
         "The tiles above an enemy are the skills it will use this turn.",
@@ -283,122 +273,100 @@ static void DrawClashPage(const Assets &assets)
     DrawIcon(assets.dieBroken, {middle + 130.0f, box.y + 390.0f}, bigDieScale * 2.0f, WHITE);
 
     const char *const steps[] = {
-        "Each of your dice fights one die of the enemy skill, from left to right.",
-        "The higher roll wins and takes effect. The losing die breaks. A dodge die that wins dodges the whole hit and is used again.",
-        "A guard die deals no damage: its roll is taken off the enemy hit. An enemy guard die (blue) stops your hit unless you roll higher.",
-        "Attack dice with nothing left to fight hit directly. Guard dice with nothing to fight are wasted.",
+        "Your dice fight the dice of the enemy skill one by one, from top to bottom.",
+        "The higher roll wins and hits. The losing die breaks. On a tie both break.",
+        "Blue enemy dice guard a special skill. Beat the last one and the skill is cancelled.",
+        "Dice with nothing left to fight hit freely. Guard dice become Block for this turn.",
+        "Winning clashes raises Morale: every die rolls higher. Losing lowers it.",
     };
-    DrawSteps(assets, steps, 4);
+    DrawSteps(assets, steps, 5);
 }
 
 static void DrawSpeedPage(const Assets &assets)
 {
     Vector2 box = DrawPictureBox();
-    Rectangle tile = DrawSkillTile(assets, 2, IntentType::Attack, {box.x + 500.0f, box.y + 150.0f}, 3, "2-6");
-    Rectangle slots[3];
-    const int speeds[] = {5, 2, 1};
-    for (int i = 0; i < 3; i++)
+    Rectangle enemy = DrawEnemyTile(assets, 2, IntentType::Attack, {box.x + 480.0f, box.y + 220.0f}, 3, "2-6");
+    const CardId shown[] = {CardId::Shoot, CardId::Strike};
+    const int speeds[] = {5, 2};
+    for (int i = 0; i < 2; i++)
     {
-        slots[i] = DrawSlot(assets, {box.x + 100.0f + i * slotStep, box.y + 360.0f}, speeds[i], i == 0);
+        Rectangle tile = DrawHeroTile(assets, shown[i], {box.x + 100.0f + i * 170.0f, box.y + 300.0f});
+        DrawAimLine(i == 0 ? tile : enemy, i == 0 ? enemy : tile, i == 0 ? goldColor : warnColor);
+        Vector2 corner{tile.x + tileDieOut, tile.y + tileDieOut};
+        DrawIcon(assets.dieHero, corner, tileDieScale, WHITE);
+        DrawTextOutlined(assets.font, TextFormat("%d", speeds[i]), corner, stepText, textColor);
     }
-    DrawAimLine(tile, slots[2], redColor);
-    DrawAimLine(tile, slots[0], goldColor);
-    DrawAimLine(tile, slots[1], textColor);
-    DrawTextOutlined(assets.font, "Speed", {box.x + 100.0f + slotStep, box.y + 460.0f}, smallText, peachColor);
 
     const char *const steps[] = {
-        "Speed dice: 3 for a lone hero, 2 each in a pair, 1 each in a team of 3. Click a hero or press Tab to see their hand.",
-        "The red line shows which speed die an enemy skill aims at. A card on that die always fights it.",
-        "A card in a faster slot can fight the skill too (gold line). Here 5 is faster than 3.",
-        "If your slot is slower and not aimed at (white line, 2 is slower than 3), your card hits directly and the skill still hits the aimed hero.",
+        "Every hero and every enemy skill rolls a speed each turn (the small die in the corner).",
+        "The orange line shows which hero an enemy skill aims at. That hero can always clash with it.",
+        "Another hero can take the clash only when faster (gold line): 5 is above 3.",
+        "A slower hero hits freely, but the enemy skill still hits its target.",
     };
     DrawSteps(assets, steps, 4);
 }
 
-static void DrawStatusPage(const Assets &assets)
+static void DrawHeroesPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.strengthIcon, "Strength: the first die of every attack card rolls 1 higher for each point.");
-    DrawLine(assets, 1, assets.weakIcon, "Weak: deals 25% less damage. The number is how many turns are left.");
-    DrawLine(assets, 2, assets.vulnerableIcon, "Vulnerable: takes 50% more damage. The number is how many turns are left.");
-    DrawLine(assets, 3, assets.poisonIcon, "Poison: loses that much HP at the end of each turn, then 1 less. Archer cards add it.");
-    DrawLine(assets, 4, assets.burnIcon, "Burn: loses that much HP at the end of each turn, then it is halved. Wizard cards add it.");
-    DrawLine(assets, 5, assets.thornsIcon, "Thorns: every enemy die that hits you costs that enemy HP. Knight cards add it.");
-    DrawLine(assets, 6, assets.walkedStep, "Exhaust: the card is removed from your deck until the battle ends.");
+    Rectangle board = GetBoard();
+    for (int i = 0; i < characterCount; i++)
+    {
+        const CharacterDefinition &hero = GetCharacter(static_cast<CharacterId>(i));
+        float y = board.y + firstLineY + 34.0f + i * heroRowGap;
+        DrawSkillPicture(assets, {hero.skills[0], false}, {board.x + iconX, y}, heroPictureScale, WHITE);
+        DrawTextLeftFit(assets.font, TextFormat("%s: %s", Tr(hero.name.c_str()), Tr(hero.role.c_str())), {board.x + textX, y - 38.0f}, stepText, boardWidth - textX - textMargin, goldColor);
+        DrawTextLeftFit(assets.font, hero.passiveText.c_str(), {board.x + textX, y}, stepText, boardWidth - textX - textMargin, textColor);
+    }
 }
 
-static void DrawEnergyPage(const Assets &assets)
+static void DrawRelicPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.energyFull, "Energy: each hero starts with 2 + 1 per speed die and gets 1 back per speed die each turn.");
-    DrawLine(assets, 1, assets.energyFull, "X cards spend up to 3 Energy and repeat once for each point.");
-    DrawLine(assets, 2, assets.dieHeroPips, "Emotion goes up each time one side wins a dice clash, even when you lose.");
-    DrawLine(assets, 3, assets.energyFull, "Each Emotion level: that hero picks 1 of 3 Emotion pages, gets 1 more max Energy and refills it.");
-    DrawLine(assets, 4, assets.energyFull, "Every 2 Emotion levels: 1 more Energy back each turn.");
-    DrawLine(assets, 5, assets.dieHero, "A fallen hero can no longer play cards. The battle is lost only when every hero falls.");
-    DrawLine(assets, 6, assets.walkedStep, "At Emotion level 3 that hero rolls 1 more speed die. Emotion starts again from 0 in every battle.");
+    DrawLine(assets, 0, assets.treasureRoom, "Relics help the whole team for the whole run. Hover over a relic to read it.");
+    DrawLine(assets, 1, assets.burnIcon, "Most relics have a keyword: Burn, Poison, Bleed, Guard, Clash or Healing.");
+    DrawLine(assets, 2, assets.arenaRoom, "3 relics of one keyword make a set with an extra bonus each turn.");
+    DrawLine(assets, 3, assets.forgeRoom, "In the shop, 2 relics of one keyword can be fused into a stronger one. It counts as 2.");
+    DrawLine(assets, 4, assets.startRoom, "Each tower lets you choose 1 of 2 places. The place decides the enemies and the relics you find.");
+}
+
+static void DrawStatusPage(const Assets &assets)
+{
+    for (int i = 0; i < statusCount; i++)
+    {
+        StatusType type = static_cast<StatusType>(i);
+        const StatusDefinition &status = GetStatusDefinition(type);
+        DrawLine(assets, i, GetStatusIcon(assets, type), TextFormat("%s: %s", Tr(status.name), Tr(status.description)));
+    }
 }
 
 static void DrawMapPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.combatRoom, "Battle: win to earn gold and pick one new card.");
+    DrawLine(assets, 0, assets.combatRoom, "Battle: win to earn gold and a new or better skill.");
     DrawLine(assets, 1, assets.eliteRoom, "Elite: a harder battle that also gives a relic.");
     DrawLine(assets, 2, assets.arenaRoom, "Arena: an elite battle with a special rule. It gives extra gold.");
-    DrawLine(assets, 3, assets.restRoom, "Campfire: heal HP or upgrade a card.");
-    DrawLine(assets, 4, assets.forgeRoom, "Forge: upgrade one card for free.");
-    DrawLine(assets, 5, assets.shopRoom, "Shop: spend gold on cards and a relic.");
+    DrawLine(assets, 3, assets.restRoom, "Campfire: heal HP or upgrade a skill.");
+    DrawLine(assets, 4, assets.forgeRoom, "Forge: upgrade one skill for free.");
+    DrawLine(assets, 5, assets.shopRoom, "Shop: buy skills and relics, or fuse relics.");
     DrawLine(assets, 6, assets.eventRoom, "Event: make a choice for a reward or a price.");
-    DrawLine(assets, 7, assets.shrineRoom, "Shrine: pay HP or a card to get a relic.");
+    DrawLine(assets, 7, assets.shrineRoom, "Shrine: pay HP to get a relic.");
     DrawLine(assets, 8, assets.treasureRoom, "Treasure: a free relic.");
     DrawLine(assets, 9, assets.bossRoom, "Boss: the last room of a tower. Beat all three towers to win the run.");
 }
 
-static void DrawScreenPage(const Assets &assets)
-{
-    DrawLine(assets, 0, assets.dieEnemyPips, "Red die under a speed slot: how many enemy skills aim at that slot and are not answered yet.");
-    DrawLine(assets, 1, assets.dieHeroPips, "After you pick a card, a panel compares your dice with the enemy dice and shows your chance to win.");
-    DrawLine(assets, 2, assets.dieBlockPips, "Stored: guard dice you keep. They block the skills you left alone.");
-    DrawLine(assets, 3, assets.blockBadge, "Block (shield on an enemy HP bar): it stops that much damage first.");
-    DrawLine(assets, 4, assets.strengthIcon, "Icons under a character are its statuses. Move the mouse over the character to read them.");
-    DrawLine(assets, 5, assets.deckIcon, "Draw, Discard, Exhaust (bottom right) are your three piles. Click one to see its cards.");
-    DrawLine(assets, 6, assets.energyFull, "Each hero has their own Energy: the flame next to their HP bar. Bottom left shows the hero whose hand you see.");
-}
-
 static void DrawRunPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.heartIcon, "HP carries over between rooms and refills in a new tower. The run ends when every hero falls.");
-    DrawLine(assets, 1, assets.goldIcon, "Gold comes from battles and events. Spend it in shops.");
-    DrawLine(assets, 2, assets.treasureRoom, "Relics give a bonus for the whole run. Hover over a relic to read it.");
-    DrawLine(assets, 3, assets.mapHero, "On the map, click a room joined to yours to move there.");
-    DrawLine(assets, 4, assets.walkedStep, "Deck (or D) shows every card you own.");
-    DrawLine(assets, 5, assets.walkedStep, "After each boss a new friend joins (up to 3 heroes). The game saves after each room.");
-    DrawLine(assets, 6, assets.walkedStep, "Guide (or H) opens this guide. Menu (or Esc) opens the pause menu.");
-    DrawLine(assets, 7, assets.walkedStep, "An upgraded card has a + after its name and is stronger.");
+    DrawLine(assets, 0, assets.mapHero, "You start with 3 heroes. After each of the first two bosses 1 more joins, up to 5.");
+    DrawLine(assets, 1, assets.heartIcon, "HP carries over between rooms and refills in a new tower.");
+    DrawLine(assets, 2, assets.shrineRoom, "A fallen hero gets up again after a won battle. The run ends when everyone falls.");
+    DrawLine(assets, 3, assets.goldIcon, "Gold comes from battles and events. Spend it in shops.");
+    DrawLine(assets, 4, assets.startRoom, "On the map, click a room joined to yours to move there.");
+    DrawLine(assets, 5, assets.deckIcon, "Team (or D) shows every hero and skill. The game saves after each room.");
+    DrawLine(assets, 6, assets.eventRoom, "Guide (or H) opens this guide. Menu (or Esc) opens the pause menu.");
 }
 
 static const char *GetPageTitle(int page)
 {
-    switch (page)
-    {
-    case 0:
-        return "Your turn";
-    case 1:
-        return "Cards";
-    case 2:
-        return "Enemy skills";
-    case 3:
-        return "Dice clash";
-    case 4:
-        return "Speed";
-    case 5:
-        return "The battle screen";
-    case 6:
-        return "Energy and Emotion";
-    case 7:
-        return "Statuses";
-    case 8:
-        return "The map";
-    default:
-        return "Your run";
-    }
+    const char *const titles[] = {"Your turn", "Skills", "Enemy skills", "Dice clash", "Speed", "Your heroes", "Statuses", "Relics", "The map", "Your run"};
+    return titles[page];
 }
 
 static void DrawPage(int page, const Assets &assets)
@@ -409,7 +377,7 @@ static void DrawPage(int page, const Assets &assets)
         DrawTurnPage(assets);
         break;
     case 1:
-        DrawCardPage(assets);
+        DrawSkillPage(assets);
         break;
     case 2:
         DrawEnemyPage(assets);
@@ -421,13 +389,13 @@ static void DrawPage(int page, const Assets &assets)
         DrawSpeedPage(assets);
         break;
     case 5:
-        DrawScreenPage(assets);
+        DrawHeroesPage(assets);
         break;
     case 6:
-        DrawEnergyPage(assets);
+        DrawStatusPage(assets);
         break;
     case 7:
-        DrawStatusPage(assets);
+        DrawRelicPage(assets);
         break;
     case 8:
         DrawMapPage(assets);

@@ -3,23 +3,18 @@
 #include <string>
 #include <vector>
 #include <raylib.h>
-#include <rlgl.h>
 #include "battleScreen.h"
 #include "battleLayout.h"
-#include "emotionView.h"
 #include "battlePlayback.h"
 #include "clashView.h"
+#include "dashboardView.h"
 #include "intentView.h"
 #include "planView.h"
-#include "handMotion.h"
 #include "shotMotion.h"
-#include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
-#include "combat/damage.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "gameConfig.h"
 #include "language/language.h"
-#include "screen/cardView.h"
 #include "screen/relicView.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
@@ -27,49 +22,27 @@
 #include "screen/ui/widget.h"
 
 const float barWidth = 192.0f;
-const float heroBarWidth = 160.0f;
-const float heroEnergyLeft = 26.0f;
-const float heroEnergyScale = 5.0f;
-const float heroEnergyText = 28.0f;
+const float crowdBarWidth = 132.0f;
+const float heroBarWidth = 132.0f;
 const float barHeight = 36.0f;
-const float blockInset = 30.0f;
-const float blockAbove = 40.0f;
-const int statusesPerRow = 2;
-const float statusBadgeWidth = 110.0f;
-const float statusRowHeight = 50.0f;
-const float statusIconOffset = 34.0f;
-const float statusValueOffset = 82.0f;
-const float statusIconScale = 4.0f;
-const float crowdShrink = 0.75f;
+const float blockInset = 20.0f;
+const float blockAbove = 36.0f;
+const float blockScale = 5.0f;
+const float blockText = 34.0f;
 const int crowdSize = 4;
-
+const int statusesPerRow = 2;
+const float statusBadgeWidth = 66.0f;
+const float statusRowHeight = 36.0f;
+const float statusIconOffset = 17.0f;
+const float statusValueOffset = 47.0f;
+const float statusIconScale = 2.0f;
+const float statusText = 30.0f;
 const float infoBelowFeet = 46.0f;
-const float statusBelowFeet = 108.0f;
+const float statusBelowFeet = 84.0f;
 
-const Vector2 heartCenter{64.0f, 944.0f};
-const Vector2 healthCenter{227.0f, 942.0f};
-const float healthWidth = 252.0f;
-const float healthHeight = 48.0f;
-const Vector2 guardDiceLeft{170.0f, 842.0f};
-const Vector2 energyCount{120.0f, 1010.0f};
-const Vector2 emotionCenter{226.0f, 896.0f};
-const Vector2 handOwnerCenter{200.0f, 752.0f};
-const float handOwnerWidth = 380.0f;
-const float emotionText = 30.0f;
-const float heroIconScale = 5.0f;
-const float energyX = 229.0f;
-const float energyY = 1010.0f;
-const float energyGap = 66.0f;
-const float energyWidth = 150.0f;
-const float energyScale = 5.0f;
-const float energyBobSpeed = 3.0f;
-const float moonCenterY = 830.0f;
+const float moonCenterY = 846.0f;
 const float moonLift = 12.0f;
 const float endTurnSignY = 866.0f;
-
-const float throwFadePart = 0.3f;
-const float refuseShake = 10.0f;
-const float refuseSpeed = 50.0f;
 
 const float lungeDistance = 70.0f;
 const float lungeTime = 0.35f;
@@ -79,24 +52,14 @@ const float flashTime = 0.12f;
 const float heroSpeechRight = 60.0f;
 const float heroSpeechAbove = 130.0f;
 
-const float pileValueY = 44.0f;
-const float pileNameText = 30.0f;
-
-const float tooltipBottomY = 776.0f;
-const float tooltipCenterX = 188.0f;
-const float tooltipWidth = 360.0f;
-
-
-const float hintY = 138.0f;
-const float hintUp = 30.0f;
-const float hintDown = 14.0f;
+const float hintY = 126.0f;
 const float turnLabelY = 36.0f;
-const float ruleLabelY = 74.0f;
+const float ruleLabelY = 78.0f;
 const float ruleText = 32.0f;
 
-const float infoHeroBottom = 308.0f;
 const float infoTop = 44.0f;
 const float infoGap = 24.0f;
+const float infoSide = 60.0f;
 const float infoEdge = 20.0f;
 const float infoLineHeight = 36.0f;
 const float infoPadding = 22.0f;
@@ -106,15 +69,6 @@ const float infoText = 28.0f;
 
 const float resultY = 400.0f;
 const Vector2 relicBarPosition{12.0f, 0.0f};
-
-static const Card *GetSelectedCard(const BattleScreenState &state, const Battle &battle)
-{
-    if (state.selectedCard == -1)
-    {
-        return nullptr;
-    }
-    return &GetCard(battle.GetDeck().GetHand()[state.selectedCard]);
-}
 
 static float GetLunge(const ActorView &actor)
 {
@@ -143,24 +97,30 @@ static void DrawActor(const ActorView &actor, const CharacterSprites &sprites, V
     }
 }
 
+static bool StandsBehind(const std::pair<float, int> &a, const std::pair<float, int> &b)
+{
+    return a.first < b.first;
+}
+
 static void DrawActors(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    int slots = battle.GetEnemySlots();
-    const int drawOrder[] = {1, 0, 2};
-    for (int hero : drawOrder)
+    std::vector<std::pair<float, int>> order;
+    for (int i = static_cast<int>(state.heroes.size()) - 1; i >= 0; i--)
     {
-        if (hero < static_cast<int>(state.heroes.size()))
-        {
-            Vector2 heroFeet = GetActorFeet(GetHeroActor(hero), slots);
-            heroFeet.x += GetClashShift(state, battle, GetHeroActor(hero));
-            DrawActor(state.heroes[hero], GetActorSprites(battle, assets, GetHeroActor(hero)), heroFeet, false);
-        }
+        order.push_back({GetActorFeet(battle, GetHeroActor(i)).y, GetHeroActor(i)});
     }
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
     {
-        Vector2 feet = GetActorFeet(i, slots);
-        feet.x += GetClashShift(state, battle, i);
-        DrawActor(state.enemies[i], GetActorSprites(battle, assets, i), feet, true);
+        order.push_back({GetActorFeet(battle, i).y, i});
+    }
+    std::stable_sort(order.begin(), order.end(), StandsBehind);
+    for (const std::pair<float, int> &place : order)
+    {
+        int actor = place.second;
+        Vector2 feet = GetActorFeet(battle, actor);
+        Vector2 shift = GetClashShift(state, battle, actor);
+        const ActorView &view = IsHero(actor) ? state.heroes[GetHeroIndex(actor)] : state.enemies[actor];
+        DrawActor(view, GetActorSprites(battle, assets, actor), {feet.x + shift.x, feet.y + shift.y}, !IsHero(actor));
     }
     DrawShots(state, battle, assets);
 }
@@ -171,21 +131,11 @@ static void DrawBlockBadge(const Assets &assets, Vector2 center, int block)
     {
         return;
     }
-    DrawIcon(assets.blockBadge, center, uiScale, WHITE);
-    DrawTextOutlined(assets.font, TextFormat("%d", block), center, smallText, textColor);
+    DrawIcon(assets.blockBadge, center, blockScale, WHITE);
+    DrawTextOutlined(assets.font, TextFormat("%d", block), center, blockText, textColor);
 }
 
-static Vector2 GetInfoPoint(Vector2 feet)
-{
-    return {feet.x, feet.y + infoBelowFeet};
-}
-
-static Vector2 GetStatusPoint(Vector2 feet)
-{
-    return {feet.x, feet.y + statusBelowFeet};
-}
-
-static void DrawStatuses(const Assets &assets, const Statuses &statuses, Vector2 center, bool crowd)
+static void DrawStatuses(const Assets &assets, const Statuses &statuses, Vector2 center)
 {
     std::vector<StatusType> active;
     for (int i = 0; i < statusCount; i++)
@@ -201,50 +151,42 @@ static void DrawStatuses(const Assets &assets, const Statuses &statuses, Vector2
     {
         int row = i / statusesPerRow;
         int inRow = std::min(statusesPerRow, count - row * statusesPerRow);
-        float shrink = crowd ? crowdShrink : 1.0f;
-        float x = center.x + (i % statusesPerRow - inRow / 2.0f) * statusBadgeWidth * shrink;
-        float y = center.y + row * statusRowHeight * shrink;
-        DrawIcon(GetStatusIcon(assets, active[i]), {x + statusIconOffset * shrink, y}, std::round(statusIconScale * shrink), WHITE);
-        DrawTextOutlined(assets.font, TextFormat("%d", GetStatus(statuses, active[i])), {x + statusValueOffset * shrink, y}, smallText * shrink, textColor);
+        float x = center.x + (i % statusesPerRow - inRow / 2.0f) * statusBadgeWidth;
+        float y = center.y + row * statusRowHeight;
+        DrawIcon(GetStatusIcon(assets, active[i]), {x + statusIconOffset, y}, statusIconScale, WHITE);
+        DrawTextOutlined(assets.font, TextFormat("%d", GetStatus(statuses, active[i])), {x + statusValueOffset, y}, statusText, textColor);
     }
 }
 
-static void DrawPlayerInfo(const BattleScreenState &state, const Battle &battle, const Assets &assets)
+static void DrawActorInfo(const Assets &assets, const ActorView &view, Vector2 feet, float width, int maxHp)
+{
+    Vector2 center{feet.x, feet.y + infoBelowFeet};
+    DrawHealthBar(assets, view.bar, center, width, barHeight, maxHp);
+    DrawBlockBadge(assets, {center.x - width / 2.0f + blockInset, center.y - blockAbove}, view.block);
+    DrawStatuses(assets, view.status, {feet.x, feet.y + statusBelowFeet});
+}
+
+static void DrawInfo(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     for (int i = 0; i < static_cast<int>(state.heroes.size()); i++)
     {
-        const ActorView &view = state.heroes[i];
-        if (view.dead)
+        if (!state.heroes[i].dead)
         {
-            continue;
+            DrawActorInfo(assets, state.heroes[i], GetActorFeet(battle, GetHeroActor(i)), heroBarWidth, battle.GetPlayer().heroes[i].maxHp);
         }
-        Vector2 feet = GetActorFeet(GetHeroActor(i), battle.GetEnemySlots());
-        Vector2 center = GetInfoPoint(feet);
-        DrawHealthBar(assets, view.bar, center, heroBarWidth, barHeight, battle.GetPlayer().heroes[i].maxHp);
-        Vector2 light{center.x - heroBarWidth / 2.0f - heroEnergyLeft, center.y};
-        DrawIcon(assets.energyFull, light, heroEnergyScale, WHITE);
-        DrawTextOutlined(assets.font, TextFormat("%d", battle.GetEnergy(i)), light, heroEnergyText, textColor);
-        DrawBlockBadge(assets, {center.x - heroBarWidth / 2.0f + blockInset, center.y - blockAbove}, view.block);
-        DrawStatuses(assets, view.status, GetStatusPoint(feet), true);
     }
-}
-
-static void DrawEnemyInfo(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
-{
-    if (state.enemies[index].dead)
+    float width = battle.GetEnemySlots() >= crowdSize ? crowdBarWidth : barWidth;
+    for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
     {
-        return;
+        if (!state.enemies[i].dead)
+        {
+            DrawActorInfo(assets, state.enemies[i], GetActorFeet(battle, i), width, battle.GetEnemies()[i].maxHp);
+        }
     }
-    const Enemy &enemy = battle.GetEnemies()[index];
-    Vector2 feet = GetActorFeet(index, battle.GetEnemySlots());
-    Vector2 center = GetInfoPoint(feet);
-    const ActorView &view = state.enemies[index];
-    DrawHealthBar(assets, view.bar, center, barWidth, barHeight, enemy.maxHp);
-
-    DrawBlockBadge(assets, {center.x - barWidth / 2.0f + blockInset, center.y - blockAbove}, view.block);
-    DrawStatuses(assets, view.status, GetStatusPoint(feet), battle.GetEnemySlots() >= crowdSize);
-
-    DrawEnemyIntent(state, battle, assets, index);
+    for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
+    {
+        DrawEnemyIntent(state, battle, assets, i);
+    }
 }
 
 static void DrawFloatingTexts(const BattleScreenState &state, const Assets &assets)
@@ -255,230 +197,39 @@ static void DrawFloatingTexts(const BattleScreenState &state, const Assets &asse
     }
 }
 
-static bool IsActorHovered(const BattleScreenState &state, const Battle &battle, const Assets &assets)
+static bool IsPointing(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    if (state.selectedCard != -1 || GetCardUnderMouse(static_cast<int>(state.hand.size())) != -1)
-    {
-        return false;
-    }
     int enemy = -1;
-    int skill = -1;
-    if (GetSkillUnderMouse(state, battle, assets, enemy, skill))
-    {
-        return true;
-    }
-    int count = battle.GetEnemySlots();
-    for (int i = 0; i < static_cast<int>(battle.GetEnemies().size()); i++)
-    {
-        if (battle.IsEnemyAlive(i) && IsHovered(GetActorInfoRect(i, count)))
-        {
-            return true;
-        }
-    }
-    return GetHeroUnderMouse(battle) != -1;
+    int slot = 0;
+    return GetSkillUnderMouse(state, battle, assets, enemy, slot) || GetEnemyUnderMouse(battle) != -1 || GetHeroUnderMouse(battle) != -1;
 }
 
 static void DrawHint(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    if (IsActorHovered(state, battle, assets) && state.tiredTime <= 0.0f)
+    if (IsPlayingBack(state) || state.selectedHero != -1)
     {
         return;
     }
-    const Card *card = GetSelectedCard(state, battle);
-    if (state.tiredTime > 0.0f)
+    int planned = 0;
+    for (int i = 0; i < battle.GetHeroCount(); i++)
     {
-        DrawTextOutlined(assets.font, "Not enough energy!", {screenWidth / 2.0f, hintY}, bigText, redColor);
-        return;
+        planned += battle.HasPlan(i) ? 1 : 0;
     }
-    int planned = GetPlanUnderMouse(state, battle, assets);
-    if (card == nullptr && planned != -1)
+    const char *hint = "Pick a skill below, then click an enemy skill";
+    if (planned > 0)
     {
-        bool locked = battle.GetPlan()[planned].locked;
-        const char *text = locked ? "This card already took effect, it stays" : "Click to take this card back";
-        DrawTextOutlined(assets.font, text, {screenWidth / 2.0f, hintY}, bigText, locked ? peachColor : goldColor);
-        return;
+        hint = planned >= battle.CountHeroesAlive() ? "Everyone is ready: press End Turn" : "Plan the other heroes, or press End Turn";
     }
-    if (card == nullptr && !battle.GetPlan().empty() && !IsPlayingBack(state))
+    int back = GetPlanUnderMouse(state, battle, assets);
+    if (back != -1)
     {
-        DrawTextOutlined(assets.font, "Step 3: add more cards, or press End turn to watch", {screenWidth / 2.0f, hintY}, smallText, peachColor);
-        return;
+        hint = "Click to take this skill back";
     }
-    if (card == nullptr)
-    {
-        if (!IsPlayingBack(state) && !state.finished)
-        {
-            DrawTextOutlined(assets.font, "Step 1: pick a card from your hand", {screenWidth / 2.0f, hintY}, smallText, peachColor);
-        }
-        return;
-    }
-    if (battle.TakesSkill(*card) && card->target != Target::AllEnemies && battle.CanPlayCard(state.selectedCard, state.target, state.targetSlot))
-    {
-        int heroSlot = std::max(0, GetChosenHeroSlot(state, battle, state.target, state.targetSlot));
-        int mine = battle.GetHeroSpeeds()[heroSlot];
-        const Intent &skill = GetSkill(battle.GetEnemies()[state.target], state.targetSlot);
-        Vector2 place{screenWidth / 2.0f, hintY + hintDown};
-        DrawTextOutlined(assets.font, "Step 2: click an enemy skill (click one of your slots to change slot)", {screenWidth / 2.0f, hintY - hintUp}, smallText, goldColor);
-        if (!battle.CanClash(state.target, state.targetSlot))
-        {
-            DrawTextOutlined(assets.font, "This skill has no dice: your card acts freely", place, smallText, textColor);
-        }
-        else if (!battle.Meets(heroSlot, state.target, state.targetSlot))
-        {
-            bool attack = card->kind == CardKind::Attack;
-            const char *text = attack ? TextFormat(Tr("Your slot %d is not faster than %d: your card hits freely, the skill still hits you"), mine, skill.speed) : Tr("No clash here: the guard dice of this card are wasted, the skill still hits you");
-            DrawTextOutlined(assets.font, text, place, smallText, warnColor);
-        }
-        else if (!battle.CanTakeClash(heroSlot, state.target, state.targetSlot))
-        {
-            DrawTextOutlined(assets.font, "A faster card of yours already clashes with this skill: this one hits freely", place, smallText, peachColor);
-        }
-        else if (skill.aim == heroSlot)
-        {
-            DrawTextOutlined(assets.font, "This skill aims at this slot: the dice clash", place, smallText, goldColor);
-        }
-        else
-        {
-            DrawTextOutlined(assets.font, TextFormat(Tr("Your slot %d is faster than %d: you steal the clash"), mine, skill.speed), place, smallText, goldColor);
-        }
-        return;
-    }
-    const char *hint = "";
-    switch (card->target)
-    {
-    case Target::SingleEnemy:
-        hint = "Click an enemy skill to use this card against it";
-        break;
-    case Target::AllEnemies:
-        hint = "Click any enemy: the card faces one skill of each";
-        break;
-    case Target::Self:
-        hint = "Click the enemy skill you want to guard against";
-        break;
-    }
-    DrawTextOutlined(assets.font, hint, {screenWidth / 2.0f, hintY}, bigText, goldColor);
-}
-
-static void DrawEnergy(const Assets &assets, int energy, int most)
-{
-    int shown = std::max(energy, most);
-    float gap = std::min(energyGap, energyWidth / (shown - 1));
-    for (int i = 0; i < shown; i++)
-    {
-        bool full = i < energy;
-        float bob = full && std::sin(static_cast<float>(GetTime()) * energyBobSpeed + i) > 0.0f ? energyScale : 0.0f;
-        DrawIcon(full ? assets.energyFull : assets.energyEmpty, {energyX + i * gap, energyY - bob}, energyScale, WHITE);
-    }
-}
-
-static void DrawHeroPage(const BattleScreenState &state, const Battle &battle, const Assets &assets)
-{
-    HealthBar team;
-    for (const ActorView &hero : state.heroes)
-    {
-        team.hp += hero.bar.hp;
-        team.shownHp += hero.bar.shownHp;
-    }
-    DrawIcon(assets.heartIcon, heartCenter, heroIconScale, WHITE);
-    DrawHealthBar(assets, team, healthCenter, healthWidth, healthHeight, GetTeamMaxHp(battle.GetPlayer()));
-    DrawGuardDice(battle, assets, guardDiceLeft);
-    DrawEnergy(assets, state.energy, battle.GetMaxEnergy());
-    DrawTextOutlined(assets.font, TextFormat("%d/%d", state.energy, battle.GetMaxEnergy()), energyCount, smallText, tealColor);
-    int hand = battle.GetHandHero();
-    const char *emotion = battle.GetEmotion() >= Battle::maxEmotion ? TextFormat(Tr("Emotion %d (max)"), battle.GetEmotion()) : TextFormat(Tr("Emotion %d: %d/%d"), battle.GetEmotion(), battle.GetEmotionPoints(hand), battle.GetEmotionNeed(hand));
-    DrawTextOutlined(assets.font, emotion, emotionCenter, emotionText, peachColor);
-    const char *owner = Tr(GetCharacter(battle.GetPlayer().heroes[battle.GetHandHero()].character).name.c_str());
-    DrawTextFit(assets.font, TextFormat(Tr("%s's cards (Tab: switch)"), owner), handOwnerCenter, emotionText, handOwnerWidth, goldColor);
-}
-
-static Rectangle GetCardBox(Vector2 position)
-{
-    return {position.x, position.y, cardWidth, cardHeight};
-}
-
-static int GetHiddenDamage(const Battle &battle, const Card &card, const Effect &effect, int burn)
-{
-    switch (effect.type)
-    {
-    case EffectType::DamageFromBurn:
-        return burn;
-    case EffectType::DamageFromThorns:
-        return battle.GetStatuses(GetCardActor(battle, card)).thorns;
-    case EffectType::DamagePerAttack:
-        return effect.value * (battle.GetAttacksThisTurn() + 1);
-    default:
-        return 0;
-    }
-}
-
-static std::string DescribeInBattle(const BattleScreenState &state, const Battle &battle, const Card &card)
-{
-    Statuses victim;
-    int burn = 0;
-    if (card.target == Target::SingleEnemy && battle.IsEnemyAlive(state.target))
-    {
-        victim = battle.GetStatuses(state.target);
-        burn = victim.burn;
-    }
-
-    const Statuses &source = battle.GetStatuses(GetCardActor(battle, card));
-    std::string text = DescribeEffects(card, source, victim);
-    for (const Effect &effect : card.effects)
-    {
-        int base = GetHiddenDamage(battle, card, effect, burn);
-        if (base > 0)
-        {
-            DiceRange dice = GetDiceRange(ModifyDamage(base, source, victim));
-            text += " (" + std::to_string(dice.low) + "-" + std::to_string(dice.high) + ")";
-        }
-    }
-    return text;
-}
-
-static void DrawSkillCard(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
-{
-    if (state.hand[index].delay > 0.0f)
+    else if (IsPointing(state, battle, assets))
     {
         return;
     }
-    DeckCard id = battle.GetDeck().GetHand()[index];
-    int count = static_cast<int>(state.hand.size());
-    bool raised = index == state.selectedCard || index == GetCardUnderMouse(count);
-    float small = GetHandScale(count);
-    float scale = raised ? 1.0f : small;
-    Vector2 corner = state.hand[index].position;
-    corner.x -= cardWidth * (scale - small) / 2.0f;
-    corner.y -= cardHeight * (scale - small);
-    corner.x = std::clamp(corner.x, 0.0f, screenWidth - cardWidth);
-    bool playable = CanPlaySomewhere(battle, index);
-    if (index == state.refusedCard && state.refuseTime > 0.0f)
-    {
-        corner.x += std::sin(state.refuseTime * refuseSpeed) * refuseShake;
-    }
-
-    Rectangle rect = GetCardBox({0.0f, 0.0f});
-    rlPushMatrix();
-    rlTranslatef(corner.x, corner.y, 0.0f);
-    rlScalef(scale, scale, 1.0f);
-    if (index == state.selectedCard)
-    {
-        DrawSelection(assets, rect);
-    }
-    DrawCardFace(assets, id, rect, playable ? WHITE : unplayableTint, playable ? textColor : peachColor);
-    DrawCostBadge(assets, {rect.x, rect.y}, GetCard(id));
-    DrawCardDice(state, battle, assets, GetCard(id), rect, playable ? WHITE : unplayableTint);
-    rlPopMatrix();
-}
-
-static void DrawFlyingCards(const BattleScreenState &state, const Assets &assets)
-{
-    for (const FlyingCard &flying : state.flying)
-    {
-        float time = GetThrowProgress(flying);
-        float progress = time * time;
-        Vector2 position{flying.from.x + (flying.goal.x - flying.from.x) * progress, flying.from.y + (flying.goal.y - flying.from.y) * progress};
-        float alpha = std::min(1.0f, (1.0f - time) / throwFadePart);
-        DrawCardFace(assets, flying.card, GetCardBox(position), Fade(WHITE, alpha), Fade(textColor, alpha));
-    }
+    DrawTextOutlined(assets.font, hint, {screenWidth / 2.0f, hintY}, smallText, planned > 0 ? goldColor : peachColor);
 }
 
 static void DrawHeroSpeech(const BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -488,42 +239,12 @@ static void DrawHeroSpeech(const BattleScreenState &state, const Battle &battle,
         return;
     }
     int hero = GetHeroActor(state.talker);
-    Vector2 feet = GetActorFeet(hero, battle.GetEnemySlots());
+    Vector2 feet = GetActorFeet(battle, hero);
     float headY = feet.y - heroSpeechAbove - GetActorSprites(battle, assets, hero).headLift;
     DrawSpeech(assets, state.heroLine.c_str(), {feet.x + heroSpeechRight, headY}, false);
 }
 
-static void DrawHand(const BattleScreenState &state, const Battle &battle, const Assets &assets)
-{
-    int count = static_cast<int>(state.hand.size());
-    int hovered = GetCardUnderMouse(count);
-    for (int i = 0; i < count; i++)
-    {
-        if (i != state.selectedCard && i != hovered)
-        {
-            DrawSkillCard(state, battle, assets, i);
-        }
-    }
-    if (state.selectedCard >= 0 && state.selectedCard < count)
-    {
-        DrawSkillCard(state, battle, assets, state.selectedCard);
-    }
-    if (hovered != -1 && hovered != state.selectedCard)
-    {
-        DrawSkillCard(state, battle, assets, hovered);
-    }
-}
-
-static void DrawPile(const Assets &assets, const char *name, int count, int index)
-{
-    Rectangle area = GetPileRect(index);
-    float x = area.x + area.width / 2.0f;
-    Color nameColor = IsHovered(area) ? goldColor : peachColor;
-    DrawTextCenter(assets.font, name, {x, area.y + smallText / 2.0f}, pileNameText, nameColor);
-    DrawTextCenter(assets.font, TextFormat("%d", count), {x, area.y + pileValueY + smallText / 2.0f}, smallText, textColor);
-}
-
-static void DrawMoon(const BattleScreenState &state, const Assets &assets)
+static void DrawTurnButtons(const BattleScreenState &state, const Assets &assets)
 {
     Rectangle button = GetEndTurnButton();
     bool locked = IsPlayingBack(state);
@@ -531,56 +252,26 @@ static void DrawMoon(const BattleScreenState &state, const Assets &assets)
     DrawIcon(locked ? assets.lockedMoon : assets.moon, {button.x + button.width / 2.0f, moonCenterY - lift}, uiScale, WHITE);
 }
 
-static void DrawTurnPage(const BattleScreenState &state, const Assets &assets)
+static void DrawTurnSigns(const BattleScreenState &state, const Assets &assets)
 {
     Rectangle button = GetEndTurnButton();
-    bool locked = IsPlayingBack(state);
     Rectangle sign{button.x, endTurnSignY, button.width, buttonHeight};
-    if (locked)
+    if (IsPlayingBack(state))
     {
         DrawLockedButton(assets, sign, "End Turn");
-    }
-    else
-    {
-        DrawButton(assets, sign, "End Turn", true);
-    }
-    DrawPile(assets, "Left", state.drawCount, 0);
-    DrawPile(assets, "Used", state.discardCount, 1);
-    DrawPile(assets, "Gone", state.exhaustCount, 2);
-}
-
-static void DrawHandTooltip(const BattleScreenState &state, const Battle &battle, const Assets &assets)
-{
-    int shown = state.selectedCard;
-    if (shown == -1)
-    {
-        shown = GetCardUnderMouse(static_cast<int>(state.hand.size()));
-    }
-    int planned = GetPlanUnderMouse(state, battle, assets);
-    if (shown == -1 && planned != -1)
-    {
-        DeckCard docked = battle.GetPlan()[planned].card;
-        DrawCardTooltip(assets, docked, {tooltipCenterX, tooltipBottomY}, DescribeInBattle(state, battle, GetCard(docked)), tooltipWidth);
+        DrawLockedButton(assets, GetAutoButton(), "Auto");
         return;
     }
-    if (shown == -1)
-    {
-        return;
-    }
-
-    DeckCard id = battle.GetDeck().GetHand()[shown];
-    DrawCardTooltip(assets, id, {tooltipCenterX, tooltipBottomY}, DescribeInBattle(state, battle, GetCard(id)), tooltipWidth);
+    DrawButton(assets, sign, "End Turn", true);
+    DrawButton(assets, GetAutoButton(), "Auto", false);
 }
 
 static void DrawHud(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    DrawMoon(state, assets);
     DrawStageBar(assets.battlePlants);
     DrawFireflies(assets);
-    DrawHeroPage(state, battle, assets);
-    DrawHand(state, battle, assets);
-    DrawFlyingCards(state, assets);
-    DrawTurnPage(state, assets);
+    DrawDashboard(state, battle, assets);
+    DrawTurnSigns(state, assets);
     DrawHeroSpeech(state, battle, assets);
 }
 
@@ -590,14 +281,14 @@ static std::string DescribeGuard(DiceRange dice, bool broken)
     {
         return "";
     }
-    return std::string(TextFormat(Tr("Guard die %d-%d"), dice.low, dice.high)) + ". ";
+    return std::string(TextFormat(Tr("Guard die %d-%d (beat it to cancel this)"), dice.low, dice.high)) + ". ";
 }
 
 static std::string DescribeIntent(const Battle &battle, int index, int slot)
 {
     const Enemy &enemy = battle.GetEnemies()[index];
     const Intent &intent = GetSkill(enemy, slot);
-    DiceRange dice = intent.type == IntentType::Explode ? DiceRange{} : battle.GetEnemyDice(index, slot);
+    DiceRange dice = intent.type == IntentType::Explode ? DiceRange{} : battle.GetEnemyDice(index, slot, intent.aim);
     bool broken = intent.hits <= 0;
     switch (intent.type)
     {
@@ -612,7 +303,7 @@ static std::string DescribeIntent(const Battle &battle, int index, int slot)
         }
         return TextFormat(Tr("Next: attacks for %d-%d damage"), dice.low, dice.high);
     case IntentType::Pierce:
-        return broken ? Tr("Next: nothing, you broke its attack") : TextFormat(Tr("Next: attacks for %d-%d damage, your stored dice cannot block it"), dice.low, dice.high);
+        return broken ? Tr("Next: nothing, you broke its attack") : TextFormat(Tr("Next: attacks for %d-%d damage, ignoring Block"), dice.low, dice.high);
     case IntentType::Drain:
         return broken ? Tr("Next: nothing, you broke its attack") : TextFormat(Tr("Next: attacks for %d-%d damage and heals by the HP you lose"), dice.low, dice.high);
     case IntentType::Buff:
@@ -620,13 +311,13 @@ static std::string DescribeIntent(const Battle &battle, int index, int slot)
         {
             return Tr("Next: nothing, you broke its die");
         }
-        return TextFormat(Tr("Next: attacks for %d-%d damage and, if it hits, gains %d Strength. Break or fully block its die to stop that"), dice.low, dice.high, intent.value);
+        return TextFormat(Tr("Next: attacks for %d-%d damage and, if it hits, gains %d Strength"), dice.low, dice.high, intent.value);
     case IntentType::Debuff:
         if (broken)
         {
             return Tr("Next: nothing, you broke its attack");
         }
-        return TextFormat(Tr("Next: attacks for %d-%d damage. On hit: you get %d %s"), dice.low, dice.high, intent.value, Tr(GetStatusDefinition(intent.status).name));
+        return TextFormat(Tr("Next: attacks for %d-%d damage. On hit: %d %s"), dice.low, dice.high, intent.value, Tr(GetStatusDefinition(intent.status).name));
     case IntentType::Defend:
         return DescribeGuard(dice, broken) + TextFormat(Tr("On use: gains %d Block"), intent.value);
     case IntentType::DefendAll:
@@ -638,7 +329,7 @@ static std::string DescribeIntent(const Battle &battle, int index, int slot)
     case IntentType::Summon:
         return DescribeGuard(dice, broken) + TextFormat(Tr("On use: summons %d %s"), intent.value, Tr(GetEnemyDefinition(GetEnemyDefinition(enemy.id).summon).name.c_str()));
     case IntentType::Explode:
-        return TextFormat(Tr("Next: explodes for %d damage, then dies"), battle.ModifyDamage(index, GetHeroActor(battle.GetSkillHero(index, slot)), intent.value));
+        return TextFormat(Tr("Next: explodes for %d damage, then dies"), battle.ModifyDamage(index, GetHeroActor(intent.aim), intent.value));
     }
     return "";
 }
@@ -694,19 +385,20 @@ static void AddStatusLines(std::vector<std::string> &lines, const Statuses &stat
     }
 }
 
-static void DrawInfoPanel(const Assets &assets, const std::vector<std::string> &lines, Vector2 bottom, float side)
+static void DrawInfoPanel(const Assets &assets, const std::vector<std::string> &lines, Vector2 bottom)
 {
     float width = infoMinWidth;
-    for (const std::string &line : lines)
+    for (int i = 0; i < static_cast<int>(lines.size()); i++)
     {
-        width = std::max(width, MeasureTextEx(assets.font, line.c_str(), infoTitleText, 0.0f).x + infoPadding * 2);
+        float size = i == 0 ? infoTitleText : infoText;
+        width = std::max(width, MeasureTextEx(assets.font, lines[i].c_str(), size, 0.0f).x + infoPadding * 2);
     }
     float height = infoPadding * 2 + lines.size() * infoLineHeight;
     float left = std::clamp(bottom.x - width / 2.0f, infoEdge, screenWidth - infoEdge - width);
     Rectangle box{left, bottom.y - height, width, height};
     if (box.y < infoTop)
     {
-        box.x = side - infoGap - width;
+        box.x = bottom.x > screenWidth / 2.0f ? bottom.x - infoSide - width : bottom.x + infoSide;
         box.y = infoTop;
     }
     DrawTooltipPanel(assets, box);
@@ -719,79 +411,74 @@ static void DrawInfoPanel(const Assets &assets, const std::vector<std::string> &
     }
 }
 
+static void DrawEnemyTooltip(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index, int only)
+{
+    const Enemy &enemy = battle.GetEnemies()[index];
+    std::vector<std::string> lines{Tr(GetEnemyDefinition(enemy.id).name.c_str())};
+    for (int slot = 0; slot < CountSkills(enemy); slot++)
+    {
+        if (only != -1 && only != slot)
+        {
+            continue;
+        }
+        const Intent &skill = GetSkill(enemy, slot);
+        const char *aim = Tr(GetCharacter(battle.GetPlayer().heroes[skill.aim].character).name.c_str());
+        lines.push_back(TextFormat(Tr("%s: speed %d, aims at %s"), Tr(skill.name.c_str()), skill.speed, aim));
+        lines.push_back(DescribeIntent(battle, index, slot));
+    }
+    AddTraitLines(lines, enemy);
+    AddStatusLines(lines, state.enemies[index].status, enemy.block);
+    DrawInfoPanel(assets, lines, {GetActorFeet(battle, index).x, GetSkillTileRect(state, battle, assets, index, 0).y - infoGap});
+}
+
+static void DrawHeroTooltip(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
+{
+    const HeroState &hero = battle.GetPlayer().heroes[index];
+    const CharacterDefinition &character = GetCharacter(hero.character);
+    std::vector<std::string> lines{Tr(character.name.c_str())};
+    lines.push_back(TextFormat(Tr("HP %d/%d"), hero.hp, hero.maxHp));
+    lines.push_back(std::string(Tr(character.passiveName.c_str())) + ": " + Tr(character.passiveText.c_str()));
+    AddStatusLines(lines, state.heroes[index].status, battle.GetHeroBlock(index));
+    Vector2 tile = GetHeroTilePoint(battle, index);
+    DrawInfoPanel(assets, lines, {tile.x, tile.y - infoGap * 2.0f});
+}
+
 static void DrawActorTooltip(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    if (state.selectedCard != -1 || GetCardUnderMouse(static_cast<int>(state.hand.size())) != -1)
+    if (state.selectedHero != -1)
     {
         return;
     }
-
-    std::vector<std::string> lines;
-    Vector2 bottom{GetActorFeet(playerActor, battle.GetEnemySlots()).x, infoHeroBottom};
-    int hoverHero = GetHeroUnderMouse(battle);
-    float side = bottom.x;
-    int hoverEnemy = -1;
-    int hoverSkill = -1;
-    GetSkillUnderMouse(state, battle, assets, hoverEnemy, hoverSkill);
-    int enemyCount = battle.GetEnemySlots();
-    for (int i = 0; i < static_cast<int>(battle.GetEnemies().size()); i++)
+    int enemy = GetEnemyUnderMouse(battle);
+    int slot = -1;
+    GetSkillUnderMouse(state, battle, assets, enemy, slot);
+    int hero = GetHeroUnderMouse(battle);
+    if (enemy != -1)
     {
-        if (battle.IsEnemyAlive(i) && (hoverEnemy == i || IsHovered(GetActorInfoRect(i, enemyCount))))
-        {
-            const Enemy &enemy = battle.GetEnemies()[i];
-            lines = {Tr(GetEnemyDefinition(enemy.id).name.c_str())};
-            bottom = {GetActorFeet(i, enemyCount).x, GetSkillTileRect(state, battle, assets, i, 0).y - infoGap};
-            side = GetSkillTileRect(state, battle, assets, i, 0).x;
-            for (int slot = 0; slot < CountSkills(enemy); slot++)
-            {
-                if (hoverEnemy == i && hoverSkill != slot)
-                {
-                    continue;
-                }
-                lines.push_back(TextFormat(Tr("Skill %d: %s"), slot + 1, Tr(GetSkill(enemy, slot).name.c_str())));
-                lines.push_back(DescribeIntent(battle, i, slot));
-            }
-            AddTraitLines(lines, enemy);
-            AddStatusLines(lines, state.enemies[i].status, enemy.block);
-        }
+        DrawEnemyTooltip(state, battle, assets, enemy, slot);
     }
-
-    if (lines.empty() && hoverHero != -1)
+    else if (hero != -1)
     {
-        const HeroState &hero = battle.GetPlayer().heroes[hoverHero];
-        lines = {Tr(GetCharacter(hero.character).name.c_str())};
-        lines.push_back(TextFormat(Tr("HP %d/%d"), hero.hp, hero.maxHp));
-        AddStatusLines(lines, state.heroes[hoverHero].status, battle.GetHeroBlock(hoverHero));
-        bottom.x = GetActorFeet(GetHeroActor(hoverHero), enemyCount).x;
-        side = bottom.x;
-        if (lines.size() == 2)
-        {
-            lines.push_back(Tr("No statuses right now"));
-        }
+        DrawHeroTooltip(state, battle, assets, hero);
     }
-
-    if (lines.empty())
-    {
-        return;
-    }
-    DrawInfoPanel(assets, lines, bottom, side);
 }
 
 void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     DrawStageScene(state.scene);
-    DrawTextOutlined(assets.font, TextFormat(Tr("Turn %d"), state.turn), {screenWidth / 2.0f, turnLabelY}, smallText, peachColor);
-    if (battle.GetRule() != BattleRule::None)
+    if (!IsClashing(state))
+    {
+        DrawTextOutlined(assets.font, TextFormat(Tr("Turn %d"), state.turn), {screenWidth / 2.0f, turnLabelY}, smallText, peachColor);
+    }
+    if (!IsClashing(state) && battle.GetRule() != BattleRule::None)
     {
         DrawTextOutlined(assets.font, GetBattleRuleText(battle.GetRule()), {screenWidth / 2.0f, ruleLabelY}, ruleText, goldColor);
     }
 
+    DrawTurnButtons(state, assets);
     DrawActors(state, battle, assets);
-    DrawPlayerInfo(state, battle, assets);
-    for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
-    {
-        DrawEnemyInfo(state, battle, assets, i);
-    }
+    DrawArcs(state, battle, assets);
+    DrawInfo(state, battle, assets);
     DrawFloatingTexts(state, assets);
 
     if (state.finished)
@@ -808,13 +495,12 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
     DrawHud(state, battle, assets);
     DrawPlan(state, battle, assets);
     DrawClash(state, battle, assets);
-    DrawHandTooltip(state, battle, assets);
-    DrawClashForecast(state, battle, assets);
+    DrawChoiceTooltip(state, battle, assets);
+    DrawForecast(state, battle, assets);
     DrawHint(state, battle, assets);
     DrawRelicBar(assets, battle.GetRelics(), relicBarPosition);
-    DrawActorTooltip(state, battle, assets);
     if (!IsPlayingBack(state))
     {
-        DrawEmotionChoice(battle, assets);
+        DrawActorTooltip(state, battle, assets);
     }
 }

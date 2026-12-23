@@ -29,14 +29,11 @@ enum class OutcomeType
     Heal,
     GainGold,
     GainRelic,
-    GainCard,
     GainMaxHp,
     LoseGold,
     LoseMaxHp,
-    UpgradeCard,
-    RemoveCard,
-    GainRareCard,
-    ChooseCard,
+    UpgradeSkill,
+    LearnSkill,
     Fight,
 };
 

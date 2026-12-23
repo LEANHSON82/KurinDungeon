@@ -8,7 +8,8 @@ struct EventScreenState
 {
     int chosen = -1;
     bool gotRelic = false;
-    bool gotCard = false;
+    bool gotSkill = false;
+    DeckCard skill;
     bool lucky = true;
 };
 

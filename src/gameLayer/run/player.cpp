@@ -2,6 +2,21 @@
 #include <algorithm>
 #include "characters/characterDatabase.h"
 
+HeroState MakeHero(CharacterId id)
+{
+    const CharacterDefinition &definition = GetCharacter(id);
+    HeroState hero;
+    hero.character = id;
+    hero.maxHp = definition.maxHp;
+    hero.hp = definition.maxHp;
+    for (CardId skill : definition.skills)
+    {
+        hero.skills.push_back({skill, false});
+    }
+    hero.guard = {definition.guard, false};
+    return hero;
+}
+
 int GetTeamHp(const PlayerState &player)
 {
     int total = 0;
@@ -49,16 +64,26 @@ int GetHealthyHero(const PlayerState &player)
     return best;
 }
 
-int FindHero(const PlayerState &player, CardOwner owner)
+int CountTeamSkills(const PlayerState &player)
 {
-    for (int i = 0; i < static_cast<int>(player.heroes.size()); i++)
+    int total = 0;
+    for (const HeroState &hero : player.heroes)
     {
-        if (GetCharacter(player.heroes[i].character).cardOwner == owner)
+        total += static_cast<int>(hero.skills.size()) + 1;
+    }
+    return total;
+}
+
+bool KnowsSkill(const HeroState &hero, CardId id)
+{
+    for (const DeckCard &skill : hero.skills)
+    {
+        if (skill.id == id)
         {
-            return i;
+            return true;
         }
     }
-    return -1;
+    return hero.guard.id == id;
 }
 
 void HealHero(HeroState &hero, int amount)

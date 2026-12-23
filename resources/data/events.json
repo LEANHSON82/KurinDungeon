@@ -12,7 +12,7 @@
     },
     "choices": [
       {
-        "label": "Offer blood: lose 12 HP, gain a relic",
+        "label": "Offer blood: one hero -12 HP, gain a relic",
         "talk": {
           "heroLine": "Ouch! That really hurts!",
           "heroMood": "Hit",
@@ -49,7 +49,7 @@
     },
     "choices": [
       {
-        "label": "Rest by the fire: heal 12 HP",
+        "label": "Rest by the fire: everyone heals 12 HP",
         "talk": {
           "heroLine": "So warm...",
           "heroMood": "Happy",
@@ -87,7 +87,7 @@
     },
     "choices": [
       {
-        "label": "Study it: gain a random card",
+        "label": "Study it: teach a hero a skill",
         "talk": {
           "heroLine": "I learned something new!",
           "heroMood": "Happy",
@@ -95,7 +95,7 @@
           "npcMood": "Happy"
         },
         "outcomes": [
-          { "type": "GainCard" }
+          { "type": "LearnSkill" }
         ]
       },
       {
@@ -125,7 +125,7 @@
     },
     "choices": [
       {
-        "label": "Drink deeply: heal 15 HP",
+        "label": "Drink deeply: everyone heals 15 HP",
         "talk": {
           "heroLine": "Ahh, so fresh!",
           "heroMood": "Happy",
@@ -137,7 +137,7 @@
         ]
       },
       {
-        "label": "Bathe in it: gain 5 max HP",
+        "label": "Bathe in it: everyone gains 5 max HP",
         "talk": {
           "heroLine": "I feel stronger!",
           "heroMood": "Happy",
@@ -163,7 +163,7 @@
     },
     "choices": [
       {
-        "label": "Break the chains: lose 10 HP, gain 60 gold",
+        "label": "Break it: one hero loses 10 HP, gain 60 gold",
         "talk": {
           "heroLine": "Ow! These chains bite!",
           "heroMood": "Hit",
@@ -200,7 +200,7 @@
     },
     "choices": [
       {
-        "label": "Train with her: lose 6 HP, gain a random card",
+        "label": "Train: one hero -6 HP, a hero learns a skill",
         "talk": {
           "heroLine": "Ouch... one more time!",
           "heroMood": "Hit",
@@ -209,11 +209,11 @@
         },
         "outcomes": [
           { "type": "LoseHp", "value": 6 },
-          { "type": "GainCard" }
+          { "type": "LearnSkill" }
         ]
       },
       {
-        "label": "Share a meal: heal 8 HP",
+        "label": "Share a meal: everyone heals 8 HP",
         "talk": {
           "heroLine": "This is delicious!",
           "heroMood": "Happy",
@@ -239,7 +239,7 @@
     },
     "choices": [
       {
-        "label": "Pay 50 gold: upgrade 2 random cards",
+        "label": "Pay 50 gold: upgrade 2 random skills",
         "talk": {
           "heroLine": "They shine like new!",
           "heroMood": "Happy",
@@ -247,18 +247,12 @@
           "npcMood": "Happy"
         },
         "outcomes": [
-          {
-            "type": "LoseGold",
-            "value": 50
-          },
-          {
-            "type": "UpgradeCard",
-            "value": 2
-          }
+          { "type": "LoseGold", "value": 50 },
+          { "type": "UpgradeSkill", "value": 2 }
         ]
       },
       {
-        "label": "Let her try: upgrade 1 random card, lose 6 HP",
+        "label": "Let her try: one hero -6 HP, 1 random upgrade",
         "talk": {
           "heroLine": "Ow! My fingers!",
           "heroMood": "Hit",
@@ -266,14 +260,8 @@
           "npcMood": "Panic"
         },
         "outcomes": [
-          {
-            "type": "LoseHp",
-            "value": 6
-          },
-          {
-            "type": "UpgradeCard",
-            "value": 1
-          }
+          { "type": "LoseHp", "value": 6 },
+          { "type": "UpgradeSkill", "value": 1 }
         ]
       },
       {
@@ -296,31 +284,25 @@
     "talk": {
       "heroLine": "Who are you?",
       "heroMood": "Normal",
-      "npcLine": "Give me a memory... and travel lighter.",
+      "npcLine": "Look closer... and remember who you were.",
       "npcMood": "Normal"
     },
     "choices": [
       {
-        "label": "Look into the pool: forget 1 starter card, lose 5 HP",
+        "label": "Look in: one hero -5 HP, 1 random upgrade",
         "talk": {
-          "heroLine": "My head feels lighter.",
+          "heroLine": "I remember it all now.",
           "heroMood": "Tired",
-          "npcLine": "A small memory. I will keep it safe.",
+          "npcLine": "A small memory. Keep it safe.",
           "npcMood": "Happy"
         },
         "outcomes": [
-          {
-            "type": "LoseHp",
-            "value": 5
-          },
-          {
-            "type": "RemoveCard",
-            "value": 1
-          }
+          { "type": "LoseHp", "value": 5 },
+          { "type": "UpgradeSkill", "value": 1 }
         ]
       },
       {
-        "label": "Drink the water: heal 10 HP",
+        "label": "Drink the water: everyone heals 10 HP",
         "talk": {
           "heroLine": "So cool and fresh!",
           "heroMood": "Happy",
@@ -328,10 +310,7 @@
           "npcMood": "Normal"
         },
         "outcomes": [
-          {
-            "type": "Heal",
-            "value": 10
-          }
+          { "type": "Heal", "value": 10 }
         ]
       }
     ]
@@ -364,16 +343,10 @@
           "npcMood": "Happy"
         },
         "outcomes": [
-          {
-            "type": "LoseGold",
-            "value": 30
-          }
+          { "type": "LoseGold", "value": 30 }
         ],
         "winOutcomes": [
-          {
-            "type": "GainGold",
-            "value": 80
-          }
+          { "type": "GainGold", "value": 80 }
         ]
       },
       {
@@ -392,15 +365,10 @@
           "npcMood": "Normal"
         },
         "outcomes": [
-          {
-            "type": "LoseHp",
-            "value": 6
-          }
+          { "type": "LoseHp", "value": 6 }
         ],
         "winOutcomes": [
-          {
-            "type": "GainRelic"
-          }
+          { "type": "GainRelic" }
         ]
       },
       {
@@ -425,17 +393,9 @@
       2
     ],
     "enemies": [
-      [
-        "Deserter"
-      ],
-      [
-        "Deserter",
-        "Soldier"
-      ],
-      [
-        "Deserter",
-        "Soldier"
-      ]
+      ["Deserter", "Soldier"],
+      ["Deserter", "Soldier", "Soldier"],
+      ["Deserter", "Deserter", "Soldier"]
     ],
     "talk": {
       "heroLine": "Let me pass.",
@@ -453,9 +413,7 @@
           "npcMood": "Talking"
         },
         "outcomes": [
-          {
-            "type": "Fight"
-          }
+          { "type": "Fight" }
         ]
       },
       {
@@ -467,14 +425,11 @@
           "npcMood": "Happy"
         },
         "outcomes": [
-          {
-            "type": "LoseGold",
-            "value": 30
-          }
+          { "type": "LoseGold", "value": 30 }
         ]
       },
       {
-        "label": "Run away: lose 5 HP",
+        "label": "Run away: one hero loses 5 HP",
         "talk": {
           "heroLine": "Ouch! Run!",
           "heroMood": "Hit",
@@ -482,10 +437,7 @@
           "npcMood": "Panic"
         },
         "outcomes": [
-          {
-            "type": "LoseHp",
-            "value": 5
-          }
+          { "type": "LoseHp", "value": 5 }
         ]
       }
     ]
@@ -507,7 +459,7 @@
     },
     "choices": [
       {
-        "label": "Sign for a card: lose 6 max HP, gain a rare card",
+        "label": "Sign for power: all -6 max HP, 3 upgrades",
         "talk": {
           "heroLine": "I feel... weaker, but stronger.",
           "heroMood": "Tired",
@@ -515,17 +467,12 @@
           "npcMood": "Happy"
         },
         "outcomes": [
-          {
-            "type": "LoseMaxHp",
-            "value": 6
-          },
-          {
-            "type": "GainRareCard"
-          }
+          { "type": "LoseMaxHp", "value": 6 },
+          { "type": "UpgradeSkill", "value": 3 }
         ]
       },
       {
-        "label": "Sign for power: lose 6 max HP, gain a relic",
+        "label": "Sign for treasure: all -6 max HP, gain a relic",
         "talk": {
           "heroLine": "What did I just sign?",
           "heroMood": "Panic",
@@ -533,13 +480,8 @@
           "npcMood": "Happy"
         },
         "outcomes": [
-          {
-            "type": "LoseMaxHp",
-            "value": 6
-          },
-          {
-            "type": "GainRelic"
-          }
+          { "type": "LoseMaxHp", "value": 6 },
+          { "type": "GainRelic" }
         ]
       },
       {
@@ -567,7 +509,7 @@
     },
     "choices": [
       {
-        "label": "Read a book: choose 1 of 3 cards",
+        "label": "Read a book: teach a hero a skill",
         "talk": {
           "heroLine": "This one looks useful!",
           "heroMood": "Happy",
@@ -575,13 +517,11 @@
           "npcMood": "Happy"
         },
         "outcomes": [
-          {
-            "type": "ChooseCard"
-          }
+          { "type": "LearnSkill" }
         ]
       },
       {
-        "label": "Rest in a corner: heal 10 HP",
+        "label": "Rest in a corner: everyone heals 10 HP",
         "talk": {
           "heroLine": "Zzz...",
           "heroMood": "Tired",
@@ -589,10 +529,7 @@
           "npcMood": "Normal"
         },
         "outcomes": [
-          {
-            "type": "Heal",
-            "value": 10
-          }
+          { "type": "Heal", "value": 10 }
         ]
       }
     ]

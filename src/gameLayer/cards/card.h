@@ -6,107 +6,72 @@
 enum class CardId
 {
     Strike,
-    Defend,
     ShieldBash,
-    HeavyStrike,
-    Cleave,
-    GuardedStrike,
-    Brace,
+    ShieldCharge,
+    Defend,
+    ThornStrike,
     Taunt,
     IronWall,
-    CrushingBlow,
-    RecklessBlow,
-    Sweep,
-    SpikedArmor,
-    ShieldCharge,
-    Menace,
     Execute,
-    BattleCry,
-    Bulwark,
-    Fortress,
-    BarbedShield,
-    GroundSlam,
     Shoot,
-    Dodge,
     PoisonArrow,
-    QuickShot,
-    DoubleShot,
-    LegShot,
-    HitAndRun,
-    Snipe,
-    WarningShot,
-    PiercingArrow,
-    ToxicCloud,
-    Venom,
     TripleShot,
-    SmokeBomb,
-    Focus,
-    ArrowRain,
+    Dodge,
+    DoubleShot,
+    ToxicCloud,
+    VenomBurst,
     DeadlyPoison,
-    Volley,
-    RefillQuiver,
     Spark,
-    IceShield,
     Ignite,
     Fireball,
-    ArcaneBolt,
-    FrostArmor,
-    Hex,
+    IceShield,
     FlameWave,
-    ManaBurst,
-    Blizzard,
-    FireWall,
-    Curse,
-    ArcanePower,
-    Inferno,
-    Meteor,
     Detonate,
-    Channel,
-    Firestorm,
-    Kindle,
-    Bandage,
-    Steady,
-    BattlePlan,
-    Surge,
-    SecondWind,
-    LeechStrike,
-    DarkPact,
-    Adrenaline,
-    HolyRadiance,
-    BattleRhythm,
-    BurningPages,
-    ThornStrike,
-    SpikeTrap,
-    BrambleWall,
-    PoisonDart,
-    VenomBurst,
-    LastArrow,
-    ToxicTips,
-    LeapBack,
-    PaperCharm,
-    HeatShield,
     Wildfire,
-    Smolder,
-    Scribe,
+    Meteor,
+    TwinSlash,
+    CrossCut,
+    Whirlwind,
+    Parry,
+    BattleTrance,
+    RecklessBlow,
+    HeavyStrike,
+    Finisher,
+    QuickStab,
+    Lacerate,
+    Backstab,
+    Vanish,
+    SerratedEdge,
+    CrimsonDance,
+    BloodHarvest,
+    Assassinate,
+    AcidFlask,
+    HealingDraught,
+    Concoction,
+    SmokeFlask,
+    ToxicBomb,
+    IronTonic,
+    FireFlask,
+    GrandElixir,
     Count,
 };
 
 const int cardCount = static_cast<int>(CardId::Count);
-const int costX = -1;
 
 enum class CardOwner
 {
-    Neutral,
     Knight,
     Archer,
     Wizard,
+    Duelist,
+    Assassin,
+    Alchemist,
 };
 
 enum class CardKind
 {
     Attack,
-    Skill,
-    Power,
+    Guard,
 };
 
 enum class CardRarity
@@ -127,27 +92,28 @@ enum class Target
 enum class EffectType
 {
     Damage,
-    Block,
-    DrawCards,
-    GainEnergy,
-    LoseHp,
-    ApplyStatus,
-    Heal,
-    GainGold,
     DamageFromBurn,
-    AddCard,
-    DoublePoison,
     DamageFromThorns,
-    DamagePerAttack,
-    TriggerPoison,
-    SpreadBurn,
+    DamageFromBleed,
+    DamageFromMomentum,
+    Block,
     Evade,
     Counter,
     BoostNextDie,
     FastBoost,
     SlowBoost,
-    WinDraw,
+    ApplyStatus,
     GainStatus,
+    GiveStatus,
+    DoublePoison,
+    TriggerPoison,
+    SpreadBurn,
+    LoseHp,
+    HealAlly,
+    HealTeam,
+    TeamBlock,
+    TeamMorale,
+    GainGold,
 };
 
 struct Effect
@@ -155,21 +121,18 @@ struct Effect
     EffectType type = EffectType::Damage;
     int value = 0;
     StatusType status = StatusType::Strength;
-    CardId card = CardId::Strike;
 };
 
 struct Card
 {
     CardId id = CardId::Strike;
-    CardOwner owner = CardOwner::Neutral;
+    CardOwner owner = CardOwner::Knight;
     std::string name;
     std::string picture;
     CardKind kind = CardKind::Attack;
     CardRarity rarity = CardRarity::Common;
-    int cost = 0;
-    Target target = Target::Self;
+    Target target = Target::SingleEnemy;
     std::vector<Effect> effects;
-    bool exhaust = false;
     bool upgraded = false;
 };
 
@@ -186,10 +149,8 @@ std::string DescribeEffects(const Card &card, const Statuses &source, const Stat
 std::string DescribeEffects(const Card &card);
 const char *GetKindName(CardKind kind);
 std::string GetCardName(const Card &card);
-std::string GetCostText(const Card &card);
 bool IsHit(EffectType type);
 int CountHitDice(const Card &card);
 bool IsGuard(EffectType type);
 bool IsDie(EffectType type);
 int CountBlockDice(const Card &card);
-bool HasDice(const Card &card);

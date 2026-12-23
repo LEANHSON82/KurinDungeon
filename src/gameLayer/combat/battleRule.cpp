@@ -7,7 +7,7 @@ const char *GetBattleRuleText(BattleRule rule)
     case BattleRule::None:
         return "";
     case BattleRule::NoSkills:
-        return "Arena rule: Skill cards cannot be played";
+        return "Arena rule: guard skills cannot be used";
     case BattleRule::StrongEnemies:
         return "Arena rule: enemies start with 3 Strength";
     }

@@ -1,13 +1,8 @@
 #pragma once
-#include <vector>
 #include "battleScreen.h"
 
-bool NeedsSkill(const Battle &battle, const Card &card);
-bool CanPlaySomewhere(const Battle &battle, int handIndex);
-const std::vector<PlannedCard> &GetShownPlan(const BattleScreenState &state, const Battle &battle);
-Rectangle GetDockRect(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index);
+Vector2 GetHeroTilePoint(const Battle &battle, int hero);
 int GetPlanUnderMouse(const BattleScreenState &state, const Battle &battle, const Assets &assets);
+void DrawSpeedDie(const Assets &assets, Rectangle tile, int speed, bool hero);
+void DrawArcs(const BattleScreenState &state, const Battle &battle, const Assets &assets);
 void DrawPlan(const BattleScreenState &state, const Battle &battle, const Assets &assets);
-int GetHeroSlotUnderMouse(const BattleScreenState &state, const Battle &battle, const Assets &assets);
-int GetHeroUnderMouse(const Battle &battle);
-int GetChosenHeroSlot(const BattleScreenState &state, const Battle &battle, int enemy, int slot);

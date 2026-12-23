@@ -1,0 +1,105 @@
+[
+  {
+    "id": "Dodge",
+    "name": "Dodge",
+    "art": "dodge.png",
+    "kind": "Guard",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Evade", "value": 7 }
+    ]
+  },
+  {
+    "id": "Shoot",
+    "name": "Shoot",
+    "art": "shoot.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 4 }
+    ]
+  },
+  {
+    "id": "PoisonArrow",
+    "name": "Poison Arrow",
+    "art": "poison_arrow.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 2 },
+      { "type": "Damage", "value": 4 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 2 }
+    ]
+  },
+  {
+    "id": "TripleShot",
+    "name": "Triple Shot",
+    "art": "triple_shot.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 7 },
+      { "type": "Damage", "value": 7 },
+      { "type": "Damage", "value": 7 }
+    ]
+  },
+  {
+    "id": "DoubleShot",
+    "name": "Double Shot",
+    "art": "double_shot.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "FastBoost", "value": 3 },
+      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 5 }
+    ]
+  },
+  {
+    "id": "ToxicCloud",
+    "name": "Toxic Cloud",
+    "art": "toxic_cloud.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 3 }
+    ]
+  },
+  {
+    "id": "VenomBurst",
+    "name": "Venom Burst",
+    "art": "venom_burst.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "ApplyStatus", "status": "Poison", "value": 3 },
+      { "type": "Damage", "value": 4 },
+      { "type": "TriggerPoison" }
+    ]
+  },
+  {
+    "id": "DeadlyPoison",
+    "name": "Deadly Poison",
+    "art": "deadly_poison.png",
+    "kind": "Attack",
+    "rarity": "Rare",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 6 },
+      { "type": "Damage", "value": 5 },
+      { "type": "DoublePoison" }
+    ]
+  }
+]

@@ -59,5 +59,5 @@ void DrawRestScreen(const RunState &run, const HealthBar &bar, bool reacting, co
         return;
     }
     DrawButton(assets, GetShortAnswerButton(0, choiceCount), TextFormat(Tr("Each hero heals %d%% HP"), GetRestHeal(run)), true);
-    DrawButton(assets, GetShortAnswerButton(1, choiceCount), "Upgrade a card", false);
+    DrawButton(assets, GetShortAnswerButton(1, choiceCount), "Upgrade a skill", false);
 }

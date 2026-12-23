@@ -9,7 +9,7 @@ void Game::ChangeMusic(float deltaTime)
 MusicTrack Game::GetWantedMusic() const
 {
     MusicTrack mapMusic = run.tower == 0 ? MusicTrack::FirstMap : MusicTrack::SecondMap;
-    switch (screen == GameScreen::CardPick ? pickReturn : screen)
+    switch (screen == GameScreen::SkillPick ? pickReturn : screen)
     {
     case GameScreen::Logo:
         return MusicTrack::None;
@@ -53,7 +53,7 @@ MusicTrack Game::GetBattleMusic() const
 
 MusicTrack Game::GetWantedAmbience() const
 {
-    switch (screen == GameScreen::CardPick ? pickReturn : screen)
+    switch (screen == GameScreen::SkillPick ? pickReturn : screen)
     {
     case GameScreen::Map:
     case GameScreen::Shrine:

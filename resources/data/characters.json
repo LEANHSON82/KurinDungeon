@@ -2,39 +2,88 @@
   {
     "id": "Knight",
     "name": "Knight",
+    "folder": "kurin_knight",
     "cardOwner": "Knight",
-    "maxHp": 78,
+    "maxHp": 82,
     "speedLow": 2,
     "speedHigh": 5,
-    "starterRelic": "FieldBandage",
-    "startingDeck": [
-      "Strike", "Strike", "Defend", "Defend", "ShieldBash"
-    ]
+    "skills": ["Strike", "ShieldBash", "ShieldCharge"],
+    "guard": "Defend",
+    "passiveName": "Riposte",
+    "passiveText": "When her guard die wins a clash, the attacker loses 3 HP",
+    "role": "Guards and hits back"
   },
   {
     "id": "Archer",
     "name": "Archer",
+    "folder": "kurin_archer",
     "cardOwner": "Archer",
-    "maxHp": 82,
+    "maxHp": 79,
     "speedLow": 3,
     "speedHigh": 6,
-    "starterRelic": "ScoutBoots",
-    "shot": "Arrow",
-    "startingDeck": [
-      "Shoot", "Shoot", "Dodge", "Dodge", "PoisonArrow"
-    ]
+    "skills": ["Shoot", "PoisonArrow", "TripleShot"],
+    "guard": "Dodge",
+    "passiveName": "Venom Tips",
+    "passiveText": "Her dice that hit without a clash add 1 Poison",
+    "role": "Many hits and Poison",
+    "shot": "Arrow"
   },
   {
     "id": "Wizard",
     "name": "Wizard",
+    "folder": "kurin_wizard",
     "cardOwner": "Wizard",
     "maxHp": 54,
     "speedLow": 1,
     "speedHigh": 4,
-    "starterRelic": "MagicStaff",
-    "shot": "Fireball",
-    "startingDeck": [
-      "Spark", "Spark", "IceShield", "IceShield", "Ignite"
-    ]
+    "skills": ["Spark", "Ignite", "Fireball"],
+    "guard": "IceShield",
+    "passiveName": "Kindling",
+    "passiveText": "Her attack dice are 2 stronger against a burning enemy",
+    "role": "Slow, big fire damage",
+    "shot": "Fireball"
+  },
+  {
+    "id": "Duelist",
+    "name": "Duelist",
+    "folder": "kurin_duelist",
+    "cardOwner": "Duelist",
+    "maxHp": 72,
+    "speedLow": 2,
+    "speedHigh": 5,
+    "skills": ["TwinSlash", "CrossCut", "Whirlwind"],
+    "guard": "Parry",
+    "passiveName": "Momentum",
+    "passiveText": "Each clash won adds 1 Momentum to her attack dice; a lost clash halves it",
+    "role": "Grows with each clash won"
+  },
+  {
+    "id": "Assassin",
+    "name": "Assassin",
+    "folder": "kurin_assassin",
+    "cardOwner": "Assassin",
+    "maxHp": 59,
+    "speedLow": 4,
+    "speedHigh": 7,
+    "skills": ["QuickStab", "Lacerate", "Backstab"],
+    "guard": "Vanish",
+    "passiveName": "First Strike",
+    "passiveText": "When faster than the enemy skill, her first die is 3 stronger",
+    "role": "Fast first hit and Bleed"
+  },
+  {
+    "id": "Alchemist",
+    "name": "Alchemist",
+    "folder": "kurin_alchemist",
+    "cardOwner": "Alchemist",
+    "maxHp": 47,
+    "speedLow": 2,
+    "speedHigh": 4,
+    "skills": ["AcidFlask", "HealingDraught", "Concoction"],
+    "guard": "SmokeFlask",
+    "passiveName": "Field Medicine",
+    "passiveText": "At the end of each turn the most hurt hero heals 2 HP",
+    "role": "Heals and helps the team",
+    "shot": "Flask"
   }
 ]

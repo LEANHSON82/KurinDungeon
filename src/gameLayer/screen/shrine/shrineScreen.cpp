@@ -10,24 +10,16 @@
 #include "screen/ui/widget.h"
 
 const Vector2 giftCenter{960.0f, 490.0f};
-const int choiceCount = 3;
+const int choiceCount = 2;
 
 static bool IsChoiceOpen(const RunState &run, int index)
 {
-    if (index == 0)
-    {
-        return CanOfferBlood(run);
-    }
-    if (index == 1)
-    {
-        return CanRemoveDeckCard(run);
-    }
-    return true;
+    return index != 0 || CanOfferBlood(run);
 }
 
 ScreenAction UpdateShrineScreen(const RunState &run)
 {
-    const ScreenAction actions[] = {ScreenAction::BloodOffered, ScreenAction::CardOfferChosen, ScreenAction::ShrineLeft};
+    const ScreenAction actions[] = {ScreenAction::BloodOffered, ScreenAction::ShrineLeft};
     for (int i = 0; i < choiceCount; i++)
     {
         if (IsChoiceOpen(run, i) && (IsKeyPressed(KEY_ONE + i) || IsClicked(GetAnswerButton(i, choiceCount))))
@@ -48,11 +40,7 @@ static Talk GetShrineTalk(const RunState &run, bool reacting)
     {
         return {"This is going to hurt...", Mood::Panic, "Be brave!", Mood::Happy};
     }
-    if (IsChoiceOpen(run, 1) && IsHovered(GetAnswerButton(1, choiceCount)))
-    {
-        return {"I can let one go.", Mood::Normal, "They like cards too.", Mood::Happy};
-    }
-    if (IsHovered(GetAnswerButton(2, choiceCount)))
+    if (IsHovered(GetAnswerButton(1, choiceCount)))
     {
         return {"Maybe not today.", Mood::Normal, "They will be sad...", Mood::Sad};
     }
@@ -86,8 +74,7 @@ void DrawShrineScreen(const RunState &run, bool reacting, const Assets &assets)
 
     const char *labels[] = {
         TextFormat(Tr("1. Offer blood: lose %d HP, get the gift"), shrineHpCost),
-        Tr("2. Offer a card: lose it, get the gift"),
-        Tr("3. Walk away"),
+        Tr("2. Walk away"),
     };
     for (int i = 0; i < choiceCount; i++)
     {
@@ -98,7 +85,7 @@ void DrawShrineScreen(const RunState &run, bool reacting, const Assets &assets)
         }
         else
         {
-            DrawLockedButton(assets, button, TextFormat("%s (%s)", labels[i], Tr(i == 0 ? "not enough HP" : "no card to give")));
+            DrawLockedButton(assets, button, TextFormat("%s (%s)", labels[i], Tr("not enough HP")));
         }
     }
 }

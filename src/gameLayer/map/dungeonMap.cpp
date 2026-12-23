@@ -2,18 +2,17 @@
 #include <algorithm>
 #include <queue>
 #include <raylib.h>
-#include "towerEnemies.h"
 
 const int mapAttempts = 16;
 const int eliteFirstFloor = 3;
 const int roomKindCount = 9;
 
-DungeonMap DungeonMap::Generate(std::uint32_t seed, int tower)
+DungeonMap DungeonMap::Generate(std::uint32_t seed, ThemeId theme)
 {
     for (int attempt = 0; attempt < mapAttempts; attempt++)
     {
         std::uint32_t mapSeed = seed + static_cast<std::uint32_t>(attempt);
-        DungeonMap map = GenerateOnce(mapSeed, tower);
+        DungeonMap map = GenerateOnce(mapSeed, theme);
         if (map.Validate())
         {
             return map;
@@ -22,13 +21,13 @@ DungeonMap DungeonMap::Generate(std::uint32_t seed, int tower)
     }
 
     TraceLog(LOG_ERROR, "Could not generate a valid map, using seed %u anyway", static_cast<unsigned>(seed));
-    return GenerateOnce(seed, tower);
+    return GenerateOnce(seed, theme);
 }
 
-DungeonMap DungeonMap::GenerateOnce(std::uint32_t seed, int tower)
+DungeonMap DungeonMap::GenerateOnce(std::uint32_t seed, ThemeId theme)
 {
     DungeonMap map;
-    map.floorCount = GetTowerEnemies(tower).floors;
+    map.floorCount = GetTheme(theme).floors;
     std::mt19937 rng(seed);
 
     int start = map.AddRoom(RoomType::Start, -1, 0);
@@ -51,8 +50,8 @@ DungeonMap DungeonMap::GenerateOnce(std::uint32_t seed, int tower)
         map.AddPath(grid, rng, column);
     }
 
-    map.AddBoss(grid, rng, tower);
-    map.AssignRooms(rng, tower);
+    map.AddBoss(grid, rng, theme);
+    map.AssignRooms(rng, theme);
     map.AddMissingShop(rng);
     return map;
 }
@@ -150,7 +149,13 @@ void DungeonMap::AddPath(std::vector<std::vector<int>> &grid, std::mt19937 &rng,
     }
 }
 
-void DungeonMap::AddBoss(const std::vector<std::vector<int>> &grid, std::mt19937 &rng, int tower)
+static EnemyGroup PickGroup(std::mt19937 &rng, const std::vector<EnemyGroup> &groups)
+{
+    std::uniform_int_distribution<int> pickGroup(0, static_cast<int>(groups.size()) - 1);
+    return groups[pickGroup(rng)];
+}
+
+void DungeonMap::AddBoss(const std::vector<std::vector<int>> &grid, std::mt19937 &rng, ThemeId theme)
 {
     int boss = AddRoom(RoomType::Boss, floorCount, 0);
     for (int column = 0; column < mapColumns; column++)
@@ -160,9 +165,7 @@ void DungeonMap::AddBoss(const std::vector<std::vector<int>> &grid, std::mt19937
             AddEdge(grid[floorCount - 1][column], boss);
         }
     }
-    const std::vector<EnemyId> &bosses = GetTowerEnemies(tower).bosses;
-    std::uniform_int_distribution<int> pickBoss(0, static_cast<int>(bosses.size()) - 1);
-    rooms[boss].enemies = {bosses[pickBoss(rng)]};
+    rooms[boss].enemies = PickGroup(rng, GetTheme(theme).bossGroups);
 }
 
 bool DungeonMap::HasParentOfType(int roomId, RoomType type) const
@@ -179,12 +182,14 @@ bool DungeonMap::HasParentOfType(int roomId, RoomType type) const
 
 bool IsBoss(EnemyId id)
 {
-    for (int tower = 0; tower < towerCount; tower++)
+    for (int i = 0; i < themeCount; i++)
     {
-        const std::vector<EnemyId> &bosses = GetTowerEnemies(tower).bosses;
-        if (std::find(bosses.begin(), bosses.end(), id) != bosses.end())
+        for (const EnemyGroup &group : GetTheme(static_cast<ThemeId>(i)).bossGroups)
         {
-            return true;
+            if (group[0] == id)
+            {
+                return true;
+            }
         }
     }
     return false;
@@ -195,22 +200,16 @@ EnemyId DungeonMap::GetBoss() const
     return rooms[FindBoss()].enemies[0];
 }
 
-static EnemyGroup PickGroup(std::mt19937 &rng, const std::vector<EnemyGroup> &groups)
+static EnemyGroup PickEnemyGroup(std::mt19937 &rng, int floor, ThemeId theme)
 {
-    std::uniform_int_distribution<int> pickGroup(0, static_cast<int>(groups.size()) - 1);
-    return groups[pickGroup(rng)];
-}
-
-static EnemyGroup PickEnemyGroup(std::mt19937 &rng, int floor, int tower)
-{
-    const TowerEnemies &enemies = GetTowerEnemies(tower);
+    const Theme &enemies = GetTheme(theme);
     bool early = floor < enemies.floors / 2;
     return PickGroup(rng, early ? enemies.earlyGroups : enemies.lateGroups);
 }
 
-static EnemyGroup PickEliteGroup(std::mt19937 &rng, int tower)
+static EnemyGroup PickEliteGroup(std::mt19937 &rng, ThemeId theme)
 {
-    return PickGroup(rng, GetTowerEnemies(tower).eliteGroups);
+    return PickGroup(rng, GetTheme(theme).eliteGroups);
 }
 
 bool CanHaveRoom(RoomType type, int floor, int floorCount)
@@ -247,7 +246,7 @@ bool IsFightRoom(RoomType type)
     return type == RoomType::Combat || type == RoomType::Elite || type == RoomType::Arena || type == RoomType::Boss;
 }
 
-RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, int tower) const
+RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, ThemeId theme) const
 {
     const Room &room = rooms[roomId];
     if (room.floor == floorCount - 1)
@@ -266,7 +265,7 @@ RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, int tower) cons
         {37, 16, 12, 12, 5, 11, 6, 5, 7},
         {37, 16, 12, 12, 5, 11, 6, 5, 7},
     };
-    const int *weights = towerWeights[tower];
+    const int *weights = towerWeights[GetTheme(theme).tower];
     std::vector<RoomType> allowed;
     std::vector<int> allowedWeights;
     int total = 0;
@@ -295,7 +294,7 @@ RoomType DungeonMap::RollRoomType(std::mt19937 &rng, int roomId, int tower) cons
     return RoomType::Combat;
 }
 
-void DungeonMap::AssignRooms(std::mt19937 &rng, int tower)
+void DungeonMap::AssignRooms(std::mt19937 &rng, ThemeId theme)
 {
     for (int floor = 0; floor < floorCount; floor++)
     {
@@ -307,18 +306,18 @@ void DungeonMap::AssignRooms(std::mt19937 &rng, int tower)
                 continue;
             }
 
-            room.type = RollRoomType(rng, id, tower);
+            room.type = RollRoomType(rng, id, theme);
             if (room.type == RoomType::Combat)
             {
-                room.enemies = PickEnemyGroup(rng, floor, tower);
+                room.enemies = PickEnemyGroup(rng, floor, theme);
             }
             else if (room.type == RoomType::Elite)
             {
-                room.enemies = PickEliteGroup(rng, tower);
+                room.enemies = PickEliteGroup(rng, theme);
             }
             else if (room.type == RoomType::Arena)
             {
-                room.enemies = PickEliteGroup(rng, tower);
+                room.enemies = PickEliteGroup(rng, theme);
                 std::uniform_int_distribution<int> pickRule(0, 1);
                 room.rule = pickRule(rng) == 0 ? BattleRule::NoSkills : BattleRule::StrongEnemies;
             }

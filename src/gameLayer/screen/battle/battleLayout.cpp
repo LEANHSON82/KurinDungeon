@@ -1,106 +1,93 @@
-#include <algorithm>
 #include "battleLayout.h"
-#include "gameConfig.h"
+#include <algorithm>
 #include "combat/battleEvent.h"
-#include "screen/cardView.h"
+#include "gameConfig.h"
 #include "screen/ui/widget.h"
 
-const float feetY = 590.0f;
-const int heroPlaces = 3;
-const float heroX[heroPlaces] = {740.0f, 565.0f, 390.0f};
-const float heroFeetY[heroPlaces] = {600.0f, 540.0f, 640.0f};
-const float enemyCenterX = 1440.0f;
-const float enemyGap = 240.0f;
-const float crowdCenterX = 1260.0f;
-const float crowdGap = 200.0f;
-const Rectangle heroArea{0.0f, hudTop, 400.0f, 300.0f};
-const Rectangle handArea{416.0f, 800.0f, 1152.0f, 252.0f};
-const Rectangle pileArea{1620.0f, 962.0f, 264.0f, 90.0f};
-const Rectangle endTurnButton{1598.0f, 692.0f, 308.0f, 258.0f};
-const float cardPitch = 184.0f;
-const float handCurve = 24.0f;
-const int fullHand = 8;
-const int crowdedHand = 9;
-const float fullScale = 5.0f / 6.0f;
-const float crowdedScale = 4.0f / 6.0f;
+const int fewActors = 3;
+const float fewHeroX[fewActors] = {720.0f, 500.0f, 280.0f};
+const float fewHeroY[fewActors] = {600.0f, 540.0f, 620.0f};
+const float heroFront = 760.0f;
+const float enemyFront = 1200.0f;
+const float crowdGap = 145.0f;
+const float lowRow = 605.0f;
+const float highRow = 470.0f;
+const float fewEnemyCenter = 1440.0f;
+const float fewEnemyGap = 240.0f;
+const float fewEnemyY = 600.0f;
+const int fewPlaces[fewActors] = {1, 0, 2};
+const int crowdPlaces[Battle::maxEnemies] = {2, 0, 4, 1, 3};
+const float actorHalf = 68.0f;
+const float actorTop = 170.0f;
+const float actorBottom = 90.0f;
 
-int GetCardActor(const Battle &battle, const Card &)
+const float panelsLeft = 12.0f;
+const float panelsRight = 1592.0f;
+const float panelTop = 782.0f;
+const float widestPanel = 380.0f;
+const float choiceTop = 830.0f;
+const float choicePitch = 103.0f;
+const float choiceWidth = 96.0f;
+const float choiceHeight = 112.0f;
+const Rectangle endTurnButton{1602.0f, 690.0f, 304.0f, 262.0f};
+const Rectangle autoButton{1602.0f, 974.0f, 304.0f, buttonHeight};
+
+Vector2 GetHeroFeet(int hero, int heroCount)
 {
-    return GetHeroActor(battle.GetHandHero());
+    if (heroCount <= fewActors)
+    {
+        return {fewHeroX[hero % fewActors], fewHeroY[hero % fewActors]};
+    }
+    return {heroFront - hero * crowdGap, hero % 2 == 0 ? lowRow : highRow};
 }
 
-Vector2 GetActorFeet(int actor, int enemyCount)
+Vector2 GetEnemyFeet(int enemy, int enemySlots)
+{
+    if (enemySlots <= 1)
+    {
+        return {fewEnemyCenter, fewEnemyY};
+    }
+    if (enemySlots == 2)
+    {
+        return {fewEnemyCenter + (enemy - 0.5f) * fewEnemyGap, fewEnemyY};
+    }
+    if (enemySlots == fewActors)
+    {
+        return {fewEnemyCenter + (fewPlaces[enemy % fewActors] - 1) * fewEnemyGap, fewEnemyY};
+    }
+    int place = crowdPlaces[enemy % Battle::maxEnemies];
+    return {enemyFront + place * crowdGap, place % 2 == 0 ? lowRow : highRow};
+}
+
+Vector2 GetActorFeet(const Battle &battle, int actor)
 {
     if (IsHero(actor))
     {
-        int hero = GetHeroIndex(actor);
-        return {heroX[hero % heroPlaces], heroFeetY[hero % heroPlaces]};
+        return GetHeroFeet(GetHeroIndex(actor), battle.GetHeroCount());
     }
-    float offset = actor - (enemyCount - 1) / 2.0f;
-    if (enemyCount > Battle::maxEnemies)
-    {
-        return {crowdCenterX + offset * crowdGap, feetY};
-    }
-    return {enemyCenterX + offset * enemyGap, feetY};
+    return GetEnemyFeet(actor, battle.GetEnemySlots());
 }
 
-Rectangle GetActorRect(int actor, int enemyCount)
+Rectangle GetActorRect(const Battle &battle, int actor)
 {
-    Vector2 feet = GetActorFeet(actor, enemyCount);
-    return {feet.x - 100.0f, feet.y - 340.0f, 200.0f, 360.0f};
+    Vector2 feet = GetActorFeet(battle, actor);
+    return {feet.x - actorHalf, feet.y - actorTop, actorHalf * 2.0f, actorTop + actorBottom};
 }
 
-Rectangle GetActorInfoRect(int actor, int enemyCount)
+Rectangle GetHeroPanel(int hero, int heroCount)
 {
-    Vector2 feet = GetActorFeet(actor, enemyCount);
-    return {feet.x - 110.0f, feet.y - 420.0f, 220.0f, 600.0f};
+    float room = panelsRight - panelsLeft;
+    float width = std::min(widestPanel, room / std::max(1, heroCount));
+    float left = panelsLeft + (room - width * heroCount) / 2.0f;
+    return {left + hero * width, panelTop, width, screenHeight - panelTop};
 }
 
-Rectangle GetHeroWindow()
+Rectangle GetChoiceRect(int hero, int choice, int heroCount)
 {
-    return heroArea;
-}
-
-Rectangle GetHandArea()
-{
-    return handArea;
-}
-
-Rectangle GetPileArea()
-{
-    return pileArea;
-}
-
-Rectangle GetPileRect(int index)
-{
-    float width = pileArea.width / pileCount;
-    return {pileArea.x + width * index, pileArea.y, width, pileArea.height};
-}
-
-float GetHandScale(int handCount)
-{
-    if (handCount >= crowdedHand)
-    {
-        return crowdedScale;
-    }
-    return handCount >= fullHand ? fullScale : 1.0f;
-}
-
-Rectangle GetCardRect(int index, int handCount)
-{
-    float scale = GetHandScale(handCount);
-    float width = cardWidth * scale;
-    float height = cardHeight * scale;
-    float pitch = cardPitch * scale;
-    if (handCount > 1)
-    {
-        pitch = std::min(pitch, (handArea.width - width) / (handCount - 1));
-    }
-    float total = (handCount - 1) * pitch + width;
-    float left = handArea.x + (handArea.width - total) / 2.0f;
-    float middle = (handCount - 1) / 2.0f;
-    float side = (index - middle) / std::max(2.0f, middle);
-    return {left + index * pitch, handArea.y + cardHeight - height + side * side * handCurve, width, height};
+    Rectangle panel = GetHeroPanel(hero, heroCount);
+    float width = choicePitch * (choiceCount - 1) + choiceWidth;
+    float left = panel.x + (panel.width - width) / 2.0f;
+    return {left + choice * choicePitch, choiceTop, choiceWidth, choiceHeight};
 }
 
 Rectangle GetEndTurnButton()
@@ -108,16 +95,40 @@ Rectangle GetEndTurnButton()
     return endTurnButton;
 }
 
+Rectangle GetAutoButton()
+{
+    return autoButton;
+}
+
 Rectangle GetContinueButton()
 {
     return CenteredRect(500.0f, 336.0f, buttonHeight);
 }
 
-int GetCardUnderMouse(int handCount)
+bool GetChoiceUnderMouse(const Battle &battle, int &hero, int &choice)
 {
-    for (int i = handCount - 1; i >= 0; i--)
+    for (int i = 0; i < battle.GetHeroCount(); i++)
     {
-        if (IsHovered(GetCardRect(i, handCount)))
+        for (int option = 0; option < choiceCount; option++)
+        {
+            Rectangle tile = GetChoiceRect(i, option, battle.GetHeroCount());
+            tile.height = screenHeight - tile.y;
+            if (battle.IsHeroAlive(i) && IsHovered(tile))
+            {
+                hero = i;
+                choice = option;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+int GetEnemyUnderMouse(const Battle &battle)
+{
+    for (int i = 0; i < static_cast<int>(battle.GetEnemies().size()); i++)
+    {
+        if (battle.IsEnemyAlive(i) && IsHovered(GetActorRect(battle, i)))
         {
             return i;
         }
@@ -125,12 +136,11 @@ int GetCardUnderMouse(int handCount)
     return -1;
 }
 
-int GetEnemyUnderMouse(const Battle &battle)
+int GetHeroUnderMouse(const Battle &battle)
 {
-    int count = static_cast<int>(battle.GetEnemies().size());
-    for (int i = 0; i < count; i++)
+    for (int i = 0; i < battle.GetHeroCount(); i++)
     {
-        if (battle.IsEnemyAlive(i) && IsHovered(GetActorRect(i, battle.GetEnemySlots())))
+        if (battle.IsHeroAlive(i) && IsHovered(GetActorRect(battle, GetHeroActor(i))))
         {
             return i;
         }

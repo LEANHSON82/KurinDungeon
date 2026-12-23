@@ -1,7 +1,7 @@
 #include "effectLoader.h"
 #include "enumNames.h"
 
-const std::set<std::string> effectFields{"type", "status", "card", "value"};
+const std::set<std::string> effectFields{"type", "status", "value"};
 
 static bool HasValue(EffectType type)
 {
@@ -9,6 +9,7 @@ static bool HasValue(EffectType type)
     {
     case EffectType::DamageFromBurn:
     case EffectType::DamageFromThorns:
+    case EffectType::DamageFromBleed:
     case EffectType::DoublePoison:
     case EffectType::TriggerPoison:
     case EffectType::SpreadBurn:
@@ -28,13 +29,9 @@ Effect ReadEffect(const Json &data)
     {
         effect.value = ReadNumber(data, "value");
     }
-    if (effect.type == EffectType::ApplyStatus || effect.type == EffectType::GainStatus)
+    if (effect.type == EffectType::ApplyStatus || effect.type == EffectType::GainStatus || effect.type == EffectType::GiveStatus)
     {
         effect.status = ReadName(data, "status", statusNames);
-    }
-    if (effect.type == EffectType::AddCard)
-    {
-        effect.card = ReadName(data, "card", cardIdNames);
     }
     return effect;
 }

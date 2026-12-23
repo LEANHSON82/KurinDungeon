@@ -7,13 +7,9 @@ enum class StatusType
     Vulnerable,
     Poison,
     Burn,
+    Bleed,
     Thorns,
-    Fortress,
-    Radiance,
-    Rhythm,
-    Cinders,
-    ToxicTips,
-    Smolder,
+    Momentum,
     Count,
 };
 
@@ -26,13 +22,9 @@ struct Statuses
     int vulnerable = 0;
     int poison = 0;
     int burn = 0;
+    int bleed = 0;
     int thorns = 0;
-    int fortress = 0;
-    int radiance = 0;
-    int rhythm = 0;
-    int cinders = 0;
-    int toxicTips = 0;
-    int smolder = 0;
+    int momentum = 0;
 };
 
 struct StatusDefinition

@@ -1,0 +1,104 @@
+[
+  {
+    "id": "Vanish",
+    "name": "Vanish",
+    "art": "vanish.png",
+    "kind": "Guard",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Evade", "value": 7 }
+    ]
+  },
+  {
+    "id": "QuickStab",
+    "name": "Quick Stab",
+    "art": "quick_stab.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "Damage", "value": 4 }
+    ]
+  },
+  {
+    "id": "Lacerate",
+    "name": "Lacerate",
+    "art": "lacerate.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "ApplyStatus", "status": "Bleed", "value": 2 },
+      { "type": "Damage", "value": 4 },
+      { "type": "ApplyStatus", "status": "Bleed", "value": 2 }
+    ]
+  },
+  {
+    "id": "Backstab",
+    "name": "Backstab",
+    "art": "backstab.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "FastBoost", "value": 5 },
+      { "type": "Damage", "value": 9 },
+      { "type": "Damage", "value": 9 }
+    ]
+  },
+  {
+    "id": "SerratedEdge",
+    "name": "Serrated Edge",
+    "art": "serrated_edge.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 3 },
+      { "type": "ApplyStatus", "status": "Bleed", "value": 1 },
+      { "type": "Damage", "value": 3 },
+      { "type": "ApplyStatus", "status": "Bleed", "value": 1 },
+      { "type": "Damage", "value": 3 },
+      { "type": "ApplyStatus", "status": "Bleed", "value": 1 }
+    ]
+  },
+  {
+    "id": "CrimsonDance",
+    "name": "Crimson Dance",
+    "art": "crimson_dance.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Damage", "value": 4 },
+      { "type": "ApplyStatus", "status": "Bleed", "value": 3 }
+    ]
+  },
+  {
+    "id": "BloodHarvest",
+    "name": "Blood Harvest",
+    "art": "blood_harvest.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 5 },
+      { "type": "DamageFromBleed" }
+    ]
+  },
+  {
+    "id": "Assassinate",
+    "name": "Assassinate",
+    "art": "assassinate.png",
+    "kind": "Attack",
+    "rarity": "Rare",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 20 }
+    ]
+  }
+]

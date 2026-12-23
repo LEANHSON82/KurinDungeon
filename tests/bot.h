@@ -10,6 +10,7 @@ struct RunReport
     bool won = false;
     int lastFloor = 0;
     int battlesWon = 0;
+    int turns = 0;
     std::vector<int> hpAfterFloor;
     std::vector<RoomType> roomsVisited;
 };
@@ -17,12 +18,11 @@ struct RunReport
 struct BotOptions
 {
     bool hard = false;
-    bool randomRewards = false;
-    CharacterId starter = CharacterId::Knight;
-    std::vector<CardId> extraCards;
+    std::vector<CharacterId> team;
 };
 
 bool PlayBattle(Battle &battle);
 int GetFloorsBelow(int tower);
+std::vector<CharacterId> RollTeam(std::uint32_t seed, CharacterId first);
 RunReport PlayRun(std::uint32_t seed);
 RunReport PlayRun(std::uint32_t seed, RunState &run, const BotOptions &options = {});

@@ -1,7 +1,7 @@
 #pragma once
 #include "battleScreen.h"
 
-void DrawSkillPicture(Texture2D picture, Vector2 center, float scale, IntentType type, Color tint);
+void DrawIntentPicture(Texture2D picture, Vector2 center, float scale, IntentType type, Color tint);
 float GetSkillScale(const Battle &battle);
 int CountShownSkills(const BattleScreenState &state, int enemy);
 Vector2 GetIntentPoint(const Battle &battle, const Assets &assets, int enemy);

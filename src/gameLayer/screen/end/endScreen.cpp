@@ -44,7 +44,7 @@ static void DrawHero(const RunState &run, bool won, const Assets &assets)
 void DrawEndScreen(const RunState &run, bool won, const Assets &assets)
 {
     float centerX = screenWidth / 2.0f;
-    int deckSize = static_cast<int>(run.player.masterDeck.size());
+    int skills = CountTeamSkills(run.player);
     int relicsOwned = static_cast<int>(run.relics.size());
     std::string message = won ? TextFormat(Tr("The %s has fallen."), Tr(GetEnemyDefinition(run.map.GetBoss()).name.c_str())) : Tr("Your run ends here.");
 
@@ -58,7 +58,7 @@ void DrawEndScreen(const RunState &run, bool won, const Assets &assets)
     }
     DrawHeading(assets.titleFont, won ? "Victory" : "Defeat", {centerX, titleY}, bannerText, won ? goldColor : redColor);
     DrawTextOutlined(assets.font, message.c_str(), {centerX, messageY}, bigText, textColor);
-    DrawTextOutlined(assets.font, TextFormat(Tr("Gold %d      Relics %d      Cards %d"), run.gold, relicsOwned, deckSize), {centerX, statsY}, smallText, textColor);
+    DrawTextOutlined(assets.font, TextFormat(Tr("Gold %d      Relics %d      Skills %d"), run.gold, relicsOwned, skills), {centerX, statsY}, smallText, textColor);
     DrawTextOutlined(assets.font, TextFormat(Tr("Tower %d of %d      %s"), run.tower + 1, towerCount, Tr(run.hard ? "Difficulty: Hard" : "Difficulty: Normal")), {centerX, statsY + statsLine}, smallText, peachColor);
     DrawButton(assets, GetMenuButton(), "Back to menu", true);
 }

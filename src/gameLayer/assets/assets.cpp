@@ -1,6 +1,7 @@
 #include <algorithm>
 #include "assets.h"
 #include "cards/cardDatabase.h"
+#include "characters/characterDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "combat/shots/shotDatabase.h"
 #include "data/enumNames.h"
@@ -72,13 +73,6 @@ static CharacterSprites LoadCharacter(Assets &assets, const char *character, con
     return sprites;
 }
 
-static CharacterSprites LoadBlockingCharacter(Assets &assets, const char *character)
-{
-    CharacterSprites sprites = LoadCharacter(assets, character);
-    sprites.block = LoadSheet(assets, character, "block");
-    return sprites;
-}
-
 static float MeasureHeadLift(const EnemyDefinition &enemy, float scale)
 {
     Image image = LoadImage(ResourcePath(TextFormat("images/characters/%s/%s.png", enemy.folder.c_str(), enemy.idle.c_str())));
@@ -138,6 +132,21 @@ static CharacterSprites MakeHeroSize(CharacterSprites sprites)
     sprites.hurt.scale = heroScale;
     sprites.death.scale = heroScale;
     return sprites;
+}
+
+static std::string GetFaceName(const std::string &folder)
+{
+    return folder.substr(folder.find('_') + 1);
+}
+
+static CharacterSprites LoadHero(Assets &assets, const std::string &folder)
+{
+    CharacterSprites sprites = LoadCharacter(assets, folder.c_str());
+    if (FileExists(ResourcePath(TextFormat("images/characters/%s/block.png", folder.c_str()))))
+    {
+        sprites.block = LoadSheet(assets, folder.c_str(), "block");
+    }
+    return MakeHeroSize(sprites);
 }
 
 static std::vector<int> GetFontCodepoints()
@@ -204,9 +213,12 @@ void LoadAssets(Assets &assets)
     assets.menuCloud = LoadGameTexture(assets, "images/backgrounds/menu_cloud.png");
     assets.menuGround = LoadGameTexture(assets, "images/backgrounds/menu_ground.png");
 
-    assets.knight = MakeHeroSize(LoadBlockingCharacter(assets, "kurin_knight"));
-    assets.archer = MakeHeroSize(LoadCharacter(assets, "kurin_archer"));
-    assets.wizard = MakeHeroSize(LoadCharacter(assets, "kurin_wizard"));
+    for (int i = 0; i < characterCount; i++)
+    {
+        const CharacterDefinition &hero = GetCharacter(static_cast<CharacterId>(i));
+        assets.heroes[i] = LoadHero(assets, hero.folder);
+        assets.heroFaces[i] = LoadGameTexture(assets, TextFormat("images/ui/kurin/face_%s.png", GetFaceName(hero.folder).c_str()));
+    }
     for (int i = 0; i < enemyTypeCount; i++)
     {
         assets.enemies[i] = LoadEnemy(assets, GetEnemyDefinition(static_cast<EnemyId>(i)));
@@ -229,12 +241,8 @@ void LoadAssets(Assets &assets)
     assets.poisonIcon = LoadGameTexture(assets, "images/ui/kurin/status_poison.png");
     assets.burnIcon = LoadGameTexture(assets, "images/ui/kurin/status_burn.png");
     assets.thornsIcon = LoadGameTexture(assets, "images/ui/kurin/status_thorns.png");
-    assets.fortressIcon = LoadGameTexture(assets, "images/ui/kurin/status_fortress.png");
-    assets.radianceIcon = LoadGameTexture(assets, "images/ui/kurin/status_radiance.png");
-    assets.rhythmIcon = LoadGameTexture(assets, "images/ui/kurin/status_rhythm.png");
-    assets.cindersIcon = LoadGameTexture(assets, "images/ui/kurin/status_cinders.png");
-    assets.toxicTipsIcon = LoadGameTexture(assets, "images/ui/kurin/status_toxic_tips.png");
-    assets.smolderIcon = LoadGameTexture(assets, "images/ui/kurin/status_smolder.png");
+    assets.bleedIcon = LoadGameTexture(assets, "images/ui/kurin/status_bleed.png");
+    assets.momentumIcon = LoadGameTexture(assets, "images/ui/kurin/status_momentum.png");
     assets.pierceIcon = LoadGameTexture(assets, "images/icons/base/158_impale.png");
     assets.drainIcon = LoadGameTexture(assets, "images/icons/base/169_bleeding.png");
     assets.defendAllIcon = LoadGameTexture(assets, "images/icons/base/159_defense_buff.png");
@@ -248,6 +256,7 @@ void LoadAssets(Assets &assets)
     assets.dieBlockPips = LoadGameTexture(assets, "images/ui/kurin/die_block_pips.png");
     assets.dieEvade = LoadGameTexture(assets, "images/ui/kurin/die_evade.png");
     assets.dieEvadePips = LoadGameTexture(assets, "images/ui/kurin/die_evade_pips.png");
+    assets.dieCounter = LoadGameTexture(assets, "images/ui/kurin/die_counter.png");
     assets.dieCounterPips = LoadGameTexture(assets, "images/ui/kurin/die_counter_pips.png");
     assets.dieBroken = LoadGameTexture(assets, "images/ui/kurin/die_broken.png");
     assets.summonIcon = LoadGameTexture(assets, "images/icons/base/137_skull_big.png");
@@ -276,9 +285,6 @@ void LoadAssets(Assets &assets)
     assets.arenaRoom = LoadGameTexture(assets, "images/icons/base/266_trophy.png");
     assets.mapHero = LoadGameTexture(assets, "images/icons/base/060_steel_helmet.png");
 
-    assets.heroFaces[static_cast<int>(CharacterId::Knight)] = LoadGameTexture(assets, "images/ui/kurin/face_knight.png");
-    assets.heroFaces[static_cast<int>(CharacterId::Archer)] = LoadGameTexture(assets, "images/ui/kurin/face_archer.png");
-    assets.heroFaces[static_cast<int>(CharacterId::Wizard)] = LoadGameTexture(assets, "images/ui/kurin/face_wizard.png");
     assets.npcFaces[static_cast<int>(NpcId::Shopkeeper)] = LoadGameTexture(assets, "images/ui/kurin/face_shopkeeper.png");
     assets.npcFaces[static_cast<int>(NpcId::Maiden)] = LoadGameTexture(assets, "images/ui/kurin/face_maiden.png");
     assets.npcFaces[static_cast<int>(NpcId::Traveler)] = LoadGameTexture(assets, "images/ui/kurin/face_traveler.png");
@@ -343,11 +349,8 @@ void LoadAssets(Assets &assets)
     assets.blockBadge = LoadGameTexture(assets, "images/ui/kurin/block.png");
     assets.menuIcon = LoadGameTexture(assets, "images/ui/kurin/menu.png");
     assets.deckIcon = LoadGameTexture(assets, "images/ui/kurin/deck.png");
-    assets.energyFull = LoadGameTexture(assets, "images/ui/kurin/energy.png");
-    assets.energyEmpty = LoadGameTexture(assets, "images/ui/kurin/energy_empty.png");
     assets.attackFrame = LoadGameTexture(assets, "images/ui/kurin/card_attack.png");
     assets.skillFrame = LoadGameTexture(assets, "images/ui/kurin/card_skill.png");
-    assets.powerFrame = LoadGameTexture(assets, "images/ui/kurin/card_power.png");
 
     LoadAudio(assets.audio);
 }

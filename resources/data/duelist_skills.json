@@ -1,0 +1,101 @@
+[
+  {
+    "id": "Parry",
+    "name": "Parry",
+    "art": "parry.png",
+    "kind": "Guard",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Counter", "value": 5 },
+      { "type": "Counter", "value": 3 }
+    ]
+  },
+  {
+    "id": "TwinSlash",
+    "name": "Twin Slash",
+    "art": "twin_slash.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 5 }
+    ]
+  },
+  {
+    "id": "CrossCut",
+    "name": "Cross Cut",
+    "art": "cross_cut.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 6 },
+      { "type": "BoostNextDie", "value": 3 },
+      { "type": "Damage", "value": 6 }
+    ]
+  },
+  {
+    "id": "Whirlwind",
+    "name": "Whirlwind",
+    "art": "whirlwind.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Damage", "value": 8 },
+      { "type": "Damage", "value": 8 }
+    ]
+  },
+  {
+    "id": "BattleTrance",
+    "name": "Battle Trance",
+    "art": "battle_trance.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "GainStatus", "status": "Momentum", "value": 2 },
+      { "type": "Damage", "value": 7 }
+    ]
+  },
+  {
+    "id": "RecklessBlow",
+    "name": "Reckless Blow",
+    "art": "reckless_blow.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "LoseHp", "value": 4 },
+      { "type": "Damage", "value": 11 },
+      { "type": "Damage", "value": 9 }
+    ]
+  },
+  {
+    "id": "HeavyStrike",
+    "name": "Heavy Strike",
+    "art": "heavy_strike.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "SlowBoost", "value": 4 },
+      { "type": "Damage", "value": 9 },
+      { "type": "Damage", "value": 8 }
+    ]
+  },
+  {
+    "id": "Finisher",
+    "name": "Finisher",
+    "art": "finisher.png",
+    "kind": "Attack",
+    "rarity": "Rare",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 6 },
+      { "type": "DamageFromMomentum", "value": 4 }
+    ]
+  }
+]

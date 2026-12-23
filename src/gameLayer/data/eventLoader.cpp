@@ -13,9 +13,7 @@ static bool NeedsValue(OutcomeType type)
     switch (type)
     {
     case OutcomeType::GainRelic:
-    case OutcomeType::GainCard:
-    case OutcomeType::GainRareCard:
-    case OutcomeType::ChooseCard:
+    case OutcomeType::LearnSkill:
     case OutcomeType::Fight:
         return false;
     case OutcomeType::LoseHp:
@@ -24,8 +22,7 @@ static bool NeedsValue(OutcomeType type)
     case OutcomeType::GainMaxHp:
     case OutcomeType::LoseGold:
     case OutcomeType::LoseMaxHp:
-    case OutcomeType::UpgradeCard:
-    case OutcomeType::RemoveCard:
+    case OutcomeType::UpgradeSkill:
         break;
     }
     return true;

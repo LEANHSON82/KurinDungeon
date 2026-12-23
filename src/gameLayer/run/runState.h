@@ -4,36 +4,43 @@
 #include <vector>
 #include "cards/card.h"
 #include "map/dungeonMap.h"
+#include "map/theme.h"
 #include "events/event.h"
 #include "relics/relic.h"
 #include "player.h"
 
 const int startingGold = 99;
-const int minCombatGold = 8;
-const int maxCombatGold = 15;
+const int minCombatGold = 10;
+const int maxCombatGold = 18;
 const int minEliteGold = 25;
 const int maxEliteGold = 35;
-const int relicPrice = 175;
-const int removePrice = 75;
-const int shopCardCount = 4;
+const int relicPrice = 140;
+const int upgradePrice = 60;
+const int fusePrice = 40;
+const int shopSkillCount = 4;
+const int shopRelicCount = 2;
 const int rerollPrice = 25;
 const int rerollPriceStep = 15;
 const int noRelicGold = 50;
 const int arenaBonusGold = 40;
 const int shrineHpCost = 14;
-const int minDeckSize = 8;
 const int minMaxHpLeft = 20;
 const std::uint32_t towerSeedStep = 7919;
-const int maxTeamSize = 3;
+const int startTeamSize = 3;
+
+struct SkillOffer
+{
+    int hero = 0;
+    CardId card = CardId::Strike;
+    bool upgrade = false;
+};
 
 struct ShopStock
 {
-    std::vector<CardId> cards;
-    std::vector<bool> cardSold;
-    bool hasRelic = false;
-    RelicId relic = RelicId::OakShield;
-    bool relicSold = false;
-    bool cardRemoved = false;
+    std::vector<SkillOffer> skills;
+    std::vector<bool> skillSold;
+    std::vector<RelicId> relics;
+    std::vector<bool> relicSold;
     int rerolls = 0;
 };
 
@@ -46,9 +53,10 @@ struct RunState
 
     DungeonMap map;
     int tower = 0;
+    ThemeId theme = ThemeId::OldForest;
     int currentRoom = 0;
 
-    std::vector<CardId> rewardChoices;
+    std::vector<SkillOffer> rewardChoices;
     int rewardGold = 0;
     bool hasRewardRelic = false;
     RelicId rewardRelic = RelicId::OakShield;
@@ -57,6 +65,7 @@ struct RunState
     std::vector<EventId> seenEvents;
     std::vector<EnemyId> eventEnemies;
     std::vector<CharacterId> joinChoices;
+    std::vector<ThemeId> themeChoices;
 
     std::uint32_t seed = 0;
     std::mt19937 rng;

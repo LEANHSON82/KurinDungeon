@@ -4,11 +4,10 @@
 #include <raylib.h>
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
-#include "combat/emotion.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "combat/shots/shotDatabase.h"
 #include "events/eventDatabase.h"
-#include "map/towerEnemies.h"
+#include "map/theme.h"
 #include "relics/relicDatabase.h"
 
 bool LoadGameData()
@@ -20,10 +19,9 @@ bool LoadGameData()
         LoadRelics(folder);
         LoadShots(folder);
         LoadEnemies(folder);
-        LoadTowers(folder);
+        LoadThemes(folder);
         LoadEvents(folder);
         LoadCharacters(folder);
-        LoadEmotions(folder);
     }
     catch (const std::exception &error)
     {

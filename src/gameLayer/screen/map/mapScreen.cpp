@@ -202,13 +202,13 @@ static std::string DescribeRoom(const Room &room, int heal)
     case RoomType::Boss:
         return DescribeEnemies(room.enemies);
     case RoomType::Rest:
-        return TextFormat(Tr("Heal %d%% HP or upgrade a card"), heal);
+        return TextFormat(Tr("Heal %d%% HP or upgrade a skill"), heal);
     case RoomType::Forge:
-        return Tr("Upgrade a card");
+        return Tr("Upgrade a skill");
     case RoomType::Shrine:
-        return Tr("Trade HP or a card for a relic");
+        return Tr("Trade HP for a relic");
     case RoomType::Shop:
-        return Tr("Buy cards and relics");
+        return Tr("Buy skills and relics");
     case RoomType::Event:
         return Tr("Something strange");
     case RoomType::Treasure:
@@ -378,8 +378,8 @@ void DrawMapScreen(const RunState &run, const Assets &assets)
     int pointed = GetRoomAtMouse(map, positions);
     float wave = std::sin(static_cast<float>(GetTime()) * 5.0f);
 
-    DrawSceneBackdrop(assets, GetMapScene(assets, run.tower), 130);
-    DrawRibbon(assets, TextFormat(Tr(run.hard ? "Tower %d / %d - Hard" : "Tower %d / %d"), run.tower + 1, towerCount), {screenWidth / 2.0f, towerLabelY});
+    DrawSceneBackdrop(assets, GetMapScene(assets, run.theme), 130);
+    DrawRibbon(assets, TextFormat(Tr(run.hard ? "Tower %d: %s - Hard" : "Tower %d: %s"), run.tower + 1, Tr(GetTheme(run.theme).name.c_str())), {screenWidth / 2.0f, towerLabelY});
     DrawPaths(map, currentRoom, positions, assets);
     for (int id = 0; id < map.GetRoomCount(); id++)
     {

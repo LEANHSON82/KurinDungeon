@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include "assets/assets.h"
 #include "characters/character.h"
 #include "save/progress.h"
@@ -6,7 +7,9 @@
 
 struct CharacterSelectState
 {
-    int selected = 0;
+    int focused = 0;
+    std::vector<CharacterId> team;
+    int relic = 0;
     bool askingToReplace = false;
     bool hard = false;
     Progress progress;

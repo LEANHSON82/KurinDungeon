@@ -3,9 +3,12 @@
 #include <fstream>
 #include <string>
 #include <raylib.h>
+#include "cards/cardDatabase.h"
+#include "cards/skillBag.h"
+#include "characters/characterDatabase.h"
 #include "run/runRules.h"
 
-const int saveVersion = 9;
+const int saveVersion = 10;
 
 static std::string GetSaveFolder()
 {
@@ -22,6 +25,23 @@ bool HasSave()
     return std::filesystem::exists(GetSavePath());
 }
 
+static void WriteHero(std::ofstream &file, const HeroState &hero)
+{
+    file << "hero " << static_cast<int>(hero.character) << " " << hero.hp << " " << hero.maxHp << " " << (hero.guard.upgraded ? 1 : 0) << "\n";
+    file << "skills " << hero.skills.size();
+    for (DeckCard skill : hero.skills)
+    {
+        file << " " << static_cast<int>(skill.id);
+    }
+    file << "\n";
+    file << "upgraded " << hero.skills.size();
+    for (DeckCard skill : hero.skills)
+    {
+        file << " " << (skill.upgraded ? 1 : 0);
+    }
+    file << "\n";
+}
+
 bool WriteRun(const RunState &run, const std::string &path)
 {
     std::ofstream file(path);
@@ -32,29 +52,15 @@ bool WriteRun(const RunState &run, const std::string &path)
 
     file << "version " << saveVersion << "\n";
     file << "seed " << run.seed << "\n";
-    file << "heroes " << run.player.heroes.size();
+    file << "heroes " << run.player.heroes.size() << "\n";
     for (const HeroState &hero : run.player.heroes)
     {
-        file << " " << static_cast<int>(hero.character) << " " << hero.hp << " " << hero.maxHp;
+        WriteHero(file, hero);
     }
-    file << "\n";
     file << "gold " << run.gold << "\n";
     file << "room " << run.currentRoom << "\n";
     file << "tower " << run.tower << "\n";
-
-    file << "deck " << run.player.masterDeck.size();
-    for (DeckCard card : run.player.masterDeck)
-    {
-        file << " " << static_cast<int>(card.id);
-    }
-    file << "\n";
-
-    file << "upgraded " << run.player.masterDeck.size();
-    for (DeckCard card : run.player.masterDeck)
-    {
-        file << " " << (card.upgraded ? 1 : 0);
-    }
-    file << "\n";
+    file << "theme " << static_cast<int>(run.theme) << "\n";
 
     file << "relics " << run.relics.size();
     for (RelicId relic : run.relics)
@@ -90,6 +96,13 @@ bool WriteRun(const RunState &run, const std::string &path)
 
     file << "join " << run.joinChoices.size();
     for (CharacterId id : run.joinChoices)
+    {
+        file << " " << static_cast<int>(id);
+    }
+    file << "\n";
+
+    file << "themes " << run.themeChoices.size();
+    for (ThemeId id : run.themeChoices)
     {
         file << " " << static_cast<int>(id);
     }
@@ -135,6 +148,49 @@ static bool ReadList(std::ifstream &file, const char *key, int limit, std::vecto
     return true;
 }
 
+static bool ReadHero(std::ifstream &file, HeroState &hero)
+{
+    int character = -1;
+    int hp = 0;
+    int maxHp = 0;
+    int guardUpgraded = 0;
+    if (!ReadValue(file, "hero", character))
+    {
+        return false;
+    }
+    file >> hp >> maxHp >> guardUpgraded;
+    if (!file || character < 0 || character >= characterCount || maxHp <= 0 || hp <= 0 || hp > maxHp)
+    {
+        return false;
+    }
+    std::vector<int> skills;
+    std::vector<int> upgraded;
+    if (!ReadList(file, "skills", cardCount, skills) || !ReadList(file, "upgraded", 2, upgraded))
+    {
+        return false;
+    }
+    int count = static_cast<int>(skills.size());
+    if (upgraded.size() != skills.size() || count < baseSkillCount || count > maxSkillCount)
+    {
+        return false;
+    }
+    hero = MakeHero(static_cast<CharacterId>(character));
+    hero.hp = hp;
+    hero.maxHp = maxHp;
+    hero.guard.upgraded = guardUpgraded == 1;
+    hero.skills.clear();
+    for (int i = 0; i < count; i++)
+    {
+        CardId id = static_cast<CardId>(skills[i]);
+        if (GetCard(id).owner != GetCharacter(hero.character).cardOwner)
+        {
+            return false;
+        }
+        hero.skills.push_back({id, upgraded[i] == 1});
+    }
+    return true;
+}
+
 static bool ReadRunFields(std::ifstream &file, RunState &run)
 {
     int version = 0;
@@ -152,21 +208,18 @@ static bool ReadRunFields(std::ifstream &file, RunState &run)
 
     run.seed = static_cast<std::uint32_t>(seedValue);
     int heroCount = 0;
-    if (!ReadValue(file, "heroes", heroCount) || heroCount <= 0 || heroCount > characterCount)
+    if (!ReadValue(file, "heroes", heroCount) || heroCount <= 0 || heroCount > maxTeamSize)
     {
         return false;
     }
     run.player.heroes.clear();
     for (int i = 0; i < heroCount; i++)
     {
-        int character = -1;
         HeroState hero;
-        file >> character >> hero.hp >> hero.maxHp;
-        if (!file || character < 0 || character >= characterCount || hero.maxHp <= 0 || hero.hp <= 0 || hero.hp > hero.maxHp)
+        if (!ReadHero(file, hero))
         {
             return false;
         }
-        hero.character = static_cast<CharacterId>(character);
         run.player.heroes.push_back(hero);
     }
     if (!ReadValue(file, "gold", run.gold) || !ReadValue(file, "room", run.currentRoom) || !ReadValue(file, "tower", run.tower))
@@ -177,15 +230,17 @@ static bool ReadRunFields(std::ifstream &file, RunState &run)
     {
         return false;
     }
+    int theme = -1;
+    if (!ReadValue(file, "theme", theme) || theme < 0 || theme >= themeCount || GetTheme(static_cast<ThemeId>(theme)).tower != run.tower)
+    {
+        return false;
+    }
+    run.theme = static_cast<ThemeId>(theme);
 
-    std::vector<int> deck;
-    std::vector<int> upgraded;
     std::vector<int> relics;
     std::vector<int> cleared;
-    run.map = GenerateTowerMap(run.seed, run.tower);
-    if (!ReadList(file, "deck", cardCount, deck) || !ReadList(file, "upgraded", 2, upgraded) ||
-        upgraded.size() != deck.size() || !ReadList(file, "relics", relicCount, relics) ||
-        !ReadList(file, "cleared", run.map.GetRoomCount(), cleared))
+    run.map = GenerateTowerMap(run.seed, run.tower, run.theme);
+    if (!ReadList(file, "relics", relicCount, relics) || !ReadList(file, "cleared", run.map.GetRoomCount(), cleared))
     {
         return false;
     }
@@ -215,10 +270,15 @@ static bool ReadRunFields(std::ifstream &file, RunState &run)
         }
     }
 
-    for (int i = 0; i < static_cast<int>(deck.size()); i++)
+    std::vector<int> themes;
+    if (ReadList(file, "themes", themeCount, themes))
     {
-        run.player.masterDeck.push_back({static_cast<CardId>(deck[i]), upgraded[i] == 1});
+        for (int id : themes)
+        {
+            run.themeChoices.push_back(static_cast<ThemeId>(id));
+        }
     }
+
     for (int relic : relics)
     {
         run.relics.push_back(static_cast<RelicId>(relic));

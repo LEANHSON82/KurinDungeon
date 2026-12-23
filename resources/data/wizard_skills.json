@@ -1,0 +1,101 @@
+[
+  {
+    "id": "IceShield",
+    "name": "Ice Shield",
+    "art": "ice_shield.png",
+    "kind": "Guard",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Block", "value": 8 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 1 }
+    ]
+  },
+  {
+    "id": "Spark",
+    "name": "Spark",
+    "art": "spark.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 9 }
+    ]
+  },
+  {
+    "id": "Ignite",
+    "name": "Ignite",
+    "art": "ignite.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 3 },
+      { "type": "Damage", "value": 4 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 3 }
+    ]
+  },
+  {
+    "id": "Fireball",
+    "name": "Fireball",
+    "art": "fireball.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "SlowBoost", "value": 4 },
+      { "type": "Damage", "value": 11 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 5 },
+      { "type": "Damage", "value": 8 }
+    ]
+  },
+  {
+    "id": "FlameWave",
+    "name": "Flame Wave",
+    "art": "flame_wave.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "target": "AllEnemies",
+    "effects": [
+      { "type": "Damage", "value": 7 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 3 }
+    ]
+  },
+  {
+    "id": "Detonate",
+    "name": "Detonate",
+    "art": "detonate.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "DamageFromBurn" },
+      { "type": "Damage", "value": 4 }
+    ]
+  },
+  {
+    "id": "Wildfire",
+    "name": "Wildfire",
+    "art": "wildfire.png",
+    "kind": "Attack",
+    "rarity": "Uncommon",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "ApplyStatus", "status": "Burn", "value": 4 },
+      { "type": "SpreadBurn" }
+    ]
+  },
+  {
+    "id": "Meteor",
+    "name": "Meteor",
+    "art": "meteor.png",
+    "kind": "Attack",
+    "rarity": "Rare",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 24 }
+    ]
+  }
+]

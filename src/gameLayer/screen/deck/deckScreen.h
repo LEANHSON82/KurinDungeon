@@ -1,19 +1,13 @@
 #pragma once
-#include <vector>
 #include "assets/assets.h"
-#include "cards/card.h"
+#include "run/player.h"
 #include "screen/screenAction.h"
 
-bool IsDeckRequested();
-ScreenAction UpdateDeckScreen(const std::vector<DeckCard> &deck, int &page);
+bool IsTeamRequested();
+void DrawTeamButton(const Assets &assets, int skillsKnown);
 
-void DrawDeckButton(const Assets &assets, int cardsOwned);
-enum class CardPickMode
-{
-    Upgrade,
-    Remove,
-};
+ScreenAction UpdateTeamScreen();
+void DrawTeamScreen(const PlayerState &player, const Assets &assets);
 
-ScreenAction UpdateCardPickScreen(const std::vector<DeckCard> &deck, CardPickMode mode, int &page, int &chosenIndex);
-void DrawCardPickScreen(const std::vector<DeckCard> &deck, CardPickMode mode, int page, const char *title, const Assets &assets);
-void DrawDeckScreen(const std::vector<DeckCard> &deck, const char *title, int page, const Assets &assets);
+ScreenAction UpdateSkillPickScreen(const PlayerState &player, int &hero, int &skill);
+void DrawSkillPickScreen(const PlayerState &player, const char *title, const Assets &assets);

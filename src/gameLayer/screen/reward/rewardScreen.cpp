@@ -2,6 +2,7 @@
 #include "rewardScreen.h"
 #include "gameConfig.h"
 #include "cards/cardDatabase.h"
+#include "characters/characterDatabase.h"
 #include "language/language.h"
 #include "screen/cardView.h"
 #include "screen/relicView.h"
@@ -11,12 +12,14 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float titleY = 170.0f;
+const float titleY = 110.0f;
+const float ownerY = 206.0f;
+const float kindY = 256.0f;
 const float moonY = 330.0f;
 const float choicePitch = 440.0f;
-const float choiceY = 340.0f;
+const float choiceY = 306.0f;
 const float choiceLift = 30.0f;
-const float effectsY = 806.0f;
+const float effectsY = 762.0f;
 const float effectsWidth = 420.0f;
 const float effectsLineHeight = 34.0f;
 const float lootY = 956.0f;
@@ -36,7 +39,7 @@ static Rectangle GetSkipButton()
     return {1380.0f, lootY - buttonHeight / 2.0f, 360.0f, buttonHeight};
 }
 
-ScreenAction UpdateRewardScreen(const std::vector<CardId> &choices, int &chosenIndex)
+ScreenAction UpdateRewardScreen(const std::vector<SkillOffer> &choices, int &chosenIndex)
 {
     int count = static_cast<int>(choices.size());
     for (int i = 0; i < count; i++)
@@ -44,7 +47,7 @@ ScreenAction UpdateRewardScreen(const std::vector<CardId> &choices, int &chosenI
         if (IsKeyPressed(KEY_ONE + i) || IsClicked(GetChoiceRect(i, count)))
         {
             chosenIndex = i;
-            return ScreenAction::CardChosen;
+            return ScreenAction::OfferChosen;
         }
     }
     if (IsClicked(GetSkipButton()))
@@ -70,35 +73,46 @@ static void DrawLoot(int gold, bool hasRelic, RelicId id, const Assets &assets)
     Texture2D art = assets.relicArt[static_cast<int>(id)];
     float textX = relicX + art.width * relicIconScale / 2.0f + relicGap;
     DrawIcon(art, {relicX, lootY}, relicIconScale, WHITE);
-    DrawTextLeft(assets.font, relic.name.c_str(), {textX, lootY - bigText}, bigText, goldColor);
+    DrawTextLeft(assets.font, GetRelicTitle(relic).c_str(), {textX, lootY - bigText}, bigText, goldColor);
     DrawTextLeftFit(assets.font, DescribeRelic(relic).c_str(), {textX, lootY + 6.0f}, smallText, GetSkipButton().x - relicGap - textX, peachColor);
 }
 
-void DrawRewardScreen(const std::vector<CardId> &choices, int gold, bool hasRelic, RelicId relic, const Scene &scene, const Assets &assets)
+static void DrawOffer(const RunState &run, const SkillOffer &offer, Rectangle rect, const Assets &assets)
+{
+    DeckCard card{offer.card, offer.upgrade};
+    bool hovered = IsHovered(rect);
+    Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
+    const char *hero = Tr(GetCharacter(run.player.heroes[offer.hero].character).name.c_str());
+    DrawTextOutlined(assets.font, hero, {center.x, ownerY}, bigText, goldColor);
+    DrawTextOutlined(assets.font, offer.upgrade ? "Upgrade" : "New skill", {center.x, kindY}, smallText, offer.upgrade ? tealColor : peachColor);
+    DrawEffectLines(assets.font, DescribeEffects(GetCard(card)), {center.x, effectsY}, smallText, effectsWidth, effectsLineHeight, hovered ? goldColor : textColor);
+    rect.y -= UpdateHover(assets, rect) * choiceLift;
+    center.y = rect.y + rect.height / 2.0f;
+    if (hovered)
+    {
+        DrawSelection(assets, rect);
+    }
+    DrawBigCard(assets, card, center);
+}
+
+void DrawRewardScreen(const RunState &run, const Scene &scene, const Assets &assets)
 {
     DrawSceneBackdrop(assets, scene, 150);
     DrawIcon(assets.bigMoon, {screenWidth / 2.0f, moonY}, uiScale, WHITE);
-    DrawScreenShade(70);
+    DrawScreenShade(120);
     DrawPlants(assets.screenPlants);
     DrawFireflies(assets);
-    DrawHeading(assets.titleFont, "Choose a card", {screenWidth / 2.0f, titleY}, titleText, goldColor);
-    DrawLoot(gold, hasRelic, relic, assets);
+    DrawHeading(assets.titleFont, "Choose a skill", {screenWidth / 2.0f, titleY}, titleText, goldColor);
+    DrawLoot(run.rewardGold, run.hasRewardRelic, run.rewardRelic, assets);
 
-    int count = static_cast<int>(choices.size());
+    int count = static_cast<int>(run.rewardChoices.size());
     for (int i = 0; i < count; i++)
     {
-        DeckCard card{choices[i], false};
-        Rectangle rect = GetChoiceRect(i, count);
-        bool hovered = IsHovered(rect);
-        Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
-        DrawEffectLines(assets.font, DescribeEffects(GetCard(card)), {center.x, effectsY}, smallText, effectsWidth, effectsLineHeight, hovered ? goldColor : textColor);
-        rect.y -= UpdateHover(assets, rect) * choiceLift;
-        center.y = rect.y + rect.height / 2.0f;
-        if (hovered)
-        {
-            DrawSelection(assets, rect);
-        }
-        DrawBigCard(assets, card, center);
+        DrawOffer(run, run.rewardChoices[i], GetChoiceRect(i, count), assets);
     }
-    DrawButton(assets, GetSkipButton(), "Skip", false);
+    if (count == 0)
+    {
+        DrawTextOutlined(assets.font, "Your heroes have nothing left to learn", {screenWidth / 2.0f, choiceY + bigCardHeight / 2.0f}, bigText, textColor);
+    }
+    DrawButton(assets, GetSkipButton(), count == 0 ? "Continue" : "Skip", false);
 }

@@ -7,6 +7,7 @@
 #include "combat/enemies/enemyDefinition.h"
 #include "combat/shots/shot.h"
 #include "events/event.h"
+#include "map/theme.h"
 #include "relics/relic.h"
 
 extern const std::map<std::string, CardId> cardIdNames;
@@ -27,3 +28,5 @@ extern const std::map<std::string, OutcomeType> outcomeTypeNames;
 extern const std::map<std::string, NpcId> npcIdNames;
 extern const std::map<std::string, Mood> moodNames;
 extern const std::map<std::string, CharacterId> characterIdNames;
+extern const std::map<std::string, Keyword> keywordNames;
+extern const std::map<std::string, ThemeId> themeIdNames;

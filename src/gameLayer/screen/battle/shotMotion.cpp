@@ -124,15 +124,14 @@ static void DrawBeam(const SpriteSheet &sheet, int frame, Vector2 from, Vector2 
 
 void DrawShots(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
-    int slots = battle.GetEnemySlots();
     for (const FlyingShot &flying : state.shots)
     {
         const Shot &shot = GetShot(flying.id);
         const SpriteSheet &sheet = assets.shots[static_cast<int>(flying.id)];
         bool toLeft = !IsHero(flying.shooter);
         int frame = std::min(GetShotFrame(shot, flying.time), sheet.frameCount - 1);
-        Vector2 from = GetActorFeet(flying.shooter, slots);
-        Vector2 to = GetActorFeet(flying.target, slots);
+        Vector2 from = GetActorFeet(battle, flying.shooter);
+        Vector2 to = GetActorFeet(battle, flying.target);
         from.x += toLeft ? -shotStart : shotStart;
 
         if (shot.path == ShotPath::Beam)
@@ -143,7 +142,7 @@ void DrawShots(const BattleScreenState &state, const Battle &battle, const Asset
         if (shot.path == ShotPath::Fly)
         {
             float progress = std::min(1.0f, flying.time / flightTime);
-            to.x = from.x + (to.x - from.x) * progress;
+            to = {from.x + (to.x - from.x) * progress, from.y + (to.y - from.y) * progress};
         }
         DrawSprite(sheet, frame, to, toLeft, WHITE);
     }

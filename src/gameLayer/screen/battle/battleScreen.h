@@ -31,6 +31,14 @@ struct ActorView
     int active = 0;
 };
 
+struct HeroPanel
+{
+    std::vector<DeckCard> choices;
+    PlannedSkill plan;
+    int speed = 0;
+    int morale = 0;
+};
+
 struct FlyingShot
 {
     ShotId id = ShotId::None;
@@ -47,29 +55,15 @@ struct FloatingText
     float time = 0.0f;
 };
 
-struct HandCard
-{
-    Vector2 position{};
-    float delay = 0.0f;
-};
-
-struct FlyingCard
-{
-    DeckCard card;
-    Vector2 from{};
-    Vector2 goal{};
-    float time = 0.0f;
-};
-
 struct BattleScreenState
 {
     Scene scene;
-    int selectedCard = -1;
+    int selectedHero = -1;
+    int selectedChoice = -1;
     int target = 0;
     int targetSlot = 0;
-    int chosenSlot = -1;
-    std::vector<int> shownSpeeds;
-    std::vector<int> shownSlotHeroes;
+    std::vector<HeroPanel> panels;
+    int activeHero = -1;
 
     std::vector<BattleEvent> pending;
     float eventTimer = 0.0f;
@@ -79,11 +73,6 @@ struct BattleScreenState
     int lastVictim = noActor;
     bool finished = false;
     int turn = 1;
-    int energy = 0;
-    int drawCount = 0;
-    int discardCount = 0;
-    int exhaustCount = 0;
-    int reshuffles = 0;
     float shakeTime = 0.0f;
     int diceTurn = 0;
     int clashEnemy = noActor;
@@ -98,20 +87,13 @@ struct BattleScreenState
     bool clashLanded = false;
     bool clashStruck = false;
     bool clashEvade = false;
+    bool clashCounter = false;
     ClashMode clashMode = ClashMode::Both;
-    std::vector<PlannedCard> shownPlan;
-    int activePlan = -1;
-    std::vector<bool> shownDone;
     std::string heroLine;
     int talker = 0;
     float lineTime = 0.0f;
     Mood heroMood = Mood::Normal;
     float moodTime = 0.0f;
-    std::vector<HandCard> hand;
-    std::vector<FlyingCard> flying;
-    int refusedCard = -1;
-    float refuseTime = 0.0f;
-    float tiredTime = 0.0f;
     std::vector<ActorView> heroes;
     std::vector<ActorView> enemies;
     std::vector<FlyingShot> shots;

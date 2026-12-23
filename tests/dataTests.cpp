@@ -1,23 +1,64 @@
-#include <algorithm>
 #include "testing.h"
 #include "cards/cardDatabase.h"
+#include "cards/skillBag.h"
 #include "characters/characterDatabase.h"
 #include "combat/enemies/enemy.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "events/eventDatabase.h"
 #include "relics/relicDatabase.h"
 
-TEST(EveryCardHasData)
+TEST(EveryCardHasDataAndAStrongerUpgrade)
 {
     for (int i = 0; i < cardCount; i++)
     {
         const Card &card = GetCard(static_cast<CardId>(i));
+        const Card &upgraded = GetCard(DeckCard{card.id, true});
         CHECK(card.id == static_cast<CardId>(i));
-        CHECK(!card.name.empty());
-        CHECK(!card.picture.empty());
-        CHECK(!card.effects.empty());
-        CHECK(card.cost == costX || (card.cost >= 0 && card.cost <= 3));
+        CHECK(!card.name.empty() && !card.picture.empty() && !card.effects.empty());
         CHECK(!DescribeEffects(card).empty());
+        CHECK(GetCardPrice(card.id) > 0);
+        bool stronger = false;
+        for (std::size_t e = 0; e < card.effects.size(); e++)
+        {
+            stronger = stronger || upgraded.effects[e].value > card.effects[e].value;
+        }
+        CHECK(stronger);
+        CHECK(upgraded.upgraded);
+    }
+}
+
+TEST(EveryHeroHasOneGuardThreeSkillsAndFourToLearn)
+{
+    for (int i = 0; i < characterCount; i++)
+    {
+        const CharacterDefinition &hero = GetCharacter(static_cast<CharacterId>(i));
+        CHECK(hero.maxHp > 0);
+        CHECK(hero.speedLow <= hero.speedHigh);
+        CHECK(GetCard(hero.guard).kind == CardKind::Guard);
+        CHECK(GetCard(hero.guard).owner == hero.cardOwner);
+        CHECK_EQUAL(static_cast<int>(hero.skills.size()), baseSkillCount);
+        for (CardId skill : hero.skills)
+        {
+            CHECK(GetCard(skill).owner == hero.cardOwner);
+            CHECK(GetCard(skill).rarity == CardRarity::Starter);
+        }
+        CHECK_EQUAL(static_cast<int>(GetLearnableSkills(hero.cardOwner).size()), 4);
+        CHECK(!hero.passiveName.empty() && !hero.passiveText.empty() && !hero.role.empty());
+    }
+}
+
+TEST(NoTwoHeroesShareAPassiveOrARole)
+{
+    for (int i = 0; i < characterCount; i++)
+    {
+        for (int other = 0; other < i; other++)
+        {
+            const CharacterDefinition &a = GetCharacter(static_cast<CharacterId>(i));
+            const CharacterDefinition &b = GetCharacter(static_cast<CharacterId>(other));
+            CHECK(a.passiveName != b.passiveName);
+            CHECK(a.role != b.role);
+            CHECK(a.folder != b.folder);
+        }
     }
 }
 
@@ -27,14 +68,15 @@ TEST(EveryEnemyHasData)
     {
         const EnemyDefinition &enemy = GetEnemyDefinition(static_cast<EnemyId>(i));
         CHECK(!enemy.name.empty());
-        CHECK(enemy.maxHp > 0);
-        CHECK(!enemy.moves.empty());
+        CHECK(enemy.maxHp > 0 && enemy.skills > 0);
+        CHECK(enemy.speedLow <= enemy.speedHigh);
         bool attacks = false;
         for (const Intent &move : enemy.moves)
         {
             CHECK(move.hits >= 1);
             CHECK(!move.name.empty());
             CHECK(move.value > 0 || move.type == IntentType::Charge);
+            CHECK(GetDieBase(move) > 0);
             attacks = attacks || IsAttack(move.type);
         }
         CHECK(attacks);
@@ -58,137 +100,12 @@ TEST(EveryRelicAndEventHasData)
     }
 }
 
-TEST(CharactersStartWithFiveCardsAndAStarterRelic)
-{
-    for (int i = 0; i < characterCount; i++)
-    {
-        const CharacterDefinition &character = GetCharacter(static_cast<CharacterId>(i));
-        CHECK_EQUAL(character.startingDeck.size(), 5u);
-        CHECK(character.maxHp > 0);
-        CHECK(GetRelic(character.starterRelic).starter);
-    }
-}
-
-TEST(CardDescriptionShowsModifiedDamage)
+TEST(CardDescriptionShowsTheRealDice)
 {
     Statuses strong;
     strong.strength = 2;
-    CHECK(DescribeEffects(GetCard(CardId::Strike)) == "Damage 3-9, Damage 2-6");
-    CHECK(DescribeEffects(GetCard(CardId::Strike), strong, Statuses{}) == "Damage 4-12, Damage 2-6");
-}
-
-TEST(RewardsAreDifferentAndNeverStarterCards)
-{
-    std::mt19937 rng(7);
-    for (int round = 0; round < 200; round++)
-    {
-        std::vector<CardId> rewards = RollRewards(rng, 3, CardOwner::Knight);
-        CHECK_EQUAL(rewards.size(), 3u);
-        CHECK(rewards[0] != rewards[1] && rewards[1] != rewards[2] && rewards[0] != rewards[2]);
-        for (CardId id : rewards)
-        {
-            CHECK(GetCard(id).rarity != CardRarity::Starter);
-        }
-    }
-}
-
-TEST(RareRewardsAreLessCommonThanCommonOnes)
-{
-    std::mt19937 rng(11);
-    int common = 0;
-    int rare = 0;
-    for (int round = 0; round < 1000; round++)
-    {
-        CardRarity rarity = GetCard(RollRewards(rng, 1, CardOwner::Knight)[0]).rarity;
-        common += rarity == CardRarity::Common ? 1 : 0;
-        rare += rarity == CardRarity::Rare ? 1 : 0;
-    }
-    CHECK(common > 500 && common < 700);
-    CHECK(rare > 50 && rare < 160);
-}
-
-TEST(RolledRelicIsNeverOwnedOrStarter)
-{
-    std::mt19937 rng(3);
-    std::vector<RelicId> owned;
-    RelicId relic = RelicId::OakShield;
-    while (RollRelic(rng, owned, relic, CardOwner::Knight))
-    {
-        CHECK(!GetRelic(relic).starter);
-        CHECK(GetRelic(relic).owner == CardOwner::Neutral || GetRelic(relic).owner == CardOwner::Knight);
-        CHECK(std::find(owned.begin(), owned.end(), relic) == owned.end());
-        owned.push_back(relic);
-    }
-    CHECK(!owned.empty());
-}
-
-TEST(HeroRelicsOnlyDropForTheirOwnHero)
-{
-    for (int i = 0; i < characterCount; i++)
-    {
-        CardOwner hero = GetCharacter(static_cast<CharacterId>(i)).cardOwner;
-        std::mt19937 rng(11);
-        std::vector<RelicId> owned;
-        RelicId relic = RelicId::OakShield;
-        int heroRelics = 0;
-        while (RollRelic(rng, owned, relic, hero))
-        {
-            CardOwner owner = GetRelic(relic).owner;
-            CHECK(owner == CardOwner::Neutral || owner == hero);
-            if (owner == hero)
-            {
-                heroRelics++;
-            }
-            owned.push_back(relic);
-        }
-        CHECK_EQUAL(heroRelics, 4);
-    }
-}
-
-TEST(EachHeroOnlyGetsItsOwnCardsOrNeutralOnes)
-{
-    for (int i = 0; i < characterCount; i++)
-    {
-        const CharacterDefinition &character = GetCharacter(static_cast<CharacterId>(i));
-        for (CardId card : character.startingDeck)
-        {
-            CHECK(GetCard(card).owner == character.cardOwner);
-        }
-        std::mt19937 rng(static_cast<std::uint32_t>(i + 1));
-        for (int roll = 0; roll < 200; roll++)
-        {
-            for (CardId card : RollRewards(rng, 3, character.cardOwner))
-            {
-                CardOwner owner = GetCard(card).owner;
-                CHECK(owner == character.cardOwner || owner == CardOwner::Neutral);
-            }
-        }
-    }
-}
-
-TEST(RewardChoicesOfferAnAttackAndANonAttack)
-{
-    std::mt19937 rng(5);
-    for (int i = 0; i < 100; i++)
-    {
-        std::vector<CardId> rewards = RollRewards(rng, 3, CardOwner::Wizard);
-        CHECK_EQUAL(rewards.size(), 3u);
-        CHECK(GetCard(rewards[0]).kind == CardKind::Attack);
-        CHECK(GetCard(rewards[1]).kind != CardKind::Attack);
-    }
-}
-
-TEST(EveryCardHasAStrongerUpgrade)
-{
-    for (int i = 0; i < cardCount; i++)
-    {
-        const Card &normal = GetCard(static_cast<CardId>(i));
-        const Card &upgraded = GetCard(DeckCard{static_cast<CardId>(i), true});
-        bool changed = upgraded.cost != normal.cost;
-        for (int e = 0; e < static_cast<int>(normal.effects.size()); e++)
-        {
-            changed = changed || upgraded.effects[e].value != normal.effects[e].value;
-        }
-        CHECK(changed || normal.cost == 0);
-    }
+    std::string plain = DescribeEffects(GetCard(CardId::Meteor));
+    std::string raised = DescribeEffects(GetCard(CardId::Meteor), strong, Statuses{});
+    CHECK(plain.find("12-36") != std::string::npos);
+    CHECK(raised.find("13-39") != std::string::npos);
 }

@@ -4,10 +4,10 @@
 #include "characters/characterDatabase.h"
 #include "characters/heroLines.h"
 #include "combat/enemies/enemyDatabase.h"
-#include "combat/emotion.h"
 #include "combat/status.h"
 #include "events/eventDatabase.h"
 #include "language/language.h"
+#include "map/theme.h"
 #include "relics/relicDatabase.h"
 
 static bool HasVietnamese(const std::string &english)
@@ -102,28 +102,53 @@ TEST(EveryEventAndStatusHasVietnamese)
     }
 }
 
+TEST(EveryHeroThemeAndKeywordTextHasVietnamese)
+{
+    for (int i = 0; i < characterCount; i++)
+    {
+        const CharacterDefinition &hero = GetCharacter(static_cast<CharacterId>(i));
+        CHECK(HasVietnamese(hero.passiveName));
+        CHECK(HasVietnamese(hero.passiveText));
+        CHECK(HasVietnamese(hero.role));
+    }
+    for (int i = 0; i < themeCount; i++)
+    {
+        CHECK(HasVietnamese(GetTheme(static_cast<ThemeId>(i)).name));
+        CHECK(HasVietnamese(GetTheme(static_cast<ThemeId>(i)).text));
+    }
+    for (int i = 1; i < keywordCount; i++)
+    {
+        CHECK(HasVietnamese(GetKeywordName(static_cast<Keyword>(i))));
+    }
+    for (int i = 0; i < relicCount; i++)
+    {
+        const Relic &relic = GetRelic(static_cast<RelicId>(i));
+        CHECK(relic.text.empty() || HasVietnamese(relic.text));
+    }
+}
+
+TEST(EveryEnemyMoveHasVietnamese)
+{
+    for (int i = 0; i < enemyTypeCount; i++)
+    {
+        const EnemyDefinition &enemy = GetEnemyDefinition(static_cast<EnemyId>(i));
+        for (const std::vector<Intent> &moves : {enemy.moves, enemy.rageMoves, enemy.aloneMoves})
+        {
+            for (const Intent &move : moves)
+            {
+                CHECK(HasVietnamese(move.name));
+            }
+        }
+    }
+}
+
 TEST(CardDescriptionFollowsTheLanguage)
 {
-    const Card &strike = GetCard(CardId::Strike);
-    std::string english = DescribeEffects(strike);
+    const Card &meteor = GetCard(CardId::Meteor);
+    std::string english = DescribeEffects(meteor);
     SetLanguage(Language::Vietnamese);
-    std::string vietnamese = DescribeEffects(strike);
+    std::string vietnamese = DescribeEffects(meteor);
     SetLanguage(Language::English);
     CHECK(english != vietnamese);
-    CHECK(vietnamese.find("3-9") != std::string::npos);
-}
-
-TEST(RepeatedHitsAreWrittenOnce)
-{
-    CHECK(DescribeEffects(GetCard(CardId::TripleShot)).find(" x3") != std::string::npos);
-}
-
-TEST(EveryEmotionPageHasVietnamese)
-{
-    CHECK(CountEmotionPages() > 0);
-    for (int i = 0; i < CountEmotionPages(); i++)
-    {
-        CHECK(HasVietnamese(GetEmotionPage(i).name));
-        CHECK(!DescribeEmotionPage(GetEmotionPage(i)).empty());
-    }
+    CHECK(vietnamese.find("12-36") != std::string::npos);
 }

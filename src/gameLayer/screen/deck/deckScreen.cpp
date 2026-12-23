@@ -1,8 +1,10 @@
 #include <algorithm>
+#include <string>
 #include <raylib.h>
 #include "deckScreen.h"
 #include "gameConfig.h"
 #include "cards/cardDatabase.h"
+#include "characters/characterDatabase.h"
 #include "language/language.h"
 #include "screen/cardView.h"
 #include "screen/ui/image.h"
@@ -10,158 +12,179 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-struct DeckEntry
-{
-    DeckCard card;
-    int count = 0;
-};
-
-const Rectangle deckButton{1814.0f, 8.0f, 100.0f, 100.0f};
-const float titleY = 80.0f;
-const int tileColumns = 8;
-const int tileRows = 2;
-const int tilesPerPage = tileColumns * tileRows;
-const float tilePitchX = 192.0f;
-const float tilePitchY = 282.0f;
-const float gridTop = 224.0f;
-const float countInset = 12.0f;
-const float buttonsY = 940.0f;
+const Rectangle teamButton{1814.0f, 8.0f, 100.0f, 100.0f};
+const float titleY = 72.0f;
+const float rowsCenterY = 548.0f;
+const float rowPitch = 158.0f;
+const float rowHeight = 148.0f;
+const float rowLeft = 24.0f;
+const float rowWidth = 1872.0f;
+const float nameLeft = 48.0f;
+const float nameWidth = 330.0f;
+const float nameTop = 14.0f;
+const float hpTop = 60.0f;
+const float passiveTop = 98.0f;
+const float passiveText = 30.0f;
+const float tilesLeft = 400.0f;
+const float tilePitch = 249.0f;
+const float tileWidth = 243.0f;
+const float pictureScale = 4.0f;
+const float pictureX = 58.0f;
+const float textLeft = 116.0f;
+const float textRoom = 122.0f;
+const float skillNameY = 30.0f;
+const float skillNameText = 30.0f;
+const float diceTop = 46.0f;
+const float buttonsY = 972.0f;
 const float tooltipGap = 8.0f;
-const unsigned char deckShade = 246;
+const unsigned char boardShade = 246;
+const float rowShade = 0.5f;
+const float edgeWidth = 3.0f;
 
-static Rectangle GetTileRect(int index, int cardsShown)
+bool IsTeamRequested()
 {
-    int widestRow = std::min(cardsShown, tileColumns);
-    int column = index % tileColumns;
-    int row = index / tileColumns;
-    float left = (screenWidth - (widestRow - 1) * tilePitchX - cardWidth) / 2.0f + column * tilePitchX;
-    return {left, gridTop + row * tilePitchY, cardWidth, cardHeight};
+    return IsKeyPressed(KEY_D) || IsClicked(teamButton);
 }
 
-static std::vector<DeckEntry> CountCards(const std::vector<DeckCard> &deck)
+void DrawTeamButton(const Assets &assets, int skillsKnown)
 {
-    std::vector<DeckEntry> entries;
-    for (int i = 0; i < cardCount; i++)
+    DrawCornerIcon(assets, teamButton, assets.deckIcon, TextFormat("%d", skillsKnown));
+}
+
+static Rectangle GetCloseButton()
+{
+    return CenteredRect(buttonsY, 360.0f, buttonHeight);
+}
+
+static Rectangle GetRow(int hero, int heroCount)
+{
+    float top = rowsCenterY - heroCount * rowPitch / 2.0f;
+    return {rowLeft, top + hero * rowPitch, rowWidth, rowHeight};
+}
+
+static Rectangle GetTile(int hero, int heroCount, int skill)
+{
+    Rectangle row = GetRow(hero, heroCount);
+    return {tilesLeft + skill * tilePitch, row.y, tileWidth, row.height};
+}
+
+static int CountSkills(const HeroState &hero)
+{
+    return static_cast<int>(hero.skills.size()) + 1;
+}
+
+static DeckCard GetSkill(const HeroState &hero, int skill)
+{
+    return skill < static_cast<int>(hero.skills.size()) ? hero.skills[skill] : hero.guard;
+}
+
+static bool GetSkillUnderMouse(const PlayerState &player, int &hero, int &skill)
+{
+    int count = static_cast<int>(player.heroes.size());
+    for (int i = 0; i < count; i++)
     {
-        for (bool upgraded : {false, true})
+        for (int tile = 0; tile < CountSkills(player.heroes[i]); tile++)
         {
-            DeckCard card{static_cast<CardId>(i), upgraded};
-            int count = static_cast<int>(std::count(deck.begin(), deck.end(), card));
-            if (count > 0)
+            if (IsHovered(GetTile(i, count, tile)))
             {
-                entries.push_back({card, count});
+                hero = i;
+                skill = tile;
+                return true;
             }
         }
     }
-    return entries;
+    return false;
 }
 
-static int GetCardsShown(int entryCount, int page)
+static void DrawTile(const Assets &assets, DeckCard id, Rectangle tile, bool hovered, bool locked)
 {
-    return std::clamp(entryCount - page * tilesPerPage, 1, tilesPerPage);
-}
-
-static int GetPageCount(int entryCount)
-{
-    return std::max(1, (entryCount + tilesPerPage - 1) / tilesPerPage);
-}
-
-bool IsDeckRequested()
-{
-    return IsKeyPressed(KEY_D) || IsClicked(deckButton);
-}
-
-ScreenAction UpdateDeckScreen(const std::vector<DeckCard> &deck, int &page)
-{
-    int entryCount = static_cast<int>(CountCards(deck).size());
-    if (UpdatePageButtons(buttonsY, page, GetPageCount(entryCount)) || IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_D))
+    const Card &card = GetCard(id);
+    Color tint = locked ? unplayableTint : WHITE;
+    if (hovered)
     {
-        return ScreenAction::BackPressed;
+        DrawRectangleLinesEx(tile, edgeWidth, goldColor);
     }
-    return ScreenAction::None;
+    DrawSkillPicture(assets, id, {tile.x + pictureX, tile.y + tile.height / 2.0f}, pictureScale, tint);
+    Vector2 name{tile.x + textLeft + textRoom / 2.0f, tile.y + skillNameY};
+    DrawTextFit(assets.font, GetCardName(card).c_str(), name, skillNameText, textRoom, id.upgraded ? goldColor : textColor);
+    DrawSkillDice(assets, GetCardChips(card), {name.x, tile.y + diceTop}, locked ? unplayableTint : textColor);
 }
 
-void DrawDeckButton(const Assets &assets, int cardsOwned)
+static void DrawHero(const Assets &assets, const HeroState &hero, Rectangle row)
 {
-    DrawCornerIcon(assets, deckButton, assets.deckIcon, TextFormat("%d", cardsOwned));
+    const CharacterDefinition &character = GetCharacter(hero.character);
+    DrawRectangleRec(row, Fade(inkColor, rowShade));
+    DrawTextLeftFit(assets.font, character.name.c_str(), {nameLeft, row.y + nameTop}, smallText, nameWidth, goldColor);
+    DrawTextLeftFit(assets.font, TextFormat(Tr("HP %d/%d   Speed %d-%d"), hero.hp, hero.maxHp, character.speedLow, character.speedHigh), {nameLeft, row.y + hpTop}, passiveText, nameWidth, textColor);
+    DrawTextLeftFit(assets.font, character.role.c_str(), {nameLeft, row.y + passiveTop}, passiveText, nameWidth, peachColor);
 }
 
-static void DrawTile(const Assets &assets, const DeckEntry &entry, Rectangle tile, bool locked)
+static void DrawBoardOfSkills(const PlayerState &player, const char *title, const char *backLabel, bool upgrading, const Assets &assets)
 {
-    DrawCardFace(assets, entry.card, tile, locked ? unplayableTint : WHITE, textColor);
-    DrawCardInfo(assets, entry.card, tile, locked ? unplayableTint : WHITE);
-    if (entry.count > 1)
-    {
-        DrawTextOutlined(assets.font, TextFormat("x%d", entry.count), {tile.x + tile.width - countInset, tile.y + tile.height - countInset}, bigText, goldColor);
-    }
-}
+    int count = static_cast<int>(player.heroes.size());
+    int hoveredHero = -1;
+    int hoveredSkill = -1;
+    GetSkillUnderMouse(player, hoveredHero, hoveredSkill);
 
-static void DrawCardBoard(const Assets &assets, const char *title, const std::vector<DeckEntry> &entries, int page, const char *backLabel, bool upgrading)
-{
-    int entryCount = static_cast<int>(entries.size());
-    int first = page * tilesPerPage;
-    int cardsShown = GetCardsShown(entryCount, page);
-    int hovered = -1;
-
-    DrawScreenShade(deckShade);
+    DrawScreenShade(boardShade);
     DrawPlants(assets.screenPlants);
     DrawFireflies(assets);
     DrawRibbon(assets, title, {screenWidth / 2.0f, titleY});
-    for (int i = first; i < entryCount && i < first + tilesPerPage; i++)
+    for (int i = 0; i < count; i++)
     {
-        Rectangle tile = GetTileRect(i - first, cardsShown);
-        bool locked = upgrading && entries[i].card.upgraded;
-        if (!locked && IsHovered(tile))
+        const HeroState &hero = player.heroes[i];
+        DrawHero(assets, hero, GetRow(i, count));
+        for (int tile = 0; tile < CountSkills(hero); tile++)
         {
-            hovered = i;
-            DrawSelection(assets, tile);
+            DeckCard id = GetSkill(hero, tile);
+            bool locked = upgrading && id.upgraded;
+            DrawTile(assets, id, GetTile(i, count, tile), !locked && i == hoveredHero && tile == hoveredSkill, locked);
         }
-        DrawTile(assets, entries[i], tile, locked);
     }
-    DrawPageButtons(assets, buttonsY, page, GetPageCount(entryCount), backLabel);
+    DrawButton(assets, GetCloseButton(), backLabel, true);
 
-    if (hovered != -1)
+    if (hoveredHero != -1)
     {
-        Rectangle tile = GetTileRect(hovered - first, cardsShown);
-        float bottom = std::max(tile.y - tooltipGap, cardTooltipHeight);
-        DeckCard shown = entries[hovered].card;
+        Rectangle tile = GetTile(hoveredHero, count, hoveredSkill);
+        DeckCard shown = GetSkill(player.heroes[hoveredHero], hoveredSkill);
         shown.upgraded = shown.upgraded || upgrading;
-        DrawCardTooltip(assets, shown, {tile.x + tile.width / 2.0f, bottom}, DescribeEffects(GetCard(shown)));
+        std::string effects = DescribeEffects(GetCard(shown));
+        float height = GetCardTooltipHeight(assets, effects);
+        float bottom = tile.y - tooltipGap;
+        if (bottom < height)
+        {
+            bottom = tile.y + tile.height + tooltipGap + height;
+        }
+        DrawCardTooltip(assets, shown, {tile.x + tile.width / 2.0f, bottom}, effects);
     }
 }
 
-void DrawDeckScreen(const std::vector<DeckCard> &deck, const char *title, int page, const Assets &assets)
+ScreenAction UpdateTeamScreen()
 {
-    DrawCardBoard(assets, TextFormat(Tr(title), static_cast<int>(deck.size())), CountCards(deck), page, "Close", false);
+    bool closes = IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_D) || IsClicked(GetCloseButton());
+    return closes ? ScreenAction::BackPressed : ScreenAction::None;
 }
 
-ScreenAction UpdateCardPickScreen(const std::vector<DeckCard> &deck, CardPickMode mode, int &page, int &chosenIndex)
+void DrawTeamScreen(const PlayerState &player, const Assets &assets)
 {
-    int deckSize = static_cast<int>(deck.size());
-    if (UpdatePageButtons(buttonsY, page, GetPageCount(deckSize)))
+    DrawBoardOfSkills(player, "Your team", "Close", false, assets);
+}
+
+ScreenAction UpdateSkillPickScreen(const PlayerState &player, int &hero, int &skill)
+{
+    if (IsClicked(GetCloseButton()))
     {
         return ScreenAction::BackPressed;
     }
-
-    int first = page * tilesPerPage;
-    for (int i = first; i < deckSize && i < first + tilesPerPage; i++)
+    bool pointed = GetSkillUnderMouse(player, hero, skill);
+    if (pointed && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !GetSkill(player.heroes[hero], skill).upgraded)
     {
-        bool locked = mode == CardPickMode::Upgrade && deck[i].upgraded;
-        if (!locked && IsClicked(GetTileRect(i - first, GetCardsShown(deckSize, page))))
-        {
-            chosenIndex = i;
-            return ScreenAction::CardPicked;
-        }
+        return ScreenAction::SkillPicked;
     }
     return ScreenAction::None;
 }
 
-void DrawCardPickScreen(const std::vector<DeckCard> &deck, CardPickMode mode, int page, const char *title, const Assets &assets)
+void DrawSkillPickScreen(const PlayerState &player, const char *title, const Assets &assets)
 {
-    std::vector<DeckEntry> entries;
-    for (DeckCard card : deck)
-    {
-        entries.push_back({card, 1});
-    }
-    DrawCardBoard(assets, title, entries, page, "Back", mode == CardPickMode::Upgrade);
+    DrawBoardOfSkills(player, title, "Back", true, assets);
 }

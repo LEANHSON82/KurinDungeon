@@ -1,8 +1,9 @@
 #include "characterLoader.h"
+#include "cards/skillBag.h"
 #include "enumNames.h"
 #include "jsonReader.h"
 
-const std::set<std::string> characterFields{"id", "name", "cardOwner", "maxHp", "speedLow", "speedHigh", "starterRelic", "startingDeck", "shot"};
+const std::set<std::string> characterFields{"id", "name", "folder", "cardOwner", "maxHp", "speedLow", "speedHigh", "skills", "guard", "passiveName", "passiveText", "role", "shot"};
 
 static CharacterDefinition ReadCharacter(const Json &data)
 {
@@ -11,12 +12,20 @@ static CharacterDefinition ReadCharacter(const Json &data)
     CharacterDefinition character;
     character.id = ReadName(data, "id", characterIdNames);
     character.name = data.at("name").get<std::string>();
+    character.folder = data.at("folder").get<std::string>();
     character.cardOwner = ReadName(data, "cardOwner", cardOwnerNames);
     character.maxHp = ReadPositiveNumber(data, "maxHp");
     character.speedLow = ReadPositiveNumber(data, "speedLow");
     character.speedHigh = ReadPositiveNumber(data, "speedHigh");
-    character.starterRelic = ReadName(data, "starterRelic", relicIdNames);
-    character.startingDeck = ReadNameList(data.at("startingDeck"), "card", cardIdNames);
+    character.skills = ReadNameList(data.at("skills"), "skill", cardIdNames);
+    character.guard = ReadName(data, "guard", cardIdNames);
+    character.passiveName = data.at("passiveName").get<std::string>();
+    character.passiveText = data.at("passiveText").get<std::string>();
+    character.role = data.at("role").get<std::string>();
+    if (static_cast<int>(character.skills.size()) != baseSkillCount)
+    {
+        throw std::runtime_error("skills must list " + std::to_string(baseSkillCount) + " skills");
+    }
     if (data.contains("shot"))
     {
         character.shot = ReadName(data, "shot", shotIdNames);

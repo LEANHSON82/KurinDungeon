@@ -19,8 +19,7 @@ enum class Overlay
     None,
     Settings,
     Help,
-    Deck,
-    Pile,
+    Team,
 };
 
 class Game
@@ -37,7 +36,7 @@ public:
 
 private:
     void ChangeScreen(GameScreen nextScreen);
-    void StartRun(CharacterId starter, bool hard);
+    void StartRun();
     void ContinueRun();
     void StartBattle(const Room &room);
     void StartEventBattle();
@@ -48,10 +47,9 @@ private:
     void TakeReward(int choiceIndex);
     void TakeRest();
     void ChooseEventOption(int choiceIndex);
-    void OpenCardPick(CardPickMode mode, GameScreen returnScreen);
-    void PickCard(int deckIndex);
-    void LeaveCardPick();
-    const char *GetCardPickTitle() const;
+    void OpenSkillPick(GameScreen returnScreen);
+    void LeaveSkillPick();
+    void OpenNextTower();
     void FinishRoom();
     void DrawCursor() const;
     bool IsInRun() const;
@@ -59,14 +57,12 @@ private:
     bool UpdateRunButtons();
     bool UpdatePause();
     void UpdateOverlay();
-    bool OpenPile();
-    const std::vector<DeckCard> &GetShownPile() const;
     void UpdateScreen(float deltaTime);
     void UpdateMenu();
     void UpdateCharacterSelect();
     void UpdateReward();
     void UpdateRest();
-    void UpdateCardPick();
+    void UpdateSkillPick();
     void UpdateShrine();
     void StartReaction();
     void UpdateReaction(float deltaTime);
@@ -74,7 +70,7 @@ private:
     void UpdateShop(float deltaTime);
     void UpdateEvent();
     void DrawScreen() const;
-    void DrawCardPick() const;
+    void DrawSkillPick() const;
     void DrawOverlay() const;
     void ApplySettings();
     MusicTrack GetWantedMusic() const;
@@ -89,10 +85,6 @@ private:
     bool paused = false;
     Overlay overlay = Overlay::None;
     int helpPage = 0;
-    int deckPage = 0;
-    int shownPile = 0;
-    int pickPage = 0;
-    CardPickMode pickMode = CardPickMode::Upgrade;
     GameScreen pickReturn = GameScreen::Map;
     Settings settings;
     Progress progress;

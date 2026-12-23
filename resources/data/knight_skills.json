@@ -1,0 +1,104 @@
+[
+  {
+    "id": "Defend",
+    "name": "Defend",
+    "art": "defend.png",
+    "kind": "Guard",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Block", "value": 7 },
+      { "type": "Counter", "value": 4 }
+    ]
+  },
+  {
+    "id": "Strike",
+    "name": "Strike",
+    "art": "strike.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 5 },
+      { "type": "Damage", "value": 4 }
+    ]
+  },
+  {
+    "id": "ShieldBash",
+    "name": "Shield Bash",
+    "art": "shield_bash.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Block", "value": 6 },
+      { "type": "BoostNextDie", "value": 3 },
+      { "type": "Damage", "value": 6 }
+    ]
+  },
+  {
+    "id": "ShieldCharge",
+    "name": "Shield Charge",
+    "art": "shield_charge.png",
+    "kind": "Attack",
+    "rarity": "Starter",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Counter", "value": 8 },
+      { "type": "Damage", "value": 10 },
+      { "type": "ApplyStatus", "status": "Vulnerable", "value": 2 }
+    ]
+  },
+  {
+    "id": "ThornStrike",
+    "name": "Thorn Strike",
+    "art": "thorn_strike.png",
+    "kind": "Attack",
+    "rarity": "Common",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "GainStatus", "status": "Thorns", "value": 2 },
+      { "type": "Damage", "value": 5 },
+      { "type": "DamageFromThorns" }
+    ]
+  },
+  {
+    "id": "Taunt",
+    "name": "Taunt",
+    "art": "taunt.png",
+    "kind": "Guard",
+    "rarity": "Common",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Block", "value": 8 },
+      { "type": "ApplyStatus", "status": "Weak", "value": 2 },
+      { "type": "Block", "value": 5 }
+    ]
+  },
+  {
+    "id": "IronWall",
+    "name": "Iron Wall",
+    "art": "iron_wall.png",
+    "kind": "Guard",
+    "rarity": "Uncommon",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Counter", "value": 6 },
+      { "type": "Counter", "value": 6 },
+      { "type": "TeamBlock", "value": 5 }
+    ]
+  },
+  {
+    "id": "Execute",
+    "name": "Execute",
+    "art": "execute.png",
+    "kind": "Attack",
+    "rarity": "Rare",
+    "target": "SingleEnemy",
+    "effects": [
+      { "type": "Damage", "value": 10 },
+      { "type": "Damage", "value": 10 },
+      { "type": "Damage", "value": 10 }
+    ]
+  }
+]

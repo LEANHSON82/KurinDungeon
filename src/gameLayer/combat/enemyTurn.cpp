@@ -7,8 +7,9 @@
 Enemy Battle::MakeEnemy(EnemyId id) const
 {
     Enemy enemy = CreateEnemy(id);
-    const int teamHpPercent[speedSlots] = {soloEnemyHpPercent, pairEnemyHpPercent, trioEnemyHpPercent};
-    enemy.maxHp = (enemy.maxHp * teamHpPercent[std::min(teamSize, speedSlots) - 1] + 99) / 100;
+    const int teamHpPercent[maxTeamSize] = {40, 70, 100, 130, 160};
+    int teamSize = std::clamp(static_cast<int>(player.heroes.size()), 1, maxTeamSize);
+    enemy.maxHp = (enemy.maxHp * teamHpPercent[teamSize - 1] + 99) / 100;
     enemy.hp = enemy.maxHp;
     if (hard)
     {
@@ -34,11 +35,35 @@ void Battle::StaggerCopies()
     }
 }
 
+int Battle::PickAim(const std::vector<int> &aimed)
+{
+    int fewest = -1;
+    std::vector<int> aims;
+    for (int i = 0; i < GetHeroCount(); i++)
+    {
+        if (!IsHeroAlive(i))
+        {
+            continue;
+        }
+        if (fewest == -1 || aimed[i] < fewest)
+        {
+            fewest = aimed[i];
+            aims.clear();
+        }
+        if (aimed[i] == fewest)
+        {
+            aims.push_back(i);
+        }
+    }
+    return aims.empty() ? 0 : aims[RollDie({0, static_cast<int>(aims.size()) - 1})];
+}
+
 void Battle::ChooseEnemyIntents()
 {
     int count = static_cast<int>(enemies.size());
+    int wanted = std::max(leastSkills, CountHeroesAlive());
     std::vector<int> skills(count, 0);
-    int left = skillsPerTurn;
+    int left = wanted;
     for (int i = 0; i < count; i++)
     {
         if (enemies[i].hp > 0)
@@ -47,7 +72,7 @@ void Battle::ChooseEnemyIntents()
             left--;
         }
     }
-    for (int round = 0; round < skillsPerTurn; round++)
+    for (int round = 0; round < wanted; round++)
     {
         for (int step = 0; step < count && left > 0; step++)
         {
@@ -59,70 +84,76 @@ void Battle::ChooseEnemyIntents()
             }
         }
     }
+
+    std::vector<int> aimed(heroes.size(), 0);
     for (int i = 0; i < count; i++)
     {
-        if (enemies[i].hp > 0)
+        if (enemies[i].hp <= 0)
         {
-            ChooseSkills(enemies[i], enemies, skills[i]);
+            continue;
         }
-        for (int slot = 0; slot < CountSkills(enemies[i]) && enemies[i].hp > 0; slot++)
+        const EnemyDefinition &definition = GetEnemyDefinition(enemies[i].id);
+        ChooseSkills(enemies[i], enemies, skills[i]);
+        for (int slot = 0; slot < CountSkills(enemies[i]); slot++)
         {
             Intent &skill = EditSkill(enemies[i], slot);
-            const EnemyDefinition &definition = GetEnemyDefinition(enemies[i].id);
             skill.speed = skill.slow > 0 ? RollDie({speedLow, slowSpeedHigh}) : RollDie({definition.speedLow, definition.speedHigh});
-            std::vector<int> aims;
-            for (int mine = 0; mine < CountSpeedSlots(); mine++)
-            {
-                bool taken = false;
-                for (int other = 0; other < slot; other++)
-                {
-                    taken = taken || GetSkill(enemies[i], other).aim == mine;
-                }
-                if (IsHeroAlive(GetSlotHero(mine)) && !taken)
-                {
-                    aims.push_back(mine);
-                }
-            }
-            for (int mine = 0; mine < CountSpeedSlots() && aims.empty(); mine++)
-            {
-                if (IsHeroAlive(GetSlotHero(mine)))
-                {
-                    aims.push_back(mine);
-                }
-            }
-            skill.aim = aims.empty() ? 0 : aims[RollDie({0, static_cast<int>(aims.size()) - 1})];
+            skill.aim = PickAim(aimed);
             skill.done = false;
+            aimed[skill.aim]++;
         }
     }
 }
 
-void Battle::RunSkill(int enemyIndex, int slot)
+void Battle::BreakSkill(int enemyIndex, int slot)
+{
+    Intent &skill = EditSkill(enemies[enemyIndex], slot);
+    if (skill.hits > 0)
+    {
+        return;
+    }
+    skill.done = true;
+    if (skill.type == IntentType::Charge)
+    {
+        enemies[enemyIndex].step++;
+    }
+}
+
+void Battle::RunSkill(int enemyIndex, int slot, int hero)
 {
     EditSkill(enemies[enemyIndex], slot).done = true;
     AddEvent(BattleEventType::SkillStart, enemyIndex, enemyIndex, slot);
-    int wasTarget = targetHero;
-    targetHero = GetSkillHero(enemyIndex, slot);
     enemyTurn = true;
-    PerformIntent(enemyIndex, slot);
+    PerformIntent(enemyIndex, slot, hero);
     enemyTurn = false;
-    targetHero = wasTarget;
     CheckResult();
 }
 
-void Battle::FinishEnemies()
+void Battle::LandEnemyDie(int enemyIndex, int slot, int hero, int roll)
 {
-    for (int i = 0; i < static_cast<int>(enemies.size()) && !IsOver(); i++)
+    Intent skill = GetSkill(enemies[enemyIndex], slot);
+    int target = GetHeroActor(hero);
+    int dealt = DealRoll(enemyIndex, target, roll, skill.type == IntentType::Pierce);
+    CheckResult();
+    if (IsOver() || roll <= 0 || !IsEnemyAlive(enemyIndex))
     {
-        enemies[i].block = 0;
-        if (IsEnemyAlive(i))
-        {
-            TakeDamageOverTime(i);
-            CheckResult();
-        }
+        return;
+    }
+    if (skill.type == IntentType::Drain)
+    {
+        HealEnemy(enemyIndex, enemyIndex, dealt);
+    }
+    if (skill.type == IntentType::Debuff && IsHeroAlive(hero))
+    {
+        ApplyStatus(enemyIndex, target, skill.status, skill.value);
+    }
+    if (skill.type == IntentType::Buff)
+    {
+        ApplyStatus(enemyIndex, enemyIndex, StatusType::Strength, skill.value);
     }
 }
 
-void Battle::PerformIntent(int enemyIndex, int slot)
+void Battle::PerformIntent(int enemyIndex, int slot, int hero)
 {
     Intent intent = GetSkill(enemies[enemyIndex], slot);
 
@@ -130,15 +161,22 @@ void Battle::PerformIntent(int enemyIndex, int slot)
     {
     case IntentType::Attack:
     case IntentType::Pierce:
-        for (int hit = 0; hit < intent.hits && IsEnemyAlive(enemyIndex); hit++)
-        {
-            HitPlayer(enemyIndex, intent.value, intent.type == IntentType::Pierce);
-        }
-        break;
     case IntentType::Drain:
-        if (intent.hits > 0)
+    case IntentType::Buff:
+    case IntentType::Debuff:
+        for (int hit = 0; hit < intent.hits && !IsOver() && IsHeroAlive(hero); hit++)
         {
-            HealEnemy(enemyIndex, enemyIndex, HitPlayer(enemyIndex, intent.value));
+            int roll = RollDie(GetEnemyDice(enemyIndex, slot, hero));
+            Bleed(enemyIndex);
+            if (IsOver() || !IsEnemyAlive(enemyIndex))
+            {
+                return;
+            }
+            LandEnemyDie(enemyIndex, slot, hero, roll);
+            if (!IsEnemyAlive(enemyIndex))
+            {
+                return;
+            }
         }
         break;
     case IntentType::Defend:
@@ -159,18 +197,6 @@ void Battle::PerformIntent(int enemyIndex, int slot)
             HealEnemy(enemyIndex, i, intent.value);
         }
         break;
-    case IntentType::Buff:
-        if (intent.hits > 0)
-        {
-            LandEnemyDie(enemyIndex, slot, FaceHeldDice(enemyIndex, RollDie(GetEnemyDice(enemyIndex, slot))));
-        }
-        break;
-    case IntentType::Debuff:
-        if (intent.hits > 0)
-        {
-            LandEnemyDie(enemyIndex, slot, FaceHeldDice(enemyIndex, RollDie(GetEnemyDice(enemyIndex, slot))));
-        }
-        break;
     case IntentType::Charge:
         break;
     case IntentType::Summon:
@@ -180,7 +206,7 @@ void Battle::PerformIntent(int enemyIndex, int slot)
         }
         break;
     case IntentType::Explode:
-        DealDamage(enemyIndex, GetHeroActor(GetSkillHero(enemyIndex, slot)), intent.value);
+        DealRoll(enemyIndex, GetHeroActor(hero), RollDie(GetEnemyDice(enemyIndex, slot, hero)));
         LoseHp(enemyIndex, enemies[enemyIndex].hp);
         break;
     }
@@ -266,7 +292,7 @@ int Battle::PlaceEnemy(int preferredSlot, EnemyId id)
             return i;
         }
     }
-    if (static_cast<int>(enemies.size()) < enemySlots)
+    if (static_cast<int>(enemies.size()) < maxEnemies)
     {
         enemies.push_back(placed);
         return static_cast<int>(enemies.size()) - 1;

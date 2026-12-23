@@ -1,0 +1,370 @@
+#include "autoPlan.h"
+#include <algorithm>
+#include "cards/cardDatabase.h"
+#include "combat/enemies/enemyAi.h"
+
+const int planPasses = 3;
+const float savedWeight = 1.15f;
+const float lowHeroWeight = 1.6f;
+const float killBonus = 10.0f;
+const float focusWeight = 0.25f;
+const float wastedWeight = 0.1f;
+
+struct Odds
+{
+    float win = 0.0f;
+    float lose = 0.0f;
+    float overlap = 0.0f;
+};
+
+static float GetAverage(DiceRange dice)
+{
+    return (dice.low + dice.high) / 2.0f;
+}
+
+static Odds GetOdds(DiceRange mine, DiceRange theirs)
+{
+    Odds odds;
+    int total = 0;
+    for (int my = mine.low; my <= mine.high; my++)
+    {
+        for (int their = theirs.low; their <= theirs.high; their++)
+        {
+            total++;
+            odds.win += my > their ? 1.0f : 0.0f;
+            odds.lose += my < their ? 1.0f : 0.0f;
+            odds.overlap += static_cast<float>(std::min(my, their));
+        }
+    }
+    odds.win /= static_cast<float>(total);
+    odds.lose /= static_cast<float>(total);
+    odds.overlap /= static_cast<float>(total);
+    return odds;
+}
+
+static float GetStatusWorth(StatusType status, int value)
+{
+    float amount = static_cast<float>(value);
+    switch (status)
+    {
+    case StatusType::Poison:
+        return amount * 2.0f;
+    case StatusType::Burn:
+        return amount * 1.7f;
+    case StatusType::Bleed:
+        return amount * 1.6f;
+    case StatusType::Weak:
+        return amount * 2.0f;
+    case StatusType::Vulnerable:
+        return amount * 3.0f;
+    case StatusType::Thorns:
+    case StatusType::Momentum:
+        return amount * 3.0f;
+    case StatusType::Strength:
+        return amount * 4.0f;
+    case StatusType::Count:
+        break;
+    }
+    return 0.0f;
+}
+
+static float GetHealWorth(const PlayerState &player, int hero, int value)
+{
+    if (hero < 0 || player.heroes[hero].hp <= 0)
+    {
+        return 0.0f;
+    }
+    return static_cast<float>(std::min(value, player.heroes[hero].maxHp - player.heroes[hero].hp));
+}
+
+static float GetTeamWorth(const Battle &battle, const Effect &effect)
+{
+    const PlayerState &player = battle.GetPlayer();
+    float worth = 0.0f;
+    switch (effect.type)
+    {
+    case EffectType::GainStatus:
+        return GetStatusWorth(effect.status, effect.value);
+    case EffectType::LoseHp:
+        return -static_cast<float>(effect.value);
+    case EffectType::HealAlly:
+        return GetHealWorth(player, GetHurtHero(player), effect.value);
+    case EffectType::HealTeam:
+        for (int i = 0; i < battle.GetHeroCount(); i++)
+        {
+            worth += GetHealWorth(player, i, effect.value);
+        }
+        return worth;
+    case EffectType::TeamBlock:
+        return static_cast<float>(effect.value * battle.CountHeroesAlive()) * 0.3f;
+    case EffectType::GiveStatus:
+        return GetStatusWorth(effect.status, effect.value) * static_cast<float>(battle.CountHeroesAlive());
+    default:
+        break;
+    }
+    return worth;
+}
+
+static float GetRiderWorth(const Battle &battle, const Effect &effect, int enemy)
+{
+    const Statuses &theirs = battle.GetEnemies()[enemy].status;
+    switch (effect.type)
+    {
+    case EffectType::ApplyStatus:
+        return GetStatusWorth(effect.status, effect.value);
+    case EffectType::DoublePoison:
+        return static_cast<float>(theirs.poison) * 2.0f;
+    case EffectType::TriggerPoison:
+        return static_cast<float>(theirs.poison);
+    case EffectType::SpreadBurn:
+        return static_cast<float>(theirs.burn) * 1.7f * static_cast<float>(battle.GetEnemies().size() - 1);
+    default:
+        break;
+    }
+    return 0.0f;
+}
+
+static int CountEnemiesAlive(const Battle &battle)
+{
+    int count = 0;
+    for (int i = 0; i < static_cast<int>(battle.GetEnemies().size()); i++)
+    {
+        count += battle.IsEnemyAlive(i) ? 1 : 0;
+    }
+    return count;
+}
+
+static bool IsAimed(const Battle &battle, int hero)
+{
+    const std::vector<Enemy> &enemies = battle.GetEnemies();
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    {
+        for (int slot = 0; battle.IsEnemyAlive(i) && slot < CountSkills(enemies[i]); slot++)
+        {
+            if (GetSkill(enemies[i], slot).aim == hero && battle.GetClasher(i, slot) == -1)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+static float GetBreakWorth(const Intent &skill)
+{
+    switch (skill.type)
+    {
+    case IntentType::Charge:
+        return 14.0f;
+    case IntentType::Summon:
+        return 16.0f;
+    case IntentType::HealAll:
+    case IntentType::DefendAll:
+        return static_cast<float>(skill.value) * 1.2f;
+    default:
+        break;
+    }
+    return static_cast<float>(skill.value) * 0.6f;
+}
+
+static float GetEnemyDieWorth(const Battle &battle, int enemy, int slot, int hero)
+{
+    const Intent &skill = GetSkill(battle.GetEnemies()[enemy], slot);
+    float worth = GetAverage(battle.GetEnemyDice(enemy, slot, hero));
+    if (skill.type == IntentType::Debuff || skill.type == IntentType::Buff)
+    {
+        worth += static_cast<float>(skill.value) * 2.5f;
+    }
+    return worth;
+}
+
+SkillGuess GuessSkill(const Battle &battle, int hero, int choice, int target, int slot)
+{
+    SkillGuess guess;
+    const Card &card = GetCard(battle.GetChoice(hero, choice));
+    const Intent &skill = GetSkill(battle.GetEnemies()[target], slot);
+    guess.clashing = battle.CanTakeClash(hero, target, slot);
+    bool guards = HasGuardDie(skill.type);
+    int left = guess.clashing ? skill.hits : 0;
+    int boost = 0;
+    int others = card.target == Target::AllEnemies ? CountEnemiesAlive(battle) - 1 : 0;
+    float landed = 1.0f;
+    float winTotal = 0.0f;
+    int clashes = 0;
+    bool first = true;
+
+    for (const Effect &effect : card.effects)
+    {
+        bool hits = IsHit(effect.type);
+        if (hits || IsGuard(effect.type))
+        {
+            int bonus = boost + (first && hits ? battle.GetDieBonus(hero, target, slot, guess.clashing) : 0);
+            DiceRange mine = battle.GetHeroDice(hero, effect, target, bonus);
+            boost = 0;
+            if (mine.high <= 0)
+            {
+                landed = 0.0f;
+                continue;
+            }
+            first = first && !hits;
+            float average = GetAverage(mine);
+            bool clash = left > 0 && (hits || !guards);
+            if (!clash)
+            {
+                landed = hits ? 1.0f : 0.0f;
+                guess.damage += hits ? average * static_cast<float>(1 + others) : 0.0f;
+                bool useful = !hits && effect.type != EffectType::Evade && IsAimed(battle, hero);
+                guess.saved += useful ? average * 0.7f : 0.0f;
+                continue;
+            }
+            left--;
+            clashes++;
+            Odds odds = GetOdds(mine, battle.GetEnemyDice(target, slot, hero));
+            float worth = GetEnemyDieWorth(battle, target, slot, hero);
+            landed = odds.win;
+            winTotal += odds.win;
+            guess.extra += (odds.win - odds.lose) * 1.5f;
+            if (guards)
+            {
+                guess.damage += odds.win * average * static_cast<float>(1 + others);
+                guess.extra += left == 0 ? odds.win * GetBreakWorth(skill) : 0.0f;
+            }
+            else if (hits)
+            {
+                guess.damage += odds.win * average * static_cast<float>(1 + others);
+                guess.saved += (1.0f - odds.lose) * worth;
+            }
+            else if (effect.type == EffectType::Evade)
+            {
+                float again = 1.0f;
+                for (int die = 0; die <= left; die++)
+                {
+                    guess.saved += again * (1.0f - odds.lose) * worth;
+                    again *= odds.win;
+                }
+                left = 0;
+            }
+            else
+            {
+                guess.saved += odds.overlap;
+                guess.damage += effect.type == EffectType::Counter ? odds.win * average : 0.0f;
+            }
+            continue;
+        }
+        switch (effect.type)
+        {
+        case EffectType::BoostNextDie:
+            boost += landed >= 0.5f ? effect.value : 0;
+            break;
+        case EffectType::FastBoost:
+            boost += battle.IsEndHero(hero, true) ? effect.value : 0;
+            break;
+        case EffectType::SlowBoost:
+            boost += battle.IsEndHero(hero, false) ? effect.value : 0;
+            break;
+        case EffectType::ApplyStatus:
+        case EffectType::DoublePoison:
+        case EffectType::TriggerPoison:
+        case EffectType::SpreadBurn:
+            guess.extra += landed * GetRiderWorth(battle, effect, target) * static_cast<float>(1 + others);
+            break;
+        default:
+            guess.extra += GetTeamWorth(battle, effect);
+            break;
+        }
+    }
+    guess.winPercent = clashes > 0 ? static_cast<int>(winTotal * 100.0f / static_cast<float>(clashes) + 0.5f) : 0;
+    return guess;
+}
+
+static bool IsStolen(const Battle &battle, int hero, int target, int slot)
+{
+    int clasher = battle.GetClasher(target, slot);
+    return clasher != -1 && clasher != hero && battle.CanTakeClash(hero, target, slot);
+}
+
+static float ScoreChoice(const Battle &battle, int hero, int choice, int target, int slot, const std::vector<float> &planned)
+{
+    SkillGuess guess = GuessSkill(battle, hero, choice, target, slot);
+    const Enemy &enemy = battle.GetEnemies()[target];
+    float left = static_cast<float>(enemy.hp) - planned[target];
+    float score = guess.damage;
+    if (left <= 0.0f)
+    {
+        score *= wastedWeight;
+    }
+    else if (guess.damage >= left)
+    {
+        score = left + killBonus;
+    }
+    score += guess.damage * focusWeight * (1.0f - static_cast<float>(enemy.hp) / static_cast<float>(enemy.maxHp));
+    score *= AddsEnemies(enemy.id) ? 1.15f : 1.0f;
+
+    int aim = GetSkill(enemy, slot).aim;
+    const HeroState &victim = battle.GetPlayer().heroes[aim];
+    bool low = victim.hp * 2 < victim.maxHp;
+    score += guess.saved * (low ? lowHeroWeight : savedWeight);
+    return score + guess.extra;
+}
+
+static void PlanHero(Battle &battle, int hero, std::vector<float> &planned)
+{
+    int bestChoice = noChoice;
+    int bestTarget = 0;
+    int bestSlot = 0;
+    float bestScore = -1000.0f;
+    const std::vector<Enemy> &enemies = battle.GetEnemies();
+    for (int choice = 0; choice < choiceCount; choice++)
+    {
+        for (int target = 0; target < static_cast<int>(enemies.size()); target++)
+        {
+            for (int slot = 0; battle.IsEnemyAlive(target) && slot < CountSkills(enemies[target]); slot++)
+            {
+                if (!battle.CanChoose(hero, choice, target, slot) || IsStolen(battle, hero, target, slot))
+                {
+                    continue;
+                }
+                float score = ScoreChoice(battle, hero, choice, target, slot, planned);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestChoice = choice;
+                    bestTarget = target;
+                    bestSlot = slot;
+                }
+            }
+        }
+    }
+    if (bestChoice != noChoice)
+    {
+        battle.Choose(hero, bestChoice, bestTarget, bestSlot);
+        planned[bestTarget] += GuessSkill(battle, hero, bestChoice, bestTarget, bestSlot).damage;
+    }
+}
+
+void PlanTurn(Battle &battle)
+{
+    std::vector<float> planned(battle.GetEnemies().size(), 0.0f);
+    std::vector<float> guessed(static_cast<std::size_t>(battle.GetHeroCount()), 0.0f);
+    std::vector<int> targets(static_cast<std::size_t>(battle.GetHeroCount()), 0);
+    for (int hero = 0; hero < battle.GetHeroCount(); hero++)
+    {
+        battle.ClearChoice(hero);
+    }
+    for (int pass = 0; pass < planPasses; pass++)
+    {
+        for (int hero = 0; hero < battle.GetHeroCount(); hero++)
+        {
+            if (!battle.IsHeroAlive(hero))
+            {
+                continue;
+            }
+            battle.ClearChoice(hero);
+            planned[targets[hero]] -= guessed[hero];
+            std::vector<float> before = planned;
+            PlanHero(battle, hero, planned);
+            targets[hero] = std::max(0, battle.GetPlan(hero).target);
+            guessed[hero] = planned[targets[hero]] - before[targets[hero]];
+        }
+    }
+}

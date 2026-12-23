@@ -32,7 +32,7 @@ void Game::EnterRoom(int roomId)
         ChangeScreen(GameScreen::Battle);
         break;
     case RoomType::Forge:
-        OpenCardPick(CardPickMode::Upgrade, GameScreen::Map);
+        OpenSkillPick(GameScreen::Map);
         break;
     case RoomType::Shrine:
         ChangeScreen(GameScreen::Shrine);
@@ -62,7 +62,7 @@ void Game::FinishRoom()
         EnterNextTower(run);
     }
     SaveRun(run);
-    ChangeScreen(run.joinChoices.empty() ? GameScreen::Map : GameScreen::Recruit);
+    OpenNextTower();
 }
 
 void Game::StartBattle(const Room &room)
@@ -70,7 +70,7 @@ void Game::StartBattle(const Room &room)
     battle = std::make_unique<Battle>(run.player, room.enemies, run.relics, static_cast<std::uint32_t>(run.rng()), room.rule, run.hard);
     battleView = BattleScreenState{};
     PrepareBattleView(battleView, *battle);
-    battleView.scene = GetRoomScene(assets, room, run.tower);
+    battleView.scene = GetRoomScene(assets, room, run.theme);
     if (!progress.guideDone)
     {
         progress.guideDone = true;
@@ -120,7 +120,10 @@ void Game::OnBattleOver(BattleResult result)
     {
         run.map.MarkCleared(run.currentRoom);
         DeleteSave();
-        AddWin(progress, run.player.heroes[0].character, run.hard);
+        for (const HeroState &hero : run.player.heroes)
+        {
+            AddWin(progress, hero.character, run.hard);
+        }
         SaveProgress(progress);
         ChangeScreen(GameScreen::Victory);
         return;
@@ -135,7 +138,7 @@ void Game::UpdateReward()
 {
     int chosenIndex = -1;
     ScreenAction action = UpdateRewardScreen(run.rewardChoices, chosenIndex);
-    if (action == ScreenAction::CardChosen)
+    if (action == ScreenAction::OfferChosen)
     {
         TakeReward(chosenIndex);
     }
@@ -148,7 +151,7 @@ void Game::UpdateReward()
 
 void Game::TakeReward(int choiceIndex)
 {
-    AddRewardCard(run, choiceIndex);
+    ::TakeReward(run, choiceIndex);
     FinishRoom();
 }
 
@@ -161,7 +164,7 @@ void Game::UpdateRest()
     }
     else if (action == ScreenAction::UpgradeChosen)
     {
-        OpenCardPick(CardPickMode::Upgrade, GameScreen::Rest);
+        OpenSkillPick(GameScreen::Rest);
     }
 }
 
@@ -176,14 +179,20 @@ void Game::UpdateShop(float deltaTime)
 {
     int chosenItem = -1;
     ScreenAction action = UpdateShopScreen(shopView, run, chosenItem, deltaTime);
-    if (action == ScreenAction::ItemBought)
+    if (action == ScreenAction::SkillBought)
     {
-        BuyItem(run, chosenItem);
+        BuySkill(run, chosenItem);
         PlayGameSound(assets.audio, SoundId::Buy);
     }
-    else if (action == ScreenAction::RemovalChosen)
+    else if (action == ScreenAction::RelicBought)
     {
-        OpenCardPick(CardPickMode::Remove, GameScreen::Shop);
+        BuyRelic(run, chosenItem);
+        PlayGameSound(assets.audio, SoundId::Buy);
+    }
+    else if (action == ScreenAction::RelicsFused)
+    {
+        FuseRelics(run, GetFuseChoices(run)[0]);
+        PlayGameSound(assets.audio, SoundId::Upgrade);
     }
     else if (action == ScreenAction::ShopRerolled)
     {
@@ -226,14 +235,36 @@ void Game::LeaveEvent()
     }
 }
 
+static bool FindUpgrade(const PlayerState &before, const PlayerState &after, DeckCard &skill)
+{
+    for (std::size_t i = 0; i < after.heroes.size(); i++)
+    {
+        const HeroState &hero = after.heroes[i];
+        for (std::size_t j = 0; j < hero.skills.size(); j++)
+        {
+            if (hero.skills[j].upgraded && !before.heroes[i].skills[j].upgraded)
+            {
+                skill = hero.skills[j];
+                return true;
+            }
+        }
+        if (hero.guard.upgraded && !before.heroes[i].guard.upgraded)
+        {
+            skill = hero.guard;
+            return true;
+        }
+    }
+    return false;
+}
+
 void Game::ChooseEventOption(int choiceIndex)
 {
     std::size_t relicsBefore = run.relics.size();
-    std::size_t cardsBefore = run.player.masterDeck.size();
+    PlayerState before = run.player;
     eventView.lucky = ApplyEventChoice(run, choiceIndex);
     eventView.chosen = choiceIndex;
     eventView.gotRelic = run.relics.size() > relicsBefore;
-    eventView.gotCard = run.player.masterDeck.size() > cardsBefore;
+    eventView.gotSkill = FindUpgrade(before, run.player, eventView.skill);
     PlayGameSound(assets.audio, eventView.gotRelic ? SoundId::Relic : SoundId::Click);
 }
 
@@ -245,61 +276,35 @@ void Game::UpdateShrine()
         PlayGameSound(assets.audio, SoundId::Offer);
         StartReaction();
     }
-    else if (action == ScreenAction::CardOfferChosen)
-    {
-        OpenCardPick(CardPickMode::Remove, GameScreen::Shrine);
-    }
     else if (action == ScreenAction::ShrineLeft)
     {
         FinishRoom();
     }
 }
 
-void Game::OpenCardPick(CardPickMode mode, GameScreen returnScreen)
+void Game::OpenSkillPick(GameScreen returnScreen)
 {
-    pickMode = mode;
     pickReturn = returnScreen;
-    pickPage = 0;
-    ChangeScreen(GameScreen::CardPick);
+    ChangeScreen(GameScreen::SkillPick);
 }
 
-void Game::UpdateCardPick()
+void Game::UpdateSkillPick()
 {
-    int chosenIndex = -1;
-    ScreenAction action = UpdateCardPickScreen(run.player.masterDeck, pickMode, pickPage, chosenIndex);
-    if (action == ScreenAction::CardPicked)
+    int hero = -1;
+    int skill = -1;
+    ScreenAction action = UpdateSkillPickScreen(run.player, hero, skill);
+    if (action == ScreenAction::SkillPicked && UpgradeSkill(run, hero, skill))
     {
-        PickCard(chosenIndex);
+        PlayGameSound(assets.audio, SoundId::Upgrade);
+        FinishRoom();
     }
     else if (action == ScreenAction::BackPressed)
     {
-        LeaveCardPick();
+        LeaveSkillPick();
     }
 }
 
-void Game::PickCard(int deckIndex)
-{
-    if (pickReturn == GameScreen::Shop)
-    {
-        BuyRemoval(run, deckIndex);
-        PlayGameSound(assets.audio, SoundId::Buy);
-        ChangeScreen(GameScreen::Shop);
-        return;
-    }
-    if (pickMode == CardPickMode::Upgrade)
-    {
-        UpgradeDeckCard(run, deckIndex);
-        PlayGameSound(assets.audio, SoundId::Upgrade);
-    }
-    else
-    {
-        OfferCard(run, deckIndex);
-        PlayGameSound(assets.audio, SoundId::Offer);
-    }
-    FinishRoom();
-}
-
-void Game::LeaveCardPick()
+void Game::LeaveSkillPick()
 {
     if (pickReturn == GameScreen::Map)
     {

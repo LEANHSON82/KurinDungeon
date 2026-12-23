@@ -2,9 +2,9 @@
 #include <random>
 #include <raylib.h>
 #include "game.h"
+#include "relics/relicDatabase.h"
 #include "run/runRules.h"
 #include "save/saveGame.h"
-#include "screen/battle/battleLayout.h"
 #include "screen/characterSelect/characterSelectScreen.h"
 #include "screen/deck/deckScreen.h"
 #include "screen/end/endScreen.h"
@@ -17,6 +17,7 @@
 #include "screen/settings/settingsScreen.h"
 #include "screen/reward/rewardScreen.h"
 #include "screen/shrine/shrineScreen.h"
+#include "screen/theme/themeScreen.h"
 #include "screen/ui/widget.h"
 #include "screen/treasure/treasureScreen.h"
 
@@ -77,13 +78,23 @@ void Game::ChangeScreen(GameScreen nextScreen)
     ResetHealthBar(restBar, GetTeamHp(run.player));
 }
 
-void Game::StartRun(CharacterId starter, bool hard)
+void Game::StartRun()
 {
     battle.reset();
     std::uint32_t seed = hasFixedSeed ? fixedSeed : std::random_device{}();
-    StartNewRun(run, seed, hard, starter);
+    StartNewRun(run, seed, characterSelect.team, GetStartingRelics()[characterSelect.relic], characterSelect.hard);
     TraceLog(LOG_INFO, "Run seed: %u", static_cast<unsigned>(run.seed));
     SaveRun(run);
+}
+
+void Game::OpenNextTower()
+{
+    if (!run.joinChoices.empty())
+    {
+        ChangeScreen(GameScreen::Recruit);
+        return;
+    }
+    ChangeScreen(run.themeChoices.empty() ? GameScreen::Map : GameScreen::ThemeChoice);
 }
 
 void Game::ContinueRun()
@@ -91,28 +102,11 @@ void Game::ContinueRun()
     battle.reset();
     if (LoadRun(run))
     {
-        ChangeScreen(run.joinChoices.empty() ? GameScreen::Map : GameScreen::Recruit);
+        OpenNextTower();
         return;
     }
     DeleteSave();
     hasSave = false;
-}
-
-const char *Game::GetCardPickTitle() const
-{
-    if (pickReturn == GameScreen::Shop)
-    {
-        return "Remove a card";
-    }
-    if (pickMode == CardPickMode::Remove)
-    {
-        return "Offer a card";
-    }
-    if (pickReturn == GameScreen::Map)
-    {
-        return "Forge: upgrade a card";
-    }
-    return "Upgrade a card";
 }
 
 void Game::DrawCursor() const
@@ -135,56 +129,27 @@ bool Game::IsInRun() const
     case GameScreen::Event:
     case GameScreen::Treasure:
     case GameScreen::Shrine:
-    case GameScreen::CardPick:
+    case GameScreen::SkillPick:
     case GameScreen::Recruit:
+    case GameScreen::ThemeChoice:
         return true;
     default:
         return false;
     }
 }
 
-bool Game::OpenPile()
-{
-    for (int i = 0; i < pileCount; i++)
-    {
-        if (battle && IsClicked(GetPileRect(i)))
-        {
-            shownPile = i;
-            deckPage = 0;
-            overlay = Overlay::Pile;
-            return true;
-        }
-    }
-    return false;
-}
-
-const std::vector<DeckCard> &Game::GetShownPile() const
-{
-    const Deck &deck = battle->GetDeck();
-    if (shownPile == 0)
-    {
-        return deck.GetDrawPile();
-    }
-    return shownPile == 1 ? deck.GetDiscardPile() : deck.GetExhaustPile();
-}
-
 bool Game::UpdateRunButtons()
 {
-    bool choosingTarget = screen == GameScreen::Battle && battleView.selectedCard != -1;
-    if (IsDeckRequested() && !choosingTarget)
+    bool choosingTarget = screen == GameScreen::Battle && battleView.selectedHero != -1;
+    if (IsTeamRequested() && !choosingTarget)
     {
-        deckPage = 0;
-        overlay = Overlay::Deck;
+        overlay = Overlay::Team;
         return true;
     }
     if (IsHelpRequested() && !choosingTarget)
     {
         helpPage = 0;
         overlay = Overlay::Help;
-        return true;
-    }
-    if (screen == GameScreen::Battle && !choosingTarget && OpenPile())
-    {
         return true;
     }
     if (IsPauseRequested() && !choosingTarget)
@@ -239,10 +204,9 @@ void Game::UpdateOverlay()
         }
         return;
     }
-    if (overlay == Overlay::Deck || overlay == Overlay::Pile)
+    if (overlay == Overlay::Team)
     {
-        const std::vector<DeckCard> &cards = overlay == Overlay::Deck ? run.player.masterDeck : GetShownPile();
-        if (UpdateDeckScreen(cards, deckPage) == ScreenAction::BackPressed)
+        if (UpdateTeamScreen() == ScreenAction::BackPressed)
         {
             overlay = Overlay::None;
         }
@@ -321,8 +285,8 @@ void Game::UpdateCharacterSelect()
     ScreenAction action = UpdateCharacterSelectScreen(characterSelect, hasSave);
     if (action == ScreenAction::CharacterConfirmed)
     {
-        StartRun(static_cast<CharacterId>(characterSelect.selected), characterSelect.hard);
-        ChangeScreen(GameScreen::Map);
+        StartRun();
+        OpenNextTower();
     }
     else if (action == ScreenAction::BackPressed)
     {
@@ -371,9 +335,19 @@ void Game::UpdateScreen(float deltaTime)
     case GameScreen::Rest:
         UpdateRest();
         break;
-    case GameScreen::CardPick:
-        UpdateCardPick();
+    case GameScreen::SkillPick:
+        UpdateSkillPick();
         break;
+    case GameScreen::ThemeChoice:
+    {
+        int chosen = -1;
+        if (UpdateThemeScreen(run, chosen) == ScreenAction::ThemeChosen && ChooseTheme(run, chosen))
+        {
+            SaveRun(run);
+            ChangeScreen(GameScreen::Map);
+        }
+        break;
+    }
     case GameScreen::Recruit:
     {
         int chosen = -1;
@@ -381,7 +355,7 @@ void Game::UpdateScreen(float deltaTime)
         {
             SaveRun(run);
             PlayGameSound(assets.audio, SoundId::Relic);
-            ChangeScreen(GameScreen::Map);
+            OpenNextTower();
         }
         break;
     }
@@ -411,25 +385,17 @@ void Game::UpdateScreen(float deltaTime)
     }
 }
 
-void Game::DrawCardPick() const
+void Game::DrawSkillPick() const
 {
     if (pickReturn == GameScreen::Rest)
     {
         DrawRestScreen(run, restBar, reactionTime > 0.0f, assets);
     }
-    else if (pickReturn == GameScreen::Shrine)
-    {
-        DrawShrineScreen(run, reactionTime > 0.0f, assets);
-    }
-    else if (pickReturn == GameScreen::Shop)
-    {
-        DrawShopScreen(shopView, run, assets);
-    }
     else
     {
-        DrawSceneBackdrop(assets, GetRoomScene(assets, GetCurrentRoom(), run.tower), 90);
+        DrawSceneBackdrop(assets, GetRoomScene(assets, GetCurrentRoom(), run.theme), 90);
     }
-    DrawCardPickScreen(run.player.masterDeck, pickMode, pickPage, GetCardPickTitle(), assets);
+    DrawSkillPickScreen(run.player, pickReturn == GameScreen::Map ? "Forge: upgrade a skill" : "Upgrade a skill", assets);
 }
 
 void Game::DrawScreen() const
@@ -462,7 +428,7 @@ void Game::DrawScreen() const
         }
         break;
     case GameScreen::Reward:
-        DrawRewardScreen(run.rewardChoices, run.rewardGold, run.hasRewardRelic, run.rewardRelic, GetRoomScene(assets, GetCurrentRoom(), run.tower), assets);
+        DrawRewardScreen(run, GetRoomScene(assets, GetCurrentRoom(), run.theme), assets);
         break;
     case GameScreen::Rest:
         DrawRestScreen(run, restBar, reactionTime > 0.0f, assets);
@@ -479,8 +445,11 @@ void Game::DrawScreen() const
     case GameScreen::Shrine:
         DrawShrineScreen(run, reactionTime > 0.0f, assets);
         break;
-    case GameScreen::CardPick:
-        DrawCardPick();
+    case GameScreen::SkillPick:
+        DrawSkillPick();
+        break;
+    case GameScreen::ThemeChoice:
+        DrawThemeScreen(run, assets);
         break;
     case GameScreen::Recruit:
         DrawRecruitScreen(run, assets);
@@ -504,14 +473,9 @@ void Game::DrawOverlay() const
     {
         DrawHelpScreen(helpPage, assets);
     }
-    if (overlay == Overlay::Deck)
+    if (overlay == Overlay::Team)
     {
-        DrawDeckScreen(run.player.masterDeck, "Your deck: %d cards", deckPage, assets);
-    }
-    if (overlay == Overlay::Pile)
-    {
-        const char *titles[] = {"Cards left to draw: %d", "Used cards: %d", "Cards gone this battle: %d"};
-        DrawDeckScreen(GetShownPile(), titles[shownPile], deckPage, assets);
+        DrawTeamScreen(run.player, assets);
     }
 }
 
@@ -523,7 +487,7 @@ void Game::Draw() const
     {
         DrawPauseButton(assets);
         DrawHelpButton(assets);
-        DrawDeckButton(assets, static_cast<int>(run.player.masterDeck.size()));
+        DrawTeamButton(assets, CountTeamSkills(run.player));
     }
 
     SetHoverEnabled(overlay == Overlay::None);

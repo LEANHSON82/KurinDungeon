@@ -5,11 +5,12 @@
 #include <raylib.h>
 #include "testing.h"
 #include "data/cardLoader.h"
+#include "data/characterLoader.h"
 #include "data/enemyLoader.h"
 #include "data/enumNames.h"
 #include "data/eventLoader.h"
 #include "data/shotLoader.h"
-#include "data/towerLoader.h"
+#include "data/themeLoader.h"
 
 static void LoadCardFile(const std::string &path)
 {
@@ -21,9 +22,14 @@ static void LoadEnemyFile(const std::string &path)
     ReadEnemies(path);
 }
 
-static void LoadTowerFile(const std::string &path)
+static void LoadThemeFile(const std::string &path)
 {
-    ReadTowers(path);
+    ReadThemes(path);
+}
+
+static void LoadCharacterFile(const std::string &path)
+{
+    ReadCharacters(path);
 }
 
 static void LoadEventFile(const std::string &path)
@@ -53,10 +59,10 @@ static std::string GetLoadError(const std::string &text, void (*load)(const std:
     return message;
 }
 
-static std::string MakeCardText(const std::string &kind, const std::string &cost, const std::string &effect)
+static std::string MakeCardText(const std::string &kind, const std::string &target, const std::string &effect)
 {
     return "[{\"id\": \"Strike\", \"name\": \"Strike\", \"art\": \"a.png\", \"kind\": \"" + kind +
-           "\", \"rarity\": \"Common\", \"cost\": " + cost + ", \"target\": \"SingleEnemy\", \"effects\": [" + effect + "]}]";
+           "\", \"rarity\": \"Common\", \"target\": \"" + target + "\", \"effects\": [" + effect + "]}]";
 }
 
 static bool Contains(const std::string &text, const std::string &part)
@@ -74,25 +80,34 @@ TEST(EveryIdHasAName)
     CHECK_EQUAL(static_cast<int>(npcIdNames.size()), npcCount);
     CHECK_EQUAL(static_cast<int>(statusNames.size()), statusCount);
     CHECK_EQUAL(static_cast<int>(shotIdNames.size()), shotCount);
+    CHECK_EQUAL(static_cast<int>(themeIdNames.size()), themeCount);
+    CHECK_EQUAL(static_cast<int>(keywordNames.size()), keywordCount);
 }
 
 TEST(CorrectCardTextLoads)
 {
-    CHECK(GetLoadError(MakeCardText("Attack", "1", "{\"type\": \"Damage\", \"value\": 6}")).empty());
-    CHECK(GetLoadError(MakeCardText("Attack", "\"X\"", "{\"type\": \"Damage\", \"value\": 6}")).empty());
+    CHECK(GetLoadError(MakeCardText("Attack", "SingleEnemy", "{\"type\": \"Damage\", \"value\": 6}")).empty());
 }
 
 TEST(WrongCardTextNamesTheCardAndTheMistake)
 {
-    std::string wrongKind = GetLoadError(MakeCardText("Atack", "1", "{\"type\": \"Damage\", \"value\": 6}"));
+    std::string wrongKind = GetLoadError(MakeCardText("Atack", "SingleEnemy", "{\"type\": \"Damage\", \"value\": 6}"));
     CHECK(Contains(wrongKind, "Strike"));
     CHECK(Contains(wrongKind, "unknown kind \"Atack\""));
-
-    CHECK(Contains(GetLoadError(MakeCardText("Attack", "1.5", "{\"type\": \"Damage\", \"value\": 6}")), "cost must be a whole number"));
-    CHECK(Contains(GetLoadError(MakeCardText("Attack", "1", "{\"type\": \"Damage\"}")), "value"));
-    CHECK(Contains(GetLoadError(MakeCardText("Attack", "1", "{\"type\": \"Damage\", \"valeu\": 6}")), "unknown field \"valeu\""));
-    CHECK(Contains(GetLoadError(MakeCardText("Attack", "1", "{\"type\": \"ApplyStatus\", \"value\": 1}")), "status"));
+    CHECK(Contains(GetLoadError(MakeCardText("Attack", "Self", "{\"type\": \"Damage\", \"value\": 6}")), "a skill must be used against an enemy skill"));
+    CHECK(Contains(GetLoadError(MakeCardText("Attack", "SingleEnemy", "{\"type\": \"Damage\"}")), "value"));
+    CHECK(Contains(GetLoadError(MakeCardText("Attack", "SingleEnemy", "{\"type\": \"Damage\", \"valeu\": 6}")), "unknown field \"valeu\""));
+    CHECK(Contains(GetLoadError(MakeCardText("Attack", "SingleEnemy", "{\"type\": \"ApplyStatus\", \"value\": 1}")), "status"));
     CHECK(!GetLoadError("[{").empty());
+}
+
+TEST(WrongCharacterTextIsRejected)
+{
+    const std::string start = "[{\"id\": \"Knight\", \"name\": \"Knight\", \"folder\": \"k\", \"cardOwner\": \"Knight\", \"speedLow\": 1, \"speedHigh\": 2, \"guard\": \"Defend\", "
+                              "\"passiveName\": \"p\", \"passiveText\": \"p\", \"role\": \"r\", ";
+    CHECK(Contains(GetLoadError(start + "\"maxHp\": 0, \"skills\": [\"Strike\"]}]", LoadCharacterFile), "maxHp must be more than 0"));
+    CHECK(Contains(GetLoadError(start + "\"maxHp\": 9, \"skills\": [\"Strike\"]}]", LoadCharacterFile), "skills must list 3 skills"));
+    CHECK(Contains(GetLoadError(start + "\"maxHp\": 9, \"skills\": [\"Punch\"]}]", LoadCharacterFile), "unknown skill \"Punch\""));
 }
 
 TEST(WrongEnemyTextIsRejected)
@@ -113,11 +128,14 @@ TEST(WrongShotTextIsRejected)
     CHECK(Contains(GetLoadError("[{\"id\": \"Arrow\", \"picture\": \"arrow.png\", \"path\": \"Fly\", \"hitFrame\": 0}]", LoadShotFile), "hitFrame must be more than 0"));
 }
 
-TEST(WrongTowerTextIsRejected)
+TEST(WrongThemeTextIsRejected)
 {
-    CHECK(Contains(GetLoadError("[]", LoadTowerFile), "expected 3 towers"));
-    CHECK(Contains(GetLoadError("[{\"tower\": 1, \"floors\": 7, \"bosses\": [\"Dragon\"]}]", LoadTowerFile), "unknown boss \"Dragon\""));
-    CHECK(Contains(GetLoadError("[{\"tower\": 1, \"floors\": 2, \"bosses\": [\"Warden\"]}]", LoadTowerFile), "floors must be at least"));
+    const std::string start = "[{\"id\": \"OldForest\", \"name\": \"a\", \"text\": \"b\", \"keyword\": \"Burn\", ";
+    CHECK(Contains(GetLoadError("[]", LoadThemeFile), "no data for"));
+    CHECK(Contains(GetLoadError(start + "\"tower\": 4, \"floors\": 7}]", LoadThemeFile), "tower must be 1 to 3"));
+    CHECK(Contains(GetLoadError(start + "\"tower\": 1, \"floors\": 2}]", LoadThemeFile), "floors must be at least"));
+    CHECK(Contains(GetLoadError(start + "\"tower\": 1, \"floors\": 7, \"bossGroups\": []}]", LoadThemeFile), "bossGroups is empty"));
+    CHECK(Contains(GetLoadError(start + "\"tower\": 1, \"floors\": 7, \"bossGroups\": [[\"Dragon\"]]}]", LoadThemeFile), "unknown enemy \"Dragon\""));
 }
 
 static std::string MakeEventText(const std::string &choice, const std::string &extra)

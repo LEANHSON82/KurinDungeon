@@ -1,152 +1,18 @@
 [
   {
-    "id": "FieldBandage",
-    "name": "Healing Flask",
-    "art": "relic_healing_flask.png",
-    "starter": true,
-    "trigger": "BattleWon",
-    "target": "Self",
-    "effect": { "type": "Heal", "value": 3 }
-  },
-  {
     "id": "MagicStaff",
     "name": "Magic Staff",
     "art": "relic_magic_staff.png",
-    "starter": true,
+    "keyword": "Burn",
     "trigger": "BattleStart",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 6 }
-  },
-  {
-    "id": "OakShield",
-    "name": "Oak Shield",
-    "art": "relic_oak_shield.png",
-    "trigger": "BattleStart",
-    "target": "Self",
-    "effect": { "type": "Block", "value": 8 }
-  },
-  {
-    "id": "IronBuckler",
-    "name": "Iron Buckler",
-    "art": "relic_iron_buckler.png",
-    "trigger": "TurnStart",
-    "target": "Self",
-    "effect": { "type": "Block", "value": 3 }
-  },
-  {
-    "id": "EmberStone",
-    "name": "Ember Stone",
-    "art": "relic_ember_stone.png",
-    "trigger": "BattleStart",
-    "target": "Self",
-    "effect": { "type": "GainEnergy", "value": 1 }
-  },
-  {
-    "id": "Satchel",
-    "name": "Satchel",
-    "art": "relic_satchel.png",
-    "trigger": "BattleStart",
-    "target": "Self",
-    "effect": { "type": "DrawCards", "value": 2 }
-  },
-  {
-    "id": "HexAmulet",
-    "name": "Hex Amulet",
-    "art": "relic_hex_amulet.png",
-    "trigger": "BattleStart",
-    "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 }
-  },
-  {
-    "id": "WarDrum",
-    "name": "War Drum",
-    "art": "relic_war_drum.png",
-    "trigger": "AttackPlayed",
-    "target": "Self",
-    "effect": { "type": "Block", "value": 2 }
-  },
-  {
-    "id": "LuckyCoin",
-    "name": "Lucky Coin",
-    "art": "relic_lucky_coin.png",
-    "trigger": "BattleWon",
-    "target": "Self",
-    "effect": { "type": "GainGold", "value": 15 }
-  },
-  {
-    "id": "WolfFang",
-    "name": "Wolf Fang",
-    "art": "relic_wolf_fang.png",
-    "trigger": "BattleStart",
-    "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Weak", "value": 1 }
-  },
-  {
-    "id": "RedMushroom",
-    "name": "Red Mushroom",
-    "art": "relic_red_mushroom.png",
-    "trigger": "BattleStart",
-    "target": "Self",
-    "effect": { "type": "Heal", "value": 3 }
-  },
-  {
-    "id": "FireRing",
-    "name": "Fire Ring",
-    "art": "relic_fire_ring.png",
-    "trigger": "BattleStart",
-    "target": "Self",
-    "effect": { "type": "ApplyStatus", "status": "Strength", "value": 1 }
-  },
-  {
-    "id": "ScoutBoots",
-    "name": "Scout's Boots",
-    "art": "relic_scouts_boots.png",
-    "starter": true,
-    "trigger": "BattleStart",
-    "target": "Self",
-    "effect": { "type": "DrawCards", "value": 1 }
-  },
-  {
-    "id": "SpikedShield",
-    "name": "Spiked Shield",
-    "art": "relic_spiked_shield.png",
-    "owner": "Knight",
-    "trigger": "BattleStart",
-    "target": "Self",
-    "effect": { "type": "ApplyStatus", "status": "Thorns", "value": 2 }
-  },
-  {
-    "id": "HeavyPlate",
-    "name": "Heavy Plate",
-    "art": "relic_heavy_plate.png",
-    "owner": "Knight",
-    "trigger": "TurnStart",
-    "target": "Self",
-    "effect": { "type": "Block", "value": 4 }
-  },
-  {
-    "id": "PoisonVial",
-    "name": "Poison Vial",
-    "art": "relic_poison_vial.png",
-    "owner": "Archer",
-    "trigger": "BattleStart",
-    "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 3 }
-  },
-  {
-    "id": "SnakeFang",
-    "name": "Snake Fang",
-    "art": "relic_snake_fang.png",
-    "owner": "Archer",
-    "trigger": "AttackPlayed",
-    "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 1 }
+    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 5 }
   },
   {
     "id": "Tinder",
     "name": "Tinder",
     "art": "relic_tinder.png",
-    "owner": "Wizard",
+    "keyword": "Burn",
     "trigger": "TurnStart",
     "target": "AllEnemies",
     "effect": { "type": "ApplyStatus", "status": "Burn", "value": 2 }
@@ -155,150 +21,16 @@
     "id": "EmberOrb",
     "name": "Ember Orb",
     "art": "relic_ember_orb.png",
-    "owner": "Wizard",
-    "trigger": "AttackPlayed",
-    "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 1 }
-  },
-  {
-    "id": "BrawlerGloves",
-    "name": "Brawler Gloves",
-    "art": "relic_brawler_gloves.png",
-    "trigger": "AttackPlayed",
-    "every": 3,
-    "target": "Self",
-    "effect": { "type": "ApplyStatus", "status": "Strength", "value": 1 }
-  },
-  {
-    "id": "OldTome",
-    "name": "Old Tome",
-    "art": "relic_old_tome.png",
-    "trigger": "SkillPlayed",
-    "every": 3,
-    "target": "AllEnemies",
-    "effect": { "type": "Damage", "value": 5 }
-  },
-  {
-    "id": "PocketForge",
-    "name": "Pocket Forge",
-    "art": "relic_pocket_forge.png",
-    "trigger": "CardExhausted",
-    "target": "Self",
-    "effect": { "type": "GainEnergy", "value": 1 }
-  },
-  {
-    "id": "AshUrn",
-    "name": "Ash Urn",
-    "art": "relic_ash_urn.png",
-    "trigger": "CardExhausted",
-    "target": "Self",
-    "effect": { "type": "Block", "value": 3 }
-  },
-  {
-    "id": "BloodFang",
-    "name": "Blood Fang",
-    "art": "relic_blood_fang.png",
-    "trigger": "EnemyKilled",
-    "target": "Self",
-    "effect": { "type": "Heal", "value": 2 }
-  },
-  {
-    "id": "LootBag",
-    "name": "Loot Bag",
-    "art": "relic_loot_bag.png",
-    "trigger": "EnemyKilled",
-    "target": "Self",
-    "effect": { "type": "DrawCards", "value": 2 }
-  },
-  {
-    "id": "WarriorScar",
-    "name": "Warrior's Scar",
-    "art": "relic_warrior_scar.png",
-    "trigger": "FirstHpLoss",
-    "target": "Self",
-    "effect": { "type": "DrawCards", "value": 2 }
-  },
-  {
-    "id": "ThornCrown",
-    "name": "Thorn Crown",
-    "art": "relic_thorn_crown.png",
-    "trigger": "HpLostOnTurn",
-    "target": "Self",
-    "effect": { "type": "ApplyStatus", "status": "Strength", "value": 1 }
-  },
-  {
-    "id": "Hourglass",
-    "name": "Hourglass",
-    "art": "relic_hourglass.png",
-    "trigger": "ThirdTurn",
-    "target": "Self",
-    "effect": { "type": "GainEnergy", "value": 2 }
-  },
-  {
-    "id": "NightCloak",
-    "name": "Night Cloak",
-    "art": "relic_night_cloak.png",
-    "trigger": "TurnEndNoBlock",
-    "target": "Self",
-    "effect": { "type": "Block", "value": 3 }
-  },
-  {
-    "id": "MagicBattery",
-    "name": "Magic Battery",
-    "art": "relic_magic_battery.png",
-    "trigger": "Passive",
-    "target": "Self",
-    "text": "Your maximum Energy is 1 higher"
-  },
-  {
-    "id": "OldCompass",
-    "name": "Old Compass",
-    "art": "relic_old_compass.png",
-    "trigger": "DeckShuffled",
-    "target": "Self",
-    "effect": { "type": "GainEnergy", "value": 1 }
-  },
-  {
-    "id": "Anchor",
-    "name": "Anchor",
-    "art": "relic_anchor.png",
-    "owner": "Knight",
-    "trigger": "Passive",
-    "target": "Self",
-    "text": "Keep 1 stored die at the start of your turn"
-  },
-  {
-    "id": "HolyHammer",
-    "name": "Holy Hammer",
-    "art": "relic_holy_hammer.png",
-    "owner": "Knight",
-    "trigger": "GuardWon",
+    "keyword": "Burn",
+    "trigger": "AttackUsed",
     "target": "SingleEnemy",
-    "effect": { "type": "Damage", "value": 4 }
-  },
-  {
-    "id": "VenomJar",
-    "name": "Venom Jar",
-    "art": "relic_venom_jar.png",
-    "owner": "Archer",
-    "trigger": "Passive",
-    "target": "Self",
-    "text": "When a poisoned enemy dies, its Poison moves to another enemy"
-  },
-  {
-    "id": "LightQuiver",
-    "name": "Light Quiver",
-    "art": "relic_light_quiver.png",
-    "owner": "Archer",
-    "trigger": "Passive",
-    "target": "Self",
-    "text": "Your first Attack each turn is played twice"
+    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 2 }
   },
   {
     "id": "OilLamp",
     "name": "Oil Lamp",
     "art": "relic_oil_lamp.png",
-    "owner": "Wizard",
+    "keyword": "Burn",
     "trigger": "Passive",
     "target": "Self",
     "text": "Burn on enemies drops by a third instead of half"
@@ -307,9 +39,304 @@
     "id": "BurningInk",
     "name": "Burning Ink",
     "art": "relic_burning_ink.png",
-    "owner": "Wizard",
-    "trigger": "FirstSkill",
+    "keyword": "Burn",
+    "trigger": "EnemyKilled",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 3 }
+    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 4 }
+  },
+  {
+    "id": "AshUrn",
+    "name": "Ash Urn",
+    "art": "relic_ash_urn.png",
+    "keyword": "Burn",
+    "fused": true,
+    "trigger": "TurnStart",
+    "target": "AllEnemies",
+    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 4 }
+  },
+  {
+    "id": "PoisonVial",
+    "name": "Poison Vial",
+    "art": "relic_poison_vial.png",
+    "keyword": "Poison",
+    "trigger": "BattleStart",
+    "target": "AllEnemies",
+    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 3 }
+  },
+  {
+    "id": "SnakeFang",
+    "name": "Snake Fang",
+    "art": "relic_snake_fang.png",
+    "keyword": "Poison",
+    "trigger": "AttackUsed",
+    "target": "SingleEnemy",
+    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 1 }
+  },
+  {
+    "id": "VenomJar",
+    "name": "Venom Jar",
+    "art": "relic_venom_jar.png",
+    "keyword": "Poison",
+    "trigger": "Passive",
+    "target": "Self",
+    "text": "When a poisoned enemy dies, its Poison moves to another enemy"
+  },
+  {
+    "id": "RedMushroom",
+    "name": "Red Mushroom",
+    "art": "relic_red_mushroom.png",
+    "keyword": "Poison",
+    "trigger": "EnemyKilled",
+    "target": "AllEnemies",
+    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 2 }
+  },
+  {
+    "id": "Satchel",
+    "name": "Satchel",
+    "art": "relic_satchel.png",
+    "keyword": "Poison",
+    "trigger": "ThirdTurn",
+    "target": "AllEnemies",
+    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 5 }
+  },
+  {
+    "id": "HexAmulet",
+    "name": "Hex Amulet",
+    "art": "relic_hex_amulet.png",
+    "keyword": "Poison",
+    "fused": true,
+    "trigger": "TurnStart",
+    "target": "AllEnemies",
+    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 2 }
+  },
+  {
+    "id": "BloodFang",
+    "name": "Blood Fang",
+    "art": "relic_blood_fang.png",
+    "keyword": "Bleed",
+    "trigger": "BattleStart",
+    "target": "AllEnemies",
+    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 3 }
+  },
+  {
+    "id": "WolfFang",
+    "name": "Wolf Fang",
+    "art": "relic_wolf_fang.png",
+    "keyword": "Bleed",
+    "trigger": "ClashWon",
+    "target": "SingleEnemy",
+    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 2 }
+  },
+  {
+    "id": "NightCloak",
+    "name": "Night Cloak",
+    "art": "relic_night_cloak.png",
+    "keyword": "Bleed",
+    "trigger": "TurnStart",
+    "target": "SingleEnemy",
+    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 3 }
+  },
+  {
+    "id": "WarriorScar",
+    "name": "Warrior's Scar",
+    "art": "relic_warrior_scar.png",
+    "keyword": "Bleed",
+    "trigger": "FirstHpLoss",
+    "target": "AllEnemies",
+    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 4 }
+  },
+  {
+    "id": "Hourglass",
+    "name": "Hourglass",
+    "art": "relic_hourglass.png",
+    "keyword": "Bleed",
+    "trigger": "ThirdTurn",
+    "target": "AllEnemies",
+    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 6 }
+  },
+  {
+    "id": "ThornCrown",
+    "name": "Thorn Crown",
+    "art": "relic_thorn_crown.png",
+    "keyword": "Bleed",
+    "fused": true,
+    "trigger": "TurnStart",
+    "target": "AllEnemies",
+    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 2 }
+  },
+  {
+    "id": "OakShield",
+    "name": "Oak Shield",
+    "art": "relic_oak_shield.png",
+    "keyword": "Guard",
+    "trigger": "BattleStart",
+    "target": "Self",
+    "effect": { "type": "TeamBlock", "value": 5 }
+  },
+  {
+    "id": "IronBuckler",
+    "name": "Iron Buckler",
+    "art": "relic_iron_buckler.png",
+    "keyword": "Guard",
+    "trigger": "TurnStart",
+    "target": "Self",
+    "effect": { "type": "TeamBlock", "value": 2 }
+  },
+  {
+    "id": "SpikedShield",
+    "name": "Spiked Shield",
+    "art": "relic_spiked_shield.png",
+    "keyword": "Guard",
+    "trigger": "BattleStart",
+    "target": "Self",
+    "effect": { "type": "ApplyStatus", "status": "Thorns", "value": 2 }
+  },
+  {
+    "id": "HeavyPlate",
+    "name": "Heavy Plate",
+    "art": "relic_heavy_plate.png",
+    "keyword": "Guard",
+    "trigger": "ThirdTurn",
+    "target": "Self",
+    "effect": { "type": "TeamBlock", "value": 10 }
+  },
+  {
+    "id": "HolyHammer",
+    "name": "Holy Hammer",
+    "art": "relic_holy_hammer.png",
+    "keyword": "Guard",
+    "trigger": "GuardWon",
+    "target": "SingleEnemy",
+    "effect": { "type": "LoseHp", "value": 4 }
+  },
+  {
+    "id": "Anchor",
+    "name": "Anchor",
+    "art": "relic_anchor.png",
+    "keyword": "Guard",
+    "fused": true,
+    "trigger": "Passive",
+    "target": "Self",
+    "text": "Block is no longer lost at the end of the turn"
+  },
+  {
+    "id": "WarDrum",
+    "name": "War Drum",
+    "art": "relic_war_drum.png",
+    "keyword": "Clash",
+    "trigger": "BattleStart",
+    "target": "Self",
+    "effect": { "type": "TeamMorale", "value": 1 }
+  },
+  {
+    "id": "BrawlerGloves",
+    "name": "Brawler Gloves",
+    "art": "relic_brawler_gloves.png",
+    "keyword": "Clash",
+    "trigger": "AttackUsed",
+    "every": 8,
+    "target": "Self",
+    "effect": { "type": "GiveStatus", "status": "Strength", "value": 1 }
+  },
+  {
+    "id": "FireRing",
+    "name": "Fire Ring",
+    "art": "relic_fire_ring.png",
+    "keyword": "Clash",
+    "trigger": "BattleStart",
+    "target": "Self",
+    "effect": { "type": "GiveStatus", "status": "Strength", "value": 1 }
+  },
+  {
+    "id": "ScoutBoots",
+    "name": "Scout's Boots",
+    "art": "relic_scouts_boots.png",
+    "keyword": "Clash",
+    "trigger": "Passive",
+    "target": "Self",
+    "text": "Every hero is 1 faster"
+  },
+  {
+    "id": "LightQuiver",
+    "name": "Light Quiver",
+    "art": "relic_light_quiver.png",
+    "keyword": "Clash",
+    "trigger": "Passive",
+    "target": "Self",
+    "text": "When a skill hits without a clash, its first die is 3 stronger"
+  },
+  {
+    "id": "MagicBattery",
+    "name": "Magic Battery",
+    "art": "relic_magic_battery.png",
+    "keyword": "Clash",
+    "fused": true,
+    "trigger": "Passive",
+    "target": "Self",
+    "text": "Morale can go up to 3 instead of 2"
+  },
+  {
+    "id": "FieldBandage",
+    "name": "Healing Flask",
+    "art": "relic_healing_flask.png",
+    "keyword": "Healing",
+    "trigger": "BattleWon",
+    "target": "Self",
+    "effect": { "type": "HealTeam", "value": 4 }
+  },
+  {
+    "id": "OldTome",
+    "name": "Old Tome",
+    "art": "relic_old_tome.png",
+    "keyword": "Healing",
+    "trigger": "TurnStart",
+    "target": "Self",
+    "effect": { "type": "HealAlly", "value": 2 }
+  },
+  {
+    "id": "LootBag",
+    "name": "Loot Bag",
+    "art": "relic_loot_bag.png",
+    "keyword": "Healing",
+    "trigger": "EnemyKilled",
+    "target": "Self",
+    "effect": { "type": "HealAlly", "value": 5 }
+  },
+  {
+    "id": "EmberStone",
+    "name": "Ember Stone",
+    "art": "relic_ember_stone.png",
+    "keyword": "Healing",
+    "trigger": "ThirdTurn",
+    "target": "Self",
+    "effect": { "type": "HealTeam", "value": 4 }
+  },
+  {
+    "id": "OldCompass",
+    "name": "Old Compass",
+    "art": "relic_old_compass.png",
+    "keyword": "Healing",
+    "trigger": "FirstHpLoss",
+    "target": "Self",
+    "effect": { "type": "HealAlly", "value": 6 }
+  },
+  {
+    "id": "PocketForge",
+    "name": "Pocket Forge",
+    "art": "relic_pocket_forge.png",
+    "keyword": "Healing",
+    "fused": true,
+    "trigger": "TurnStart",
+    "target": "Self",
+    "effect": { "type": "HealTeam", "value": 2 }
+  },
+  {
+    "id": "LuckyCoin",
+    "name": "Lucky Coin",
+    "art": "relic_lucky_coin.png",
+    "keyword": "None",
+    "trigger": "BattleWon",
+    "target": "Self",
+    "effect": { "type": "GainGold", "value": 15 }
   }
 ]

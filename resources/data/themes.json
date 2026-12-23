@@ -1,0 +1,167 @@
+[
+  {
+    "id": "OldForest",
+    "name": "Old Forest",
+    "text": "Slimes and wolves roam between the trees.",
+    "tower": 1,
+    "floors": 7,
+    "keyword": "Poison",
+    "bossGroups": [
+      ["Warden", "Slime"]
+    ],
+    "earlyGroups": [
+      ["Slime", "Bat", "Bat"],
+      ["Slime", "Slime", "Soldier"],
+      ["Soldier", "Soldier", "Bat"]
+    ],
+    "lateGroups": [
+      ["Werewolf", "Bat", "Bat"],
+      ["Slime", "Slime", "Slime"],
+      ["Guardian", "Soldier", "Bat"],
+      ["Werewolf", "Slime"],
+      ["Soldier", "Priest", "Slime"]
+    ],
+    "eliteGroups": [
+      ["Brute", "Bat", "Bat"],
+      ["Brute", "Slime"]
+    ]
+  },
+  {
+    "id": "BoneCave",
+    "name": "Bone Cave",
+    "text": "The dead stand up again in the dark.",
+    "tower": 1,
+    "floors": 7,
+    "keyword": "Guard",
+    "bossGroups": [
+      ["Warden", "Skeleton"]
+    ],
+    "earlyGroups": [
+      ["Skeleton", "Bat", "Bat"],
+      ["Skeleton", "Skeleton"],
+      ["Soldier", "Skeleton", "Bat"]
+    ],
+    "lateGroups": [
+      ["Skeleton", "Skeleton", "Bat"],
+      ["Priest", "Skeleton", "Skeleton"],
+      ["Bat", "Bat", "Bat", "Bat"],
+      ["Guardian", "Skeleton"],
+      ["Guardian", "Bat", "Bat"]
+    ],
+    "eliteGroups": [
+      ["Axeman", "Bat", "Bat"],
+      ["Axeman", "Skeleton"]
+    ]
+  },
+  {
+    "id": "MercenaryCamp",
+    "name": "Mercenary Camp",
+    "text": "Soldiers for hire guard every gate.",
+    "tower": 2,
+    "floors": 8,
+    "keyword": "Clash",
+    "bossGroups": [
+      ["Werebear", "Soldier", "Soldier"]
+    ],
+    "earlyGroups": [
+      ["Deserter", "Soldier", "Soldier"],
+      ["SkeletonArcher", "SkeletonArcher", "Soldier"],
+      ["Soldier", "Soldier", "OldMage"]
+    ],
+    "lateGroups": [
+      ["Mercenary", "SkeletonArcher", "Soldier"],
+      ["Templar", "ElfRanger", "Soldier"],
+      ["Templar", "Priest", "Deserter"],
+      ["Mercenary", "OldMage", "Soldier"],
+      ["Deserter", "Deserter", "ElfRanger"]
+    ],
+    "eliteGroups": [
+      ["BlackLancer", "Soldier", "Soldier"],
+      ["BlackLancer", "Priest"]
+    ]
+  },
+  {
+    "id": "BeastMoor",
+    "name": "Beast Moor",
+    "text": "Orcs hunt here, and something larger hunts them.",
+    "tower": 2,
+    "floors": 8,
+    "keyword": "Bleed",
+    "bossGroups": [
+      ["Werebear", "SkeletonArcher", "SkeletonArcher"]
+    ],
+    "earlyGroups": [
+      ["Orc", "SkeletonArcher", "Bat"],
+      ["SkeletonArcher", "SkeletonArcher", "SkeletonArcher"],
+      ["ArmoredSkeleton", "SkeletonArcher", "Bat"]
+    ],
+    "lateGroups": [
+      ["Orc", "Orc", "SkeletonArcher"],
+      ["ArmoredSkeleton", "SkeletonArcher", "SkeletonArcher"],
+      ["Werewolf", "Werewolf"],
+      ["Orc", "ArmoredSkeleton", "Bat"],
+      ["ElfRanger", "Orc", "SkeletonArcher"]
+    ],
+    "eliteGroups": [
+      ["OrcRider", "SkeletonArcher"],
+      ["GreatswordSkeleton", "SkeletonArcher", "SkeletonArcher"]
+    ]
+  },
+  {
+    "id": "BloodPit",
+    "name": "Blood Pit",
+    "text": "The pit drinks from everyone who enters.",
+    "tower": 3,
+    "floors": 9,
+    "keyword": "Healing",
+    "bossGroups": [
+      ["HellKnight", "BloodOrb", "BloodOrb"]
+    ],
+    "earlyGroups": [
+      ["BloodOrb", "BloodOrb", "BloodOrb"],
+      ["TridentDemon", "Hellbat", "BloodOrb"],
+      ["EvilEye", "BloodOrb", "BloodOrb"]
+    ],
+    "lateGroups": [
+      ["BloodFiend", "BloodOrb", "BloodOrb"],
+      ["WhipDemoness", "TridentDemon", "Hellbat"],
+      ["DarkSpearman", "EvilEye", "BloodOrb"],
+      ["BloodFiend", "WhipDemoness"],
+      ["BloodOrb", "BloodOrb", "BloodOrb", "BloodOrb"],
+      ["TridentDemon", "DarkSpearman", "Hellbat"]
+    ],
+    "eliteGroups": [
+      ["Demoness", "BloodOrb", "BloodOrb"],
+      ["HammerDemon", "TridentDemon"]
+    ]
+  },
+  {
+    "id": "BurningThrone",
+    "name": "Burning Throne",
+    "text": "The heat grows with every step.",
+    "tower": 3,
+    "floors": 9,
+    "keyword": "Burn",
+    "bossGroups": [
+      ["DemonLord", "Imp", "Hellbat"]
+    ],
+    "earlyGroups": [
+      ["LavaSlime", "Hellbat", "Hellbat"],
+      ["Imp", "Hellbat", "Hellbat"],
+      ["Ghostfire", "LavaSlime", "Hellbat"]
+    ],
+    "lateGroups": [
+      ["DemonArcher", "Imp", "Hellbat"],
+      ["HellGuard", "DemonArcher", "Ghostfire"],
+      ["LavaSlime", "Ghostfire", "Imp"],
+      ["Hellhound", "Hellhound"],
+      ["HellGuard", "Hellhound", "Hellbat"],
+      ["Imp", "Imp", "Ghostfire"]
+    ],
+    "eliteGroups": [
+      ["Minotaur", "Imp"],
+      ["FlameGolem", "Ghostfire", "Ghostfire"],
+      ["Warlock", "Hellbat"]
+    ]
+  }
+]

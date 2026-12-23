@@ -1,7 +1,10 @@
 #include "progress.h"
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 #include <raylib.h>
+
+const int oldCharacterCount = 3;
 
 static std::string GetProgressFolder()
 {
@@ -21,10 +24,17 @@ static bool ReadCounts(std::ifstream &file, const char *key, int *counts)
     {
         return false;
     }
+    std::string line;
+    std::getline(file, line);
+    std::istringstream numbers(line);
     for (int i = 0; i < characterCount; i++)
     {
-        file >> counts[i];
-        if (!file || counts[i] < 0)
+        counts[i] = 0;
+        if (!(numbers >> counts[i]) && i < oldCharacterCount)
+        {
+            return false;
+        }
+        if (counts[i] < 0)
         {
             return false;
         }

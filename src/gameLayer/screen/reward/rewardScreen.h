@@ -1,10 +1,9 @@
 #pragma once
 #include <vector>
 #include "assets/assets.h"
-#include "cards/card.h"
-#include "relics/relic.h"
+#include "run/runState.h"
 #include "screen/screenAction.h"
 
-ScreenAction UpdateRewardScreen(const std::vector<CardId> &choices, int &chosenIndex);
+ScreenAction UpdateRewardScreen(const std::vector<SkillOffer> &choices, int &chosenIndex);
 
-void DrawRewardScreen(const std::vector<CardId> &choices, int gold, bool hasRelic, RelicId relic, const Scene &scene, const Assets &assets);
+void DrawRewardScreen(const RunState &run, const Scene &scene, const Assets &assets);

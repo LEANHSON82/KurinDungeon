@@ -24,10 +24,13 @@ struct DieChip
 void AddChip(std::vector<DieChip> &chips, EffectType kind, DiceRange range);
 Texture2D GetDieIcon(const Assets &assets, EffectType kind);
 void DrawChips(const Assets &assets, const std::vector<DieChip> &chips, Rectangle rect, Color tint);
+std::vector<DieChip> GetCardChips(const Card &card);
+void DrawSkillPicture(const Assets &assets, DeckCard id, Vector2 center, float scale, Color tint);
+void DrawSkillDice(const Assets &assets, const std::vector<DieChip> &chips, Vector2 topCenter, Color tint);
 void DrawCardInfo(const Assets &assets, DeckCard id, Rectangle rect, Color tint);
 
-void DrawCostBadge(const Assets &assets, Vector2 center, const Card &card);
 void DrawCardFace(const Assets &assets, DeckCard id, Rectangle rect, Color tint, Color nameColor);
 void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center);
+float GetCardTooltipHeight(const Assets &assets, const std::string &effects, float maxWidth = cardTooltipWidth);
 void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const std::string &effects, float maxWidth = cardTooltipWidth);
 void DrawCardGift(const Assets &assets, DeckCard id);

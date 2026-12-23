@@ -58,9 +58,9 @@ static void DrawGift(const EventScreenState &state, const RunState &run, const A
         DrawGiftStone(assets);
         DrawRelicGift(assets, run.relics.back(), giftCenter);
     }
-    else if (state.gotCard)
+    else if (state.gotSkill)
     {
-        DrawCardGift(assets, run.player.masterDeck.back());
+        DrawCardGift(assets, state.skill);
     }
 }
 
@@ -69,7 +69,7 @@ void DrawEventScreen(const EventScreenState &state, const RunState &run, const A
     const Event &event = GetEvent(run.event);
     const Scene &scene = GetEventScene(assets, event.id);
     DrawStageScene(scene);
-    if (!state.gotRelic && !state.gotCard)
+    if (!state.gotRelic && !state.gotSkill)
     {
         DrawProp(GetEventProp(assets, event.id), scene.propDrop);
     }

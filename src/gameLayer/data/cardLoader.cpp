@@ -4,21 +4,7 @@
 #include "jsonReader.h"
 
 const std::string cardPictureFolder = "images/cards/pictures/";
-const std::set<std::string> cardFields{"id", "name", "art", "kind", "rarity", "cost", "target", "exhaust", "effects"};
-
-static int ReadCost(const Json &data)
-{
-    if (data.at("cost") == "X")
-    {
-        return costX;
-    }
-    int cost = ReadNumber(data, "cost");
-    if (cost < 0)
-    {
-        throw std::runtime_error("cost cannot be negative");
-    }
-    return cost;
-}
+const std::set<std::string> cardFields{"id", "name", "art", "kind", "rarity", "target", "effects"};
 
 static Card ReadCard(const Json &data)
 {
@@ -27,16 +13,17 @@ static Card ReadCard(const Json &data)
     Card card;
     card.id = ReadName(data, "id", cardIdNames);
     card.name = data.at("name").get<std::string>();
-    std::string art = data.at("art").get<std::string>();
-    card.picture = cardPictureFolder + art;
+    card.picture = cardPictureFolder + data.at("art").get<std::string>();
     card.kind = ReadName(data, "kind", cardKindNames);
     card.rarity = ReadName(data, "rarity", cardRarityNames);
-    card.cost = ReadCost(data);
     card.target = ReadName(data, "target", targetNames);
-    card.exhaust = data.value("exhaust", false);
     for (const Json &effect : data.at("effects"))
     {
         card.effects.push_back(ReadEffect(effect));
+    }
+    if (card.target == Target::Self)
+    {
+        throw std::runtime_error("a skill must be used against an enemy skill");
     }
     return card;
 }
@@ -59,9 +46,11 @@ static void AddCards(std::vector<Card> &cards, const std::vector<Card> &newCards
 std::vector<Card> ReadAllCards(const std::string &folder)
 {
     std::vector<Card> cards;
-    AddCards(cards, ReadCardFile(folder + "knight_cards.json", CardOwner::Knight));
-    AddCards(cards, ReadCardFile(folder + "archer_cards.json", CardOwner::Archer));
-    AddCards(cards, ReadCardFile(folder + "wizard_cards.json", CardOwner::Wizard));
-    AddCards(cards, ReadCardFile(folder + "neutral_cards.json", CardOwner::Neutral));
+    AddCards(cards, ReadCardFile(folder + "knight_skills.json", CardOwner::Knight));
+    AddCards(cards, ReadCardFile(folder + "archer_skills.json", CardOwner::Archer));
+    AddCards(cards, ReadCardFile(folder + "wizard_skills.json", CardOwner::Wizard));
+    AddCards(cards, ReadCardFile(folder + "duelist_skills.json", CardOwner::Duelist));
+    AddCards(cards, ReadCardFile(folder + "assassin_skills.json", CardOwner::Assassin));
+    AddCards(cards, ReadCardFile(folder + "alchemist_skills.json", CardOwner::Alchemist));
     return SortById(cards, cardIdNames);
 }

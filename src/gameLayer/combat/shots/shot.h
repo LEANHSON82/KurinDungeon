@@ -19,6 +19,7 @@ enum class ShotId
     Spikes,
     EyeBeam,
     FireBeam,
+    Flask,
     None,
 };
 

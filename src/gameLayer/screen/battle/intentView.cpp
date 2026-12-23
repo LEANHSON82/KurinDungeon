@@ -3,6 +3,7 @@
 #include <string>
 #include "battleLayout.h"
 #include "battlePlayback.h"
+#include "planView.h"
 #include "combat/clash.h"
 #include "language/language.h"
 #include "screen/ui/image.h"
@@ -90,7 +91,7 @@ static Color GetIntentColor(IntentType type)
     return redColor;
 }
 
-void DrawSkillPicture(Texture2D picture, Vector2 center, float scale, IntentType type, Color tint)
+void DrawIntentPicture(Texture2D picture, Vector2 center, float scale, IntentType type, Color tint)
 {
     Rectangle rect{center.x - picture.width * scale / 2.0f, center.y - picture.height * scale / 2.0f, picture.width * scale, picture.height * scale};
     float edge = scale;
@@ -120,7 +121,7 @@ int CountShownSkills(const BattleScreenState &state, int enemy)
 
 Vector2 GetIntentPoint(const Battle &battle, const Assets &assets, int enemy)
 {
-    Vector2 feet = GetActorFeet(enemy, battle.GetEnemySlots());
+    Vector2 feet = GetActorFeet(battle, enemy);
     return {feet.x, std::max(intentTop, feet.y - intentAboveFeet - GetActorSprites(battle, assets, enemy).headLift)};
 }
 
@@ -169,7 +170,7 @@ static const char *GetRangeText(const Battle &battle, const Intent &skill, int e
     {
         return Tr("Broken");
     }
-    DiceRange dice = HasGuardDie(skill.type) ? GetDiceRange(skill.die) : GetDiceRange(battle.ModifyDamage(enemy, GetHeroActor(std::max(0, battle.GetSlotHero(skill.aim))), GetDieBase(skill)));
+    DiceRange dice = HasGuardDie(skill.type) ? GetDiceRange(skill.die) : GetDiceRange(battle.ModifyDamage(enemy, GetHeroActor(skill.aim), GetDieBase(skill)));
     return TextFormat("%d-%d", dice.low, dice.high);
 }
 
@@ -204,7 +205,7 @@ static void DrawDiceSide(const BattleScreenState &state, const Battle &battle, c
 static void DrawValueSide(const Battle &battle, const Assets &assets, const Intent &intent, int enemy, Vector2 under)
 {
     DrawSized(GetIntentIcon(assets, intent), {under.x, under.y + pipDown}, markSize, WHITE);
-    int value = intent.type == IntentType::Explode ? battle.ModifyDamage(enemy, GetHeroActor(std::max(0, battle.GetSlotHero(intent.aim))), intent.value) : intent.value;
+    int value = intent.type == IntentType::Explode ? battle.ModifyDamage(enemy, GetHeroActor(intent.aim), intent.value) : intent.value;
     DrawPlated(assets, TextFormat("%d", value), {under.x, under.y + pipDown + rangeDown}, textColor);
 }
 
@@ -230,8 +231,9 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
     }
     if (skill.picture < static_cast<int>(tiles.size()))
     {
-        DrawSkillPicture(tiles[skill.picture], center, scale, skill.type, dice && skill.hits <= 0 ? brokenTint : WHITE);
+        DrawIntentPicture(tiles[skill.picture], center, scale, skill.type, dice && skill.hits <= 0 ? brokenTint : WHITE);
     }
+    DrawSpeedDie(assets, rect, skill.speed, false);
     Vector2 under{center.x, rect.y + rect.height};
     if (dice)
     {

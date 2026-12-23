@@ -50,21 +50,31 @@ enum class RelicTrigger
 {
     BattleStart,
     TurnStart,
-    AttackPlayed,
-    BattleWon,
-    SkillPlayed,
-    PowerPlayed,
-    CardExhausted,
+    ThirdTurn,
+    AttackUsed,
+    ClashWon,
+    GuardWon,
     EnemyKilled,
     FirstHpLoss,
-    HpLostOnTurn,
-    ThirdTurn,
-    TurnEndNoBlock,
-    DeckShuffled,
-    GuardWon,
-    FirstSkill,
+    BattleWon,
     Passive,
 };
+
+enum class Keyword
+{
+    None,
+    Burn,
+    Poison,
+    Bleed,
+    Guard,
+    Clash,
+    Healing,
+    Count,
+};
+
+const int keywordCount = static_cast<int>(Keyword::Count);
+const int setSize = 3;
+const int fusedWeight = 2;
 
 struct Relic
 {
@@ -76,8 +86,9 @@ struct Relic
     Target target = Target::Self;
     Effect effect;
     std::string text;
-    bool starter = false;
-    CardOwner owner = CardOwner::Neutral;
+    Keyword keyword = Keyword::None;
+    bool fused = false;
 };
 
 std::string DescribeRelic(const Relic &relic);
+const char *GetKeywordName(Keyword keyword);

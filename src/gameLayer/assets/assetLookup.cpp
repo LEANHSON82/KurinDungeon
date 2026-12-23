@@ -4,18 +4,7 @@ const int autumnFloor = 3;
 
 const CharacterSprites &GetHeroSprites(const Assets &assets, CharacterId id)
 {
-    switch (id)
-    {
-    case CharacterId::Knight:
-        return assets.knight;
-    case CharacterId::Archer:
-        return assets.archer;
-    case CharacterId::Wizard:
-        return assets.wizard;
-    case CharacterId::Count:
-        break;
-    }
-    return assets.knight;
+    return assets.heroes[static_cast<int>(id)];
 }
 
 const CharacterSprites &GetEnemySprites(const Assets &assets, EnemyId id)
@@ -65,18 +54,10 @@ Texture2D GetStatusIcon(const Assets &assets, StatusType type)
         return assets.burnIcon;
     case StatusType::Thorns:
         return assets.thornsIcon;
-    case StatusType::Fortress:
-        return assets.fortressIcon;
-    case StatusType::Radiance:
-        return assets.radianceIcon;
-    case StatusType::Rhythm:
-        return assets.rhythmIcon;
-    case StatusType::Cinders:
-        return assets.cindersIcon;
-    case StatusType::ToxicTips:
-        return assets.toxicTipsIcon;
-    case StatusType::Smolder:
-        return assets.smolderIcon;
+    case StatusType::Bleed:
+        return assets.bleedIcon;
+    case StatusType::Momentum:
+        return assets.momentumIcon;
     case StatusType::Count:
         break;
     }
@@ -113,82 +94,67 @@ Texture2D GetRoomIcon(const Assets &assets, RoomType type)
     return assets.combatRoom;
 }
 
-static const Scene &GetSecondTowerScene(const Assets &assets, const Room &room)
+const Scene &GetMapScene(const Assets &assets, ThemeId theme)
 {
-    switch (room.type)
+    switch (theme)
     {
-    case RoomType::Combat:
-        if (room.floor < autumnFloor)
-        {
-            return assets.desert;
-        }
+    case ThemeId::OldForest:
+        return assets.autumnForest;
+    case ThemeId::BoneCave:
         return assets.cave;
-    case RoomType::Elite:
-    case RoomType::Arena:
-    case RoomType::Boss:
+    case ThemeId::MercenaryCamp:
+        return assets.desert;
+    case ThemeId::BeastMoor:
         return assets.duskField;
-    case RoomType::Start:
-    case RoomType::Rest:
-    case RoomType::Shop:
-    case RoomType::Event:
-    case RoomType::Treasure:
-    case RoomType::Forge:
-    case RoomType::Shrine:
+    case ThemeId::BloodPit:
+    case ThemeId::BurningThrone:
+        return assets.hell;
+    case ThemeId::Count:
         break;
     }
-    return assets.desert;
+    return assets.cave;
 }
 
-const Scene &GetMapScene(const Assets &assets, int tower)
+static const Scene &GetFightScene(const Assets &assets, const Room &room, ThemeId theme)
 {
-    switch (tower)
+    bool hard = room.type != RoomType::Combat;
+    bool late = hard || room.floor >= autumnFloor;
+    switch (theme)
     {
-    case 0:
+    case ThemeId::OldForest:
+        return late ? assets.autumnForest : assets.forest;
+    case ThemeId::BoneCave:
         return assets.cave;
-    case 1:
-        return assets.duskField;
+    case ThemeId::MercenaryCamp:
+        return hard ? assets.duskField : assets.desert;
+    case ThemeId::BeastMoor:
+        return late ? assets.duskField : assets.lagoon;
     default:
         return assets.hell;
     }
 }
 
-const Scene &GetRoomScene(const Assets &assets, const Room &room, int tower)
+const Scene &GetRoomScene(const Assets &assets, const Room &room, ThemeId theme)
 {
-    if (tower > 1 && IsFightRoom(room.type))
+    if (IsFightRoom(room.type))
     {
-        return assets.hell;
-    }
-    if (tower > 0 && IsFightRoom(room.type))
-    {
-        return GetSecondTowerScene(assets, room);
+        return GetFightScene(assets, room, theme);
     }
     switch (room.type)
     {
-    case RoomType::Start:
-        return assets.forest;
-    case RoomType::Combat:
-        if (room.floor < autumnFloor)
-        {
-            return assets.forest;
-        }
-        return assets.autumnForest;
-    case RoomType::Elite:
-        return assets.cave;
     case RoomType::Rest:
+    case RoomType::Event:
         return assets.lagoon;
     case RoomType::Shop:
         return assets.desert;
-    case RoomType::Event:
-        return assets.lagoon;
     case RoomType::Treasure:
     case RoomType::Forge:
         return assets.cave;
     case RoomType::Shrine:
-    case RoomType::Arena:
-    case RoomType::Boss:
         return assets.duskField;
+    default:
+        return assets.forest;
     }
-    return assets.forest;
 }
 
 const Scene &GetEventScene(const Assets &assets, EventId id)

@@ -15,8 +15,6 @@ const float tooltipPadding = 84.0f;
 const float tooltipNameY = 46.0f;
 const float tooltipKindY = 98.0f;
 const float tooltipEffectsY = 142.0f;
-const float costBadgeScale = 5.0f;
-const float costTextDrop = 12.0f;
 const float bigCardScale = 10.0f;
 const float bigPictureY = 160.0f;
 const float bigNameY = 114.0f;
@@ -42,25 +40,14 @@ const float chipGap = 3.0f;
 const float smallDieScale = 1.0f;
 const float pairText = 27.0f;
 const float crowdText = 22.0f;
-
-void DrawCostBadge(const Assets &assets, Vector2 center, const Card &card)
-{
-    DrawIcon(assets.energyFull, center, costBadgeScale, WHITE);
-    DrawTextOutlined(assets.font, GetCostText(card).c_str(), {center.x, center.y + costTextDrop}, smallText, textColor);
-}
+const float pictureEdge = 2.0f;
+const float dieLineTop = 20.0f;
+const float dieLineHeight = 29.0f;
+const float dieLineText = 30.0f;
 
 static Texture2D GetCardFrame(const Assets &assets, CardKind kind)
 {
-    switch (kind)
-    {
-    case CardKind::Attack:
-        return assets.attackFrame;
-    case CardKind::Skill:
-        return assets.skillFrame;
-    case CardKind::Power:
-        return assets.powerFrame;
-    }
-    return assets.attackFrame;
+    return kind == CardKind::Attack ? assets.attackFrame : assets.skillFrame;
 }
 
 void AddChip(std::vector<DieChip> &chips, EffectType kind, DiceRange range)
@@ -127,23 +114,44 @@ void DrawChips(const Assets &assets, const std::vector<DieChip> &chips, Rectangl
     }
 }
 
-void DrawCardInfo(const Assets &assets, DeckCard id, Rectangle rect, Color tint)
+std::vector<DieChip> GetCardChips(const Card &card)
 {
-    const Card &card = GetCard(id);
     std::vector<DieChip> chips;
     for (const Effect &effect : card.effects)
     {
-        if (card.kind == CardKind::Attack && effect.type == EffectType::Damage)
+        if (IsDie(effect.type))
         {
-            AddChip(chips, EffectType::Damage, GetDiceRange(effect.value));
-        }
-        if (IsGuard(effect.type) || effect.type == EffectType::Counter)
-        {
-            AddChip(chips, effect.type, GetDiceRange(effect.value));
+            AddChip(chips, IsHit(effect.type) ? EffectType::Damage : effect.type, GetDiceRange(effect.value));
         }
     }
-    DrawChips(assets, chips, rect, tint);
-    DrawCostBadge(assets, {rect.x, rect.y}, card);
+    return chips;
+}
+
+void DrawSkillPicture(const Assets &assets, DeckCard id, Vector2 center, float scale, Color tint)
+{
+    Texture2D picture = assets.cardPictures[static_cast<int>(id.id)];
+    float width = picture.width * scale;
+    float height = picture.height * scale;
+    Rectangle rect{center.x - width / 2.0f, center.y - height / 2.0f, width, height};
+    Color edge = GetCard(id).kind == CardKind::Attack ? redColor : tealColor;
+    DrawRectangleRec({rect.x - pictureEdge * 2.0f, rect.y - pictureEdge * 2.0f, rect.width + pictureEdge * 4.0f, rect.height + pictureEdge * 4.0f}, inkColor);
+    DrawRectangleRec({rect.x - pictureEdge, rect.y - pictureEdge, rect.width + pictureEdge * 2.0f, rect.height + pictureEdge * 2.0f}, edge);
+    DrawIcon(picture, center, scale, tint);
+}
+
+void DrawSkillDice(const Assets &assets, const std::vector<DieChip> &chips, Vector2 topCenter, Color tint)
+{
+    float y = topCenter.y + dieLineTop;
+    for (const DieChip &chip : chips)
+    {
+        DrawChip(assets, chip, {topCenter.x, y}, smallDieScale, dieLineText, tint);
+        y += dieLineHeight;
+    }
+}
+
+void DrawCardInfo(const Assets &assets, DeckCard id, Rectangle rect, Color tint)
+{
+    DrawChips(assets, GetCardChips(GetCard(id)), rect, tint);
 }
 
 void DrawCardFace(const Assets &assets, DeckCard id, Rectangle rect, Color tint, Color nameColor)
@@ -165,20 +173,26 @@ void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center)
     DrawCardInfo(assets, id, {center.x - bigCardWidth / 2.0f, center.y - bigCardHeight / 2.0f, bigCardWidth, bigCardHeight}, WHITE);
 }
 
+float GetCardTooltipHeight(const Assets &assets, const std::string &effects, float maxWidth)
+{
+    float room = std::min(maxWidth, tooltipWideWidth) - tooltipPadding;
+    int lines = CountEffectLines(assets.font, effects, smallText, room);
+    return cardTooltipHeight + (lines - 1) * cardTooltipLine;
+}
+
 void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const std::string &effects, float maxWidth)
 {
     const Card &card = GetCard(id);
     float width = std::min(maxWidth, tooltipWideWidth);
     float room = width - tooltipPadding;
-    int lines = CountEffectLines(assets.font, effects, smallText, room);
-    float height = cardTooltipHeight + (lines - 1) * cardTooltipLine;
+    float height = GetCardTooltipHeight(assets, effects, maxWidth);
     float left = std::max(0.0f, std::min(bottomCenter.x - width / 2.0f, screenWidth - width));
     Rectangle box{left, std::max(tooltipTopLimit, bottomCenter.y - height), width, height};
     DrawTooltipPanel(assets, box);
 
     float x = box.x + box.width / 2.0f;
     DrawTextCenter(assets.font, GetCardName(card).c_str(), {x, box.y + tooltipNameY}, bigText, goldColor);
-    DrawTextCenter(assets.font, TextFormat(Tr("%s - Cost %s"), Tr(GetKindName(card.kind)), GetCostText(card).c_str()), {x, box.y + tooltipKindY}, smallText, peachColor);
+    DrawTextCenter(assets.font, Tr(GetKindName(card.kind)), {x, box.y + tooltipKindY}, smallText, peachColor);
     DrawEffectLines(assets.font, effects, {x, box.y + tooltipEffectsY}, smallText, room, cardTooltipLine, textColor);
 }
 

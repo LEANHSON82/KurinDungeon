@@ -1,7 +1,6 @@
 #include <algorithm>
 #include "testing.h"
 #include "map/dungeonMap.h"
-#include "map/towerEnemies.h"
 
 TEST(ManySeedsGiveValidMaps)
 {
@@ -62,33 +61,6 @@ TEST(FirstFloorIsCombatAndLastFloorIsRest)
     }
 }
 
-TEST(EveryTowerHasAShopButNotTwoInARow)
-{
-    for (int tower = 0; tower < towerCount; tower++)
-    {
-        for (std::uint32_t seed = 1; seed <= 50; seed++)
-        {
-            DungeonMap map = DungeonMap::Generate(seed, tower);
-            int shops = 0;
-            for (int id = 0; id < map.GetRoomCount(); id++)
-            {
-                const Room &room = map.GetRoom(id);
-                if (room.type != RoomType::Shop)
-                {
-                    continue;
-                }
-                shops++;
-                CHECK(room.enemies.empty());
-                for (int next : room.next)
-                {
-                    CHECK(map.GetRoom(next).type != RoomType::Shop);
-                }
-            }
-            CHECK(shops > 0);
-        }
-    }
-}
-
 TEST(OnlyLinkedUnclearedRoomsCanBeVisited)
 {
     DungeonMap map = DungeonMap::Generate(9);
@@ -117,72 +89,6 @@ TEST(FightRoomsHaveEnemiesAndOtherRoomsDoNot)
     }
 }
 
-TEST(EachTowerHasItsOwnBoss)
-{
-    for (int tower = 0; tower < towerCount; tower++)
-    {
-        DungeonMap map = DungeonMap::Generate(11, tower);
-        CHECK(map.Validate());
-        for (int id = 0; id < map.GetRoomCount(); id++)
-        {
-            const Room &room = map.GetRoom(id);
-            if (room.type == RoomType::Boss)
-            {
-                CHECK(room.enemies.size() == 1u);
-                const std::vector<EnemyId> &bosses = GetTowerEnemies(tower).bosses;
-                CHECK(std::find(bosses.begin(), bosses.end(), room.enemies[0]) != bosses.end());
-                CHECK(room.enemies[0] == map.GetBoss());
-            }
-        }
-    }
-    CHECK(DungeonMap::Generate(11, 0).GetBoss() != DungeonMap::Generate(11, 1).GetBoss());
-}
-
-TEST(EveryTowerGivesValidMapsAtItsOwnLength)
-{
-    for (int tower = 0; tower < towerCount; tower++)
-    {
-        for (std::uint32_t seed = 1; seed <= 200; seed++)
-        {
-            DungeonMap map = DungeonMap::Generate(seed, tower);
-            CHECK(map.Validate());
-            CHECK_EQUAL(map.GetFloorCount(), GetTowerEnemies(tower).floors);
-        }
-    }
-    CHECK(GetTowerEnemies(1).floors > GetTowerEnemies(0).floors);
-    CHECK(GetTowerEnemies(2).floors > GetTowerEnemies(1).floors);
-}
-
-TEST(LastTowerCanHaveAnyOfItsBosses)
-{
-    const std::vector<EnemyId> &bosses = GetTowerEnemies(towerCount - 1).bosses;
-    for (EnemyId boss : bosses)
-    {
-        CHECK(IsBoss(boss));
-        int seen = 0;
-        for (std::uint32_t seed = 1; seed <= 100; seed++)
-        {
-            seen += DungeonMap::Generate(seed, towerCount - 1).GetBoss() == boss ? 1 : 0;
-        }
-        CHECK(seen > 0);
-    }
-}
-
-TEST(SecondTowerUsesOnlyNewEnemies)
-{
-    for (std::uint32_t seed = 1; seed <= 50; seed++)
-    {
-        DungeonMap map = DungeonMap::Generate(seed, 1);
-        for (int id = 0; id < map.GetRoomCount(); id++)
-        {
-            for (EnemyId enemy : map.GetRoom(id).enemies)
-            {
-                CHECK(static_cast<int>(enemy) >= static_cast<int>(EnemyId::Orc));
-            }
-        }
-    }
-}
-
 TEST(NewRoomsAppearAndKeepToTheirFloors)
 {
     int forges = 0;
@@ -190,7 +96,7 @@ TEST(NewRoomsAppearAndKeepToTheirFloors)
     int arenas = 0;
     for (std::uint32_t seed = 1; seed <= 200; seed++)
     {
-        DungeonMap map = DungeonMap::Generate(seed, seed % towerCount);
+        DungeonMap map = DungeonMap::Generate(seed, static_cast<ThemeId>(seed % themeCount));
         for (int id = 0; id < map.GetRoomCount(); id++)
         {
             const Room &room = map.GetRoom(id);
@@ -209,11 +115,72 @@ TEST(OnlyArenaRoomsHaveASpecialRule)
 {
     for (std::uint32_t seed = 1; seed <= 200; seed++)
     {
-        DungeonMap map = DungeonMap::Generate(seed, seed % towerCount);
+        DungeonMap map = DungeonMap::Generate(seed, static_cast<ThemeId>(seed % themeCount));
         for (int id = 0; id < map.GetRoomCount(); id++)
         {
             const Room &room = map.GetRoom(id);
             CHECK((room.type == RoomType::Arena) == (room.rule != BattleRule::None));
+        }
+    }
+}
+
+TEST(EveryTowerOffersTwoThemes)
+{
+    for (int tower = 0; tower < towerCount; tower++)
+    {
+        CHECK_EQUAL(static_cast<int>(GetTowerThemes(tower).size()), 2);
+        CHECK(GetTheme(GetTowerThemes(tower)[0]).keyword != GetTheme(GetTowerThemes(tower)[1]).keyword);
+    }
+}
+
+static bool IsInGroups(const std::vector<EnemyGroup> &groups, const EnemyGroup &wanted)
+{
+    return std::find(groups.begin(), groups.end(), wanted) != groups.end();
+}
+
+TEST(EveryThemeUsesItsOwnEnemiesBossAndLength)
+{
+    for (int i = 0; i < themeCount; i++)
+    {
+        const Theme &theme = GetTheme(static_cast<ThemeId>(i));
+        for (std::uint32_t seed = 1; seed <= 100; seed++)
+        {
+            DungeonMap map = DungeonMap::Generate(seed, theme.id);
+            CHECK(map.Validate());
+            CHECK_EQUAL(map.GetFloorCount(), theme.floors);
+            CHECK(IsBoss(map.GetBoss()));
+            for (int id = 0; id < map.GetRoomCount(); id++)
+            {
+                const EnemyGroup &group = map.GetRoom(id).enemies;
+                bool known = IsInGroups(theme.earlyGroups, group) || IsInGroups(theme.lateGroups, group) || IsInGroups(theme.eliteGroups, group);
+                CHECK(group.empty() || group.size() <= 5u);
+                CHECK(group.empty() || (map.GetRoom(id).type == RoomType::Boss ? IsInGroups(theme.bossGroups, group) : known));
+            }
+        }
+    }
+}
+
+TEST(EveryThemeHasAShopButNotTwoInARow)
+{
+    for (int i = 0; i < themeCount; i++)
+    {
+        for (std::uint32_t seed = 1; seed <= 50; seed++)
+        {
+            DungeonMap map = DungeonMap::Generate(seed, static_cast<ThemeId>(i));
+            int shops = 0;
+            for (int id = 0; id < map.GetRoomCount(); id++)
+            {
+                if (map.GetRoom(id).type != RoomType::Shop)
+                {
+                    continue;
+                }
+                shops++;
+                for (int next : map.GetRoom(id).next)
+                {
+                    CHECK(map.GetRoom(next).type != RoomType::Shop);
+                }
+            }
+            CHECK(shops > 0);
         }
     }
 }

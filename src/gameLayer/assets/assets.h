@@ -10,6 +10,7 @@
 #include "combat/status.h"
 #include "events/event.h"
 #include "map/dungeonMap.h"
+#include "map/theme.h"
 #include "relics/relic.h"
 
 const int mainFontSize = 20;
@@ -81,9 +82,7 @@ struct Assets
     Texture2D menuCloud{};
     Texture2D menuGround{};
 
-    CharacterSprites knight;
-    CharacterSprites archer;
-    CharacterSprites wizard;
+    CharacterSprites heroes[characterCount];
     CharacterSprites enemies[enemyTypeCount];
     SpriteSheet shots[shotCount];
     std::vector<Texture2D> skills[enemyTypeCount];
@@ -97,12 +96,8 @@ struct Assets
     Texture2D poisonIcon{};
     Texture2D burnIcon{};
     Texture2D thornsIcon{};
-    Texture2D fortressIcon{};
-    Texture2D radianceIcon{};
-    Texture2D rhythmIcon{};
-    Texture2D cindersIcon{};
-    Texture2D toxicTipsIcon{};
-    Texture2D smolderIcon{};
+    Texture2D bleedIcon{};
+    Texture2D momentumIcon{};
     Texture2D pierceIcon{};
     Texture2D drainIcon{};
     Texture2D defendAllIcon{};
@@ -116,6 +111,7 @@ struct Assets
     Texture2D dieBlockPips{};
     Texture2D dieEvade{};
     Texture2D dieEvadePips{};
+    Texture2D dieCounter{};
     Texture2D dieCounterPips{};
     Texture2D dieBroken{};
     Texture2D summonIcon{};
@@ -188,11 +184,8 @@ struct Assets
     Texture2D blockBadge{};
     Texture2D menuIcon{};
     Texture2D deckIcon{};
-    Texture2D energyFull{};
-    Texture2D energyEmpty{};
     Texture2D attackFrame{};
     Texture2D skillFrame{};
-    Texture2D powerFrame{};
 
     GameAudio audio;
 
@@ -210,5 +203,5 @@ Texture2D GetStatusIcon(const Assets &assets, StatusType type);
 Texture2D GetRoomIcon(const Assets &assets, RoomType type);
 const Scene &GetEventScene(const Assets &assets, EventId id);
 Texture2D GetEventProp(const Assets &assets, EventId id);
-const Scene &GetRoomScene(const Assets &assets, const Room &room, int tower);
-const Scene &GetMapScene(const Assets &assets, int tower);
+const Scene &GetRoomScene(const Assets &assets, const Room &room, ThemeId theme);
+const Scene &GetMapScene(const Assets &assets, ThemeId theme);

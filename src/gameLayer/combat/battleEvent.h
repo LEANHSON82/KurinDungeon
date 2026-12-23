@@ -49,6 +49,7 @@ struct BattleEvent
     int slot = 0;
     bool evade = false;
     bool counter = false;
+    bool bleed = false;
     bool direct = false;
     bool spent = false;
 };

@@ -19,13 +19,7 @@ static const char *GetResultName(BattleResult result)
 
 void LogBattle(const Battle &battle, const char *label)
 {
-    const Deck &deck = battle.GetDeck();
-    TraceLog(LOG_DEBUG,
-             "%s | Turn %d | %s | Team HP %d | Energy %d | Draw %d | Hand %d | Discard %d | Exhaust %d",
-             label, battle.GetTurn(), GetResultName(battle.GetResult()),
-             GetTeamHp(battle.GetPlayer()), battle.GetEnergy(),
-             static_cast<int>(deck.GetDrawPile().size()), static_cast<int>(deck.GetHand().size()),
-             static_cast<int>(deck.GetDiscardPile().size()), static_cast<int>(deck.GetExhaustPile().size()));
+    TraceLog(LOG_DEBUG, "%s | Turn %d | %s | Team HP %d", label, battle.GetTurn(), GetResultName(battle.GetResult()), GetTeamHp(battle.GetPlayer()));
 
     const std::vector<Enemy> &enemies = battle.GetEnemies();
     for (int i = 0; i < static_cast<int>(enemies.size()); i++)

@@ -1,33 +1,65 @@
 #include "runRules.h"
 #include <algorithm>
 #include "cards/cardDatabase.h"
+#include "cards/skillBag.h"
 #include "characters/characterDatabase.h"
 #include "events/eventDatabase.h"
 #include "relics/relicDatabase.h"
 
-static void AddHeroToTeam(RunState &run, CharacterId id)
+const int learnPercent = 60;
+
+static int RollNumber(RunState &run, int low, int high)
 {
-    const CharacterDefinition &definition = GetCharacter(id);
-    run.player.heroes.push_back({definition.id, definition.maxHp, definition.maxHp});
-    for (DeckCard card : MakeDeck(definition.startingDeck))
-    {
-        run.player.masterDeck.push_back(card);
-    }
-    run.relics.push_back(definition.starterRelic);
+    std::uniform_int_distribution<int> roll(low, high);
+    return roll(run.rng);
 }
 
-void StartNewRun(RunState &run, std::uint32_t seed, bool hard, CharacterId starter)
+static int GetTeamSize(const RunState &run)
+{
+    return static_cast<int>(run.player.heroes.size());
+}
+
+DungeonMap GenerateTowerMap(std::uint32_t seed, int tower, ThemeId theme)
+{
+    return DungeonMap::Generate(seed + towerSeedStep * static_cast<std::uint32_t>(tower), theme);
+}
+
+static void OfferThemes(RunState &run)
+{
+    run.themeChoices = GetTowerThemes(run.tower);
+    run.theme = run.themeChoices[0];
+    run.map = GenerateTowerMap(run.seed, run.tower, run.theme);
+    run.currentRoom = run.map.GetStartRoom();
+}
+
+void StartNewRun(RunState &run, std::uint32_t seed, const std::vector<CharacterId> &team, RelicId relic, bool hard)
 {
     run = RunState{};
     run.seed = seed;
     run.hard = hard;
     run.rng.seed(seed);
-    AddHeroToTeam(run, starter);
-    run.map = GenerateTowerMap(seed, 0);
-    run.currentRoom = run.map.GetStartRoom();
+    for (CharacterId id : team)
+    {
+        run.player.heroes.push_back(MakeHero(id));
+    }
+    run.relics.push_back(relic);
+    OfferThemes(run);
 }
 
-static bool IsInTeam(const RunState &run, CharacterId id)
+bool ChooseTheme(RunState &run, int choiceIndex)
+{
+    if (choiceIndex < 0 || choiceIndex >= static_cast<int>(run.themeChoices.size()))
+    {
+        return false;
+    }
+    run.theme = run.themeChoices[choiceIndex];
+    run.themeChoices.clear();
+    run.map = GenerateTowerMap(run.seed, run.tower, run.theme);
+    run.currentRoom = run.map.GetStartRoom();
+    return true;
+}
+
+bool IsInTeam(const RunState &run, CharacterId id)
 {
     for (const HeroState &hero : run.player.heroes)
     {
@@ -42,7 +74,7 @@ static bool IsInTeam(const RunState &run, CharacterId id)
 void OfferRecruits(RunState &run)
 {
     run.joinChoices.clear();
-    for (int i = 0; i < characterCount && static_cast<int>(run.player.heroes.size()) < maxTeamSize; i++)
+    for (int i = 0; i < characterCount && GetTeamSize(run) < maxTeamSize; i++)
     {
         CharacterId id = static_cast<CharacterId>(i);
         if (!IsInTeam(run, id))
@@ -52,45 +84,243 @@ void OfferRecruits(RunState &run)
     }
 }
 
+static std::vector<SkillOffer> GetLearnOffers(const RunState &run, int hero)
+{
+    std::vector<SkillOffer> offers;
+    const HeroState &state = run.player.heroes[hero];
+    if (static_cast<int>(state.skills.size()) >= maxSkillCount)
+    {
+        return offers;
+    }
+    for (CardId id : GetLearnableSkills(GetCharacter(state.character).cardOwner))
+    {
+        if (!KnowsSkill(state, id))
+        {
+            offers.push_back({hero, id, false});
+        }
+    }
+    return offers;
+}
+
+static std::vector<SkillOffer> GetUpgradeOffers(const RunState &run, int hero)
+{
+    std::vector<SkillOffer> offers;
+    const HeroState &state = run.player.heroes[hero];
+    for (const DeckCard &skill : state.skills)
+    {
+        if (!skill.upgraded)
+        {
+            offers.push_back({hero, skill.id, true});
+        }
+    }
+    if (!state.guard.upgraded)
+    {
+        offers.push_back({hero, state.guard.id, true});
+    }
+    return offers;
+}
+
+static int GetOfferWeight(const SkillOffer &offer)
+{
+    if (offer.upgrade)
+    {
+        return 1;
+    }
+    switch (GetCard(offer.card).rarity)
+    {
+    case CardRarity::Rare:
+        return 1;
+    case CardRarity::Uncommon:
+        return 3;
+    case CardRarity::Starter:
+    case CardRarity::Common:
+        break;
+    }
+    return 5;
+}
+
+static SkillOffer PickOffer(RunState &run, const std::vector<SkillOffer> &offers)
+{
+    int total = 0;
+    for (const SkillOffer &offer : offers)
+    {
+        total += GetOfferWeight(offer);
+    }
+    int roll = RollNumber(run, 1, total);
+    for (const SkillOffer &offer : offers)
+    {
+        roll -= GetOfferWeight(offer);
+        if (roll <= 0)
+        {
+            return offer;
+        }
+    }
+    return offers.back();
+}
+
+static bool RollHeroOffer(RunState &run, int hero, bool learnOnly, SkillOffer &offer)
+{
+    std::vector<SkillOffer> learn = GetLearnOffers(run, hero);
+    std::vector<SkillOffer> upgrade;
+    if (!learnOnly)
+    {
+        upgrade = GetUpgradeOffers(run, hero);
+    }
+    if (learn.empty() && upgrade.empty())
+    {
+        return false;
+    }
+    bool learns = !learn.empty() && (upgrade.empty() || RollNumber(run, 1, 100) <= learnPercent);
+    offer = PickOffer(run, learns ? learn : upgrade);
+    return true;
+}
+
+static bool HasOffer(const std::vector<SkillOffer> &offers, const SkillOffer &wanted)
+{
+    for (const SkillOffer &offer : offers)
+    {
+        if (offer.hero == wanted.hero && offer.card == wanted.card)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+std::vector<SkillOffer> RollSkillOffers(RunState &run, int count, bool learnOnly)
+{
+    std::vector<int> heroes;
+    for (int i = 0; i < GetTeamSize(run); i++)
+    {
+        heroes.push_back(i);
+    }
+    std::shuffle(heroes.begin(), heroes.end(), run.rng);
+
+    std::vector<SkillOffer> offers;
+    for (int tries = 0; tries < count * 6 && static_cast<int>(offers.size()) < count; tries++)
+    {
+        SkillOffer offer;
+        int hero = heroes[tries % static_cast<int>(heroes.size())];
+        if (RollHeroOffer(run, hero, learnOnly, offer) && !HasOffer(offers, offer))
+        {
+            offers.push_back(offer);
+        }
+    }
+    return offers;
+}
+
+static DeckCard *FindSkill(HeroState &hero, CardId id)
+{
+    for (DeckCard &skill : hero.skills)
+    {
+        if (skill.id == id)
+        {
+            return &skill;
+        }
+    }
+    return hero.guard.id == id ? &hero.guard : nullptr;
+}
+
+bool CanTakeOffer(const RunState &run, const SkillOffer &offer)
+{
+    if (offer.hero < 0 || offer.hero >= GetTeamSize(run))
+    {
+        return false;
+    }
+    std::vector<SkillOffer> open = offer.upgrade ? GetUpgradeOffers(run, offer.hero) : GetLearnOffers(run, offer.hero);
+    return HasOffer(open, offer);
+}
+
+bool TakeOffer(RunState &run, const SkillOffer &offer)
+{
+    if (!CanTakeOffer(run, offer))
+    {
+        return false;
+    }
+    HeroState &hero = run.player.heroes[offer.hero];
+    if (offer.upgrade)
+    {
+        FindSkill(hero, offer.card)->upgraded = true;
+    }
+    else
+    {
+        hero.skills.push_back({offer.card, false});
+    }
+    return true;
+}
+
+static const DeckCard &GetHeroSkill(const HeroState &hero, int skill)
+{
+    return skill < static_cast<int>(hero.skills.size()) ? hero.skills[skill] : hero.guard;
+}
+
+bool CanUpgradeSkill(const RunState &run, int hero, int skill)
+{
+    if (hero < 0 || hero >= GetTeamSize(run) || skill < 0)
+    {
+        return false;
+    }
+    const HeroState &state = run.player.heroes[hero];
+    return skill <= static_cast<int>(state.skills.size()) && !GetHeroSkill(state, skill).upgraded;
+}
+
+bool UpgradeSkill(RunState &run, int hero, int skill)
+{
+    return CanUpgradeSkill(run, hero, skill) && TakeOffer(run, {hero, GetHeroSkill(run.player.heroes[hero], skill).id, true});
+}
+
+bool CanUpgradeAnySkill(const RunState &run)
+{
+    for (int i = 0; i < GetTeamSize(run); i++)
+    {
+        if (!GetUpgradeOffers(run, i).empty())
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+static void UpgradeRandomSkills(RunState &run, int count)
+{
+    for (int i = 0; i < count; i++)
+    {
+        std::vector<SkillOffer> all;
+        for (int hero = 0; hero < GetTeamSize(run); hero++)
+        {
+            for (const SkillOffer &offer : GetUpgradeOffers(run, hero))
+            {
+                all.push_back(offer);
+            }
+        }
+        if (all.empty())
+        {
+            return;
+        }
+        TakeOffer(run, all[RollNumber(run, 0, static_cast<int>(all.size()) - 1)]);
+    }
+}
+
 bool RecruitHero(RunState &run, int choiceIndex)
 {
     if (choiceIndex < 0 || choiceIndex >= static_cast<int>(run.joinChoices.size()))
     {
         return false;
     }
-    AddHeroToTeam(run, run.joinChoices[choiceIndex]);
+    run.player.heroes.push_back(MakeHero(run.joinChoices[choiceIndex]));
     run.joinChoices.clear();
-    return true;
-}
-
-static CardOwner PickTeamOwner(RunState &run)
-{
-    std::uniform_int_distribution<int> pick(0, static_cast<int>(run.player.heroes.size()) - 1);
-    return GetCharacter(run.player.heroes[pick(run.rng)].character).cardOwner;
-}
-
-static std::vector<CardId> RollTeamCards(RunState &run, int count)
-{
-    std::vector<CardId> cards;
-    int heroCount = static_cast<int>(run.player.heroes.size());
-    for (int tries = 0; tries < count * 4 && static_cast<int>(cards.size()) < count; tries++)
+    int hero = GetTeamSize(run) - 1;
+    for (int i = 0; i < run.tower; i++)
     {
-        int hero = static_cast<int>(cards.size()) % heroCount;
-        CardOwner owner = GetCharacter(run.player.heroes[hero].character).cardOwner;
-        for (CardId card : RollRewards(run.rng, 1, owner))
+        SkillOffer learned;
+        if (RollHeroOffer(run, hero, true, learned))
         {
-            if (std::find(cards.begin(), cards.end(), card) == cards.end())
-            {
-                cards.push_back(card);
-            }
+            TakeOffer(run, learned);
         }
+        SkillOffer better = PickOffer(run, GetUpgradeOffers(run, hero));
+        TakeOffer(run, better);
     }
-    return cards;
-}
-
-DungeonMap GenerateTowerMap(std::uint32_t seed, int tower)
-{
-    return DungeonMap::Generate(seed + towerSeedStep * static_cast<std::uint32_t>(tower), tower);
+    return true;
 }
 
 bool IsLastTower(const RunState &run)
@@ -101,21 +331,40 @@ bool IsLastTower(const RunState &run)
 void EnterNextTower(RunState &run)
 {
     run.tower++;
-    run.map = GenerateTowerMap(run.seed, run.tower);
-    run.currentRoom = run.map.GetStartRoom();
     for (HeroState &hero : run.player.heroes)
     {
         hero.hp = hero.maxHp;
     }
+    OfferThemes(run);
     OfferRecruits(run);
+}
+
+static bool RollRunRelic(RunState &run, RelicId &relic)
+{
+    return RollRelic(run.rng, run.relics, relic, GetTheme(run.theme).keyword);
+}
+
+static void StockSkills(RunState &run)
+{
+    run.shop.skills = RollSkillOffers(run, shopSkillCount);
+    run.shop.skillSold.assign(run.shop.skills.size(), false);
 }
 
 static void StockShop(RunState &run)
 {
     run.shop = ShopStock{};
-    run.shop.cards = RollTeamCards(run, shopCardCount);
-    run.shop.cardSold.assign(run.shop.cards.size(), false);
-    run.shop.hasRelic = RollRelic(run.rng, run.relics, run.shop.relic, PickTeamOwner(run));
+    StockSkills(run);
+    std::vector<RelicId> taken = run.relics;
+    for (int i = 0; i < shopRelicCount; i++)
+    {
+        RelicId relic = RelicId::OakShield;
+        if (RollRelic(run.rng, taken, relic, GetTheme(run.theme).keyword))
+        {
+            run.shop.relics.push_back(relic);
+            taken.push_back(relic);
+        }
+    }
+    run.shop.relicSold.assign(run.shop.relics.size(), false);
 }
 
 void RollRoomContents(RunState &run)
@@ -130,7 +379,7 @@ void RollRoomContents(RunState &run)
         break;
     case RoomType::Treasure:
     case RoomType::Shrine:
-        run.hasRewardRelic = RollRelic(run.rng, run.relics, run.rewardRelic, PickTeamOwner(run));
+        run.hasRewardRelic = RollRunRelic(run, run.rewardRelic);
         break;
     case RoomType::Forge:
     case RoomType::Arena:
@@ -143,12 +392,11 @@ void RollRoomContents(RunState &run)
     }
 }
 
-static void HealPlayer(RunState &run, int amount)
+static void HealEveryone(RunState &run, int amount)
 {
-    int hero = GetHurtHero(run.player);
-    if (hero != -1)
+    for (HeroState &hero : run.player.heroes)
     {
-        HealHero(run.player.heroes[hero], amount);
+        HealHero(hero, amount);
     }
 }
 
@@ -157,19 +405,11 @@ static void ApplyBattleWonRelics(RunState &run)
     for (RelicId id : run.relics)
     {
         const Relic &relic = GetRelic(id);
-        if (relic.trigger != RelicTrigger::BattleWon)
+        if (relic.trigger == RelicTrigger::BattleWon && relic.effect.type == EffectType::HealTeam)
         {
-            continue;
+            HealEveryone(run, relic.effect.value);
         }
-
-        if (relic.effect.type == EffectType::Heal)
-        {
-            for (HeroState &hero : run.player.heroes)
-            {
-                HealHero(hero, relic.effect.value);
-            }
-        }
-        else if (relic.effect.type == EffectType::GainGold)
+        if (relic.trigger == RelicTrigger::BattleWon && relic.effect.type == EffectType::GainGold)
         {
             run.gold += relic.effect.value;
         }
@@ -183,30 +423,29 @@ void GiveBattleRewards(RunState &run)
     RoomType type = run.map.GetRoom(run.currentRoom).type;
     bool elite = type == RoomType::Elite || type == RoomType::Boss || type == RoomType::Arena || !run.eventEnemies.empty();
     run.eventEnemies.clear();
-    std::uniform_int_distribution<int> rollGold(elite ? minEliteGold : minCombatGold, elite ? maxEliteGold : maxCombatGold);
-    run.rewardGold = rollGold(run.rng);
+    run.rewardGold = elite ? RollNumber(run, minEliteGold, maxEliteGold) : RollNumber(run, minCombatGold, maxCombatGold);
     if (type == RoomType::Arena)
     {
         run.rewardGold += arenaBonusGold;
     }
     run.gold += run.rewardGold;
-    run.hasRewardRelic = elite && RollRelic(run.rng, run.relics, run.rewardRelic, PickTeamOwner(run));
+    run.hasRewardRelic = elite && RollRunRelic(run, run.rewardRelic);
     if (run.hasRewardRelic)
     {
         run.relics.push_back(run.rewardRelic);
     }
-    run.rewardChoices = RollTeamCards(run, rewardChoiceCount);
+    run.rewardChoices = RollSkillOffers(run, rewardChoiceCount);
 }
 
-void AddRewardCard(RunState &run, int choiceIndex)
+bool TakeReward(RunState &run, int choiceIndex)
 {
     if (choiceIndex < 0 || choiceIndex >= static_cast<int>(run.rewardChoices.size()))
     {
-        return;
+        return false;
     }
-
-    run.player.masterDeck.push_back({run.rewardChoices[choiceIndex], false});
+    TakeOffer(run, run.rewardChoices[choiceIndex]);
     run.rewardChoices.clear();
+    return true;
 }
 
 int GetRestHeal(const RunState &run)
@@ -222,81 +461,120 @@ void RestAtFire(RunState &run)
     }
 }
 
-void BuyItem(RunState &run, int item)
+int GetOfferPrice(const SkillOffer &offer)
 {
-    ShopStock &shop = run.shop;
-    int cardCountInShop = static_cast<int>(shop.cards.size());
-    if (item >= 0 && item < cardCountInShop && !shop.cardSold[item] && run.gold >= GetCardPrice(shop.cards[item]))
+    return offer.upgrade ? upgradePrice : GetCardPrice(offer.card);
+}
+
+bool CanBuySkill(const RunState &run, int item)
+{
+    const ShopStock &shop = run.shop;
+    bool inStock = item >= 0 && item < static_cast<int>(shop.skills.size()) && !shop.skillSold[item];
+    return inStock && run.gold >= GetOfferPrice(shop.skills[item]) && CanTakeOffer(run, shop.skills[item]);
+}
+
+bool CanBuyRelic(const RunState &run, int item)
+{
+    const ShopStock &shop = run.shop;
+    return item >= 0 && item < static_cast<int>(shop.relics.size()) && !shop.relicSold[item] && run.gold >= relicPrice;
+}
+
+bool BuySkill(RunState &run, int item)
+{
+    if (!CanBuySkill(run, item))
     {
-        run.gold -= GetCardPrice(shop.cards[item]);
-        run.player.masterDeck.push_back({shop.cards[item], false});
-        shop.cardSold[item] = true;
+        return false;
+    }
+    run.gold -= GetOfferPrice(run.shop.skills[item]);
+    run.shop.skillSold[item] = true;
+    return TakeOffer(run, run.shop.skills[item]);
+}
+
+bool BuyRelic(RunState &run, int item)
+{
+    if (!CanBuyRelic(run, item))
+    {
+        return false;
+    }
+    run.gold -= relicPrice;
+    run.shop.relicSold[item] = true;
+    run.relics.push_back(run.shop.relics[item]);
+    return true;
+}
+
+int GetRerollPrice(const RunState &run)
+{
+    return rerollPrice + run.shop.rerolls * rerollPriceStep;
+}
+
+bool CanRerollShop(const RunState &run)
+{
+    return run.gold >= GetRerollPrice(run);
+}
+
+void RerollShop(RunState &run)
+{
+    if (!CanRerollShop(run))
+    {
         return;
     }
-    if (item == cardCountInShop && shop.hasRelic && !shop.relicSold && run.gold >= relicPrice)
+    run.gold -= GetRerollPrice(run);
+    run.shop.rerolls++;
+    StockSkills(run);
+}
+
+static int FindPlainRelic(const RunState &run, Keyword keyword, int after)
+{
+    for (int i = after + 1; i < static_cast<int>(run.relics.size()); i++)
     {
-        run.gold -= relicPrice;
-        run.relics.push_back(shop.relic);
-        shop.relicSold = true;
+        const Relic &relic = GetRelic(run.relics[i]);
+        if (relic.keyword == keyword && !relic.fused)
+        {
+            return i;
+        }
     }
+    return -1;
+}
+
+std::vector<Keyword> GetFuseChoices(const RunState &run)
+{
+    std::vector<Keyword> choices;
+    for (int i = 1; i < keywordCount; i++)
+    {
+        Keyword keyword = static_cast<Keyword>(i);
+        int first = FindPlainRelic(run, keyword, -1);
+        int second = first == -1 ? -1 : FindPlainRelic(run, keyword, first);
+        if (CanFuse(run.relics, first, second))
+        {
+            choices.push_back(keyword);
+        }
+    }
+    return choices;
+}
+
+bool FuseRelics(RunState &run, Keyword keyword)
+{
+    int first = FindPlainRelic(run, keyword, -1);
+    int second = first == -1 ? -1 : FindPlainRelic(run, keyword, first);
+    if (run.gold < fusePrice || !CanFuse(run.relics, first, second))
+    {
+        return false;
+    }
+    run.gold -= fusePrice;
+    run.relics.erase(run.relics.begin() + second);
+    run.relics[first] = GetFusedRelic(keyword);
+    return true;
 }
 
 static void GainRandomRelic(RunState &run)
 {
     RelicId relic = RelicId::OakShield;
-    if (RollRelic(run.rng, run.relics, relic, PickTeamOwner(run)))
+    if (RollRunRelic(run, relic))
     {
         run.relics.push_back(relic);
         return;
     }
     run.gold += noRelicGold;
-}
-
-static std::vector<int> FindDeckCards(const RunState &run, bool starterOnly)
-{
-    std::vector<int> found;
-    for (int i = 0; i < static_cast<int>(run.player.masterDeck.size()); i++)
-    {
-        const DeckCard &card = run.player.masterDeck[i];
-        bool wanted = starterOnly ? GetCard(card.id).rarity == CardRarity::Starter : !card.upgraded;
-        if (wanted)
-        {
-            found.push_back(i);
-        }
-    }
-    return found;
-}
-
-static int PickRandom(RunState &run, const std::vector<int> &list)
-{
-    std::uniform_int_distribution<int> pick(0, static_cast<int>(list.size()) - 1);
-    return list[pick(run.rng)];
-}
-
-static void UpgradeRandomCards(RunState &run, int count)
-{
-    for (int i = 0; i < count; i++)
-    {
-        std::vector<int> cards = FindDeckCards(run, false);
-        if (cards.empty())
-        {
-            return;
-        }
-        run.player.masterDeck[PickRandom(run, cards)].upgraded = true;
-    }
-}
-
-static void RemoveStarterCards(RunState &run, int count)
-{
-    for (int i = 0; i < count; i++)
-    {
-        std::vector<int> cards = FindDeckCards(run, true);
-        if (cards.empty() || !CanRemoveDeckCard(run))
-        {
-            return;
-        }
-        run.player.masterDeck.erase(run.player.masterDeck.begin() + PickRandom(run, cards));
-    }
 }
 
 static void ApplyOutcome(RunState &run, const Outcome &outcome)
@@ -307,19 +585,13 @@ static void ApplyOutcome(RunState &run, const Outcome &outcome)
         HurtTeam(run.player, outcome.value);
         break;
     case OutcomeType::Heal:
-        HealPlayer(run, outcome.value);
+        HealEveryone(run, outcome.value);
         break;
     case OutcomeType::GainGold:
         run.gold += outcome.value;
         break;
     case OutcomeType::GainRelic:
         GainRandomRelic(run);
-        break;
-    case OutcomeType::GainCard:
-        for (CardId card : RollTeamCards(run, 1))
-        {
-            run.player.masterDeck.push_back({card, false});
-        }
         break;
     case OutcomeType::GainMaxHp:
         ChangeTeamMaxHp(run.player, outcome.value);
@@ -330,17 +602,11 @@ static void ApplyOutcome(RunState &run, const Outcome &outcome)
     case OutcomeType::LoseMaxHp:
         ChangeTeamMaxHp(run.player, -outcome.value);
         break;
-    case OutcomeType::UpgradeCard:
-        UpgradeRandomCards(run, outcome.value);
+    case OutcomeType::UpgradeSkill:
+        UpgradeRandomSkills(run, outcome.value);
         break;
-    case OutcomeType::RemoveCard:
-        RemoveStarterCards(run, outcome.value);
-        break;
-    case OutcomeType::GainRareCard:
-        run.player.masterDeck.push_back({RollRareCard(run.rng, PickTeamOwner(run)), false});
-        break;
-    case OutcomeType::ChooseCard:
-        run.rewardChoices = RollTeamCards(run, rewardChoiceCount);
+    case OutcomeType::LearnSkill:
+        run.rewardChoices = RollSkillOffers(run, rewardChoiceCount, true);
         run.rewardGold = 0;
         run.hasRewardRelic = false;
         break;
@@ -360,6 +626,18 @@ static int GetLowestMaxHp(const RunState &run)
     return lowest;
 }
 
+static bool CanLearnAnySkill(const RunState &run)
+{
+    for (int i = 0; i < GetTeamSize(run); i++)
+    {
+        if (!GetLearnOffers(run, i).empty())
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 static bool CanTakeOutcome(const RunState &run, const Outcome &outcome)
 {
     switch (outcome.type)
@@ -370,17 +648,14 @@ static bool CanTakeOutcome(const RunState &run, const Outcome &outcome)
         return run.gold >= outcome.value;
     case OutcomeType::LoseMaxHp:
         return GetLowestMaxHp(run) > outcome.value + minMaxHpLeft;
-    case OutcomeType::UpgradeCard:
-        return !FindDeckCards(run, false).empty();
-    case OutcomeType::RemoveCard:
-        return !FindDeckCards(run, true).empty() && CanRemoveDeckCard(run);
+    case OutcomeType::UpgradeSkill:
+        return CanUpgradeAnySkill(run);
+    case OutcomeType::LearnSkill:
+        return CanLearnAnySkill(run);
     case OutcomeType::Heal:
     case OutcomeType::GainGold:
     case OutcomeType::GainRelic:
-    case OutcomeType::GainCard:
     case OutcomeType::GainMaxHp:
-    case OutcomeType::GainRareCard:
-    case OutcomeType::ChooseCard:
     case OutcomeType::Fight:
         break;
     }
@@ -420,10 +695,10 @@ const char *GetEventBlock(const RunState &run, int choiceIndex)
             return "not enough HP";
         case OutcomeType::LoseGold:
             return "not enough gold";
-        case OutcomeType::UpgradeCard:
-            return "no card to upgrade";
+        case OutcomeType::UpgradeSkill:
+            return "no skill to upgrade";
         default:
-            return "no card to give";
+            return "no skill to learn";
         }
     }
     return "";
@@ -446,8 +721,7 @@ bool ApplyEventChoice(RunState &run, int choiceIndex)
         return true;
     }
 
-    std::uniform_int_distribution<int> roll(1, 100);
-    bool lucky = roll(run.rng) <= choice.chance;
+    bool lucky = RollNumber(run, 1, 100) <= choice.chance;
     if (lucky)
     {
         for (const Outcome &outcome : choice.winOutcomes)
@@ -471,43 +745,9 @@ void OpenTreasure(RunState &run)
     run.hasRewardRelic = false;
 }
 
-bool CanUpgradeDeckCard(const RunState &run, int deckIndex)
-{
-    int deckSize = static_cast<int>(run.player.masterDeck.size());
-    return deckIndex >= 0 && deckIndex < deckSize && !run.player.masterDeck[deckIndex].upgraded;
-}
-
-bool UpgradeDeckCard(RunState &run, int deckIndex)
-{
-    if (!CanUpgradeDeckCard(run, deckIndex))
-    {
-        return false;
-    }
-    run.player.masterDeck[deckIndex].upgraded = true;
-    return true;
-}
-
-bool CanRemoveDeckCard(const RunState &run)
-{
-    return static_cast<int>(run.player.masterDeck.size()) > minDeckSize;
-}
-
 bool CanOfferBlood(const RunState &run)
 {
     return run.player.heroes[GetHealthyHero(run.player)].hp > shrineHpCost;
-}
-
-static void TakeShrineGift(RunState &run)
-{
-    if (run.hasRewardRelic)
-    {
-        run.relics.push_back(run.rewardRelic);
-    }
-    else
-    {
-        run.gold += noRelicGold;
-    }
-    run.hasRewardRelic = false;
 }
 
 void OfferBlood(RunState &run)
@@ -517,64 +757,5 @@ void OfferBlood(RunState &run)
         return;
     }
     HurtTeam(run.player, shrineHpCost);
-    TakeShrineGift(run);
-}
-
-static bool RemoveDeckCard(RunState &run, int deckIndex)
-{
-    int deckSize = static_cast<int>(run.player.masterDeck.size());
-    if (!CanRemoveDeckCard(run) || deckIndex < 0 || deckIndex >= deckSize)
-    {
-        return false;
-    }
-    run.player.masterDeck.erase(run.player.masterDeck.begin() + deckIndex);
-    return true;
-}
-
-int GetRerollPrice(const RunState &run)
-{
-    return rerollPrice + run.shop.rerolls * rerollPriceStep;
-}
-
-bool CanRerollShop(const RunState &run)
-{
-    return run.gold >= GetRerollPrice(run);
-}
-
-void RerollShop(RunState &run)
-{
-    if (!CanRerollShop(run))
-    {
-        return;
-    }
-    run.gold -= GetRerollPrice(run);
-    run.shop.rerolls++;
-    run.shop.cards = RollTeamCards(run, shopCardCount);
-    run.shop.cardSold.assign(run.shop.cards.size(), false);
-}
-
-bool CanBuyRemoval(const RunState &run)
-{
-    return !run.shop.cardRemoved && run.gold >= removePrice && CanRemoveDeckCard(run);
-}
-
-bool BuyRemoval(RunState &run, int deckIndex)
-{
-    if (!CanBuyRemoval(run) || !RemoveDeckCard(run, deckIndex))
-    {
-        return false;
-    }
-    run.gold -= removePrice;
-    run.shop.cardRemoved = true;
-    return true;
-}
-
-bool OfferCard(RunState &run, int deckIndex)
-{
-    if (!RemoveDeckCard(run, deckIndex))
-    {
-        return false;
-    }
-    TakeShrineGift(run);
-    return true;
+    OpenTreasure(run);
 }

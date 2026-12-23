@@ -12,24 +12,15 @@ const char *testRunPath = "kurin_test_run.txt";
 const char *testSettingsPath = "kurin_test_settings.txt";
 const char *testProgressPath = "kurin_test_progress.txt";
 
-TEST(HardRunStaysHardAndOldSavesAreNormal)
+TEST(HardRunStaysHard)
 {
     RunState run;
-    StartTeamRun(run, 5, true);
+    StartTeamRun(run, 5, startTeamSize, true);
     CHECK(WriteRun(run, testRunPath));
     RunState loaded;
     CHECK(ReadRun(loaded, testRunPath));
     CHECK(loaded.hard);
     CHECK_EQUAL(GetRestHeal(loaded), hardRestHeal);
-
-    std::ifstream file(testRunPath);
-    std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-    file.close();
-    std::ofstream old(testRunPath);
-    old << text.substr(0, text.find("hard "));
-    old.close();
-    CHECK(ReadRun(loaded, testRunPath));
-    CHECK(!loaded.hard);
     std::remove(testRunPath);
 }
 
@@ -75,18 +66,23 @@ TEST(SavedRunLoadsBackTheSame)
     RunState run;
     StartTeamRun(run, 31337);
     EnterNextTower(run);
+    RecruitHero(run, 0);
+    ChooseTheme(run, 1);
     int firstRoom = run.map.GetRoom(run.map.GetStartRoom()).next[0];
     run.currentRoom = firstRoom;
     run.map.MarkCleared(firstRoom);
     run.player.heroes[0].hp = 41;
     run.player.heroes[2].hp = 12;
     run.gold = 123;
-    run.player.masterDeck.push_back({CardId::Bulwark, true});
+    run.player.heroes[0].skills.push_back({CardId::Taunt, true});
+    run.player.heroes[1].guard.upgraded = true;
     run.relics.push_back(RelicId::WolfFang);
     run.relics.push_back(RelicId::BurningInk);
     run.seenEvents = {static_cast<EventId>(2), static_cast<EventId>(0)};
     run.rng();
     run.joinChoices = {CharacterId::Wizard, CharacterId::Archer};
+
+    run.themeChoices = {ThemeId::MercenaryCamp, ThemeId::BeastMoor};
 
     CHECK(WriteRun(run, testRunPath));
     RunState loaded;
@@ -105,7 +101,12 @@ TEST(SavedRunLoadsBackTheSame)
     CHECK_EQUAL(loaded.tower, 1);
     CHECK(loaded.map.GetRoom(loaded.map.GetRoomCount() - 1).enemies == run.map.GetRoom(run.map.GetRoomCount() - 1).enemies);
     CHECK_EQUAL(loaded.currentRoom, firstRoom);
-    CHECK(loaded.player.masterDeck == run.player.masterDeck);
+    CHECK(loaded.player.heroes[0].skills == run.player.heroes[0].skills);
+    CHECK(loaded.player.heroes[3].skills == run.player.heroes[3].skills);
+    CHECK(loaded.player.heroes[1].guard.upgraded);
+    CHECK(!loaded.player.heroes[0].guard.upgraded);
+    CHECK(loaded.theme == run.theme);
+    CHECK(loaded.themeChoices == run.themeChoices);
     CHECK(loaded.relics == run.relics);
     CHECK(loaded.map.GetRoom(firstRoom).cleared);
     CHECK_EQUAL(loaded.map.GetRoomCount(), run.map.GetRoomCount());
@@ -117,7 +118,7 @@ TEST(SavedRunLoadsBackTheSame)
 TEST(DamagedSaveIsRejected)
 {
     std::ofstream file(testRunPath);
-    file << "version 2\ncharacter 99\nseed 5\n";
+    file << "version 10\nseed 5\nheroes 1\nhero 99 5 5 0\n";
     file.close();
     RunState run;
     run.gold = 7;
@@ -125,6 +126,21 @@ TEST(DamagedSaveIsRejected)
     CHECK_EQUAL(run.gold, 7);
     std::remove(testRunPath);
     CHECK(!ReadRun(run, "kurin_no_such_file.txt"));
+}
+
+TEST(OldSaveVersionIsRejected)
+{
+    RunState run;
+    StartTeamRun(run, 5);
+    CHECK(WriteRun(run, testRunPath));
+    std::ifstream file(testRunPath);
+    std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    file.close();
+    std::ofstream old(testRunPath);
+    old << "version 9" << text.substr(text.find("\n"));
+    old.close();
+    CHECK(!ReadRun(run, testRunPath));
+    std::remove(testRunPath);
 }
 
 TEST(SettingsLoadBackTheSame)
