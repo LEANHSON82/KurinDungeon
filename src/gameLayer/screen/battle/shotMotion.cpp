@@ -1,6 +1,6 @@
 #include "shotMotion.h"
 #include <algorithm>
-#include "battleLayout.h"
+#include "battleMotion.h"
 #include "characters/characterDatabase.h"
 #include "combat/shots/shotDatabase.h"
 #include "screen/ui/image.h"
@@ -127,11 +127,12 @@ void DrawShots(const BattleScreenState &state, const Battle &battle, const Asset
     for (const FlyingShot &flying : state.shots)
     {
         const Shot &shot = GetShot(flying.id);
-        const SpriteSheet &sheet = assets.shots[static_cast<int>(flying.id)];
+        SpriteSheet sheet = assets.shots[static_cast<int>(flying.id)];
+        sheet.scale -= battleShrink;
         bool toLeft = !IsHero(flying.shooter);
         int frame = std::min(GetShotFrame(shot, flying.time), sheet.frameCount - 1);
-        Vector2 from = GetActorFeet(battle, flying.shooter);
-        Vector2 to = GetActorFeet(battle, flying.target);
+        Vector2 from = GetActorSpot(state, battle, flying.shooter);
+        Vector2 to = GetActorSpot(state, battle, flying.target);
         from.x += toLeft ? -shotStart : shotStart;
 
         if (shot.path == ShotPath::Beam)

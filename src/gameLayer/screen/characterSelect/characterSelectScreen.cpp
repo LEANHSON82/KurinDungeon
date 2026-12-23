@@ -261,7 +261,7 @@ static void DrawStage(const CharacterSelectState &state, const Assets &assets)
     const CharacterDefinition &character = GetCharacter(id);
     Vector2 stone{stageX, stageY};
     DrawIcon(assets.giftGlow, stone, uiScale, WHITE);
-    DrawIcon(assets.openStone, stone, uiScale, WHITE);
+    DrawIcon(assets.openStone, stone, plateScale, WHITE);
     const SpriteSheet &idle = GetHeroSprites(assets, id).idle;
     DrawSprite(idle, GetLoopFrame(idle, static_cast<float>(GetTime())), stone, false, WHITE);
     DrawTextOutlined(assets.titleFont, character.name.c_str(), {stageX, nameY}, nameText, IsPicked(state, id) ? goldColor : textColor);
@@ -329,7 +329,7 @@ void DrawCharacterSelectScreen(const CharacterSelectState &state, const Assets &
 {
     SetHoverEnabled(!state.askingToReplace);
     DrawSceneBackdrop(assets, assets.forest, 70, TextFormat(Tr("Choose %d heroes (%d/%d)"), maxTeamSize, static_cast<int>(state.team.size()), maxTeamSize), titleY);
-    DrawPlants(assets.tallPlants);
+    DrawFloorShade();
     for (int i = 0; i < characterCount; i++)
     {
         DrawHero(state, assets, i);

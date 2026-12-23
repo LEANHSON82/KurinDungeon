@@ -104,7 +104,7 @@ void DrawRewardScreen(const RunState &run, const Scene &scene, const Assets &ass
     DrawSceneBackdrop(assets, scene, 150);
     DrawIcon(assets.bigMoon, {screenWidth / 2.0f, moonY}, uiScale, WHITE);
     DrawScreenShade(120);
-    DrawPlants(assets.screenPlants);
+    DrawFloorShade();
     DrawFireflies(assets);
     DrawHeading(assets.titleFont, "Choose a skill", {screenWidth / 2.0f, titleY}, titleText, goldColor);
     DrawLoot(run.rewardGold, run.hasRewardRelic, run.rewardRelic, assets);

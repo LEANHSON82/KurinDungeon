@@ -28,7 +28,6 @@ const float shopTitleY = 64.0f;
 const Vector2 goldCenter{120.0f, 58.0f};
 const Rectangle shelfRect{340.0f, 572.0f, 1240.0f, 84.0f};
 const float priceY = 626.0f;
-const Vector2 postCenter{330.0f, 602.0f};
 const float relicScale = 6.0f;
 const float relicRise = 54.0f;
 const float tipBottom = 316.0f;
@@ -177,18 +176,6 @@ ScreenAction UpdateShopScreen(ShopScreenState &state, const RunState &run, int &
         }
     }
     return ScreenAction::None;
-}
-
-static void DrawStall(const Assets &assets)
-{
-    Texture2D post = assets.shopPost;
-    float width = static_cast<float>(post.width);
-    float height = static_cast<float>(post.height);
-    Rectangle left{postCenter.x - width * uiScale / 2.0f, postCenter.y - height * uiScale / 2.0f, width * uiScale, height * uiScale};
-    Rectangle right = left;
-    right.x = screenWidth - left.x - left.width;
-    DrawPart(post, {0.0f, 0.0f, width, height}, left, WHITE);
-    DrawPart(post, {0.0f, 0.0f, -width, height}, right, WHITE);
 }
 
 static void DrawItem(const RunState &run, int index, const Assets &assets)
@@ -341,7 +328,7 @@ static void DrawCarePanel(const RunState &run, const Assets &assets)
 static void DrawCare(const RunState &run, const Assets &assets)
 {
     DrawSceneBackdrop(assets, assets.desert, 140, "Heal and revive", careTitleY);
-    DrawPlants(assets.screenPlants);
+    DrawFloorShade();
     for (int i = 0; i < GetRosterSize(run); i++)
     {
         const HeroState &hero = GetRosterHero(run, i);
@@ -382,8 +369,7 @@ void DrawShopScreen(const ShopScreenState &state, const RunState &run, const Ass
     }
     const ShopStock &shop = run.shop;
     DrawStageScene(assets.desert);
-    DrawStall(assets);
-    DrawStageBar(assets.screenPlants);
+    DrawStageBar();
     DrawBox(assets.shopShelf, shelfRect, WHITE);
     DrawRibbon(assets, "Shop", {screenWidth / 2.0f, shopTitleY});
     DrawGoldAmount(assets, TextFormat("%d", run.gold), goldCenter);

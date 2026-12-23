@@ -54,10 +54,10 @@ void DrawSprite(const SpriteSheet &sheet, int frame, Vector2 feet, bool flip, Co
     DrawFrame(sheet.texture, frame, feet, sheet.scale, flip, tint);
 }
 
-static void DrawTiled(Texture2D texture, Rectangle fromImage, Rectangle toScreen, Color tint)
+static void DrawTiled(Texture2D texture, Rectangle fromImage, Rectangle toScreen, float scale, Color tint)
 {
-    float tileWidth = fromImage.width * uiScale;
-    float tileHeight = fromImage.height * uiScale;
+    float tileWidth = fromImage.width * scale;
+    float tileHeight = fromImage.height * scale;
     if (tileWidth <= 0.0f || tileHeight <= 0.0f)
     {
         return;
@@ -68,7 +68,7 @@ static void DrawTiled(Texture2D texture, Rectangle fromImage, Rectangle toScreen
         {
             float width = std::min(tileWidth, toScreen.width - x);
             float height = std::min(tileHeight, toScreen.height - y);
-            Rectangle from{fromImage.x, fromImage.y, width / uiScale, height / uiScale};
+            Rectangle from{fromImage.x, fromImage.y, width / scale, height / scale};
             DrawPart(texture, from, {toScreen.x + x, toScreen.y + y, width, height}, tint);
         }
     }
@@ -77,8 +77,8 @@ static void DrawTiled(Texture2D texture, Rectangle fromImage, Rectangle toScreen
 void DrawBox(const BoxImage &image, Rectangle box, Color tint)
 {
     Rectangle part = image.part;
-    float cornerWidth = image.cornerX * uiScale;
-    float cornerHeight = image.cornerY * uiScale;
+    float cornerWidth = image.cornerX * image.scale;
+    float cornerHeight = image.cornerY * image.scale;
 
     float fromX[3] = {part.x, part.x + image.cornerX, part.x + part.width - image.cornerX};
     float fromWidth[3] = {image.cornerX, part.width - image.cornerX * 2, image.cornerX};
@@ -96,7 +96,7 @@ void DrawBox(const BoxImage &image, Rectangle box, Color tint)
         {
             Rectangle fromImage{fromX[column], fromY[row], fromWidth[column], fromHeight[row]};
             Rectangle toScreen{toX[column], toY[row], toWidth[column], toHeight[row]};
-            DrawTiled(image.texture, fromImage, toScreen, tint);
+            DrawTiled(image.texture, fromImage, toScreen, image.scale, tint);
         }
     }
 }

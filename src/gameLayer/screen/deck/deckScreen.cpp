@@ -133,7 +133,7 @@ static void DrawBoardOfSkills(const PlayerState &player, const char *title, cons
     GetSkillUnderMouse(player, hoveredHero, hoveredSkill);
 
     DrawScreenShade(boardShade);
-    DrawPlants(assets.screenPlants);
+    DrawFloorShade();
     DrawFireflies(assets);
     DrawRibbon(assets, title, {screenWidth / 2.0f, titleY});
     for (int i = 0; i < count; i++)

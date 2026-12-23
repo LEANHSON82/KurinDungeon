@@ -8,27 +8,23 @@
 #include "language/language.h"
 #include "text.h"
 
-const float ribbonPadding = 84.0f;
+const float ribbonPadding = 120.0f;
 const float speechHeight = 72.0f;
 const float speechPadding = 36.0f;
 const float intentGap = 12.0f;
 const float intentIconScale = 5.0f;
 const float speechBobSpeed = 4.0f;
 const float speechLettersPerSecond = 45.0f;
+const int floorShadeHeight = 360;
 const float hoverSpeed = 12.0f;
 const float buttonLift = 6.0f;
-const float buttonFaceCenter = 42.0f;
-const float buttonTextSide = 24.0f;
+const float buttonFaceCenter = 40.0f;
+const float buttonTextSide = 57.0f;
 const float buttonSink = 6.0f;
-const float mossHeight = 18.0f;
-const float vineInset = 120.0f;
-const float vineOverlap = 18.0f;
-const float stoneTextRise = 8.0f;
+const float stoneTextRise = 2.0f;
 const float cornerIconScale = 5.0f;
 const float cornerIconGrow = 0.12f;
-const float selectMargin = 30.0f;
-const float twigAbove = 36.0f;
-const float twigHeight = 54.0f;
+const float selectMargin = 18.0f;
 const float fireflySize = 9.0f;
 const int fireflyFrames = 4;
 const float fireflyFrameTime = 0.35f;
@@ -107,18 +103,21 @@ float MoveToward(float value, float goal, float step)
     return std::max(value - step, goal);
 }
 
-static const BoxImage &GetButtonImage(const Assets &assets, bool hovered, bool held)
+static const BoxImage &GetButtonImage(const Assets &assets, bool main, bool hovered, bool held)
 {
+    if (main && held)
+    {
+        return assets.mainPressed;
+    }
+    if (main)
+    {
+        return hovered ? assets.mainHover : assets.mainNormal;
+    }
     if (held)
     {
         return assets.buttonPressed;
     }
     return hovered ? assets.buttonHover : assets.buttonNormal;
-}
-
-static Rectangle AddMoss(Rectangle rect)
-{
-    return {rect.x, rect.y - mossHeight, rect.width, rect.height + mossHeight};
 }
 
 void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool main)
@@ -129,9 +128,9 @@ void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool ma
     Rectangle box = rect;
     box.y -= held ? 0.0f : lift;
 
-    DrawBox(GetButtonImage(assets, hovered, held), AddMoss(box), WHITE);
+    DrawBox(GetButtonImage(assets, main, hovered, held), box, WHITE);
     Vector2 center{box.x + box.width / 2.0f, box.y + buttonFaceCenter + (held ? buttonSink : 0.0f)};
-    DrawTextOutlined(assets.font, label, center, FitSize(assets.font, label, bigText, box.width - buttonTextSide * 2.0f), main || hovered ? goldColor : textColor);
+    DrawTextOutlined(assets.font, label, center, FitSize(assets.font, label, bigText, box.width - buttonTextSide * 2.0f), hovered ? goldColor : textColor);
 }
 
 void DrawCornerIcon(const Assets &assets, Rectangle rect, Texture2D icon, const char *label)
@@ -147,13 +146,13 @@ void DrawStoneButton(const Assets &assets, Rectangle rect, const char *label)
     bool hovered = IsHovered(rect);
     float lift = UpdateHover(assets, rect) * buttonLift;
     Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f - lift};
-    DrawIcon(hovered ? assets.openStone : assets.roomStone, center, uiScale, WHITE);
+    DrawIcon(hovered ? assets.openStone : assets.roomStone, center, plateScale, WHITE);
     DrawTextOutlined(assets.font, label, {center.x, center.y - stoneTextRise}, bigText, hovered ? goldColor : textColor);
 }
 
 void DrawLockedButton(const Assets &assets, Rectangle rect, const char *label)
 {
-    DrawBox(assets.buttonPressed, AddMoss(rect), unplayableTint);
+    DrawBox(assets.buttonPressed, rect, unplayableTint);
     DrawTextOutlined(assets.font, label, {rect.x + rect.width / 2.0f, rect.y + buttonFaceCenter + buttonSink}, FitSize(assets.font, label, bigText, rect.width - buttonTextSide * 2.0f), unplayableTint);
 }
 
@@ -170,7 +169,6 @@ void DrawPanel(const Assets &assets, Rectangle rect)
 void DrawTooltipPanel(const Assets &assets, Rectangle rect)
 {
     DrawPanel(assets, rect);
-    DrawBox(assets.twigBox, {rect.x, rect.y - twigAbove, rect.width, twigHeight}, WHITE);
 }
 
 static std::string GetSpokenPart(const char *text, bool onRight)
@@ -258,24 +256,20 @@ void DrawPageButtons(const Assets &assets, float y, int page, int pageCount, con
 void DrawRibbon(const Assets &assets, const char *title, Vector2 center)
 {
     float width = MeasureTextEx(assets.titleFont, Tr(title), headingText, 0.0f).x + ribbonPadding * 2;
-    Rectangle wood{center.x - width / 2.0f, center.y - buttonHeight / 2.0f, width, buttonHeight};
-    DrawBox(assets.buttonNormal, AddMoss(wood), WHITE);
+    Rectangle box{center.x - width / 2.0f, center.y - buttonHeight / 2.0f, width, buttonHeight};
+    DrawBox(assets.titleBox, box, WHITE);
     DrawHeading(assets.titleFont, title, center, headingText, goldColor);
 }
 
 void DrawBoard(const Assets &assets, Rectangle board, const char *title)
 {
-    float vineHeight = assets.vine.height * uiScale;
-    float vineY = board.y + vineOverlap - vineHeight / 2.0f;
-    DrawIcon(assets.vine, {board.x + vineInset, vineY}, uiScale, WHITE);
-    DrawIcon(assets.vine, {board.x + board.width - vineInset, vineY}, uiScale, WHITE);
     DrawBox(assets.boardBox, board, WHITE);
     DrawRibbon(assets, title, {board.x + board.width / 2.0f, board.y + boardTitleY});
 }
 
-void DrawPlants(Texture2D plants)
+void DrawFloorShade()
 {
-    DrawIcon(plants, {screenWidth / 2.0f, screenHeight - plants.height * uiScale / 2.0f}, uiScale, WHITE);
+    DrawRectangleGradientV(0, screenHeight - floorShadeHeight, screenWidth, floorShadeHeight, Fade(inkColor, 0.0f), inkColor);
 }
 
 void DrawFireflies(const Assets &assets)

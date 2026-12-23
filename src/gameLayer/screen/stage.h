@@ -10,7 +10,7 @@ const float faceWindowWidth = 420.0f;
 const float faceWindowHeight = 424.0f;
 
 void DrawStageScene(const Scene &scene);
-void DrawStageBar(Texture2D plants);
+void DrawStageBar();
 void DrawProp(Texture2D prop, float drop = 0.0f);
 void DrawStageText(const Assets &assets, const char *text);
 

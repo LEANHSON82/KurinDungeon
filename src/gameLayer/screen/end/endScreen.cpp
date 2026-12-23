@@ -51,7 +51,7 @@ void DrawEndScreen(const RunState &run, bool won, const Assets &assets)
     DrawSceneBackdrop(assets, won ? assets.duskField : assets.cave, 150);
     DrawIcon(won ? assets.bigMoon : assets.lockedMoon, moonCenter, uiScale, WHITE);
     DrawHero(run, won, assets);
-    DrawPlants(assets.screenPlants);
+    DrawFloorShade();
     if (won)
     {
         DrawFireflies(assets);

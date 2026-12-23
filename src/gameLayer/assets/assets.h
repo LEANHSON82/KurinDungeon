@@ -49,6 +49,7 @@ struct BoxImage
     Rectangle part{};
     float cornerX = 0.0f;
     float cornerY = 0.0f;
+    float scale = 6.0f;
 };
 
 struct CharacterSprites
@@ -151,25 +152,17 @@ struct Assets
     Texture2D targetArrow{};
     Texture2D cursor{};
 
-    Texture2D battlePlants{};
-    Texture2D screenPlants{};
-    Texture2D moon{};
     Texture2D lockedMoon{};
     Texture2D bigMoon{};
     Texture2D firefly{};
     BoxImage panelBox;
-    BoxImage twigBox;
     BoxImage selectFrame;
     Texture2D walkedStep{};
     Texture2D openStep{};
     Texture2D lockedStep{};
-    Texture2D mapPlants{};
     BoxImage shopShelf;
-    Texture2D shopPost{};
     Texture2D giftGlow{};
     BoxImage boardBox;
-    Texture2D vine{};
-    Texture2D tallPlants{};
     Texture2D roomStone{};
     Texture2D openStone{};
     Texture2D oldStone{};
@@ -178,6 +171,10 @@ struct Assets
     BoxImage buttonNormal;
     BoxImage buttonHover;
     BoxImage buttonPressed;
+    BoxImage mainNormal;
+    BoxImage mainHover;
+    BoxImage mainPressed;
+    BoxImage titleBox;
     BoxImage healthFrame;
     BoxImage healthFill;
     BoxImage healthChange;

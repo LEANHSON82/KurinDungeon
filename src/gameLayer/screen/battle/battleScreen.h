@@ -8,6 +8,7 @@
 
 const int noActor = -100;
 const float guardHoldTime = 0.4f;
+const float infoHoldTime = 0.25f;
 
 enum class ClashMode
 {
@@ -22,6 +23,9 @@ struct ActorView
     int attack = 0;
     float time = 0.0f;
     bool dead = false;
+    bool placed = false;
+    Vector2 spot{};
+    Vector2 speed{};
     int hp = 0;
     int block = 0;
     HealthBar bar;
@@ -67,12 +71,19 @@ struct BattleScreenState
     int holdHero = -1;
     int holdTile = 0;
     float holdTime = 0.0f;
+    bool dragging = false;
+    int holdActor = noActor;
+    float holdActorTime = 0.0f;
     std::vector<HeroPanel> panels;
     int activeHero = -1;
 
     std::vector<BattleEvent> pending;
     float eventTimer = 0.0f;
     bool attackStarted = false;
+    bool rushing = false;
+    int dashActor = noActor;
+    int dashTarget = noActor;
+    float dashTime = 0.0f;
     bool shotFired = false;
     int lastAttacker = noActor;
     int lastVictim = noActor;
@@ -103,6 +114,15 @@ struct BattleScreenState
     std::vector<ActorView> enemies;
     std::vector<FlyingShot> shots;
     std::vector<FloatingText> texts;
+};
+
+struct Focus
+{
+    int hero = -1;
+    int choice = noChoice;
+    int enemy = -1;
+    int slot = 0;
+    bool choosing = false;
 };
 
 void PrepareBattleView(BattleScreenState &state, const Battle &battle);

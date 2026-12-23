@@ -6,7 +6,6 @@
 #include "battlePlayback.h"
 #include "heroTalk.h"
 #include "intentView.h"
-#include "planView.h"
 #include "combat/autoPlan.h"
 #include "screen/ui/widget.h"
 
@@ -199,8 +198,39 @@ static bool UpdateKeyboard(BattleScreenState &state, Battle &battle, const Asset
     return false;
 }
 
-static void UpdateHold(BattleScreenState &state, Battle &battle, const Assets &assets, float deltaTime)
+static void StopHold(BattleScreenState &state)
 {
+    state.holdHero = -1;
+    state.dragging = false;
+}
+
+static void UpdateDrag(BattleScreenState &state, Battle &battle, const Assets &assets, int enemy, int slot)
+{
+    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
+    {
+        return;
+    }
+    int hero = state.holdHero;
+    int choice = GetTileChoice(battle, hero, state.holdTile);
+    StopHold(state);
+    if (enemy == -1)
+    {
+        PlayGameSound(assets.audio, SoundId::Denied);
+        return;
+    }
+    state.selectedHero = hero;
+    state.selectedChoice = choice;
+    PlaceChoice(state, battle, assets, enemy, slot);
+    ClearSelection(state);
+}
+
+static void UpdateHold(BattleScreenState &state, Battle &battle, const Assets &assets, int enemy, int slot, float deltaTime)
+{
+    if (state.dragging)
+    {
+        UpdateDrag(state, battle, assets, enemy, slot);
+        return;
+    }
     int hero = -1;
     int tile = -1;
     bool onTile = GetChoiceUnderMouse(battle, hero, tile);
@@ -217,7 +247,15 @@ static void UpdateHold(BattleScreenState &state, Battle &battle, const Assets &a
     }
     if (hero != state.holdHero || tile != state.holdTile)
     {
-        state.holdHero = -1;
+        bool usable = battle.CanUse(state.holdHero, GetTileChoice(battle, state.holdHero, state.holdTile));
+        if (!usable || !IsMouseButtonDown(MOUSE_BUTTON_LEFT))
+        {
+            state.holdHero = -1;
+            return;
+        }
+        state.dragging = true;
+        ClearSelection(state);
+        PlayGameSound(assets.audio, SoundId::CardPick);
         return;
     }
     if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT))
@@ -231,6 +269,55 @@ static void UpdateHold(BattleScreenState &state, Battle &battle, const Assets &a
     {
         state.holdHero = -1;
         SwitchGuard(state, battle, assets, hero, tile);
+    }
+}
+
+static void ClickActor(BattleScreenState &state, Battle &battle, const Assets &assets, int actor, int slot)
+{
+    if (IsHero(actor))
+    {
+        if (battle.HasPlan(GetHeroIndex(actor)))
+        {
+            SelectPlan(state, battle, GetHeroIndex(actor));
+            PlayGameSound(assets.audio, SoundId::CardPick);
+        }
+        return;
+    }
+    if (state.selectedHero != -1)
+    {
+        PlaceChoice(state, battle, assets, actor, slot);
+        ClearSelection(state);
+    }
+}
+
+static void UpdateActorHold(BattleScreenState &state, Battle &battle, const Assets &assets, int enemy, int slot, float deltaTime)
+{
+    int hero = GetHeroUnderMouse(battle);
+    int actor = enemy;
+    if (enemy == -1)
+    {
+        actor = hero == -1 ? noActor : GetHeroActor(hero);
+    }
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    {
+        state.holdActor = actor;
+        state.holdActorTime = 0.0f;
+        return;
+    }
+    if (state.holdActor == noActor)
+    {
+        return;
+    }
+    if (IsMouseButtonDown(MOUSE_BUTTON_LEFT))
+    {
+        state.holdActorTime += deltaTime;
+        return;
+    }
+    bool quick = state.holdActorTime < infoHoldTime && actor == state.holdActor;
+    state.holdActor = noActor;
+    if (quick)
+    {
+        ClickActor(state, battle, assets, actor, slot);
     }
 }
 
@@ -253,22 +340,8 @@ static void UpdateMouse(BattleScreenState &state, Battle &battle, const Assets &
     {
         SelectPlan(state, battle, state.selectedHero);
     }
-    UpdateHold(state, battle, assets, deltaTime);
-    if (!IsMouseButtonPressed(MOUSE_BUTTON_LEFT) || state.holdHero != -1)
-    {
-        return;
-    }
-    if (enemy != -1 && state.selectedHero != -1)
-    {
-        PlaceChoice(state, battle, assets, enemy, slot);
-        ClearSelection(state);
-        return;
-    }
-    int planned = GetPlanUnderMouse(state, battle, assets);
-    if (planned != -1 && battle.HasPlan(planned))
-    {
-        ClearPlan(state, battle, assets, planned);
-    }
+    UpdateHold(state, battle, assets, enemy, slot, deltaTime);
+    UpdateActorHold(state, battle, assets, enemy, slot, deltaTime);
 }
 
 static void EndTurn(BattleScreenState &state, Battle &battle, const Assets &assets)
@@ -276,6 +349,7 @@ static void EndTurn(BattleScreenState &state, Battle &battle, const Assets &asse
     ShowPanels(state, battle);
     ClearSelection(state);
     battle.EndPlayerTurn();
+    StartRush(state);
     PlayGameSound(assets.audio, SoundId::Click);
     LogBattle(battle, "EndTurn");
 }
@@ -295,7 +369,8 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
     KeepTargetAlive(state, battle);
     if (IsPlayingBack(state))
     {
-        state.holdHero = -1;
+        StopHold(state);
+        state.holdActor = noActor;
         return ScreenAction::None;
     }
 
@@ -317,6 +392,7 @@ ScreenAction UpdateBattleScreen(BattleScreenState &state, Battle &battle, const 
     if (IsKeyPressed(KEY_ESCAPE) || IsMouseButtonPressed(MOUSE_BUTTON_RIGHT))
     {
         ClearSelection(state);
+        StopHold(state);
         return ScreenAction::None;
     }
     if (!UpdateKeyboard(state, battle, assets))

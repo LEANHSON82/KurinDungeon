@@ -1,36 +1,35 @@
 #include "battleLayout.h"
-#include <algorithm>
 #include "combat/battleEvent.h"
 #include "gameConfig.h"
 #include "screen/ui/widget.h"
 
 const int fewActors = 3;
 const float fewHeroX[fewActors] = {720.0f, 500.0f, 280.0f};
-const float fewHeroY[fewActors] = {600.0f, 540.0f, 620.0f};
+const float fewHeroY[fewActors] = {705.0f, 645.0f, 715.0f};
 const float heroFront = 760.0f;
-const float enemyFront = 1200.0f;
+const float enemyFront = 1184.0f;
+const float enemyGap = 154.0f;
 const float crowdGap = 145.0f;
-const float lowRow = 605.0f;
-const float highRow = 470.0f;
+const float lowRow = 705.0f;
+const float highRow = 582.0f;
 const float fewEnemyCenter = 1440.0f;
 const float fewEnemyGap = 240.0f;
-const float fewEnemyY = 600.0f;
+const float fewEnemyY = 705.0f;
 const int fewPlaces[fewActors] = {1, 0, 2};
 const int crowdPlaces[Battle::maxEnemies] = {2, 0, 4, 1, 3};
 const float actorHalf = 68.0f;
-const float actorTop = 170.0f;
+const float actorTop = 145.0f;
 const float actorBottom = 90.0f;
+const float heroTop = 232.0f;
 
-const float panelsLeft = 12.0f;
-const float panelsRight = 1592.0f;
-const float panelTop = 782.0f;
-const float widestPanel = 232.0f;
-const float tileWidth = 96.0f;
-const float tileHeight = 112.0f;
+const float panelWidth = 104.0f;
+const float panelTop = 818.0f;
+const float tileSize = 84.0f;
 const float tileTop = 826.0f;
-const float tileGap = 16.0f;
-const float tileInset = 20.0f;
-const Rectangle endTurnButton{1602.0f, 690.0f, 304.0f, 262.0f};
+const float tileGap = 10.0f;
+const float faceTop = 1012.0f;
+const float faceHeight = 60.0f;
+const Rectangle endTurnButton{1602.0f, 866.0f, 304.0f, buttonHeight};
 const Rectangle autoButton{1602.0f, 974.0f, 304.0f, buttonHeight};
 
 Vector2 GetHeroFeet(int hero, int heroCount)
@@ -57,7 +56,7 @@ Vector2 GetEnemyFeet(int enemy, int enemySlots)
         return {fewEnemyCenter + (fewPlaces[enemy % fewActors] - 1) * fewEnemyGap, fewEnemyY};
     }
     int place = crowdPlaces[enemy % Battle::maxEnemies];
-    return {enemyFront + place * crowdGap, place % 2 == 0 ? lowRow : highRow};
+    return {enemyFront + place * enemyGap, place % 2 == 0 ? lowRow : highRow};
 }
 
 Vector2 GetActorFeet(const Battle &battle, int actor)
@@ -72,21 +71,26 @@ Vector2 GetActorFeet(const Battle &battle, int actor)
 Rectangle GetActorRect(const Battle &battle, int actor)
 {
     Vector2 feet = GetActorFeet(battle, actor);
-    return {feet.x - actorHalf, feet.y - actorTop, actorHalf * 2.0f, actorTop + actorBottom};
+    float top = IsHero(actor) ? heroTop : actorTop;
+    return {feet.x - actorHalf, feet.y - top, actorHalf * 2.0f, top + actorBottom};
 }
 
 Rectangle GetHeroPanel(int hero, int heroCount)
 {
-    float room = panelsRight - panelsLeft;
-    float width = std::min(widestPanel, room / std::max(1, heroCount));
-    float left = panelsLeft + (room - width * heroCount) / 2.0f;
-    return {left + hero * width, panelTop, width, screenHeight - panelTop};
+    float left = (screenWidth - panelWidth * heroCount) / 2.0f;
+    return {left + hero * panelWidth, panelTop, panelWidth, screenHeight - panelTop};
+}
+
+Rectangle GetHeroFace(int hero, int heroCount)
+{
+    Rectangle panel = GetHeroPanel(hero, heroCount);
+    return {panel.x + (panelWidth - tileSize) / 2.0f, faceTop, tileSize, faceHeight};
 }
 
 Rectangle GetChoiceTile(int hero, int tile, int heroCount)
 {
     Rectangle panel = GetHeroPanel(hero, heroCount);
-    return {panel.x + tileInset, tileTop + tile * (tileHeight + tileGap), tileWidth, tileHeight};
+    return {panel.x + (panelWidth - tileSize) / 2.0f, tileTop + tile * (tileSize + tileGap), tileSize, tileSize};
 }
 
 int GetTileChoice(const Battle &battle, int hero, int tile)
@@ -144,7 +148,8 @@ int GetHeroUnderMouse(const Battle &battle)
 {
     for (int i = 0; i < battle.GetHeroCount(); i++)
     {
-        if (battle.IsHeroAlive(i) && IsHovered(GetActorRect(battle, GetHeroActor(i))))
+        bool hovered = IsHovered(GetActorRect(battle, GetHeroActor(i))) || IsHovered(GetHeroFace(i, battle.GetHeroCount()));
+        if (battle.IsHeroAlive(i) && hovered)
         {
             return i;
         }

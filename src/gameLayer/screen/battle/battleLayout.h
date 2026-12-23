@@ -9,6 +9,7 @@ Vector2 GetActorFeet(const Battle &battle, int actor);
 Rectangle GetActorRect(const Battle &battle, int actor);
 
 Rectangle GetHeroPanel(int hero, int heroCount);
+Rectangle GetHeroFace(int hero, int heroCount);
 Rectangle GetChoiceTile(int hero, int tile, int heroCount);
 int GetTileChoice(const Battle &battle, int hero, int tile);
 

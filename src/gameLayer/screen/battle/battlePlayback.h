@@ -2,6 +2,7 @@
 #include "battleScreen.h"
 
 void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &assets, float deltaTime);
+void StartRush(BattleScreenState &state);
 void ShowPanels(BattleScreenState &state, const Battle &battle);
 bool IsPlayingBack(const BattleScreenState &state);
 

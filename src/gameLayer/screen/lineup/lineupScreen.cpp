@@ -122,7 +122,7 @@ void DrawLineupScreen(const LineupScreenState &state, const RunState &run, const
 {
     int wanted = GetWantedTeamSize(run);
     DrawSceneBackdrop(assets, assets.forest, 90, TextFormat(Tr(run.teamPick == TeamPick::Gap ? "Replace the fallen (%d/%d)" : "Choose the team (%d/%d)"), static_cast<int>(state.team.size()), wanted), titleY);
-    DrawPlants(assets.screenPlants);
+    DrawFloorShade();
     for (int i = 0; i < GetRosterSize(run); i++)
     {
         const HeroState &hero = GetRosterHero(run, i);

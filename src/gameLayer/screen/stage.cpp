@@ -13,6 +13,7 @@
 #include "ui/widget.h"
 
 const float sceneBottom = 876.0f;
+const int stageBarFade = 240;
 const float backdropDrop = 90.0f;
 const unsigned char backdropShade = 60;
 
@@ -59,9 +60,11 @@ void DrawStageScene(const Scene &scene)
     DrawLayer(scene.ground, std::min(sceneBottom + scene.drop, scene.ground.height * worldScale));
 }
 
-void DrawStageBar(Texture2D plants)
+void DrawStageBar()
 {
-    DrawPlants(plants);
+    int bottom = static_cast<int>(sceneBottom);
+    DrawRectangleGradientV(0, bottom - stageBarFade, screenWidth, stageBarFade, Fade(inkColor, 0.0f), inkColor);
+    DrawRectangle(0, bottom, screenWidth, screenHeight - bottom, inkColor);
 }
 
 void DrawProp(Texture2D prop, float drop)
@@ -142,7 +145,7 @@ void DrawNamePlate(const Assets &assets, const char *name, float centerX, float 
 
 void DrawGiftStone(const Assets &assets)
 {
-    DrawIcon(assets.openStone, {screenWidth / 2.0f, giftStoneY}, uiScale, WHITE);
+    DrawIcon(assets.openStone, {screenWidth / 2.0f, giftStoneY}, plateScale, WHITE);
 }
 
 void DrawTalkAs(const Assets &assets, CharacterId speaker, Mood tiredMood, NpcId npc, const Talk &talk)

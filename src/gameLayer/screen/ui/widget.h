@@ -19,7 +19,7 @@ void DrawPanel(const Assets &assets, Rectangle rect);
 void DrawTooltipPanel(const Assets &assets, Rectangle rect);
 void DrawRibbon(const Assets &assets, const char *title, Vector2 center);
 void DrawBoard(const Assets &assets, Rectangle board, const char *title);
-void DrawPlants(Texture2D plants);
+void DrawFloorShade();
 void DrawFireflies(const Assets &assets);
 void DrawIntentIcon(const Assets &assets, Texture2D icon, const char *text, Vector2 center);
 void DrawLogo(const Assets &assets, Vector2 center, float maxWidth, float maxHeight, float alpha);

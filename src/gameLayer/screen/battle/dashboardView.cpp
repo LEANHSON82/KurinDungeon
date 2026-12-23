@@ -2,63 +2,35 @@
 #include <algorithm>
 #include "battleLayout.h"
 #include "battlePlayback.h"
+#include "intentView.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
+#include "combat/autoPlan.h"
 #include "language/language.h"
 #include "screen/cardView.h"
+#include "screen/portraitView.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float choiceScale = 4.0f;
-const float chosenEdge = 6.0f;
-const float riderScale = 3.0f;
-const float riderIn = 14.0f;
-const float allText = 30.0f;
-const float plusText = 40.0f;
-const float diceRight = 60.0f;
-const float diceDown = 14.0f;
-const float labelHeight = 34.0f;
-const float labelText = 28.0f;
-const float labelIcon = 18.0f;
-const float labelIconScale = 2.0f;
-const float labelTextLeft = 34.0f;
+const float squareSource = 24.0f;
+const float squareRim = 6.0f;
+const float squareStep = 3.0f;
+const float chosenEdge = 4.0f;
+const float pipScale = 1.0f;
+const float pipStep = 20.0f;
+const float pipUp = 6.0f;
+const int mostPips = 4;
+const float riderScale = 2.0f;
+const float riderIn = 16.0f;
+const float cornerText = 30.0f;
 const float holdShown = 0.08f;
-const float holdIconScale = 5.0f;
-const float headDown = 24.0f;
-const float speedDieScale = 2.0f;
-const float speedText = 30.0f;
-const float speedInset = 34.0f;
-const float nameLeft = 60.0f;
-const float nameRight = 12.0f;
-const float moraleRoom = 44.0f;
-const float nameText = 32.0f;
-const float moraleText = 30.0f;
-const float tooltipBottom = 772.0f;
-const float tooltipWidth = 560.0f;
-const float activeEdge = 4.0f;
-const Color panelTint{12, 14, 24, 175};
-const Color labelTint{12, 14, 24, 225};
+const float holdIconScale = 4.0f;
+const float deadShade = 0.7f;
+const float dragSize = 84.0f;
 const Color holdTint{79, 143, 186, 170};
 const Color darkTint{90, 94, 112, 255};
-
-static std::vector<DieChip> GetChips(const BattleScreenState &state, const Battle &battle, int hero, const Card &card)
-{
-    std::vector<DieChip> chips;
-    bool live = !IsPlayingBack(state) && battle.IsHeroAlive(hero);
-    int target = hero == state.selectedHero ? state.target : -1;
-    for (const Effect &effect : card.effects)
-    {
-        if (!IsHit(effect.type) && !IsGuard(effect.type))
-        {
-            continue;
-        }
-        DiceRange dice = live ? battle.GetHeroDice(hero, effect, target) : GetDiceRange(effect.value);
-        AddChip(chips, IsHit(effect.type) ? EffectType::Damage : effect.type, dice);
-    }
-    return chips;
-}
 
 static EffectType GetGuardKind(const Card &card)
 {
@@ -70,19 +42,6 @@ static EffectType GetGuardKind(const Card &card)
         }
     }
     return EffectType::Block;
-}
-
-static const char *GetGuardName(EffectType kind)
-{
-    switch (kind)
-    {
-    case EffectType::Evade:
-        return "Evade";
-    case EffectType::Counter:
-        return "Counter";
-    default:
-        return "Guard";
-    }
 }
 
 static bool GetRiderIcon(const Assets &assets, const Card &card, Texture2D &icon)
@@ -127,16 +86,6 @@ static bool GetRiderIcon(const Assets &assets, const Card &card, Texture2D &icon
     return false;
 }
 
-static void DrawGuardLabel(const Assets &assets, const Card &card, Rectangle rect, Color tint)
-{
-    EffectType kind = GetGuardKind(card);
-    Rectangle label{rect.x, rect.y + rect.height - labelHeight, rect.width, labelHeight};
-    float middle = label.y + label.height / 2.0f;
-    DrawRectangleRec(label, labelTint);
-    DrawIcon(GetDieIcon(assets, kind), {label.x + labelIcon, middle}, labelIconScale, tint);
-    DrawTextLeftFit(assets.font, GetGuardName(kind), {label.x + labelTextLeft, middle - labelText / 2.0f}, labelText, label.width - labelTextLeft, tealColor);
-}
-
 static void DrawHold(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero, int tile, Rectangle rect)
 {
     if (state.holdHero != hero || state.holdTile != tile || state.holdTime < holdShown)
@@ -149,6 +98,41 @@ static void DrawHold(const BattleScreenState &state, const Battle &battle, const
     {
         EffectType kind = GetGuardKind(GetCard(state.panels[hero].choices.back()));
         DrawIcon(GetDieIcon(assets, kind), {rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f}, holdIconScale, WHITE);
+    }
+}
+
+static void DrawDieShape(Rectangle rect, Color color)
+{
+    DrawRectangleRec({rect.x + squareStep, rect.y, rect.width - squareStep * 2.0f, rect.height}, color);
+    DrawRectangleRec({rect.x, rect.y + squareStep, rect.width, rect.height - squareStep * 2.0f}, color);
+}
+
+static void DrawSkillDie(const Assets &assets, DeckCard id, Rectangle rect, Color tint)
+{
+    const Card &card = GetCard(id);
+    Color rim = ColorTint(card.kind == CardKind::Attack ? redColor : tealColor, tint);
+    Texture2D picture = assets.cardPictures[static_cast<int>(id.id)];
+    Rectangle source{0.0f, (picture.height - squareSource) / 2.0f, squareSource, squareSource};
+    DrawDieShape(rect, inkColor);
+    DrawDieShape({rect.x + squareStep, rect.y + squareStep, rect.width - squareStep * 2.0f, rect.height - squareStep * 2.0f}, rim);
+    DrawPart(picture, source, {rect.x + squareRim, rect.y + squareRim, rect.width - squareRim * 2.0f, rect.height - squareRim * 2.0f}, tint);
+}
+
+static void DrawPips(const Assets &assets, const Card &card, Rectangle rect, Color tint)
+{
+    std::vector<Texture2D> dice;
+    for (const Effect &effect : card.effects)
+    {
+        if ((IsHit(effect.type) || IsGuard(effect.type)) && static_cast<int>(dice.size()) < mostPips)
+        {
+            dice.push_back(GetDieIcon(assets, IsHit(effect.type) ? EffectType::Damage : effect.type));
+        }
+    }
+    int count = static_cast<int>(dice.size());
+    for (int i = 0; i < count; i++)
+    {
+        float x = rect.x + rect.width / 2.0f + (i - (count - 1) / 2.0f) * pipStep;
+        DrawIcon(dice[i], {x, rect.y + rect.height - pipUp}, pipScale, tint);
     }
 }
 
@@ -166,74 +150,54 @@ static void DrawChoice(const BattleScreenState &state, const Battle &battle, con
     const Card &card = GetCard(id);
     bool chosen = panel.plan.choice == choice;
     bool selected = hero == state.selectedHero && choice == state.selectedChoice;
-    bool hovered = !IsPlayingBack(state) && !state.heroes[hero].dead && UpdateHover(assets, rect) > 0.0f;
-    bool dim = !hovered && (state.heroes[hero].dead || (panel.plan.choice != noChoice && !chosen));
+    bool dragged = state.dragging && hero == state.holdHero && tile == state.holdTile;
+    bool hovered = !IsPlayingBack(state) && !state.dragging && !state.heroes[hero].dead && UpdateHover(assets, rect) > 0.0f;
+    bool dim = !hovered && (dragged || state.heroes[hero].dead || (panel.plan.choice != noChoice && !chosen));
     Color tint = dim ? darkTint : WHITE;
-    Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
-    if (chosen || selected)
+    if (chosen || selected || hovered)
     {
-        DrawRectangleRec({rect.x - chosenEdge, rect.y - chosenEdge, rect.width + chosenEdge * 2.0f, rect.height + chosenEdge * 2.0f}, selected ? textColor : goldColor);
+        DrawDieShape({rect.x - chosenEdge, rect.y - chosenEdge, rect.width + chosenEdge * 2.0f, rect.height + chosenEdge * 2.0f}, chosen ? goldColor : textColor);
     }
-    DrawSkillPicture(assets, id, center, choiceScale, tint);
+    DrawSkillDie(assets, id, rect, tint);
+    DrawPips(assets, card, rect, tint);
     if (id.upgraded)
     {
-        DrawTextOutlined(assets.font, "+", {rect.x + riderIn, rect.y + riderIn}, plusText, goldColor);
-    }
-    if (guarding)
-    {
-        DrawGuardLabel(assets, card, rect, tint);
+        DrawTextOutlined(assets.font, "+", {rect.x + riderIn, rect.y + riderIn}, cornerText, goldColor);
     }
     Texture2D rider{};
-    if (!guarding && !dim && GetRiderIcon(assets, card, rider))
+    if (!guarding && GetRiderIcon(assets, card, rider))
     {
-        DrawIcon(rider, {rect.x + rect.width - riderIn, rect.y + rect.height - riderIn}, riderScale, tint);
-    }
-    if (card.target == Target::AllEnemies && !dim)
-    {
-        DrawTextOutlined(assets.font, "All", {center.x, rect.y + riderIn}, allText, goldColor);
-    }
-    if (!dim)
-    {
-        DrawSkillDice(assets, GetChips(state, battle, hero, card), {rect.x + rect.width + diceRight, rect.y + diceDown}, textColor);
+        DrawIcon(rider, {rect.x + rect.width - riderIn, rect.y + riderIn}, riderScale, tint);
     }
     DrawHold(state, battle, assets, hero, tile, rect);
 }
 
-static void DrawHeroHead(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero)
+void DrawDraggedSkill(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Focus &focus)
 {
-    const HeroPanel &panel = state.panels[hero];
-    Rectangle area = GetHeroPanel(hero, battle.GetHeroCount());
-    bool dead = state.heroes[hero].dead;
-    float y = area.y + headDown;
-    const char *name = GetCharacter(battle.GetPlayer().heroes[hero].character).name.c_str();
-    DrawTextLeftFit(assets.font, name, {area.x + nameLeft, y - nameText / 2.0f}, nameText, area.width - nameLeft - nameRight - moraleRoom, dead ? unplayableTint : goldColor);
-    if (dead)
+    if (!state.dragging || focus.enemy != -1)
     {
         return;
     }
-    Vector2 speed{area.x + speedInset, y};
-    DrawIcon(assets.speedHero, speed, speedDieScale, WHITE);
-    DrawTextOutlined(assets.font, TextFormat("%d", panel.speed), speed, speedText, textColor);
-    if (panel.morale != 0)
-    {
-        Color color = panel.morale > 0 ? goldColor : warnColor;
-        DrawTextFit(assets.font, TextFormat("%+d", panel.morale), {area.x + area.width - nameRight - moraleRoom / 2.0f, y}, moraleText, moraleRoom, color);
-    }
+    Vector2 mouse = GetMousePosition();
+    Rectangle rect{mouse.x - dragSize / 2.0f, mouse.y, dragSize, dragSize};
+    DeckCard id = state.panels[state.holdHero].choices[GetTileChoice(battle, state.holdHero, state.holdTile)];
+    DrawSkillDie(assets, id, rect, WHITE);
+    DrawPips(assets, GetCard(id), rect, WHITE);
 }
 
-void DrawDashboard(const BattleScreenState &state, const Battle &battle, const Assets &assets)
+void DrawDashboard(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Focus &focus)
 {
     int count = battle.GetHeroCount();
     for (int hero = 0; hero < static_cast<int>(state.panels.size()); hero++)
     {
-        Rectangle area = GetHeroPanel(hero, count);
-        Rectangle back{area.x + 3.0f, area.y, area.width - 6.0f, area.height};
-        DrawRectangleRec(back, panelTint);
-        if (hero == state.activeHero)
+        bool active = hero == state.activeHero || hero == focus.hero;
+        CharacterId character = battle.GetPlayer().heroes[hero].character;
+        Rectangle face = GetHeroFace(hero, count);
+        DrawFaceBadge(assets, character, face, active ? goldColor : unplayableTint);
+        if (state.heroes[hero].dead)
         {
-            DrawRectangleLinesEx(back, activeEdge, goldColor);
+            DrawRectangleRec(face, Fade(inkColor, deadShade));
         }
-        DrawHeroHead(state, battle, assets, hero);
         for (int tile = 0; tile < offerSize; tile++)
         {
             DrawChoice(state, battle, assets, hero, tile);
@@ -250,32 +214,4 @@ std::string DescribeChoice(const Battle &battle, int hero, DeckCard id, int targ
         victim = battle.GetStatuses(target);
     }
     return DescribeEffects(card, battle.GetStatuses(GetHeroActor(hero)), victim);
-}
-
-void DrawChoiceTooltip(const BattleScreenState &state, const Battle &battle, const Assets &assets)
-{
-    int hero = -1;
-    int tile = -1;
-    if (IsPlayingBack(state) || !GetChoiceUnderMouse(battle, hero, tile))
-    {
-        return;
-    }
-    int choice = GetTileChoice(battle, hero, tile);
-    const HeroPanel &panel = state.panels[hero];
-    if (choice >= static_cast<int>(panel.choices.size()))
-    {
-        return;
-    }
-    DeckCard id = panel.choices[choice];
-    std::string text = DescribeChoice(battle, hero, id, -1);
-    if (choice == guardChoice)
-    {
-        text += std::string(", ") + Tr("Hold: back to the attack skill");
-    }
-    else if (battle.CanUse(hero, guardChoice))
-    {
-        text += std::string(", ") + TextFormat(Tr("Hold: switch to %s"), GetCardName(GetCard(panel.choices.back())).c_str());
-    }
-    Rectangle rect = GetChoiceTile(hero, tile, battle.GetHeroCount());
-    DrawCardTooltip(assets, id, {rect.x + rect.width / 2.0f, tooltipBottom}, text, tooltipWidth);
 }

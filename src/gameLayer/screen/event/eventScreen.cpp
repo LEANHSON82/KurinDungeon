@@ -127,7 +127,7 @@ static void DrawPicking(const EventScreenState &state, const RunState &run, cons
     float middle = rosterPanel.x + rosterPanel.width / 2.0f;
     float width = rosterPanel.width - panelSide * 2.0f;
     DrawSceneBackdrop(assets, GetEventScene(assets, event.id), 130, "Who will try?", pickTitleY);
-    DrawPlants(assets.screenPlants);
+    DrawFloorShade();
     DrawTooltipPanel(assets, rosterPanel);
     DrawCheckRule(run, choice, assets);
     for (int i = 0; i < GetRosterSize(run); i++)
@@ -221,7 +221,7 @@ void DrawEventScreen(const EventScreenState &state, const RunState &run, const A
     {
         DrawProp(GetEventProp(assets, event.id), scene.propDrop);
     }
-    DrawStageBar(assets.screenPlants);
+    DrawStageBar();
     DrawFireflies(assets);
     DrawRibbon(assets, event.name.c_str(), {screenWidth / 2.0f, headerY});
     DrawRunStatus(assets, run);

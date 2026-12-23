@@ -48,7 +48,7 @@ void DrawRestScreen(const RunState &run, const HealthBar &bar, bool reacting, co
     const PlayerState &player = run.player;
     DrawStageScene(assets.lagoon);
     DrawProp(assets.campfireProp, assets.lagoon.propDrop);
-    DrawStageBar(assets.screenPlants);
+    DrawStageBar();
     DrawFireflies(assets);
     DrawRibbon(assets, "Rest", {screenWidth / 2.0f, headerY});
     DrawHealthBar(assets, bar, healthCenter, healthWidth, healthHeight, GetTeamMaxHp(player));

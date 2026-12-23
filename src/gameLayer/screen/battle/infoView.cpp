@@ -1,0 +1,207 @@
+#include "infoView.h"
+#include <algorithm>
+#include "characters/characterDatabase.h"
+#include "combat/enemies/enemyDatabase.h"
+#include "gameConfig.h"
+#include "language/language.h"
+#include "screen/stage.h"
+#include "screen/ui/style.h"
+#include "screen/ui/text.h"
+#include "screen/ui/widget.h"
+
+const float heroInfoX = 1350.0f;
+const float enemyInfoX = 540.0f;
+const float infoCenterY = 440.0f;
+const float infoLineHeight = 40.0f;
+const float infoPadding = 36.0f;
+const float infoMinWidth = 420.0f;
+const float infoWidest = 960.0f;
+const float infoTitleText = 44.0f;
+const float infoText = 32.0f;
+const unsigned char infoShade = 130;
+
+static std::string DescribeGuard(DiceRange dice, bool broken)
+{
+    if (broken)
+    {
+        return "";
+    }
+    return std::string(TextFormat(Tr("Guard die %d-%d (beat it to cancel this)"), dice.low, dice.high)) + ". ";
+}
+
+std::string DescribeIntent(const Battle &battle, int index, int slot)
+{
+    const Enemy &enemy = battle.GetEnemies()[index];
+    const Intent &intent = GetSkill(enemy, slot);
+    DiceRange dice = intent.type == IntentType::Explode ? DiceRange{} : battle.GetEnemyDice(index, slot, intent.aim);
+    bool broken = intent.hits <= 0;
+    switch (intent.type)
+    {
+    case IntentType::Attack:
+        if (broken)
+        {
+            return Tr("Nothing: you broke its attack");
+        }
+        if (intent.hits > 1)
+        {
+            return TextFormat(Tr("Attacks %d times for %d-%d damage"), intent.hits, dice.low, dice.high);
+        }
+        return TextFormat(Tr("Attacks for %d-%d damage"), dice.low, dice.high);
+    case IntentType::Pierce:
+        return broken ? Tr("Nothing: you broke its attack") : TextFormat(Tr("Attacks for %d-%d damage, ignoring Block"), dice.low, dice.high);
+    case IntentType::Drain:
+        return broken ? Tr("Nothing: you broke its attack") : TextFormat(Tr("Attacks for %d-%d damage and heals by the HP you lose"), dice.low, dice.high);
+    case IntentType::Buff:
+        if (broken)
+        {
+            return Tr("Nothing: you broke its die");
+        }
+        return TextFormat(Tr("Attacks for %d-%d damage and, if it hits, gains %d Strength"), dice.low, dice.high, intent.value);
+    case IntentType::Debuff:
+        if (broken)
+        {
+            return Tr("Nothing: you broke its attack");
+        }
+        return TextFormat(Tr("Attacks for %d-%d damage. On hit: %d %s"), dice.low, dice.high, intent.value, Tr(GetStatusDefinition(intent.status).name));
+    case IntentType::Defend:
+        return DescribeGuard(dice, broken) + TextFormat(Tr("On use: gains %d Block"), intent.value);
+    case IntentType::DefendAll:
+        return DescribeGuard(dice, broken) + TextFormat(Tr("On use: gives %d Block to every enemy"), intent.value);
+    case IntentType::HealAll:
+        return DescribeGuard(dice, broken) + TextFormat(Tr("On use: heals every enemy %d HP"), intent.value);
+    case IntentType::Charge:
+        return DescribeGuard(dice, broken) + Tr("A very big attack comes after");
+    case IntentType::Summon:
+        return DescribeGuard(dice, broken) + TextFormat(Tr("On use: summons %d %s"), intent.value, Tr(GetEnemyDefinition(GetEnemyDefinition(enemy.id).summon).name.c_str()));
+    case IntentType::Explode:
+        return TextFormat(Tr("Explodes for %d damage, then dies"), battle.ModifyDamage(index, GetHeroActor(intent.aim), intent.value));
+    }
+    return "";
+}
+
+static void AddTraitLines(std::vector<std::string> &lines, const Enemy &enemy)
+{
+    const EnemyDefinition &definition = GetEnemyDefinition(enemy.id);
+    if (definition.anger > 0)
+    {
+        lines.push_back(TextFormat(Tr("Anger: gains %d Strength each time an attack takes its HP"), definition.anger));
+    }
+    if (definition.splitCount > 0)
+    {
+        lines.push_back(TextFormat(Tr("Splits into %d %s when it dies"), definition.splitCount, Tr(GetEnemyDefinition(definition.splitInto).name.c_str())));
+    }
+    if (enemy.raging)
+    {
+        lines.push_back(Tr("Enraged: it now uses stronger moves"));
+    }
+    else if (!definition.rageMoves.empty())
+    {
+        lines.push_back(Tr("Becomes enraged at half HP"));
+    }
+    if (enemy.alone)
+    {
+        lines.push_back(Tr("Alone: it now uses other moves"));
+    }
+    else if (!definition.aloneMoves.empty())
+    {
+        lines.push_back(Tr("Uses other moves once it is alone"));
+    }
+    if (definition.canHelp)
+    {
+        lines.push_back(Tr("Heals everyone when an ally drops to half HP"));
+    }
+}
+
+static void AddStatusLines(std::vector<std::string> &lines, const Statuses &statuses, int block)
+{
+    if (block > 0)
+    {
+        lines.push_back(TextFormat(Tr("Block %d: stops that much damage"), block));
+    }
+    for (int i = 0; i < statusCount; i++)
+    {
+        StatusType type = static_cast<StatusType>(i);
+        int value = GetStatus(statuses, type);
+        if (value > 0)
+        {
+            const StatusDefinition &status = GetStatusDefinition(type);
+            lines.push_back(TextFormat("%s %d: %s", Tr(status.name), value, Tr(status.description)));
+        }
+    }
+}
+
+static void DrawInfoPanel(const Assets &assets, const std::vector<std::string> &lines, float centerX)
+{
+    float width = infoMinWidth;
+    int rows = 0;
+    for (const std::string &line : lines)
+    {
+        width = std::max(width, MeasureTextEx(assets.font, line.c_str(), infoText, 0.0f).x + infoPadding * 2.0f);
+    }
+    width = std::min(width, infoWidest);
+    float room = width - infoPadding * 2.0f;
+    for (const std::string &line : lines)
+    {
+        rows += CountTextLines(assets.font, line.c_str(), infoText, room);
+    }
+    float height = infoPadding * 2.0f + rows * infoLineHeight;
+    Rectangle box{centerX - width / 2.0f, infoCenterY - height / 2.0f, width, height};
+    DrawScreenShade(infoShade);
+    DrawPanel(assets, box);
+
+    float y = box.y + infoPadding + infoLineHeight / 2.0f;
+    for (int i = 0; i < static_cast<int>(lines.size()); i++)
+    {
+        DrawTextLines(assets.font, lines[i].c_str(), {centerX, y}, i == 0 ? infoTitleText : infoText, room, infoLineHeight, i == 0 ? goldColor : textColor);
+        y += CountTextLines(assets.font, lines[i].c_str(), infoText, room) * infoLineHeight;
+    }
+}
+
+static void DrawEnemyInfo(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
+{
+    const Enemy &enemy = battle.GetEnemies()[index];
+    std::vector<std::string> lines{Tr(GetEnemyDefinition(enemy.id).name.c_str())};
+    lines.push_back(TextFormat(Tr("HP %d/%d"), enemy.hp, enemy.maxHp));
+    for (int slot = 0; slot < CountSkills(enemy); slot++)
+    {
+        lines.push_back(std::string(Tr(GetSkill(enemy, slot).name.c_str())) + ": " + DescribeIntent(battle, index, slot));
+    }
+    AddTraitLines(lines, enemy);
+    AddStatusLines(lines, state.enemies[index].status, enemy.block);
+    DrawInfoPanel(assets, lines, enemyInfoX);
+}
+
+static void DrawHeroInfo(const BattleScreenState &state, const Battle &battle, const Assets &assets, int index)
+{
+    const HeroState &hero = battle.GetPlayer().heroes[index];
+    const CharacterDefinition &character = GetCharacter(hero.character);
+    std::vector<std::string> lines{DescribeHeroName(character)};
+    lines.push_back(TextFormat(Tr("HP %d/%d"), hero.hp, hero.maxHp));
+    lines.push_back(std::string(Tr(character.passiveName.c_str())) + ": " + Tr(character.passiveText.c_str()));
+    if (battle.GetMorale(index) != 0)
+    {
+        lines.push_back(TextFormat(Tr("Morale %+d: added to every die"), battle.GetMorale(index)));
+    }
+    lines.push_back(TextFormat(Tr("Speed %d: faster heroes act first"), battle.GetSpeed(index)));
+    AddStatusLines(lines, state.heroes[index].status, battle.GetHeroBlock(index));
+    DrawInfoPanel(assets, lines, heroInfoX);
+}
+
+bool IsReadingInfo(const BattleScreenState &state)
+{
+    return state.holdActor != noActor && state.holdActorTime >= infoHoldTime;
+}
+
+void DrawActorInfoPanel(const BattleScreenState &state, const Battle &battle, const Assets &assets)
+{
+    if (!IsReadingInfo(state))
+    {
+        return;
+    }
+    if (IsHero(state.holdActor))
+    {
+        DrawHeroInfo(state, battle, assets, GetHeroIndex(state.holdActor));
+        return;
+    }
+    DrawEnemyInfo(state, battle, assets, state.holdActor);
+}

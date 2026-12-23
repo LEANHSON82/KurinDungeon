@@ -8,7 +8,7 @@
 
 const float cardWidth = 168.0f;
 const float cardHeight = 252.0f;
-const float cardTooltipHeight = 174.0f;
+const float cardTooltipHeight = 190.0f;
 const float bigCardWidth = 280.0f;
 const float bigCardHeight = 420.0f;
 const float cardTooltipWidth = 900.0f;

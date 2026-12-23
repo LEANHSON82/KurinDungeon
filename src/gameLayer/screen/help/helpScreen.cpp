@@ -149,7 +149,7 @@ static Vector2 DrawPictureBox()
     Rectangle board = GetBoard();
     Rectangle box{board.x + pictureLeft, board.y + pictureTop, pictureWidth, pictureHeight};
     DrawRectangleRec(box, Fade(inkColor, pictureShade));
-    DrawRectangleLinesEx(box, pictureEdge, peachColor);
+    DrawRectangleLinesEx(box, pictureEdge, unplayableTint);
     return {box.x, box.y};
 }
 
@@ -177,7 +177,7 @@ static Rectangle DrawEnemyTile(const Assets &assets, int move, IntentType type, 
     Texture2D picture = assets.skills[static_cast<int>(EnemyId::Skeleton)][move];
     Rectangle tile{center.x - picture.width * tileScale / 2.0f, center.y - picture.height * tileScale / 2.0f, picture.width * tileScale, picture.height * tileScale};
     DrawIntentPicture(picture, center, tileScale, type, WHITE);
-    Vector2 corner{tile.x - tileDieOut + 8.0f * tileDieScale, tile.y - tileDieOut + 8.0f * tileDieScale};
+    Vector2 corner{tile.x + tile.width + tileDieOut - 8.0f * tileDieScale, tile.y - tileDieOut + 8.0f * tileDieScale};
     DrawIcon(assets.speedEnemy, corner, tileDieScale, WHITE);
     DrawTextCenter(assets.font, TextFormat("%d", speed), corner, tileDieNumber, textColor);
     float under = tile.y + tile.height;
@@ -213,16 +213,17 @@ static void DrawTurnPage(const Assets &assets)
     DrawPointer(assets, {box.x + 300.0f, box.y + 150.0f}, -90.0f);
     Rectangle tile = DrawEnemyTile(assets, 2, IntentType::Attack, {box.x + 450.0f, box.y + 150.0f}, 3, "2-6");
     DrawNumber(assets, 2, {tile.x + tile.width / 2.0f, box.y + 330.0f});
-    DrawNumber(assets, 3, {box.x + 110.0f, box.y + 440.0f});
+    DrawNumber(assets, 4, {box.x + 110.0f, box.y + 440.0f});
     DrawButton(assets, {box.x + 170.0f, box.y + 398.0f, 320.0f, buttonHeight}, "End Turn", true);
 
     const char *const steps[] = {
         "Click 1 of the 2 skills of each hero. It aims at the best enemy skill by itself.",
-        "Click another enemy skill to change the target. Hold a skill to defend instead.",
+        "Or drag a skill onto the enemy skill you want. Hold a skill to defend instead.",
+        "The boxes at the top show your skill, the chance to win and the enemy skill.",
         "Press End Turn (E). The faster side acts first and the dice are rolled.",
         "Auto (A) picks for the whole team. You can still change it.",
     };
-    DrawSteps(assets, steps, 4);
+    DrawSteps(assets, steps, 5);
 }
 
 static void DrawSkillPage(const Assets &assets)
@@ -267,7 +268,7 @@ static void DrawEnemyPage(const Assets &assets)
         "The tiles above an enemy are the skills it will use this turn.",
         "Under each tile are its dice: red attacks, blue guards. The numbers are the lowest and highest roll.",
         "The arrow in the corner is its speed. Elites and bosses use more skills than you have heroes.",
-        "Move the mouse over an enemy to read its skills in words.",
+        "Hold the mouse on an enemy or a hero to read everything about them.",
     };
     DrawSteps(assets, steps, 4);
 }
@@ -303,7 +304,10 @@ static void DrawSpeedPage(const Assets &assets)
     for (int i = 0; i < 2; i++)
     {
         Rectangle tile = DrawHeroTile(assets, shown[i], {box.x + 100.0f + i * 170.0f, box.y + 300.0f});
-        DrawAimLine(i == 0 ? tile : enemy, i == 0 ? enemy : tile, i == 0 ? goldColor : warnColor);
+        if (i == 0)
+        {
+            DrawAimLine(tile, enemy, goldColor);
+        }
         Vector2 corner{tile.x + tileDieOut, tile.y + tileDieOut};
         DrawIcon(assets.speedHero, corner, tileDieScale, WHITE);
         DrawTextOutlined(assets.font, TextFormat("%d", speeds[i]), corner, stepText, textColor);
@@ -311,8 +315,8 @@ static void DrawSpeedPage(const Assets &assets)
 
     const char *const steps[] = {
         "Every hero and every enemy skill rolls a speed each turn (the number in the small arrow).",
-        "The orange line shows which hero an enemy skill aims at. That hero can always clash with it.",
-        "Another hero can take the clash only when faster (gold line): 5 is above 3.",
+        "Gold arrow: the dice clash. White arrow: a free hit. Red arrow: an enemy attack nobody has answered.",
+        "The hero it aims at can always clash with it. Another hero must be faster: 5 is above 3.",
         "A slower hero hits freely, but the enemy skill still hits its target.",
     };
     DrawSteps(assets, steps, 4);

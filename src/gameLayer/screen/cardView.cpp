@@ -20,7 +20,7 @@ const float bigPictureY = 160.0f;
 const float bigNameY = 114.0f;
 const float bigNameWidth = 216.0f;
 const float bigNameSize = 44.0f;
-const float cardFrameScale = 6.0f;
+const float cardFrameScale = 3.0f;
 const float cardPictureScale = 6.0f;
 const float cardPictureY = 96.0f;
 const float cardNameY = 198.0f;
@@ -168,7 +168,7 @@ void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center)
     const Card &card = GetCard(id);
     float pictureY = center.y - bigCardHeight / 2.0f + bigPictureY;
     DrawIcon(assets.cardPictures[static_cast<int>(id.id)], {center.x, pictureY}, bigCardScale, WHITE);
-    DrawIcon(GetCardFrame(assets, card.kind), center, bigCardScale, WHITE);
+    DrawIcon(GetCardFrame(assets, card.kind), center, bigCardScale / 2.0f, WHITE);
     DrawTextFit(assets.font, GetCardName(card).c_str(), {center.x, center.y + bigNameY}, bigNameSize, bigNameWidth, textColor);
     DrawCardInfo(assets, id, {center.x - bigCardWidth / 2.0f, center.y - bigCardHeight / 2.0f, bigCardWidth, bigCardHeight}, WHITE);
 }

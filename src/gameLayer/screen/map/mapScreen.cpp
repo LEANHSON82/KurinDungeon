@@ -250,7 +250,7 @@ static void DrawPath(Texture2D step, Vector2 from, Vector2 to, float toWidth)
         Vector2 position{from.x + (to.x - from.x) * part, from.y + (to.y - from.y) * part + wave};
         if (!IsOnStone(position, from, stoneWidth) && !IsOnStone(position, to, toWidth))
         {
-            DrawIcon(step, position, uiScale, WHITE);
+            DrawIcon(step, position, plateScale, WHITE);
         }
     }
 }
@@ -303,7 +303,7 @@ static void DrawBossRoom(const Room &room, bool open, Vector2 position, float wa
 {
     Vector2 center{position.x, position.y - roomAreaRise};
     float bob = open ? wave * uiScale : 0.0f;
-    DrawIcon(open ? assets.openBossGate : assets.bossGate, center, uiScale, WHITE);
+    DrawIcon(open ? assets.openBossGate : assets.bossGate, center, plateScale, WHITE);
     DrawIcon(assets.bossRoom, {center.x, center.y + gateIconDrop + bob}, gateIconScale, room.cleared ? clearedTint : WHITE);
 }
 
@@ -316,7 +316,7 @@ static void DrawRoom(const DungeonMap &map, int currentRoom, int id, Vector2 pos
         DrawBossRoom(room, open, position, wave, assets);
         return;
     }
-    DrawIcon(GetStone(assets, room, open), position, uiScale, WHITE);
+    DrawIcon(GetStone(assets, room, open), position, plateScale, WHITE);
     if (id == currentRoom)
     {
         return;
@@ -388,7 +388,7 @@ void DrawMapScreen(const RunState &run, const Assets &assets)
     const SpriteSheet &hero = GetHeroSprites(assets, GetSpeaker(run.player)).idle;
     Vector2 feet{positions[currentRoom].x, positions[currentRoom].y};
     DrawSprite(hero, GetLoopFrame(hero, static_cast<float>(GetTime())), feet, false, WHITE);
-    DrawPlants(assets.mapPlants);
+    DrawFloorShade();
     DrawFireflies(assets);
     DrawRunPanel(run, assets);
 

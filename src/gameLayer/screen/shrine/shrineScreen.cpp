@@ -51,7 +51,7 @@ void DrawShrineScreen(const RunState &run, bool reacting, const Assets &assets)
 {
     DrawStageScene(assets.duskField);
     DrawGiftStone(assets);
-    DrawStageBar(assets.screenPlants);
+    DrawStageBar();
     DrawFireflies(assets);
     DrawRibbon(assets, "Shrine", {screenWidth / 2.0f, headerY});
     DrawRunStatus(assets, run);

@@ -1,6 +1,7 @@
 #include <algorithm>
 #include "battlePlayback.h"
 #include "battleLayout.h"
+#include "battleMotion.h"
 #include "clashView.h"
 #include "cards/cardDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
@@ -17,7 +18,10 @@ const float eventGap = 0.5f;
 const float cardBeat = 0.55f;
 const float textLifetime = 0.9f;
 const float textRiseSpeed = 170.0f;
-const float textHeight = 110.0f;
+const float textHeight = 90.0f;
+const float rushTime = 0.5f;
+const float dashStay = 0.5f;
+const float enemyTextHeight = 36.0f;
 const float textSpacing = 74.0f;
 const float hitPoint = 0.6f;
 const float shotPoint = 0.67f;
@@ -201,8 +205,9 @@ static SoundId GetStatusSound(StatusType type)
 
 static void AddText(BattleScreenState &state, const Battle &battle, const Assets &assets, int actor, const char *text, Color color)
 {
-    Vector2 feet = GetActorFeet(battle, actor);
-    Vector2 position{feet.x, feet.y - textHeight - GetActorSprites(battle, assets, actor).headLift};
+    Vector2 feet = GetActorSpot(state, battle, actor);
+    float height = IsHero(actor) ? textHeight : enemyTextHeight;
+    Vector2 position{feet.x, feet.y - height - GetActorSprites(battle, assets, actor).headLift};
     float gap = textSpacing;
     for (const FloatingText &other : state.texts)
     {
@@ -252,6 +257,12 @@ static void ShowEventResult(BattleScreenState &state, const BattleEvent &event)
     {
         ResetHealthBar(actor.bar, actor.hp);
     }
+}
+
+void StartRush(BattleScreenState &state)
+{
+    state.rushing = true;
+    state.eventTimer = rushTime;
 }
 
 void ShowPanels(BattleScreenState &state, const Battle &battle)
@@ -405,7 +416,6 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         {
             SpendDice(GetActor(state, event.target), event.slot, event.hitsLeft);
         }
-        AddText(state, battle, assets, event.target, Tr(GetActor(state, event.target).intent.name.c_str()), peachColor);
         PlayGameSound(assets.audio, SoundId::CardPick);
         break;
     case BattleEventType::Guard:
@@ -424,17 +434,12 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         {
             SpendDice(GetActor(state, event.source), event.slot, event.hitsLeft);
         }
-        AddText(state, battle, assets, event.source, Tr(GetActor(state, event.source).intent.name.c_str()), peachColor);
         PlayGameSound(assets.audio, SoundId::CardPick);
         break;
     case BattleEventType::SkillStart:
         state.clashOver = true;
         state.activeHero = -1;
         UseSkill(GetActor(state, event.source), event.value);
-        if (!IsAttack(GetActor(state, event.source).intent.type) || GetActor(state, event.source).intent.hits > 0)
-        {
-            AddText(state, battle, assets, event.source, Tr(GetActor(state, event.source).intent.name.c_str()), peachColor);
-        }
         break;
     case BattleEventType::CardStart:
         state.clashOver = true;
@@ -568,6 +573,10 @@ static void PlayNextEvent(BattleScreenState &state, const Battle &battle, const 
         }
         state.attackStarted = true;
         state.eventTimer = GetWindupTime(GetActorSprites(battle, assets, event.source), GetActor(state, event.source).attack, shoots);
+        if (!shoots && IsHero(event.source) != IsHero(event.target))
+        {
+            StartDash(state, event.source, event.target, state.eventTimer + dashStay);
+        }
         return;
     }
     if (shoots && state.attackStarted && !state.shotFired)
@@ -638,6 +647,7 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
     }
     UpdateShots(state, assets, deltaTime);
     UpdateClash(state, battle, assets, deltaTime);
+    UpdateMotion(state, battle, assets, deltaTime);
 
     for (FloatingText &text : state.texts)
     {
@@ -660,6 +670,7 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
 
     if (!IsPlayingBack(state))
     {
+        state.rushing = false;
         state.lastAttacker = noActor;
         state.lastVictim = noActor;
         state.activeHero = -1;

@@ -31,7 +31,7 @@ void DrawTreasureScreen(const RunState &run, bool reacting, const Assets &assets
 {
     DrawStageScene(assets.cave);
     DrawProp(assets.chestProp);
-    DrawStageBar(assets.screenPlants);
+    DrawStageBar();
     DrawFireflies(assets);
     DrawRibbon(assets, "Treasure", {screenWidth / 2.0f, headerY});
     DrawTalk(assets, run.player, NpcId::Chest, GetTreasureTalk(GetSpeaker(run.player), reacting));
