@@ -716,7 +716,7 @@ static const Translation translations[]{
     {"Skills", "Chiêu"},
     {"Team (or D) shows every hero and skill. The game saves after each room.", "Nút tổ đội (phím D) xem mọi nhân vật và chiêu. Game tự lưu sau mỗi phòng."},
     {"The higher roll wins and hits. The losing die breaks. On a tie both break.", "Điểm cao hơn thì thắng và đánh trúng. Viên thua bị vỡ, hoà thì cả hai cùng vỡ."},
-    {"Gold arrow: the dice clash. White arrow: a free hit. Red arrow: an enemy attack nobody has answered.", "Mũi tên vàng: hai bên đấu xúc xắc. Trắng: đánh thẳng. Đỏ: đòn của địch chưa ai chặn."},
+    {"Gold arrow: the dice clash. White: a free hit. Red: an enemy attack nobody has answered. Blue: others a wide skill also hits.", "Mũi tên vàng: hai bên đấu xúc xắc. Trắng: đánh thẳng. Đỏ: đòn địch chưa ai chặn. Xanh: kẻ khác cũng trúng chiêu diện rộng."},
     {"Winning clashes raises Morale: every die rolls higher. Losing lowers it.", "Thắng đấu tăng Khí thế, mọi xúc xắc cao hơn. Thua đấu thì giảm."},
     {"Your dice fight the dice of the enemy skill one by one, from top to bottom.", "Xúc xắc của bạn đấu lần lượt từng viên với xúc xắc của chiêu địch, từ trên xuống."},
     {"Your heroes", "Các nhân vật"},

@@ -114,6 +114,18 @@ const std::map<std::string, Target> targetNames{
     {"AllEnemies", Target::AllEnemies},
 };
 
+const std::map<std::string, AreaStyle> areaStyleNames{
+    {"Sweep", AreaStyle::Sweep},
+    {"Spin", AreaStyle::Spin},
+    {"Dash", AreaStyle::Dash},
+    {"Flames", AreaStyle::Flames},
+    {"Rain", AreaStyle::Rain},
+    {"Throw", AreaStyle::Throw},
+    {"Rise", AreaStyle::Rise},
+    {"Rings", AreaStyle::Rings},
+    {"Notes", AreaStyle::Notes},
+};
+
 const std::map<std::string, EffectType> effectTypeNames{
     {"Damage", EffectType::Damage},
     {"DamageFromBurn", EffectType::DamageFromBurn},
@@ -244,6 +256,8 @@ const std::map<std::string, ShotId> shotIdNames{
     {"Flask", ShotId::Flask},
     {"Note", ShotId::Note},
     {"Soul", ShotId::Soul},
+    {"NightCircle", ShotId::NightCircle},
+    {"NightPillar", ShotId::NightPillar},
 };
 
 const std::map<std::string, ShotPath> shotPathNames{

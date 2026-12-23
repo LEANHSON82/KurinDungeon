@@ -67,6 +67,7 @@
     "damage": "Fire",
     "rarity": "Common",
     "target": "AllEnemies",
+    "area": "Flames",
     "effects": [
       { "type": "Damage", "value": 7 },
       { "type": "ApplyStatus", "status": "Burn", "value": 3 }

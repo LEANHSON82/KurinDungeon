@@ -6,6 +6,7 @@
 #include "battleMotion.h"
 #include "battlePlayback.h"
 #include "intentView.h"
+#include "cards/cardDatabase.h"
 #include "combat/autoPlan.h"
 #include "screen/cardView.h"
 #include "screen/ui/image.h"
@@ -24,6 +25,7 @@ const float arcEdge = 3.0f;
 const int arcSamples = 400;
 const int headRows = 3;
 const float arcAbove = 3.0f;
+const float spreadRise = 30.0f;
 const float arcSpread = 14.0f;
 const float landSpread = 5.0f;
 const float quietFade = 0.7f;
@@ -146,6 +148,22 @@ static void DrawHeroArc(const BattleScreenState &state, const Battle &battle, co
     DrawArc(GetHeroTop(state, battle, hero), GetSkillTop(state, battle, assets, target, slot, hero), clashes ? goldColor : textColor, fade, GetRise(hero));
 }
 
+static void DrawSpreadArcs(const BattleScreenState &state, const Battle &battle, const Assets &assets, DeckCard skill, int target, int slot)
+{
+    if (GetCard(skill).target != Target::AllEnemies || !battle.IsEnemyAlive(target))
+    {
+        return;
+    }
+    Vector2 from = GetSkillTop(state, battle, assets, target, slot, battle.GetHeroCount() / 2);
+    for (int enemy = 0; enemy < static_cast<int>(battle.GetEnemies().size()); enemy++)
+    {
+        if (enemy != target && battle.IsEnemyAlive(enemy) && CountShownSkills(state, enemy) > 0)
+        {
+            DrawArc(from, GetSkillTop(state, battle, assets, enemy, 0, battle.GetHeroCount() / 2), tealColor, 1.0f, spreadRise);
+        }
+    }
+}
+
 void DrawArcs(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Focus &focus)
 {
     if (IsPlayingBack(state) || battle.IsOver())
@@ -164,8 +182,17 @@ void DrawArcs(const BattleScreenState &state, const Battle &battle, const Assets
             DrawHeroArc(state, battle, assets, hero, plan.target, plan.slot, battle.GetClasher(plan.target, plan.slot) == hero, busy && !aimed ? hiddenFade : 1.0f);
         }
     }
+    if (watched != -1 && focus.enemy == -1 && battle.HasPlan(watched))
+    {
+        const PlannedSkill &plan = battle.GetPlan(watched);
+        DrawSpreadArcs(state, battle, assets, plan.card, plan.target, plan.slot);
+    }
     if (focus.hero != -1 && focus.enemy != -1)
     {
+        if (focus.choice != noChoice)
+        {
+            DrawSpreadArcs(state, battle, assets, battle.GetChoice(focus.hero, focus.choice), focus.enemy, focus.slot);
+        }
         DrawHeroArc(state, battle, assets, focus.hero, focus.enemy, focus.slot, battle.CanTakeClash(focus.hero, focus.enemy, focus.slot), 1.0f);
     }
     else if (state.dragging)

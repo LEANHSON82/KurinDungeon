@@ -79,6 +79,7 @@
     "damage": "Poison",
     "rarity": "Uncommon",
     "target": "AllEnemies",
+    "area": "Rain",
     "effects": [
       { "type": "Damage", "value": 4 },
       { "type": "ApplyStatus", "status": "Poison", "value": 3 }

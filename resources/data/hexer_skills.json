@@ -79,6 +79,7 @@
     "damage": "Magic",
     "rarity": "Uncommon",
     "target": "AllEnemies",
+    "area": "Rise",
     "effects": [
       { "type": "Damage", "value": 5 },
       { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 }

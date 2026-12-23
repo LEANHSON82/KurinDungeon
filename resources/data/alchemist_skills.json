@@ -65,6 +65,7 @@
     "damage": "Poison",
     "rarity": "Common",
     "target": "AllEnemies",
+    "area": "Throw",
     "effects": [
       { "type": "Damage", "value": 5 },
       { "type": "ApplyStatus", "status": "Poison", "value": 2 }

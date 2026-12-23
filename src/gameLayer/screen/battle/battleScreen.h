@@ -33,6 +33,8 @@ struct ActorView
     bool placed = false;
     Vector2 spot{};
     Vector2 speed{};
+    Vector2 post{};
+    bool inArea = false;
     float shade = 0.0f;
     float walked = 0.0f;
     int hp = 0;
@@ -43,6 +45,26 @@ struct ActorView
     std::vector<Intent> skills;
     std::vector<int> broken;
     int active = 0;
+};
+
+struct BattleCamera
+{
+    float x = 960.0f;
+    float speed = 0.0f;
+    float zoom = 1.0f;
+    float zoomSpeed = 0.0f;
+};
+
+struct AreaShow
+{
+    float time = -1.0f;
+    float length = 0.0f;
+    int left = 0;
+    Vector2 from{};
+    Vector2 center{};
+    std::vector<Vector2> spots;
+    std::vector<Vector2> path;
+    std::vector<float> hits;
 };
 
 struct HeroPanel
@@ -98,6 +120,12 @@ struct BattleScreenState
     float duelHeroX = 0.0f;
     float duelEnemyX = 0.0f;
     float duelY = 0.0f;
+    float duelSpace = 0.0f;
+    float duelEnemyY = 0.0f;
+    AreaStyle area = AreaStyle::None;
+    float areaRight = 0.0f;
+    AreaShow show;
+    BattleCamera camera;
     bool clashDashed = false;
     bool duelReached = false;
     bool shotFired = false;

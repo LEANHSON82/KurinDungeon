@@ -64,6 +64,7 @@
     "damage": "Magic",
     "rarity": "Common",
     "target": "AllEnemies",
+    "area": "Rings",
     "effects": [
       { "type": "Damage", "value": 4 },
       { "type": "ApplyStatus", "status": "Weak", "value": 1 }
@@ -108,6 +109,7 @@
     "damage": "Magic",
     "rarity": "Rare",
     "target": "AllEnemies",
+    "area": "Notes",
     "effects": [
       { "type": "TeamMorale", "value": 1 },
       { "type": "Damage", "value": 9 }

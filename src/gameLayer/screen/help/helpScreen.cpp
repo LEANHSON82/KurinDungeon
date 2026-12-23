@@ -318,7 +318,7 @@ static void DrawSpeedPage(const Assets &assets)
 
     const char *const steps[] = {
         "Every hero and every enemy skill rolls a speed each turn (the number in the small arrow).",
-        "Gold arrow: the dice clash. White arrow: a free hit. Red arrow: an enemy attack nobody has answered.",
+        "Gold arrow: the dice clash. White: a free hit. Red: an enemy attack nobody has answered. Blue: others a wide skill also hits.",
         "The hero it aims at can always clash with it. Another hero must be faster: 5 is above 3.",
         "A slower hero hits freely, but the enemy skill still hits its target.",
     };

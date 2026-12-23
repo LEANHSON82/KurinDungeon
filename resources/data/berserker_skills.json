@@ -79,6 +79,7 @@
     "damage": "Physical",
     "rarity": "Uncommon",
     "target": "AllEnemies",
+    "area": "Sweep",
     "effects": [
       { "type": "Damage", "value": 10 }
     ]

@@ -5,6 +5,8 @@
 #include <raylib.h>
 #include "battleScreen.h"
 #include "battleLayout.h"
+#include "areaView.h"
+#include "battleCamera.h"
 #include "battleMotion.h"
 #include "battlePlayback.h"
 #include "clashView.h"
@@ -51,6 +53,8 @@ const float longestText = 280.0f;
 const Color waitingTint{168, 170, 188, 255};
 const float lungeDistance = 40.0f;
 const float lungeTime = 0.35f;
+const float speechRoom = 340.0f;
+const float speechLift = 72.0f;
 const float stepLength = 34.0f;
 const float textApart = 14.0f;
 const float knockDistance = 16.0f;
@@ -121,7 +125,7 @@ static void DrawActors(const BattleScreenState &state, const Battle &battle, con
         int actor = place.second;
         Vector2 feet = GetActorSpot(state, battle, actor);
         const ActorView &view = IsHero(actor) ? state.heroes[GetHeroIndex(actor)] : state.enemies[actor];
-        DrawActor(view, GetActorSprites(battle, assets, actor), feet, IsHero(actor) == IsRunningHome(state, battle, actor));
+        DrawActor(view, GetActorSprites(battle, assets, actor), feet, (IsHero(actor) == IsRunningHome(state, battle, actor)) != IsTurnedInArea(state, actor));
     }
     DrawShots(state, battle, assets);
 }
@@ -232,9 +236,23 @@ static void DrawInfo(const BattleScreenState &state, const Battle &battle, const
     }
 }
 
+static bool IsInArea(const BattleScreenState &state, int actor)
+{
+    return state.area != AreaStyle::None && !IsHero(actor) && (actor == state.duelEnemy || state.enemies[actor].inArea);
+}
+
+static float GetTextSize(const BattleScreenState &state, int actor, float width)
+{
+    if (IsInArea(state, actor))
+    {
+        return bigText;
+    }
+    return width > longestText ? smallText : titleText;
+}
+
 static float GetTextX(const BattleScreenState &state, const Battle &battle, int actor, float x, float width)
 {
-    if (state.duelHero == noActor || (actor != state.duelHero && actor != state.duelEnemy))
+    if (state.duelHero == noActor || state.area != AreaStyle::None || (actor != state.duelHero && actor != state.duelEnemy))
     {
         return x;
     }
@@ -249,7 +267,7 @@ static void DrawFloatingTexts(const BattleScreenState &state, const Battle &batt
     {
         Vector2 feet = GetActorSpot(state, battle, text.actor);
         float width = MeasureTextEx(assets.font, text.text.c_str(), titleText, 0.0f).x;
-        DrawTextOutlined(assets.font, text.text.c_str(), {GetTextX(state, battle, text.actor, feet.x, std::min(width, longestText)), feet.y - text.height}, width > longestText ? smallText : titleText, text.color);
+        DrawTextOutlined(assets.font, text.text.c_str(), {GetTextX(state, battle, text.actor, feet.x, std::min(width, longestText)), feet.y - text.height}, GetTextSize(state, text.actor, width), text.color);
     }
 }
 
@@ -281,6 +299,11 @@ static void DrawHeroSpeech(const BattleScreenState &state, const Battle &battle,
     int hero = GetHeroActor(state.talker);
     Vector2 feet = GetActorSpot(state, battle, hero);
     float headY = feet.y - heroSpeechAbove - GetActorSprites(battle, assets, hero).headLift;
+    if (hero == state.duelHero && GetActorSpot(state, battle, state.duelEnemy).x - feet.x < speechRoom)
+    {
+        DrawSpeech(assets, state.heroLine.c_str(), {feet.x - heroSpeechRight, headY - speechLift}, true);
+        return;
+    }
     DrawSpeech(assets, state.heroLine.c_str(), {feet.x + heroSpeechRight, headY}, false);
 }
 
@@ -301,12 +324,14 @@ static void DrawHud(const BattleScreenState &state, const Battle &battle, const 
     DrawFireflies(assets);
     DrawDashboard(state, battle, assets, focus);
     DrawTurnSigns(state, assets);
-    DrawHeroSpeech(state, battle, assets);
 }
 
 void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
+    Camera2D camera = GetBattleCamera(state);
+    BeginMode2D(camera);
     DrawStageScene(state.scene);
+    EndMode2D();
     DrawStageBar();
     if (!state.rushing)
     {
@@ -317,13 +342,16 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
         DrawTextOutlined(assets.font, GetBattleRuleText(battle.GetRule()), {screenWidth / 2.0f, ruleLabelY}, ruleText, goldColor);
     }
 
-    DrawActors(state, battle, assets);
     Focus focus = GetFocus(state, battle, assets);
+    BeginMode2D(camera);
+    DrawAreaGround(state, assets);
+    DrawActors(state, battle, assets);
     DrawArcs(state, battle, assets, focus);
     DrawInfo(state, battle, assets, focus);
     if (state.finished)
     {
         DrawFloatingTexts(state, battle, assets);
+        EndMode2D();
         bool won = battle.GetResult() == BattleResult::Won;
         DrawScreenShade(120);
         DrawHud(state, battle, assets, focus);
@@ -333,10 +361,13 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
         return;
     }
 
-    DrawHud(state, battle, assets, focus);
     DrawPlan(state, battle, assets, focus);
+    DrawAreaShow(state, assets);
     DrawClash(state, battle, assets);
+    DrawHeroSpeech(state, battle, assets);
     DrawFloatingTexts(state, battle, assets);
+    EndMode2D();
+    DrawHud(state, battle, assets, focus);
     DrawMatch(state, battle, assets, focus);
     if (!IsPlayingBack(state) && focus.enemy == -1 && focus.hero == -1)
     {

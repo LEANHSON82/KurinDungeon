@@ -4,7 +4,7 @@
 #include "jsonReader.h"
 
 const std::string cardPictureFolder = "images/cards/pictures/";
-const std::set<std::string> cardFields{"id", "name", "art", "kind", "hit", "damage", "rarity", "target", "effects"};
+const std::set<std::string> cardFields{"id", "name", "art", "kind", "hit", "damage", "rarity", "target", "area", "effects"};
 
 static Card ReadCard(const Json &data)
 {
@@ -22,6 +22,10 @@ static Card ReadCard(const Json &data)
     }
     card.rarity = ReadName(data, "rarity", cardRarityNames);
     card.target = ReadName(data, "target", targetNames);
+    if (card.target == Target::AllEnemies)
+    {
+        card.area = ReadName(data, "area", areaStyleNames);
+    }
     for (const Json &effect : data.at("effects"))
     {
         card.effects.push_back(ReadEffect(effect));

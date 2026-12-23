@@ -17,5 +17,7 @@
   { "id": "FireBeam", "picture": "fire_beam.png", "path": "Beam", "hitFrame": 1 },
   { "id": "Flask", "picture": "flask.png", "path": "Fly", "hitFrame": 1 },
   { "id": "Note", "picture": "note.png", "path": "Fly", "hitFrame": 1 },
-  { "id": "Soul", "picture": "soul.png", "path": "Fly", "hitFrame": 1 }
+  { "id": "Soul", "picture": "soul.png", "path": "Fly", "hitFrame": 1 },
+  { "id": "NightCircle", "picture": "night_circle.png", "path": "Strike", "hitFrame": 3 },
+  { "id": "NightPillar", "picture": "night_pillar.png", "path": "Strike", "hitFrame": 1 }
 ]

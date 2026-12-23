@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include "assets/toneImage.h"
+#include "battleCamera.h"
 #include "battleMotion.h"
 #include "battlePlayback.h"
 #include "cards/cardDatabase.h"
@@ -137,7 +138,8 @@ void DrawClash(const BattleScreenState &state, const Battle &battle, const Asset
         DrawSlash(assets, {(hero.x + enemy.x) / 2.0f, (hero.y + enemy.y) / 2.0f - slashAboveFeet}, state.clashTime - clashStrike - flightTime * shotsMeet);
     }
     int winner = state.clashMine > state.clashTheirs ? state.clashHero : state.clashEnemy;
-    if (state.clashMine != state.clashTheirs && GetActorShot(state, battle, winner) == ShotId::None)
+    bool shows = state.area != AreaStyle::None && winner == state.clashHero;
+    if (!shows && state.clashMine != state.clashTheirs && GetActorShot(state, battle, winner) == ShotId::None)
     {
         Vector2 struck = winner == state.clashHero ? enemy : hero;
         DrawSlash(assets, {struck.x, struck.y - slashAboveFeet}, state.clashTime - clashHit);
@@ -146,7 +148,7 @@ void DrawClash(const BattleScreenState &state, const Battle &battle, const Asset
     float middle = (hero.x + enemy.x) / 2.0f;
     float out = GetDieOut(state, enemy.x - hero.x);
     float top = std::min(GetHeadY(state, battle, assets, state.clashHero), GetHeadY(state, battle, assets, state.clashEnemy));
-    Vector2 heroDie{middle - out, std::max(highestDice, top)};
+    Vector2 heroDie{middle - out, std::max(GetCameraTop(state) + highestDice / GetBattleCamera(state).zoom, top)};
     Vector2 enemyDie{middle + out, heroDie.y};
     bool heroWon = state.clashMode == ClashMode::EnemyAttacks ? state.clashMine >= state.clashTheirs : state.clashMine > state.clashTheirs;
     DrawClashTiles(state, battle, assets, heroDie, enemyDie);

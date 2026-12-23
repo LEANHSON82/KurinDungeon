@@ -22,6 +22,8 @@ enum class ShotId
     Flask,
     Note,
     Soul,
+    NightCircle,
+    NightPillar,
     None,
 };
 

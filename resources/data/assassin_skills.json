@@ -83,6 +83,7 @@
     "damage": "Physical",
     "rarity": "Uncommon",
     "target": "AllEnemies",
+    "area": "Dash",
     "effects": [
       { "type": "Damage", "value": 4 },
       { "type": "ApplyStatus", "status": "Bleed", "value": 3 }

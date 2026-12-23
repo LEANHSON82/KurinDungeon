@@ -49,6 +49,7 @@
     "damage": "Physical",
     "rarity": "Starter",
     "target": "AllEnemies",
+    "area": "Spin",
     "effects": [
       { "type": "Damage", "value": 8 },
       { "type": "Damage", "value": 8 }

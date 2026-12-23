@@ -1,6 +1,8 @@
 #include <algorithm>
 #include "battlePlayback.h"
 #include "battleLayout.h"
+#include "areaMotion.h"
+#include "battleCamera.h"
 #include "battleMotion.h"
 #include "clashView.h"
 #include "cards/cardDatabase.h"
@@ -26,7 +28,10 @@ const float reachTime = 0.25f;
 const float pushBack = 50.0f;
 const float pushFollow = 20.0f;
 const float evenLean = 0.5f;
-const float speedLean = 0.03f;
+const float speedLean = 0.06f;
+const float shooterLean = 0.12f;
+const float lowestLean = 0.25f;
+const float settleTime = 0.3f;
 const float textSpacing = 60.0f;
 const float hitPoint = 0.6f;
 const float shotPoint = 0.67f;
@@ -348,7 +353,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
     case BattleEventType::Damage:
         StartAnimation(GetActor(state, event.target), AnimationType::Hurt);
         ShowPain(state, battle, event);
-        if (event.direct)
+        if (event.direct && state.area == AreaStyle::None)
         {
             AddText(state, battle, assets, event.target, Tr(event.spent ? "Out of dice: direct hit" : "Direct hit"), peachColor);
         }
@@ -394,7 +399,8 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
             StartAttack(state, event.source);
         }
         AddStatus(GetActor(state, event.target).status, event.status, event.value);
-        AddText(state, battle, assets, event.target, TextFormat("+%d %s", event.value, Tr(status.name)), status.harmful ? debuffColor : goldColor);
+        bool wide = state.area != AreaStyle::None && !IsHero(event.target);
+        AddText(state, battle, assets, event.target, wide ? TextFormat("+%d", event.value) : TextFormat("+%d %s", event.value, Tr(status.name)), status.harmful ? debuffColor : goldColor);
         PlayGameSound(assets.audio, GetStatusSound(event.status));
         if (IsHero(event.target) && status.harmful)
         {
@@ -464,6 +470,7 @@ static void PlayEvent(BattleScreenState &state, const Battle &battle, const Asse
         PlayGameSound(assets.audio, SoundId::CardPick);
         break;
     case BattleEventType::SkillStart:
+        HurryTexts(state);
         state.clashOver = true;
         state.activeHero = -1;
         UseSkill(GetActor(state, event.source), event.value);
@@ -498,31 +505,6 @@ static void Strike(BattleScreenState &state, const Battle &battle, const Assets 
     }
 }
 
-static void StrikeAfterClash(BattleScreenState &state, const Battle &battle, const Assets &assets)
-{
-    state.clashStruck = true;
-    if (state.clashMode == ClashMode::HeroAttacks)
-    {
-        Strike(state, battle, assets, state.clashHero, state.clashEnemy, 1.0f);
-        return;
-    }
-    if (state.clashMode == ClashMode::EnemyAttacks)
-    {
-        Strike(state, battle, assets, state.clashEnemy, state.clashHero, 1.0f);
-        return;
-    }
-    Strike(state, battle, assets, state.clashHero, state.clashEnemy, state.clashMine > state.clashTheirs ? 1.0f : shotsMeet);
-    Strike(state, battle, assets, state.clashEnemy, state.clashHero, state.clashTheirs > state.clashMine ? 1.0f : shotsMeet);
-    state.shotsMet = GetActorShot(state, battle, state.clashHero) != ShotId::None && GetActorShot(state, battle, state.clashEnemy) != ShotId::None;
-}
-
-static bool IsSameFight(const BattleScreenState &state, const BattleEvent &event)
-{
-    bool heroHits = event.source == state.clashHero && event.target == state.clashEnemy;
-    bool enemyHits = event.source == state.clashEnemy && event.target == state.clashHero;
-    return !state.clashOver && event.type == BattleEventType::Damage && (heroHits || enemyHits);
-}
-
 static bool Shoots(const BattleScreenState &state, const Battle &battle, int actor)
 {
     return GetActorShot(state, battle, actor) != ShotId::None;
@@ -545,9 +527,50 @@ static int GetWinner(const BattleScreenState &state)
     return state.clashMine > state.clashTheirs ? state.clashHero : state.clashEnemy;
 }
 
+static void StrikeAfterClash(BattleScreenState &state, const Battle &battle, const Assets &assets)
+{
+    state.clashStruck = true;
+    if (state.area != AreaStyle::None)
+    {
+        if (GetWinner(state) == state.clashEnemy)
+        {
+            Strike(state, battle, assets, state.clashEnemy, state.clashHero, 1.0f);
+        }
+        return;
+    }
+    if (state.clashMode == ClashMode::HeroAttacks)
+    {
+        Strike(state, battle, assets, state.clashHero, state.clashEnemy, 1.0f);
+        return;
+    }
+    if (state.clashMode == ClashMode::EnemyAttacks)
+    {
+        Strike(state, battle, assets, state.clashEnemy, state.clashHero, 1.0f);
+        return;
+    }
+    Strike(state, battle, assets, state.clashHero, state.clashEnemy, state.clashMine > state.clashTheirs ? 1.0f : shotsMeet);
+    Strike(state, battle, assets, state.clashEnemy, state.clashHero, state.clashTheirs > state.clashMine ? 1.0f : shotsMeet);
+    state.shotsMet = GetActorShot(state, battle, state.clashHero) != ShotId::None && GetActorShot(state, battle, state.clashEnemy) != ShotId::None;
+}
+
+static bool IsSameFight(const BattleScreenState &state, const BattleEvent &event)
+{
+    bool heroHits = event.source == state.clashHero && event.target == state.clashEnemy;
+    bool enemyHits = event.source == state.clashEnemy && event.target == state.clashHero;
+    return !state.clashOver && event.type == BattleEventType::Damage && (heroHits || enemyHits);
+}
+
 static void DashInClash(BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     state.clashDashed = true;
+    if (state.area != AreaStyle::None)
+    {
+        if (GetWinner(state) == state.clashEnemy && !Shoots(state, battle, state.clashEnemy))
+        {
+            ReachInDuel(state, battle, assets, state.clashEnemy);
+        }
+        return;
+    }
     if (state.duelRange == DuelRange::Near)
     {
         MeetInDuel(state, battle, assets);
@@ -563,7 +586,7 @@ static void DashInClash(BattleScreenState &state, const Battle &battle, const As
 static void PushLoser(BattleScreenState &state)
 {
     int winner = GetWinner(state);
-    if (winner == noActor || state.clashMode != ClashMode::Both)
+    if (winner == noActor || state.clashMode != ClashMode::Both || state.area != AreaStyle::None)
     {
         return;
     }
@@ -618,6 +641,10 @@ static bool NeedsWindup(const BattleScreenState &state, const Battle &battle, co
     }
     if (event.type == BattleEventType::Damage)
     {
+        if (IsAreaHit(state, event))
+        {
+            return state.show.left == 0;
+        }
         return event.source != state.lastAttacker || event.target == state.lastVictim;
     }
     return event.source != state.lastAttacker && IsShotEvent(state, battle, event);
@@ -636,6 +663,99 @@ static DuelRange PickRange(const BattleScreenState &state, const Battle &battle,
         return DuelRange::Far;
     }
     return attacker || other ? DuelRange::Middle : DuelRange::Near;
+}
+
+static float GetLean(const BattleScreenState &state, const Battle &battle)
+{
+    int faster = state.panels[GetHeroIndex(state.duelHero)].speed - state.enemies[state.duelEnemy].intent.speed;
+    float lean = evenLean + static_cast<float>(faster) * speedLean;
+    lean -= Shoots(state, battle, state.duelHero) ? shooterLean : 0.0f;
+    lean += Shoots(state, battle, state.duelEnemy) ? shooterLean : 0.0f;
+    return std::clamp(lean, lowestLean, 1.0f - lowestLean);
+}
+
+static AreaStyle PickArea(const BattleScreenState &state, const BattleEvent &event)
+{
+    if (!IsHero(event.source) || state.activeHero != GetHeroIndex(event.source))
+    {
+        return AreaStyle::None;
+    }
+    const PlannedSkill &plan = state.panels[state.activeHero].plan;
+    return plan.choice == noChoice ? AreaStyle::None : GetCard(plan.card).area;
+}
+
+static bool EndsGroup(const BattleScreenState &state, const BattleEvent &event, bool last)
+{
+    if (event.type == BattleEventType::Damage)
+    {
+        return true;
+    }
+    bool follows = event.type == BattleEventType::Death || event.type == BattleEventType::Split;
+    if (last)
+    {
+        return !follows;
+    }
+    return event.type == BattleEventType::Clash || event.type == BattleEventType::Guard || event.type == BattleEventType::CardStart || event.type == BattleEventType::SkillStart || state.duelHero == noActor;
+}
+
+static bool HasMoreHits(const BattleScreenState &state, std::size_t from, const std::vector<int> &struck)
+{
+    for (std::size_t i = from; i < state.pending.size(); i++)
+    {
+        const BattleEvent &event = state.pending[i];
+        if (event.type == BattleEventType::Damage)
+        {
+            return IsAreaHit(state, event) && std::find(struck.begin(), struck.end(), event.target) == struck.end();
+        }
+        if (EndsGroup(state, event, false))
+        {
+            return false;
+        }
+    }
+    return false;
+}
+
+struct HitGroup
+{
+    float time;
+    std::vector<BattleEvent> events;
+};
+
+static bool HitsSooner(const HitGroup &first, const HitGroup &second)
+{
+    return first.time < second.time;
+}
+
+static void SortAreaHits(BattleScreenState &state)
+{
+    std::vector<HitGroup> groups;
+    std::vector<int> struck;
+    std::size_t next = 0;
+    bool more = true;
+    while (more)
+    {
+        HitGroup group;
+        const BattleEvent &hit = state.pending[next];
+        group.time = GetAreaWait(state, hit.target);
+        group.events.push_back(hit);
+        struck.push_back(hit.target);
+        next++;
+        more = HasMoreHits(state, next, struck);
+        while (next < state.pending.size() && !EndsGroup(state, state.pending[next], !more))
+        {
+            group.events.push_back(state.pending[next]);
+            next++;
+        }
+        groups.push_back(group);
+    }
+    std::stable_sort(groups.begin(), groups.end(), HitsSooner);
+    std::vector<BattleEvent> sorted;
+    for (const HitGroup &group : groups)
+    {
+        sorted.insert(sorted.end(), group.events.begin(), group.events.end());
+    }
+    std::copy(sorted.begin(), sorted.end(), state.pending.begin());
+    state.show.left = static_cast<int>(groups.size());
 }
 
 static bool StartDuel(BattleScreenState &state, const Battle &battle, const Assets &assets, const BattleEvent &event)
@@ -660,17 +780,18 @@ static bool StartDuel(BattleScreenState &state, const Battle &battle, const Asse
     DuelRange range = PickRange(state, battle, event);
     if (hero != state.duelHero || enemy != state.duelEnemy)
     {
-        int faster = state.panels[GetHeroIndex(hero)].speed - state.enemies[enemy].intent.speed;
         state.duelHero = hero;
         state.duelEnemy = enemy;
         state.duelRange = range;
         state.duelReached = false;
-        OpenDuel(state, battle, assets, evenLean + static_cast<float>(faster) * speedLean);
-        state.eventTimer = meetTime;
+        StopArea(state);
+        state.area = PickArea(state, event);
+        float runTime = OpenDuel(state, battle, assets, GetLean(state, battle));
+        state.eventTimer = std::max(meetTime, runTime + settleTime);
         return true;
     }
     state.duelRange = range;
-    if (hit && !Shoots(state, battle, event.source) && !state.duelReached)
+    if (hit && !IsAreaHit(state, event) && !Shoots(state, battle, event.source) && !state.duelReached)
     {
         state.duelReached = true;
         ReachInDuel(state, battle, assets, event.source);
@@ -701,6 +822,10 @@ static float GetGapAfter(const BattleScreenState &state, const Battle &battle, c
     {
         return eventGap;
     }
+    if (state.area != AreaStyle::None && next.type == event.type && next.target != event.target && IsHero(event.source) && !IsHero(event.target))
+    {
+        return 0.0f;
+    }
     bool sameShot = next.type == event.type && next.target != event.target && IsShotEvent(state, battle, next);
     return next.type == BattleEventType::Damage || sameShot ? 0.0f : eventGap;
 }
@@ -717,8 +842,26 @@ static void PlayNextEvent(BattleScreenState &state, const Battle &battle, const 
     {
         return;
     }
-    bool shoots = IsShotEvent(state, battle, event);
-    if (NeedsWindup(state, battle, event))
+    if (IsAreaHit(state, event))
+    {
+        if (state.show.left == 0)
+        {
+            StartArea(state, battle);
+            StartAttack(state, event.source);
+            PlaySwingSound(battle, assets, event.source);
+            SortAreaHits(state);
+        }
+        float wait = GetAreaWait(state, state.pending.front().target);
+        if (wait > 0.0f)
+        {
+            state.eventTimer = wait;
+            return;
+        }
+        event = state.pending.front();
+        state.show.left--;
+    }
+    bool shoots = !IsAreaHit(state, event) && IsShotEvent(state, battle, event);
+    if (!IsAreaHit(state, event) && NeedsWindup(state, battle, event))
     {
         StartAttack(state, event.source);
         if (!shoots)
@@ -798,6 +941,8 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
     UpdateShots(state, assets, deltaTime);
     UpdateClash(state, battle, assets, deltaTime);
     UpdateMotion(state, battle, deltaTime);
+    UpdateArea(state, deltaTime);
+    UpdateCamera(state, battle, deltaTime);
 
     for (FloatingText &text : state.texts)
     {
@@ -844,7 +989,7 @@ void UpdatePlayback(BattleScreenState &state, Battle &battle, const Assets &asse
 
 bool IsPlayingBack(const BattleScreenState &state)
 {
-    return !state.pending.empty() || state.eventTimer > 0.0f || IsClashing(state);
+    return !state.pending.empty() || state.eventTimer > 0.0f || IsClashing(state) || IsCameraAway(state);
 }
 
 int GetActorFrame(const ActorView &actor, const SpriteSheet &sheet)

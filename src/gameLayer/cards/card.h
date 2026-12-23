@@ -126,6 +126,20 @@ enum class Target
     AllEnemies,
 };
 
+enum class AreaStyle
+{
+    None,
+    Sweep,
+    Spin,
+    Dash,
+    Flames,
+    Rain,
+    Throw,
+    Rise,
+    Rings,
+    Notes,
+};
+
 enum class EffectType
 {
     Damage,
@@ -171,6 +185,7 @@ struct Card
     DamageType damage = DamageType::Physical;
     CardRarity rarity = CardRarity::Common;
     Target target = Target::SingleEnemy;
+    AreaStyle area = AreaStyle::None;
     std::vector<Effect> effects;
     bool upgraded = false;
 };

@@ -3,11 +3,12 @@
 
 const float battleShrink = 1.0f;
 
+float Glide(float from, float goal, float &speed, float glideTime, float topSpeed, float deltaTime);
 Vector2 GetActorSpot(const BattleScreenState &state, const Battle &battle, int actor);
 bool IsWalking(const ActorView &actor);
 bool IsRunningHome(const BattleScreenState &state, const Battle &battle, int actor);
 
-void OpenDuel(BattleScreenState &state, const Battle &battle, const Assets &assets, float lean);
+float OpenDuel(BattleScreenState &state, const Battle &battle, const Assets &assets, float lean);
 void StepBackInDuel(BattleScreenState &state, const Battle &battle, const Assets &assets);
 void MeetInDuel(BattleScreenState &state, const Battle &battle, const Assets &assets);
 void ReachInDuel(BattleScreenState &state, const Battle &battle, const Assets &assets, int mover);
