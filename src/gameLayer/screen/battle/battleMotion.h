@@ -2,9 +2,16 @@
 #include "battleScreen.h"
 
 const float battleShrink = 1.0f;
-const Vector2 clashCenter{960.0f, 735.0f};
 
 Vector2 GetActorSpot(const BattleScreenState &state, const Battle &battle, int actor);
-float GetStepLift(const ActorView &actor);
-void StartDash(BattleScreenState &state, int actor, int target, float time);
-void UpdateMotion(BattleScreenState &state, const Battle &battle, const Assets &assets, float deltaTime);
+bool IsWalking(const ActorView &actor);
+bool IsRunningHome(const BattleScreenState &state, const Battle &battle, int actor);
+
+void OpenDuel(BattleScreenState &state, const Battle &battle, const Assets &assets, float lean);
+void StepBackInDuel(BattleScreenState &state, const Battle &battle, const Assets &assets);
+void MeetInDuel(BattleScreenState &state, const Battle &battle, const Assets &assets);
+void ReachInDuel(BattleScreenState &state, const Battle &battle, const Assets &assets, int mover);
+void PushInDuel(BattleScreenState &state, int loser, float distance);
+void StopDuel(BattleScreenState &state);
+
+void UpdateMotion(BattleScreenState &state, const Battle &battle, float deltaTime);

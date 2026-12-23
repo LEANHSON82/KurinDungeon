@@ -7,6 +7,8 @@ SkillTone GetDamageTone(DamageType type)
     {
     case DamageType::Fire:
         return SkillTone::Fire;
+    case DamageType::Poison:
+        return SkillTone::Poison;
     case DamageType::Magic:
         return SkillTone::Magic;
     default:
@@ -26,6 +28,6 @@ SkillTone GetIntentTone(const Intent &intent)
 
 const char *GetToneName(SkillTone tone)
 {
-    const char *const names[skillToneCount] = {"Physical", "Fire", "Magic", "Defence"};
+    const char *const names[skillToneCount] = {"Plain", "Fire", "Poison", "Magic", "Defence"};
     return names[static_cast<int>(tone)];
 }

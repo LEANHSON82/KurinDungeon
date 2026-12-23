@@ -164,11 +164,13 @@ static void DrawEnemyInfo(const BattleScreenState &state, const Battle &battle, 
     std::vector<std::string> lines{Tr(GetEnemyDefinition(enemy.id).name.c_str())};
     lines.push_back(TextFormat(Tr("HP %d/%d"), enemy.hp, enemy.maxHp));
     const EnemyDefinition &definition = GetEnemyDefinition(enemy.id);
-    lines.push_back(TextFormat(Tr("Weak to %s: takes 50%% more damage"), Tr(GetToneName(GetDamageTone(definition.weak)))));
+    lines.push_back(TextFormat(Tr("Weak (+50%%): %s, %s"), Tr(GetHitName(definition.weakHit)), Tr(GetToneName(GetDamageTone(definition.weak)))));
+    std::string resists = Tr(GetHitName(definition.resistHit));
     if (definition.resists)
     {
-        lines.push_back(TextFormat(Tr("Resists %s: takes half the damage"), Tr(GetToneName(GetDamageTone(definition.resist)))));
+        resists += std::string(", ") + Tr(GetToneName(GetDamageTone(definition.resist)));
     }
+    lines.push_back(TextFormat(Tr("Resists (-50%%): %s"), resists.c_str()));
     for (int slot = 0; slot < CountSkills(enemy); slot++)
     {
         lines.push_back(std::string(Tr(GetSkill(enemy, slot).name.c_str())) + ": " + DescribeIntent(battle, index, slot));
@@ -184,6 +186,8 @@ static void DrawHeroInfo(const BattleScreenState &state, const Battle &battle, c
     const CharacterDefinition &character = GetCharacter(hero.character);
     std::vector<std::string> lines{DescribeHeroName(character)};
     lines.push_back(TextFormat(Tr("HP %d/%d"), hero.hp, hero.maxHp));
+    lines.push_back(TextFormat(Tr("Weak (+50%%): %s"), Tr(GetHitName(character.weakHit))));
+    lines.push_back(TextFormat(Tr("Resists (-50%%): %s"), Tr(GetHitName(character.resistHit))));
     lines.push_back(std::string(Tr(character.passiveName.c_str())) + ": " + Tr(character.passiveText.c_str()));
     if (battle.GetMorale(index) != 0)
     {

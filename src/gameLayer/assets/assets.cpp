@@ -26,6 +26,18 @@ static Texture2D LoadGameTexture(Assets &assets, const char *file)
     return texture;
 }
 
+
+static Texture2D LoadGrayTexture(Assets &assets, const char *file)
+{
+    Image image = LoadImage(ResourcePath(file));
+    PaintGray(image);
+    Texture2D texture = LoadTextureFromImage(image);
+    UnloadImage(image);
+    SetTextureFilter(texture, TEXTURE_FILTER_POINT);
+    assets.textures.push_back(texture);
+    return texture;
+}
+
 static Texture2D LoadTonedTexture(Assets &assets, const char *file, SkillTone tone)
 {
     Image image = LoadImage(ResourcePath(file));
@@ -81,6 +93,10 @@ static CharacterSprites LoadCharacter(Assets &assets, const char *character, con
     {
         sprites.attacks.push_back(LoadSheet(assets, character, attack.c_str()));
     }
+    if (FileExists(ResourcePath(TextFormat("images/characters/%s/walk.png", character))))
+    {
+        sprites.walk = LoadSheet(assets, character, "walk");
+    }
     sprites.hurt = LoadSheet(assets, character, "hurt");
     sprites.death = LoadSheet(assets, character, "death");
     return sprites;
@@ -110,7 +126,7 @@ static void LoadSkills(Assets &assets, const std::string &name, EnemyId id)
         {
             return;
         }
-        assets.skills[static_cast<int>(id)].push_back(LoadTonedTexture(assets, file, GetIntentTone(moves[i])));
+        assets.skills[static_cast<int>(id)].push_back(LoadGrayTexture(assets, file));
     }
 }
 
@@ -140,6 +156,7 @@ static SpriteSheet LoadShotSheet(Assets &assets, const Shot &shot)
 static CharacterSprites MakeHeroSize(CharacterSprites sprites)
 {
     sprites.idle.scale = heroScale;
+    sprites.walk.scale = heroScale;
     for (SpriteSheet &attack : sprites.attacks)
     {
         attack.scale = heroScale;
@@ -263,7 +280,6 @@ void LoadAssets(Assets &assets)
     assets.drainIcon = LoadGameTexture(assets, "images/icons/base/169_bleeding.png");
     assets.defendAllIcon = LoadGameTexture(assets, "images/icons/base/159_defense_buff.png");
     assets.chargeIcon = LoadGameTexture(assets, "images/icons/base/238_exclamation_mark_red.png");
-    assets.magicIcon = LoadTonedTexture(assets, "images/icons/base/122_magic_star.png", SkillTone::Magic);
     assets.slashIcon = LoadGameTexture(assets, "images/icons/base/153_sword_slash_yellow.png");
     assets.speedHero = LoadGameTexture(assets, "images/ui/kurin/speed_hero.png");
     assets.speedEnemy = LoadGameTexture(assets, "images/ui/kurin/speed_enemy.png");
@@ -283,7 +299,7 @@ void LoadAssets(Assets &assets)
     for (int i = 0; i < cardCount; i++)
     {
         const Card &card = GetCard(static_cast<CardId>(i));
-        assets.cardPictures[i] = LoadTonedTexture(assets, card.picture.c_str(), GetSkillTone(card));
+        assets.cardPictures[i] = LoadGrayTexture(assets, card.picture.c_str());
     }
     for (int i = 0; i < relicCount; i++)
     {
@@ -334,14 +350,14 @@ void LoadAssets(Assets &assets)
     assets.lockedMoon = LoadGameTexture(assets, "images/ui/kurin/moon_locked.png");
     assets.bigMoon = LoadGameTexture(assets, "images/ui/kurin/moon_big.png");
     assets.firefly = LoadGameTexture(assets, "images/ui/kurin/firefly.png");
-    assets.panelBox = LoadBox(assets, "images/ui/kurin/panel.png", {0, 0, 48, 48}, 16, 16, 3.0f);
-    assets.selectFrame = LoadBox(assets, "images/ui/kurin/select.png", {0, 0, 68, 68}, 18, 18, 3.0f);
+    assets.panelBox = LoadBox(assets, "images/ui/kurin/panel.png", {0, 0, 24, 24}, 8, 8);
+    assets.selectFrame = LoadBox(assets, "images/ui/kurin/select.png", {0, 0, 34, 34}, 9, 9);
     assets.walkedStep = LoadGameTexture(assets, "images/ui/kurin/step_walked.png");
     assets.openStep = LoadGameTexture(assets, "images/ui/kurin/step_open.png");
     assets.lockedStep = LoadGameTexture(assets, "images/ui/kurin/step_locked.png");
-    assets.shopShelf = LoadBox(assets, "images/ui/kurin/shop_shelf.png", {0, 0, 96, 28}, 16, 12, 3.0f);
+    assets.shopShelf = LoadBox(assets, "images/ui/kurin/shop_shelf.png", {0, 0, 48, 14}, 8, 6);
     assets.giftGlow = LoadGameTexture(assets, "images/ui/kurin/gift_glow.png");
-    assets.boardBox = LoadBox(assets, "images/ui/kurin/board.png", {0, 0, 64, 64}, 24, 24, 3.0f);
+    assets.boardBox = LoadBox(assets, "images/ui/kurin/board.png", {0, 0, 32, 32}, 12, 12);
     assets.roomStone = LoadGameTexture(assets, "images/ui/kurin/room_stone.png");
     assets.openStone = LoadGameTexture(assets, "images/ui/kurin/room_stone_open.png");
     assets.oldStone = LoadGameTexture(assets, "images/ui/kurin/room_stone_old.png");
@@ -349,17 +365,17 @@ void LoadAssets(Assets &assets)
     assets.openBossGate = LoadGameTexture(assets, "images/ui/kurin/boss_gate_open.png");
     assets.targetArrow = LoadGameTexture(assets, "images/ui/cursors/Tick02_Down.png");
     assets.cursor = LoadGameTexture(assets, "images/ui/cursors/Gauntlet.png");
-    assets.buttonNormal = LoadBox(assets, "images/ui/kurin/button_normal.png", {0, 0, 96, 28}, 24, 14, 3.0f);
-    assets.buttonHover = LoadBox(assets, "images/ui/kurin/button_hover.png", {0, 0, 96, 28}, 24, 14, 3.0f);
-    assets.buttonPressed = LoadBox(assets, "images/ui/kurin/button_pressed.png", {0, 0, 96, 28}, 24, 14, 3.0f);
-    assets.mainNormal = LoadBox(assets, "images/ui/kurin/main_normal.png", {0, 0, 96, 28}, 24, 14, 3.0f);
-    assets.mainHover = LoadBox(assets, "images/ui/kurin/main_hover.png", {0, 0, 96, 28}, 24, 14, 3.0f);
-    assets.mainPressed = LoadBox(assets, "images/ui/kurin/main_pressed.png", {0, 0, 96, 28}, 24, 14, 3.0f);
-    assets.titleBox = LoadBox(assets, "images/ui/kurin/title.png", {0, 0, 128, 28}, 48, 14, 3.0f);
-    assets.healthFrame = LoadBox(assets, "images/ui/kurin/health_frame.png", {0, 0, 32, 12}, 4, 4, 3.0f);
-    assets.healthFill = LoadBox(assets, "images/ui/kurin/health_fill.png", {0, 0, 8, 8}, 0, 3, 3.0f);
-    assets.healthChange = LoadBox(assets, "images/ui/kurin/health_change.png", {0, 0, 8, 8}, 0, 3, 3.0f);
-    assets.speechBox = LoadBox(assets, "images/ui/kurin/speech.png", {0, 0, 48, 24}, 10, 10, 3.0f);
+    assets.buttonNormal = LoadBox(assets, "images/ui/kurin/button_normal.png", {0, 0, 48, 14}, 12, 7);
+    assets.buttonHover = LoadBox(assets, "images/ui/kurin/button_hover.png", {0, 0, 48, 14}, 12, 7);
+    assets.buttonPressed = LoadBox(assets, "images/ui/kurin/button_pressed.png", {0, 0, 48, 14}, 12, 7);
+    assets.mainNormal = LoadBox(assets, "images/ui/kurin/main_normal.png", {0, 0, 48, 14}, 12, 7);
+    assets.mainHover = LoadBox(assets, "images/ui/kurin/main_hover.png", {0, 0, 48, 14}, 12, 7);
+    assets.mainPressed = LoadBox(assets, "images/ui/kurin/main_pressed.png", {0, 0, 48, 14}, 12, 7);
+    assets.titleBox = LoadBox(assets, "images/ui/kurin/title.png", {0, 0, 64, 14}, 24, 7);
+    assets.healthFrame = LoadBox(assets, "images/ui/kurin/health_frame.png", {0, 0, 16, 6}, 1, 1);
+    assets.healthFill = LoadBox(assets, "images/ui/kurin/health_fill.png", {0, 0, 4, 4}, 0, 1);
+    assets.healthChange = LoadBox(assets, "images/ui/kurin/health_change.png", {0, 0, 4, 4}, 0, 1);
+    assets.speechBox = LoadBox(assets, "images/ui/kurin/speech.png", {0, 0, 24, 12}, 5, 5);
     assets.speechTail = LoadGameTexture(assets, "images/ui/kurin/speech_tail_side.png");
     assets.blockBadge = LoadGameTexture(assets, "images/ui/kurin/block.png");
     assets.menuIcon = LoadGameTexture(assets, "images/ui/kurin/menu.png");

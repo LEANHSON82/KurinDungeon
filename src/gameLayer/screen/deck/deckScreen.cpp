@@ -45,7 +45,7 @@ const float reservesWidth = 440.0f;
 const float buttonGap = 40.0f;
 const unsigned char boardShade = 246;
 const float rowShade = 0.5f;
-const float edgeWidth = 3.0f;
+const float edgeWidth = 6.0f;
 
 bool IsTeamRequested()
 {

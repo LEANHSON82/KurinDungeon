@@ -7,7 +7,7 @@
 #include "language/language.h"
 #include "style.h"
 
-const float outlineRatio = 0.05f;
+const float outlineRatio = 0.075f;
 
 static void DrawCentered(const Font &font, const char *text, Vector2 center, float size, Color color)
 {

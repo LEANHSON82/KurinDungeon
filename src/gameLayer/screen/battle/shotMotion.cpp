@@ -6,7 +6,6 @@
 #include "screen/ui/image.h"
 
 const float shotFrameTime = 0.1f;
-const float flightTime = 0.3f;
 const float shotStart = 60.0f;
 const float beamHeadPart = 0.2f;
 
@@ -74,10 +73,20 @@ void LaunchShots(BattleScreenState &state, const Battle &battle)
         }
         if (!alreadyShot)
         {
-            launched.push_back({id, shooter, event.target, 0.0f});
+            launched.push_back({id, shooter, event.target, 0.0f, 1.0f});
         }
     }
     state.shots.insert(state.shots.end(), launched.begin(), launched.end());
+}
+
+void LaunchClashShot(BattleScreenState &state, const Battle &battle, int shooter, int target, float reach)
+{
+    ShotId id = GetActorShot(state, battle, shooter);
+    if (reach < 1.0f && GetShot(id).path != ShotPath::Fly)
+    {
+        return;
+    }
+    state.shots.push_back({id, shooter, target, 0.0f, reach});
 }
 
 static float GetShotLength(const Shot &shot, const SpriteSheet &sheet)
@@ -143,6 +152,10 @@ void DrawShots(const BattleScreenState &state, const Battle &battle, const Asset
         if (shot.path == ShotPath::Fly)
         {
             float progress = std::min(1.0f, flying.time / flightTime);
+            if (flying.reach < 1.0f && progress >= flying.reach)
+            {
+                continue;
+            }
             to = {from.x + (to.x - from.x) * progress, from.y + (to.y - from.y) * progress};
         }
         DrawSprite(sheet, frame, to, toLeft, WHITE);

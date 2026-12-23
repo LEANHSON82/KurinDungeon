@@ -39,7 +39,7 @@ const float pictureTop = 124.0f;
 const float pictureWidth = 600.0f;
 const float pictureHeight = 520.0f;
 const float pictureShade = 0.6f;
-const float pictureEdge = 3.0f;
+const float pictureEdge = 6.0f;
 const float stepLeft = 720.0f;
 const float stepNumberWidth = 56.0f;
 const float stepText = 36.0f;
@@ -250,7 +250,7 @@ static void DrawSkillPage(const Assets &assets)
         "The bag holds 3 copies of the first skill, 2 of the second and 1 of the third, which is the strongest.",
         "Hold a skill: it turns into the defence skill (guard, dodge or counter) and is spent. Hold again to undo.",
         "A newly learned skill replaces an old one of the same slot.",
-        "The colour is the damage: red physical, orange fire, purple magic. Blue only defends. The mark by an enemy's HP is its weak point: +50% damage.",
+        "The corner sign is the hit: slash, pierce or blunt. The colour is the element: fire, poison, magic, red is plain. The signs by an HP bar are weak points: +50% damage each.",
     };
     DrawSteps(assets, steps, 5);
 }

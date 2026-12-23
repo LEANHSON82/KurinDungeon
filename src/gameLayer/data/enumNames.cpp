@@ -140,9 +140,16 @@ const std::map<std::string, EffectType> effectTypeNames{
     {"GainGold", EffectType::GainGold},
 };
 
+const std::map<std::string, HitType> hitTypeNames{
+    {"Slash", HitType::Slash},
+    {"Pierce", HitType::Pierce},
+    {"Blunt", HitType::Blunt},
+};
+
 const std::map<std::string, DamageType> damageTypeNames{
     {"Physical", DamageType::Physical},
     {"Fire", DamageType::Fire},
+    {"Poison", DamageType::Poison},
     {"Magic", DamageType::Magic},
 };
 

@@ -17,6 +17,13 @@ enum class ClashMode
     EnemyAttacks,
 };
 
+enum class DuelRange
+{
+    Near,
+    Middle,
+    Far,
+};
+
 struct ActorView
 {
     AnimationType animation = AnimationType::Idle;
@@ -27,6 +34,7 @@ struct ActorView
     Vector2 spot{};
     Vector2 speed{};
     float shade = 0.0f;
+    float walked = 0.0f;
     int hp = 0;
     int block = 0;
     HealthBar bar;
@@ -52,12 +60,14 @@ struct FlyingShot
     int shooter = playerActor;
     int target = playerActor;
     float time = 0.0f;
+    float reach = 1.0f;
 };
 
 struct FloatingText
 {
     std::string text;
-    Vector2 position{};
+    int actor = noActor;
+    float height = 0.0f;
     Color color = WHITE;
     float time = 0.0f;
 };
@@ -82,9 +92,14 @@ struct BattleScreenState
     float eventTimer = 0.0f;
     bool attackStarted = false;
     bool rushing = false;
-    int dashActor = noActor;
-    int dashTarget = noActor;
-    float dashTime = 0.0f;
+    int duelHero = noActor;
+    int duelEnemy = noActor;
+    DuelRange duelRange = DuelRange::Near;
+    float duelHeroX = 0.0f;
+    float duelEnemyX = 0.0f;
+    float duelY = 0.0f;
+    bool clashDashed = false;
+    bool duelReached = false;
     bool shotFired = false;
     int lastAttacker = noActor;
     int lastVictim = noActor;
@@ -103,6 +118,7 @@ struct BattleScreenState
     int clashTheirs = 0;
     bool clashLanded = false;
     bool clashStruck = false;
+    bool shotsMet = false;
     bool clashEvade = false;
     bool clashCounter = false;
     ClashMode clashMode = ClashMode::Both;

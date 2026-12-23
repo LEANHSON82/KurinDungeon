@@ -13,7 +13,6 @@
 #include "combat/enemies/enemyDatabase.h"
 #include "language/language.h"
 #include "screen/cardView.h"
-#include "screen/portraitView.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
@@ -24,24 +23,19 @@ const Rectangle enemyBox{1280.0f, 106.0f, 628.0f, 186.0f};
 const float pictureIn = 76.0f;
 const float pictureDown = 93.0f;
 const float pictureScale = 4.0f;
+const Vector2 enemyPicture{96.0f, 112.0f};
 const float wordsIn = 140.0f;
 const float wordsWidth = 464.0f;
-const float faceIn = 26.0f;
-const float faceWidth = 44.0f;
-const float faceHeight = 56.0f;
-const float faceRoom = 60.0f;
 const float nameY = 36.0f;
 const float nameText = 40.0f;
-const float ownerY = 72.0f;
-const float ownerText = 30.0f;
-const float effectY = 104.0f;
-const float effectText = 28.0f;
-const float smallEffectText = 24.0f;
-const float effectLine = 29.0f;
-const float smallEffectLine = 21.0f;
+const float effectY = 82.0f;
+const float effectText = 40.0f;
+const float smallEffectText = 30.0f;
+const float effectLine = 38.0f;
+const float smallEffectLine = 28.0f;
 const int effectRows = 3;
 const float reasonY = 34.0f;
-const float reasonText = 30.0f;
+const float reasonText = 40.0f;
 const float percentY = 80.0f;
 const float barY = 122.0f;
 const float worthY = 155.0f;
@@ -107,12 +101,11 @@ static std::string JoinEffects(std::string effects)
     return effects;
 }
 
-static void DrawWords(const Assets &assets, const std::string &name, SkillTone tone, const std::string &owner, const std::string &text, float left, float top, float nameLeft)
+static void DrawWords(const Assets &assets, const std::string &name, SkillTone tone, const std::string &text, float left, float top, float nameLeft)
 {
-    float nameWidth = wordsWidth - faceRoom;
+    float nameWidth = wordsWidth;
     float nameMiddle = nameLeft + nameWidth / 2.0f;
     DrawTextFit(assets.font, name.c_str(), {nameMiddle, top + nameY}, nameText, nameWidth, GetToneColor(tone));
-    DrawTextFit(assets.font, owner.c_str(), {nameMiddle, top + ownerY}, ownerText, nameWidth, peachColor);
     bool fits = CountTextLines(assets.font, text.c_str(), effectText, wordsWidth) <= effectRows;
     DrawTextLines(assets.font, text.c_str(), {left + wordsWidth / 2.0f, top + effectY}, fits ? effectText : smallEffectText, wordsWidth, fits ? effectLine : smallEffectLine, textColor);
 }
@@ -120,15 +113,11 @@ static void DrawWords(const Assets &assets, const std::string &name, SkillTone t
 static void DrawHeroSkill(const Battle &battle, const Assets &assets, const Focus &focus)
 {
     DeckCard id = battle.GetChoice(focus.hero, focus.choice);
-    CharacterId character = battle.GetPlayer().heroes[focus.hero].character;
     DrawPanel(assets, heroBox);
     DrawSkillPicture(assets, id, {heroBox.x + pictureIn, heroBox.y + pictureDown}, pictureScale, WHITE);
-    DrawFaceBadge(assets, character, {heroBox.x + heroBox.width - faceIn - faceWidth, heroBox.y + faceIn, faceWidth, faceHeight}, tealColor);
-    std::string owner = TextFormat(Tr("%s, speed %d"), GetCharacter(character).name.c_str(), battle.GetSpeed(focus.hero));
     SkillTone tone = GetSkillTone(GetCard(id));
-    owner += std::string(", ") + Tr(GetToneName(tone));
     float left = heroBox.x + wordsIn;
-    DrawWords(assets, GetCardName(GetCard(id)), tone, owner, JoinEffects(DescribeChoice(battle, focus.hero, id, focus.enemy)), left, heroBox.y, left);
+    DrawWords(assets, GetCardName(GetCard(id)) + " (" + DescribeTypes(GetCard(id)) + ")", tone, JoinEffects(DescribeChoice(battle, focus.hero, id, focus.enemy)), left, heroBox.y, left);
 }
 
 static void DrawEnemySkill(const Battle &battle, const Assets &assets, const Focus &focus)
@@ -141,11 +130,14 @@ static void DrawEnemySkill(const Battle &battle, const Assets &assets, const Foc
     {
         DrawIntentPicture(pictures[skill.picture], {enemyBox.x + enemyBox.width - pictureIn, enemyBox.y + pictureDown}, pictureScale, GetIntentTone(skill), WHITE);
     }
-    CharacterId aim = battle.GetPlayer().heroes[skill.aim].character;
-    std::string owner = TextFormat(Tr("%s, speed %d, aims at %s"), Tr(GetEnemyDefinition(enemy.id).name.c_str()), skill.speed, GetCharacter(aim).name.c_str());
-    owner += std::string(", ") + Tr(GetToneName(GetIntentTone(skill)));
     float left = enemyBox.x + enemyBox.width - wordsIn - wordsWidth;
-    DrawWords(assets, skill.name, GetIntentTone(skill), owner, DescribeIntent(battle, focus.enemy, focus.slot), left, enemyBox.y, left + faceRoom / 2.0f);
+    std::string name = Tr(skill.name.c_str());
+    if (DealsDamage(skill.type))
+    {
+        name += std::string(" (") + Tr(GetHitName(skill.hit)) + " - " + Tr(GetToneName(GetIntentTone(skill))) + ")";
+        DrawTileHit(skill.hit, {enemyBox.x + enemyBox.width - pictureIn, enemyBox.y + pictureDown}, enemyPicture, WHITE);
+    }
+    DrawWords(assets, name, GetIntentTone(skill), DescribeIntent(battle, focus.enemy, focus.slot), left, enemyBox.y, left);
 }
 
 static const char *GetReason(const Battle &battle, int hero, int target, int slot)
@@ -210,12 +202,12 @@ static void DrawOdds(const Battle &battle, const Assets &assets, const Focus &fo
     }
     int damage = static_cast<int>(std::round(guess.damage));
     int saved = static_cast<int>(std::round(guess.saved));
-    int percent = GetTypePercent(battle.GetEnemies()[focus.enemy].id, GetCard(battle.GetChoice(focus.hero, focus.choice)).damage);
+    int percent = GetTypePercent(battle.GetEnemies()[focus.enemy].id, GetCard(battle.GetChoice(focus.hero, focus.choice)).hit, GetCard(battle.GetChoice(focus.hero, focus.choice)).damage);
     bool strikes = GetCard(battle.GetChoice(focus.hero, focus.choice)).kind == CardKind::Attack;
     std::string worth = TextFormat(Tr("About %d damage dealt, %d stopped"), damage, saved);
     if (strikes && percent != 100)
     {
-        worth = std::string(Tr(percent > 100 ? "Weak point +50%" : "Resisted -50%")) + ". " + worth;
+        worth = std::string(TextFormat(Tr(percent > 100 ? "Weak point %+d%%" : "Resisted %+d%%"), percent - 100)) + ". " + worth;
     }
     DrawTextFit(assets.font, worth.c_str(), {middle, oddsBox.y + worthY}, reasonText, oddsRoom, strikes && percent > 100 ? goldColor : (strikes && percent < 100 ? warnColor : tealColor));
 }

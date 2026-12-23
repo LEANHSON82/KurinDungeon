@@ -22,13 +22,13 @@ const float actorTop = 145.0f;
 const float actorBottom = 90.0f;
 const float heroTop = 232.0f;
 
-const float panelWidth = 104.0f;
-const float panelTop = 818.0f;
-const float tileSize = 84.0f;
-const float tileTop = 826.0f;
-const float tileGap = 10.0f;
-const float faceTop = 1012.0f;
-const float faceHeight = 60.0f;
+const float panelWidth = 108.0f;
+const float panelTop = 812.0f;
+const float tileSize = 90.0f;
+const float tileTop = 810.0f;
+const float tileGap = 6.0f;
+const float faceTop = 1002.0f;
+const float faceHeight = 72.0f;
 const Rectangle endTurnButton{1602.0f, 866.0f, 304.0f, buttonHeight};
 const Rectangle autoButton{1602.0f, 974.0f, 304.0f, buttonHeight};
 

@@ -14,30 +14,28 @@
 #include "matchView.h"
 #include "planView.h"
 #include "shotMotion.h"
-#include "assets/toneImage.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "gameConfig.h"
 #include "language/language.h"
 #include "screen/relicView.h"
+#include "screen/typeMark.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
 const float barWidth = 192.0f;
-const float crowdBarWidth = 132.0f;
+const float crowdBarWidth = 150.0f;
 const float heroBarWidth = 132.0f;
 const float barHeight = 36.0f;
 const float blockInset = 20.0f;
 const float blockAbove = 32.0f;
 const float markOut = 10.0f;
-const float markSize = 18.0f;
-const float markEdge = 4.0f;
-const float markIconScale = 1.0f;
+const float markStep = 30.0f;
 const float blockScale = 4.0f;
-const float blockText = 30.0f;
+const float blockText = 40.0f;
 const int crowdSize = 4;
 const int statusesPerRow = 3;
 const float statusBadgeWidth = 66.0f;
@@ -45,14 +43,16 @@ const float statusRowHeight = 36.0f;
 const float statusIconOffset = 17.0f;
 const float statusValueOffset = 47.0f;
 const float statusIconScale = 2.0f;
-const float statusText = 30.0f;
+const float statusText = 40.0f;
 const float infoBelowFeet = 40.0f;
 const float statusBelowFeet = 78.0f;
 
-const float longestText = 240.0f;
+const float longestText = 280.0f;
 const Color waitingTint{168, 170, 188, 255};
 const float lungeDistance = 40.0f;
 const float lungeTime = 0.35f;
+const float stepLength = 34.0f;
+const float textApart = 14.0f;
 const float knockDistance = 16.0f;
 const float knockTime = 0.25f;
 const float heroSpeechRight = 60.0f;
@@ -61,7 +61,7 @@ const float heroSpeechAbove = 108.0f;
 const float hintY = 126.0f;
 const float turnLabelY = 36.0f;
 const float ruleLabelY = 78.0f;
-const float ruleText = 32.0f;
+const float ruleText = 40.0f;
 
 const float resultY = 400.0f;
 const Vector2 relicBarPosition{12.0f, 0.0f};
@@ -91,11 +91,11 @@ static Color MixTint(float part)
 
 static void DrawActor(const ActorView &actor, const CharacterSprites &sprites, Vector2 feet, bool flip)
 {
-    SpriteSheet sheet = GetAnimation(sprites, actor.animation, actor.attack);
+    bool walks = IsWalking(actor) && sprites.walk.frameCount > 0;
+    SpriteSheet sheet = walks ? sprites.walk : GetAnimation(sprites, actor.animation, actor.attack);
     sheet.scale -= battleShrink;
-    int frame = GetActorFrame(actor, sheet);
+    int frame = walks ? static_cast<int>(actor.walked / stepLength) % sheet.frameCount : GetActorFrame(actor, sheet);
     feet.x += flip ? -GetLunge(actor) : GetLunge(actor);
-    feet.y -= GetStepLift(actor);
     DrawSprite(sheet, frame, feet, flip, MixTint(actor.shade));
 }
 
@@ -121,7 +121,7 @@ static void DrawActors(const BattleScreenState &state, const Battle &battle, con
         int actor = place.second;
         Vector2 feet = GetActorSpot(state, battle, actor);
         const ActorView &view = IsHero(actor) ? state.heroes[GetHeroIndex(actor)] : state.enemies[actor];
-        DrawActor(view, GetActorSprites(battle, assets, actor), {feet.x + GetClashPush(state, actor), feet.y}, !IsHero(actor));
+        DrawActor(view, GetActorSprites(battle, assets, actor), feet, IsHero(actor) == IsRunningHome(state, battle, actor));
     }
     DrawShots(state, battle, assets);
 }
@@ -159,41 +159,52 @@ static void DrawStatuses(const Assets &assets, const Statuses &statuses, Vector2
     }
 }
 
-static void DrawActorInfo(const Assets &assets, const ActorView &view, Vector2 feet, float width, int maxHp)
+static void DrawActorInfo(const Assets &assets, const ActorView &view, Vector2 feet, float cut, float fullWidth, int maxHp)
 {
-    Vector2 center{feet.x, feet.y + infoBelowFeet};
+    float width = fullWidth - cut;
+    Vector2 center{feet.x - cut / 2.0f, feet.y + infoBelowFeet};
     DrawHealthBar(assets, view.bar, center, width, barHeight, maxHp);
     DrawBlockBadge(assets, {center.x - width / 2.0f + blockInset, center.y - blockAbove}, view.block);
     DrawStatuses(assets, view.status, {feet.x, feet.y + statusBelowFeet});
 }
 
-static Texture2D GetDamageIcon(const Assets &assets, DamageType type)
+static bool IsAimedByHit(const Battle &battle, int hero, HitType hit)
 {
-    switch (type)
+    for (int enemy = 0; enemy < static_cast<int>(battle.GetEnemies().size()); enemy++)
     {
-    case DamageType::Fire:
-        return assets.burnIcon;
-    case DamageType::Magic:
-        return assets.magicIcon;
-    default:
-        return assets.swordIcon;
+        for (int slot = 0; battle.IsEnemyAlive(enemy) && slot < CountSkills(battle.GetEnemies()[enemy]); slot++)
+        {
+            const Intent &skill = GetSkill(battle.GetEnemies()[enemy], slot);
+            if (skill.aim == hero && skill.hit == hit && DealsDamage(skill.type))
+            {
+                return true;
+            }
+        }
     }
+    return false;
 }
 
-static void DrawWeakMark(const Battle &battle, const Assets &assets, int enemy, Vector2 feet, float width, const Focus &focus)
+static void DrawHeroWeakMark(const BattleScreenState &state, const Battle &battle, int hero, Vector2 feet)
 {
-    DamageType weak = GetEnemyDefinition(battle.GetEnemies()[enemy].id).weak;
-    Vector2 center{feet.x + width / 2.0f + markOut, feet.y + infoBelowFeet};
-    bool matches = false;
+    HitType weak = GetCharacter(battle.GetPlayer().heroes[hero].character).weakHit;
+    bool danger = !IsPlayingBack(state) && IsAimedByHit(battle, hero, weak);
+    DrawHitMark(weak, {feet.x + heroBarWidth / 2.0f + markOut, feet.y + infoBelowFeet}, danger ? warnColor : inkColor, WHITE);
+}
+
+static void DrawWeakMark(const Battle &battle, int enemy, Vector2 feet, float width, const Focus &focus)
+{
+    const EnemyDefinition &definition = GetEnemyDefinition(battle.GetEnemies()[enemy].id);
+    bool hitFits = false;
+    bool typeFits = false;
     if (focus.choosing && focus.hero != -1 && focus.choice != noChoice)
     {
         const Card &card = GetCard(battle.GetChoice(focus.hero, focus.choice));
-        matches = card.kind == CardKind::Attack && card.damage == weak;
+        hitFits = card.kind == CardKind::Attack && card.hit == definition.weakHit;
+        typeFits = card.kind == CardKind::Attack && card.damage == definition.weak;
     }
-    DrawPoly(center, 4, markSize + markEdge * 2.0f, 0.0f, matches ? goldColor : inkColor);
-    DrawPoly(center, 4, markSize, 0.0f, GetToneColor(GetDamageTone(weak)));
-    DrawPoly(center, 4, markSize - markEdge, 0.0f, inkColor);
-    DrawIcon(GetDamageIcon(assets, weak), center, markIconScale, WHITE);
+    Vector2 center{feet.x + width / 2.0f + markOut, feet.y + infoBelowFeet};
+    DrawElementMark(definition.weak, center, typeFits ? goldColor : inkColor, WHITE);
+    DrawHitMark(definition.weakHit, {center.x - markStep, center.y}, hitFits ? goldColor : inkColor, WHITE);
 }
 
 static void DrawInfo(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Focus &focus)
@@ -202,7 +213,8 @@ static void DrawInfo(const BattleScreenState &state, const Battle &battle, const
     {
         if (!state.heroes[i].dead)
         {
-            DrawActorInfo(assets, state.heroes[i], GetActorSpot(state, battle, GetHeroActor(i)), heroBarWidth, battle.GetPlayer().heroes[i].maxHp);
+            DrawActorInfo(assets, state.heroes[i], GetActorSpot(state, battle, GetHeroActor(i)), 0.0f, heroBarWidth, battle.GetPlayer().heroes[i].maxHp);
+            DrawHeroWeakMark(state, battle, i, GetActorSpot(state, battle, GetHeroActor(i)));
         }
     }
     float width = battle.GetEnemySlots() >= crowdSize ? crowdBarWidth : barWidth;
@@ -210,8 +222,8 @@ static void DrawInfo(const BattleScreenState &state, const Battle &battle, const
     {
         if (!state.enemies[i].dead)
         {
-            DrawActorInfo(assets, state.enemies[i], GetActorSpot(state, battle, i), width, battle.GetEnemies()[i].maxHp);
-            DrawWeakMark(battle, assets, i, GetActorSpot(state, battle, i), width, focus);
+            DrawActorInfo(assets, state.enemies[i], GetActorSpot(state, battle, i), markStep, width, battle.GetEnemies()[i].maxHp);
+            DrawWeakMark(battle, i, GetActorSpot(state, battle, i), width, focus);
         }
     }
     for (int i = 0; i < static_cast<int>(state.enemies.size()); i++)
@@ -220,12 +232,24 @@ static void DrawInfo(const BattleScreenState &state, const Battle &battle, const
     }
 }
 
-static void DrawFloatingTexts(const BattleScreenState &state, const Assets &assets)
+static float GetTextX(const BattleScreenState &state, const Battle &battle, int actor, float x, float width)
+{
+    if (state.duelHero == noActor || (actor != state.duelHero && actor != state.duelEnemy))
+    {
+        return x;
+    }
+    float middle = (GetActorSpot(state, battle, state.duelHero).x + GetActorSpot(state, battle, state.duelEnemy).x) / 2.0f;
+    float room = textApart + width / 2.0f;
+    return actor == state.duelHero ? std::min(x, middle - room) : std::max(x, middle + room);
+}
+
+static void DrawFloatingTexts(const BattleScreenState &state, const Battle &battle, const Assets &assets)
 {
     for (const FloatingText &text : state.texts)
     {
+        Vector2 feet = GetActorSpot(state, battle, text.actor);
         float width = MeasureTextEx(assets.font, text.text.c_str(), titleText, 0.0f).x;
-        DrawTextOutlined(assets.font, text.text.c_str(), text.position, width > longestText ? smallText : titleText, text.color);
+        DrawTextOutlined(assets.font, text.text.c_str(), {GetTextX(state, battle, text.actor, feet.x, std::min(width, longestText)), feet.y - text.height}, width > longestText ? smallText : titleText, text.color);
     }
 }
 
@@ -297,10 +321,9 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
     Focus focus = GetFocus(state, battle, assets);
     DrawArcs(state, battle, assets, focus);
     DrawInfo(state, battle, assets, focus);
-    DrawFloatingTexts(state, assets);
-
     if (state.finished)
     {
+        DrawFloatingTexts(state, battle, assets);
         bool won = battle.GetResult() == BattleResult::Won;
         DrawScreenShade(120);
         DrawHud(state, battle, assets, focus);
@@ -313,6 +336,7 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
     DrawHud(state, battle, assets, focus);
     DrawPlan(state, battle, assets, focus);
     DrawClash(state, battle, assets);
+    DrawFloatingTexts(state, battle, assets);
     DrawMatch(state, battle, assets, focus);
     if (!IsPlayingBack(state) && focus.enemy == -1 && focus.hero == -1)
     {

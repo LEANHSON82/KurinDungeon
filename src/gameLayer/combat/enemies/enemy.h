@@ -27,4 +27,5 @@ bool IsAttack(IntentType type);
 bool HasAttackDice(IntentType type);
 bool HasGuardDie(IntentType type);
 int GetDieBase(const Intent &intent);
-int GetTypePercent(EnemyId id, DamageType type);
+int GetTypePercent(EnemyId id, HitType hit, DamageType type);
+bool DealsDamage(IntentType type);

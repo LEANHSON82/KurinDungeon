@@ -1,4 +1,5 @@
 #include "enemy.h"
+#include <algorithm>
 #include "enemyDatabase.h"
 
 Enemy CreateEnemy(EnemyId id)
@@ -77,12 +78,19 @@ const char *GetIntentName(IntentType type)
     return "Unknown";
 }
 
-int GetTypePercent(EnemyId id, DamageType type)
+int GetTypePercent(EnemyId id, HitType hit, DamageType type)
 {
     const EnemyDefinition &enemy = GetEnemyDefinition(id);
-    if (enemy.weak == type)
+    int percent = 100 + GetHitBonus(hit, enemy.weakHit, enemy.resistHit);
+    if (type != DamageType::Physical)
     {
-        return weakPercent;
+        percent += enemy.weak == type ? weakBonus : 0;
+        percent += enemy.resists && enemy.resist == type ? resistBonus : 0;
     }
-    return enemy.resists && enemy.resist == type ? resistPercent : 100;
+    return std::max(lowestPercent, percent);
+}
+
+bool DealsDamage(IntentType type)
+{
+    return HasAttackDice(type) || type == IntentType::Explode;
 }

@@ -74,6 +74,7 @@ struct Intent
 {
     IntentType type = IntentType::Attack;
     int value = 0;
+    HitType hit = HitType::Blunt;
     DamageType damage = DamageType::Physical;
     int hits = 1;
     StatusType status = StatusType::Weak;
@@ -98,7 +99,9 @@ struct EnemyDefinition
     std::string appear;
     bool canBlock = false;
     int maxHp = 0;
-    DamageType weak = DamageType::Physical;
+    HitType weakHit = HitType::Slash;
+    HitType resistHit = HitType::Blunt;
+    DamageType weak = DamageType::Fire;
     bool resists = false;
     DamageType resist = DamageType::Physical;
     int skills = 1;

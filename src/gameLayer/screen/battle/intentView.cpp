@@ -10,35 +10,31 @@
 #include "combat/clash.h"
 #include "gameConfig.h"
 #include "language/language.h"
+#include "screen/cardView.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
 const float tilesAboveFeet = 108.0f;
-const float clashOut = 30.0f;
 const float columnTop = 298.0f;
 const int longestColumn = 3;
-const float tileScale = 2.0f;
-const float tileWidth = 24.0f;
-const float tileHeight = 28.0f;
-const float rowStep = 62.0f;
+const float tileSize = 66.0f;
+const float rowStep = 72.0f;
 const float columnStep = 140.0f;
-const float pictureLeft = 6.0f;
-const float nameText = 34.0f;
+const float pictureLeft = 0.0f;
+const float nameText = 40.0f;
 const float nameUp = 20.0f;
-const float offerText = 34.0f;
-const float cornerDieScale = 2.0f;
-const float cornerNumber = 28.0f;
+const float offerText = 40.0f;
+const float cornerDieScale = 3.0f;
+const float cornerNumber = 40.0f;
 const float cornerOut = 4.0f;
-const float sideGap = 6.0f;
-const float sideWidth = 74.0f;
-const float pipScale = 1.5f;
-const float pipStep = 25.0f;
+const float sideGap = 4.0f;
+const float sideWidth = 70.0f;
 const float pipUp = 14.0f;
 const float rangeDown = 15.0f;
-const float markSize = 28.0f;
-const float hotEdge = 3.0f;
+const float markSize = 32.0f;
+const float hotEdge = 6.0f;
 const float plateEdge = 6.0f;
 const float plateShade = 0.92f;
 const Color brokenTint{110, 114, 130, 255};
@@ -80,11 +76,7 @@ static Texture2D GetIntentIcon(const Assets &assets, const Intent &intent)
 
 void DrawIntentPicture(Texture2D picture, Vector2 center, float scale, SkillTone tone, Color tint)
 {
-    Rectangle rect{center.x - picture.width * scale / 2.0f, center.y - picture.height * scale / 2.0f, picture.width * scale, picture.height * scale};
-    float edge = scale;
-    DrawRectangleRec({rect.x - edge * 2.0f, rect.y - edge * 2.0f, rect.width + edge * 4.0f, rect.height + edge * 4.0f}, inkColor);
-    DrawRectangleRec({rect.x - edge, rect.y - edge, rect.width + edge * 2.0f, rect.height + edge * 2.0f}, GetToneColor(tone));
-    DrawIcon(picture, center, scale, tint);
+    DrawToneTile(picture, center, {picture.width * scale, picture.height * scale}, scale, GetToneColor(tone), tint);
 }
 
 static void DrawSized(Texture2D texture, Vector2 center, float size, Color tint)
@@ -115,15 +107,11 @@ Rectangle GetSkillTileRect(const BattleScreenState &state, const Battle &battle,
     int count = CountShownSkills(state, enemy);
     int rows = CountRows(battle, count);
     int columns = std::max(1, (count + rows - 1) / rows);
-    if (state.clashEnemy == enemy)
-    {
-        return {clashPlate.x + clashPlateHalf + clashOut, clashPlate.y - tileHeight * tileScale / 2.0f, tileWidth * tileScale, tileHeight * tileScale};
-    }
     Vector2 feet = GetActorSpot(state, battle, enemy);
     float bottom = std::max(feet.y - tilesAboveFeet - GetActorSprites(battle, assets, enemy).headLift, columnTop + rowStep * rows);
     float left = feet.x + (slot / rows - columns / 2.0f) * columnStep;
-    float y = bottom - rowStep * (rows - slot % rows) + (rowStep - tileHeight * tileScale) / 2.0f;
-    return {left + pictureLeft, y, tileWidth * tileScale, tileHeight * tileScale};
+    float y = bottom - rowStep * (rows - slot % rows) + (rowStep - tileSize) / 2.0f;
+    return {left + pictureLeft, y, tileSize, tileSize};
 }
 
 static Rectangle GetRowRect(Rectangle tile)
@@ -172,13 +160,12 @@ static void DrawDiceSide(const BattleScreenState &state, const Battle &battle, c
     const Intent &skill = view.skills[slot];
     int live = std::max(0, skill.hits);
     int total = live + view.broken[slot];
-    float step = total > 1 ? std::min(pipStep, sideWidth / total) : 0.0f;
-    Texture2D die = HasGuardDie(skill.type) ? assets.dieBlockPips : assets.dieEnemyPips;
+    std::vector<Color> pips;
     for (int i = 0; i < total; i++)
     {
-        float x = side.x + (i - (total - 1) / 2.0f) * step;
-        DrawIcon(i < live ? die : assets.dieBroken, {x, side.y - pipUp}, pipScale, WHITE);
+        pips.push_back(i < live ? (HasGuardDie(skill.type) ? guardPip : enemyPip) : brokenPip);
     }
+    DrawPipRow(pips, {side.x, side.y - pipUp}, WHITE);
     if (live == 0 && IsPlayingBack(state))
     {
         return;
@@ -237,12 +224,15 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
     bool chosen = enemy == focus.enemy && slot == focus.slot;
     if (chosen || IsActiveSkill(state, enemy, slot))
     {
-        float edge = hotEdge * tileScale;
-        DrawRectangleRec({rect.x - edge, rect.y - edge, rect.width + edge * 2.0f, rect.height + edge * 2.0f}, goldColor);
+        DrawRectangleRec({rect.x - hotEdge, rect.y - hotEdge, rect.width + hotEdge * 2.0f, rect.height + hotEdge * 2.0f}, goldColor);
     }
     if (skill.picture < static_cast<int>(tiles.size()))
     {
-        DrawIntentPicture(tiles[skill.picture], center, tileScale, GetIntentTone(skill), dice && skill.hits <= 0 ? brokenTint : WHITE);
+        DrawToneTile(tiles[skill.picture], center, {smallTile, smallTile}, tileArtScale, GetToneColor(GetIntentTone(skill)), dice && skill.hits <= 0 ? brokenTint : WHITE);
+        if (DealsDamage(skill.type))
+        {
+            DrawTileHit(skill.hit, center, {smallTile, smallTile}, WHITE);
+        }
     }
     DrawSpeedDie(assets, rect, skill.speed);
     Vector2 side{rect.x + rect.width + sideGap + sideWidth / 2.0f, center.y};
@@ -271,6 +261,10 @@ static void DrawSkillName(const BattleScreenState &state, const Battle &battle, 
 
 void DrawEnemyIntent(const BattleScreenState &state, const Battle &battle, const Assets &assets, int enemy, const Focus &focus)
 {
+    if (IsClashing(state))
+    {
+        return;
+    }
     for (int slot = 0; slot < CountShownSkills(state, enemy); slot++)
     {
         if (!IsPlayingBack(state) || IsActiveSkill(state, enemy, slot))

@@ -1,13 +1,12 @@
 #pragma once
 #include "battleScreen.h"
 
-const float clashRoll = 0.9f;
-const float clashStrike = 1.5f;
-const float clashHit = 1.85f;
-const float clashLength = 2.5f;
-const Vector2 clashPlate{960.0f, 390.0f};
-const float clashPlateHalf = 174.0f;
+const float clashRoll = 0.45f;
+const float clashDash = 0.4f;
+const float clashMeet = 0.65f;
+const float clashStrike = 0.65f;
+const float clashHit = 0.95f;
+const float clashLength = 1.3f;
 
 bool IsClashing(const BattleScreenState &state);
-float GetClashPush(const BattleScreenState &state, int actor);
 void DrawClash(const BattleScreenState &state, const Battle &battle, const Assets &assets);

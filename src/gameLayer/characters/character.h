@@ -39,4 +39,6 @@ struct CharacterDefinition
     std::string role;
     std::vector<Keyword> keywords;
     ShotId shot = ShotId::None;
+    HitType weakHit = HitType::Slash;
+    HitType resistHit = HitType::Blunt;
 };

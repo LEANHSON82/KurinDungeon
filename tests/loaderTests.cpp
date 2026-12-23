@@ -62,7 +62,7 @@ static std::string GetLoadError(const std::string &text, void (*load)(const std:
 static std::string MakeCardText(const std::string &kind, const std::string &target, const std::string &effect)
 {
     return "[{\"id\": \"Strike\", \"name\": \"Strike\", \"art\": \"a.png\", \"kind\": \"" + kind +
-           "\", \"damage\": \"Fire\", \"rarity\": \"Common\", \"target\": \"" + target + "\", \"effects\": [" + effect + "]}]";
+           "\", \"hit\": \"Slash\", \"damage\": \"Fire\", \"rarity\": \"Common\", \"target\": \"" + target + "\", \"effects\": [" + effect + "]}]";
 }
 
 static bool Contains(const std::string &text, const std::string &part)
@@ -112,14 +112,16 @@ TEST(WrongCharacterTextIsRejected)
 
 TEST(WrongEnemyTextIsRejected)
 {
-    const std::string slime = "{\"id\": \"Slime\", \"name\": \"Slime\", \"folder\": \"slime\", \"maxHp\": 5, \"weak\": \"Fire\", \"moves\": [{\"name\": \"Slam\", \"type\": \"Attack\", \"value\": 1}]}";
+    const std::string slime = "{\"id\": \"Slime\", \"name\": \"Slime\", \"folder\": \"slime\", \"maxHp\": 5, \"weakHit\": \"Slash\", \"resistHit\": \"Blunt\", \"weak\": \"Fire\", \"moves\": [{\"name\": \"Slam\", \"type\": \"Attack\", \"hit\": \"Blunt\", \"value\": 1}]}";
     CHECK(Contains(GetLoadError("[" + slime + "]", LoadEnemyFile), "no data for"));
     CHECK(Contains(GetLoadError("[" + slime + ", " + slime + "]", LoadEnemyFile), "already taken"));
     CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 0, \"moves\": []}]", LoadEnemyFile), "maxHp must be more than 0"));
-    CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 5, \"weak\": \"Fire\", \"moves\": []}]", LoadEnemyFile), "move list is empty"));
-    CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"folder\": \"slime\", \"maxHp\": 5, \"weak\": \"Fire\", \"moves\": [{\"name\": \"Slam\", \"type\": \"Attack\", \"value\": 1, \"attack\": 2}]}]", LoadEnemyFile), "attack 2 is not in the attacks list"));
-    CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"folder\": \"slime\", \"maxHp\": 5, \"weak\": \"Fire\", \"moves\": [{\"name\": \"Slam\", \"type\": \"Attack\", \"value\": 1, \"shot\": \"Rocket\"}]}]", LoadEnemyFile), "unknown shot \"Rocket\""));
-    CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 5, \"weak\": \"Fire\", \"resist\": \"Fire\"}]", LoadEnemyFile), "cannot resist"));
+    CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 5, \"weakHit\": \"Slash\", \"resistHit\": \"Blunt\", \"weak\": \"Fire\", \"moves\": []}]", LoadEnemyFile), "move list is empty"));
+    CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"folder\": \"slime\", \"maxHp\": 5, \"weakHit\": \"Slash\", \"resistHit\": \"Blunt\", \"weak\": \"Fire\", \"moves\": [{\"name\": \"Slam\", \"type\": \"Attack\", \"hit\": \"Blunt\", \"value\": 1, \"attack\": 2}]}]", LoadEnemyFile), "attack 2 is not in the attacks list"));
+    CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"folder\": \"slime\", \"maxHp\": 5, \"weakHit\": \"Slash\", \"resistHit\": \"Blunt\", \"weak\": \"Fire\", \"moves\": [{\"name\": \"Slam\", \"type\": \"Attack\", \"hit\": \"Blunt\", \"value\": 1, \"shot\": \"Rocket\"}]}]", LoadEnemyFile), "unknown shot \"Rocket\""));
+    CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 5, \"weakHit\": \"Slash\", \"resistHit\": \"Blunt\", \"weak\": \"Fire\", \"resist\": \"Fire\"}]", LoadEnemyFile), "cannot resist"));
+    CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 5, \"weakHit\": \"Slash\", \"resistHit\": \"Slash\"}]", LoadEnemyFile), "cannot resist"));
+    CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 5, \"weakHit\": \"Slash\", \"resistHit\": \"Blunt\", \"weak\": \"Physical\"}]", LoadEnemyFile), "weak must be"));
 }
 
 TEST(WrongShotTextIsRejected)

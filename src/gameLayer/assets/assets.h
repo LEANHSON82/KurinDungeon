@@ -56,6 +56,7 @@ struct BoxImage
 struct CharacterSprites
 {
     SpriteSheet idle;
+    SpriteSheet walk;
     std::vector<SpriteSheet> attacks;
     SpriteSheet block;
     SpriteSheet hurt;
@@ -104,7 +105,6 @@ struct Assets
     Texture2D drainIcon{};
     Texture2D defendAllIcon{};
     Texture2D chargeIcon{};
-    Texture2D magicIcon{};
     Texture2D slashIcon{};
     Texture2D dieHero{};
     Texture2D speedHero{};

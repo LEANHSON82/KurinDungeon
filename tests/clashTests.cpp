@@ -59,7 +59,7 @@ TEST(NothingHappensUntilTheTurnEnds)
     CHECK(UseSkill(battle, 0, CardId::Meteor, 0));
     CHECK_EQUAL(battle.GetEnemies()[0].hp, hp);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 36);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 24);
     CHECK_EQUAL(battle.GetTurn(), 2);
     CHECK(!battle.HasPlan(0));
 }
@@ -72,8 +72,8 @@ TEST(LosingAClashHurtsTheHeroAndTheNextDieHitsFreely)
     int hp = battle.GetEnemies()[0].hp;
     UseSkill(battle, 0, CardId::Strike, 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.heroes[0].hp, 200 - 6 - 6);
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 4);
+    CHECK_EQUAL(player.heroes[0].hp, 200 - 9 - 9);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 6);
     CHECK_EQUAL(battle.GetMorale(0), -1);
 }
 
@@ -84,7 +84,7 @@ TEST(WinningAClashStopsTheEnemySkillAndRaisesMorale)
     Battle battle(player, {EnemyId::Slime}, {}, 1);
     UseSkill(battle, 0, CardId::Meteor, 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.heroes[0].hp, 200 - 6);
+    CHECK_EQUAL(player.heroes[0].hp, 200 - 3);
     CHECK_EQUAL(battle.GetMorale(0), 1);
     CHECK_EQUAL(battle.GetHeroDice(0, {EffectType::Damage, 10}, 0).low, 6);
 }
@@ -97,7 +97,7 @@ TEST(BlockDieTakesItsRollOffTheHitAndExtraGuardDiceBecomeBlock)
     int hp = battle.GetEnemies()[0].hp;
     UseSkill(battle, 0, CardId::Defend, 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.heroes[0].hp, 199);
+    CHECK_EQUAL(player.heroes[0].hp, 196);
     CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - Battle::counterHurt);
     CHECK_EQUAL(battle.GetHeroBlock(0), 0);
 }
@@ -111,7 +111,7 @@ TEST(EvadeDieThatWinsFacesTheNextHitToo)
     UseSkill(battle, 0, CardId::Dodge, 0);
     battle.EndPlayerTurn();
     CHECK_EQUAL(CountEvents(battle.TakeEvents(), BattleEventType::Guard), 2);
-    CHECK_EQUAL(player.heroes[0].hp, 195);
+    CHECK_EQUAL(player.heroes[0].hp, 198);
 }
 
 TEST(CounterDieThatWinsHitsBack)
@@ -122,8 +122,8 @@ TEST(CounterDieThatWinsHitsBack)
     int hp = battle.GetEnemies()[0].hp;
     UseSkill(battle, 0, CardId::ShieldCharge, 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 8 - Battle::counterHurt - 7 - 9);
-    CHECK_EQUAL(player.heroes[0].hp, 194);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 8 / 2 - Battle::counterHurt - 7 - 9 / 2);
+    CHECK_EQUAL(player.heroes[0].hp, 191);
 }
 
 TEST(BeatingAGuardDieBreaksTheEnemySkill)
@@ -209,15 +209,28 @@ TEST(SkillColourFollowsItsDamage)
 {
     CHECK(GetSkillTone(GetCard(CardId::Strike)) == SkillTone::Physical);
     CHECK(GetSkillTone(GetCard(CardId::Fireball)) == SkillTone::Fire);
-    CHECK(GetSkillTone(GetCard(CardId::PoisonArrow)) == SkillTone::Magic);
+    CHECK(GetSkillTone(GetCard(CardId::PoisonArrow)) == SkillTone::Poison);
+    CHECK(GetSkillTone(GetCard(CardId::SoulBolt)) == SkillTone::Magic);
     CHECK(GetSkillTone(GetCard(CardId::Defend)) == SkillTone::Guard);
 }
 
-TEST(WeakEnemiesTakeHalfMoreAndResistantOnesHalf)
+TEST(HitTypeAndElementAddUp)
 {
-    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, DamageType::Magic), weakPercent);
-    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, DamageType::Fire), resistPercent);
-    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, DamageType::Physical), 100);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Pierce, DamageType::Physical), 100);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Slash, DamageType::Physical), 150);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Slash, DamageType::Magic), 200);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Slash, DamageType::Fire), 100);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Blunt, DamageType::Physical), 50);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Blunt, DamageType::Fire), lowestPercent);
+}
+
+TEST(HeroesHaveAWeakHitToo)
+{
+    PlayerState player = MakeTeam(100, fullTeam);
+    Battle battle(player, {EnemyId::Slime}, {}, 1);
+    CHECK_EQUAL(battle.GetHeroPercent(0, HitType::Blunt), 150);
+    CHECK_EQUAL(battle.GetHeroPercent(0, HitType::Slash), 50);
+    CHECK_EQUAL(battle.GetHeroPercent(0, HitType::Pierce), 100);
 }
 
 TEST(EveryHeroHasAStrongerThirdSkill)

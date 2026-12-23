@@ -167,6 +167,7 @@ struct Card
     std::string name;
     std::string picture;
     CardKind kind = CardKind::Attack;
+    HitType hit = HitType::Slash;
     DamageType damage = DamageType::Physical;
     CardRarity rarity = CardRarity::Common;
     Target target = Target::SingleEnemy;

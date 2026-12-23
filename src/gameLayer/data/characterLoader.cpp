@@ -3,7 +3,7 @@
 #include "enumNames.h"
 #include "jsonReader.h"
 
-const std::set<std::string> characterFields{"id", "name", "job", "folder", "cardOwner", "maxHp", "speedLow", "speedHigh", "skills", "guard", "passiveName", "passiveText", "role", "keywords", "shot"};
+const std::set<std::string> characterFields{"id", "name", "job", "folder", "cardOwner", "maxHp", "speedLow", "speedHigh", "skills", "guard", "passiveName", "passiveText", "role", "keywords", "shot", "weakHit", "resistHit"};
 
 static CharacterDefinition ReadCharacter(const Json &data)
 {
@@ -27,6 +27,12 @@ static CharacterDefinition ReadCharacter(const Json &data)
     if (static_cast<int>(character.skills.size()) != baseSkillCount)
     {
         throw std::runtime_error("skills must list " + std::to_string(baseSkillCount) + " skills");
+    }
+    character.weakHit = ReadName(data, "weakHit", hitTypeNames);
+    character.resistHit = ReadName(data, "resistHit", hitTypeNames);
+    if (character.weakHit == character.resistHit)
+    {
+        throw std::runtime_error("a hero cannot resist the hit it is weak to");
     }
     if (data.contains("shot"))
     {

@@ -102,7 +102,7 @@ TEST(HeroSpeedStaysInTheirOwnRange)
 TEST(BattleGoesOnUntilTheWholeTeamFalls)
 {
     UseEvenDice(true);
-    PlayerState player = MakeTeam(14, {CharacterId::Knight, CharacterId::Archer});
+    PlayerState player = MakeTeam(30, {CharacterId::Knight, CharacterId::Archer});
     Battle battle(player, {EnemyId::Brute}, {}, 1);
     int alone = 0;
     for (int turn = 0; turn < 20 && !battle.IsOver(); turn++)
@@ -136,7 +136,7 @@ TEST(VenomBurstTriggersThePoisonAndKeepsIt)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Archer, CardId::VenomBurst, {RelicId::PoisonVial}, battle, player), 3 + 4 + 4);
+    CHECK_EQUAL(PlaySkill(CharacterId::Archer, CardId::VenomBurst, {RelicId::PoisonVial}, battle, player), 3 / 2 + 4 + 4);
     CHECK_EQUAL(battle->GetStatuses(0).poison, 3);
 }
 
@@ -154,14 +154,14 @@ TEST(DetonateHitsForTheBurnOnTheTarget)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Wizard, CardId::Detonate, {RelicId::MagicStaff}, battle, player), 10 + 10 + 5);
+    CHECK_EQUAL(PlaySkill(CharacterId::Wizard, CardId::Detonate, {RelicId::MagicStaff}, battle, player), 7 + 7 + 5);
 }
 
 TEST(WildfireSpreadsBurnToTheOtherEnemies)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Wizard, CardId::Wildfire, {RelicId::MagicStaff}, battle, player), 10 + 9);
+    CHECK_EQUAL(PlaySkill(CharacterId::Wizard, CardId::Wildfire, {RelicId::MagicStaff}, battle, player), 7 * 2 + 9);
     CHECK_EQUAL(battle->GetEnemies()[1].maxHp - battle->GetEnemies()[1].hp, 14);
 }
 
@@ -169,7 +169,7 @@ TEST(DuelistGainsMomentumForEachClashWon)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Duelist, CardId::RecklessBlow, {}, battle, player), 11 + 11);
+    CHECK_EQUAL(PlaySkill(CharacterId::Duelist, CardId::RecklessBlow, {}, battle, player), 11 / 2 + 11 / 2);
     CHECK_EQUAL(battle->GetStatuses(GetHeroActor(0)).momentum, 1);
 }
 
@@ -177,8 +177,8 @@ TEST(WhirlwindHitsEveryEnemy)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Duelist, CardId::Whirlwind, {}, battle, player), 18);
-    CHECK_EQUAL(battle->GetEnemies()[1].maxHp - battle->GetEnemies()[1].hp, 18);
+    CHECK_EQUAL(PlaySkill(CharacterId::Duelist, CardId::Whirlwind, {}, battle, player), 18 * 3 / 2);
+    CHECK_EQUAL(battle->GetEnemies()[1].maxHp - battle->GetEnemies()[1].hp, 18 * 3 / 2);
 }
 
 TEST(AssassinIsStrongerAgainstSlowerSkills)
@@ -194,7 +194,7 @@ TEST(AlchemistHealsTheMostHurtHeroEachTurn)
 {
     UseEvenDice(true);
     int hp[2] = {};
-    const CharacterId heroes[2] = {CharacterId::Knight, CharacterId::Alchemist};
+    const CharacterId heroes[2] = {CharacterId::Wizard, CharacterId::Alchemist};
     for (int i = 0; i < 2; i++)
     {
         PlayerState player = MakeTeam(200, {heroes[i]});
@@ -269,13 +269,13 @@ TEST(TeamSkillsHelpEveryHero)
 TEST(SlimeSplitsAndTheChildrenWaitATurn)
 {
     UseEvenDice(true);
-    PlayerState player = MakeTeam(200, std::vector<CharacterId>(maxTeamSize, CharacterId::Knight));
+    PlayerState player = MakeTeam(200, std::vector<CharacterId>(3, CharacterId::Knight));
     for (HeroState &hero : player.heroes)
     {
         hero.skills = {{CardId::Execute, false}};
     }
     Battle battle(player, {EnemyId::Slime}, {}, 1);
-    for (int i = 0; i < maxTeamSize; i++)
+    for (int i = 0; i < 3; i++)
     {
         UseSkill(battle, i, CardId::Execute, 0);
     }

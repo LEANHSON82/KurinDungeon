@@ -3,7 +3,7 @@
 
 const float worldScale = 6.0f;
 const float uiScale = 6.0f;
-const float plateScale = 3.0f;
+const float plateScale = 6.0f;
 const float goldIconScale = 3.0f;
 
 const float smallText = 40.0f;

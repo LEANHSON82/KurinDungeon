@@ -6,6 +6,7 @@ enum class SkillTone
 {
     Physical,
     Fire,
+    Poison,
     Magic,
     Guard,
     Count,

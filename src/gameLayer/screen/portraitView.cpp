@@ -6,8 +6,8 @@ const float portraitScale = 2.0f;
 const float portraitCenterX = 52.5f;
 const float portraitBottom = 83.0f;
 const float portraitEdge = 3.0f;
-const float badgeBottom = 76.0f;
-const float badgeEdge = 2.0f;
+const float badgeBottom = 78.0f;
+const float badgeEdge = 3.0f;
 const Color portraitBack{38, 44, 66, 255};
 
 void DrawPortrait(const Assets &assets, CharacterId hero, Rectangle rect, Color tint, Color edge)
@@ -26,6 +26,8 @@ void DrawFaceBadge(const Assets &assets, CharacterId hero, Rectangle rect, Color
     DrawRectangleRec({rect.x - badgeEdge * 2.0f, rect.y - badgeEdge * 2.0f, rect.width + badgeEdge * 4.0f, rect.height + badgeEdge * 4.0f}, inkColor);
     DrawRectangleRec({rect.x - badgeEdge, rect.y - badgeEdge, rect.width + badgeEdge * 2.0f, rect.height + badgeEdge * 2.0f}, edge);
     DrawRectangleRec(rect, portraitBack);
-    Rectangle face{portraitCenterX - rect.width / 2.0f, badgeBottom - rect.height, rect.width, rect.height};
+    float width = rect.width / portraitScale;
+    float height = rect.height / portraitScale;
+    Rectangle face{portraitCenterX - width / 2.0f, badgeBottom - height, width, height};
     DrawPart(assets.heroFaces[static_cast<int>(hero)], face, rect, WHITE);
 }

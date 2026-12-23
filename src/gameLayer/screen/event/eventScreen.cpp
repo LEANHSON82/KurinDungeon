@@ -29,11 +29,11 @@ const float panelLine = 44.0f;
 const float panelText = 36.0f;
 const float ruleTop = 150.0f;
 const float ruleLine = 42.0f;
-const float skillPictureY = 440.0f;
-const float skillPictureScale = 5.0f;
+const float skillPictureY = 419.0f;
+const float skillPictureScale = 4.0f;
 const float skillNameY = 340.0f;
-const float skillDiceY = 516.0f;
-const float needY = 594.0f;
+const float skillDiceY = 490.0f;
+const float needY = 604.0f;
 const float needHeadY = 60.0f;
 const float needTextY = 106.0f;
 

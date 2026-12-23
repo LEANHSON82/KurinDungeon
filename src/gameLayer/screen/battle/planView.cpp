@@ -1,6 +1,7 @@
 #include "planView.h"
 #include <algorithm>
 #include <cmath>
+#include <vector>
 #include "battleLayout.h"
 #include "battleMotion.h"
 #include "battlePlayback.h"
@@ -12,45 +13,79 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float dangerAboveFeet = 148.0f;
+const float dangerAboveFeet = 144.0f;
 const float dangerIcon = 2.0f;
-const float dangerText = 32.0f;
+const float dangerText = 40.0f;
 const float dangerEdge = 6.0f;
 const float dangerShade = 0.9f;
 const float arcRise = 60.0f;
-const float arcWide = 5.0f;
-const float arcThin = 4.0f;
-const float arcEdge = 2.0f;
-const float arcHead = 14.0f;
+const float arcCell = 6.0f;
+const float arcEdge = 3.0f;
+const int arcSamples = 400;
+const int headRows = 3;
 const float arcAbove = 3.0f;
 const float arcSpread = 14.0f;
 const float landSpread = 5.0f;
 const float quietFade = 0.7f;
 const float hiddenFade = 0.25f;
 const float heroTileAboveFeet = 200.0f;
-const float heroTileScale = 2.0f;
-const float heroTileWidth = 48.0f;
-const float heroTileHeight = 56.0f;
-const float slotEdge = 3.0f;
+const float speedScale = 3.0f;
+const float heroTileWidth = 66.0f;
+const float heroTileHeight = 66.0f;
+const float slotEdge = 6.0f;
 const float slotShade = 0.8f;
-const float speedText = 28.0f;
-const float oddsRight = 34.0f;
-const float oddsText = 30.0f;
+const float speedText = 40.0f;
+const float oddsRight = 32.0f;
+const float oddsText = 40.0f;
 
-static void DrawArc(Vector2 from, Vector2 to, Color color, float width, float fade, float rise)
+static Vector2 SnapPoint(Vector2 point)
+{
+    return {std::floor(point.x / arcCell) * arcCell, std::floor(point.y / arcCell) * arcCell};
+}
+
+static std::vector<Vector2> GetArcCells(Vector2 from, Vector2 bend, Vector2 to)
+{
+    std::vector<Vector2> cells;
+    for (int i = 0; i <= arcSamples; i++)
+    {
+        Vector2 cell = SnapPoint(GetSplinePointBezierQuad(from, bend, to, static_cast<float>(i) / arcSamples));
+        if (cells.empty() || cells.back().x != cell.x || cells.back().y != cell.y)
+        {
+            cells.push_back(cell);
+        }
+    }
+    return cells;
+}
+
+static void DrawCells(const std::vector<Vector2> &cells, float edge, Color color)
+{
+    for (const Vector2 &cell : cells)
+    {
+        DrawRectangleRec({cell.x - edge, cell.y - edge, arcCell + edge * 2.0f, arcCell + edge * 2.0f}, color);
+    }
+}
+
+static void DrawArcHead(Vector2 tip, float edge, Color color)
+{
+    Vector2 cell = SnapPoint(tip);
+    for (int row = 0; row < headRows; row++)
+    {
+        float width = (row * 2 + 1) * arcCell;
+        DrawRectangleRec({cell.x - row * arcCell - edge, cell.y - row * arcCell - edge, width + edge * 2.0f, arcCell + edge * 2.0f}, color);
+    }
+}
+
+static void DrawArc(Vector2 from, Vector2 to, Color color, float fade, float rise)
 {
     Vector2 bend{(from.x + to.x) / 2.0f, std::min(from.y, to.y) - rise};
-    DrawSplineSegmentBezierQuadratic(from, bend, to, width + arcEdge * 2.0f, Fade(inkColor, fade));
-    DrawSplineSegmentBezierQuadratic(from, bend, to, width, Fade(color, fade));
-    Vector2 way{to.x - bend.x, to.y - bend.y};
-    float length = std::max(1.0f, std::sqrt(way.x * way.x + way.y * way.y));
-    way = {way.x / length, way.y / length};
-    Vector2 side{-way.y, way.x};
-    Vector2 back{to.x - way.x * arcHead, to.y - way.y * arcHead};
-    Vector2 left{back.x + side.x * arcHead / 2.0f, back.y + side.y * arcHead / 2.0f};
-    Vector2 right{back.x - side.x * arcHead / 2.0f, back.y - side.y * arcHead / 2.0f};
-    DrawTriangle(to, left, right, Fade(color, fade));
-    DrawTriangle(to, right, left, Fade(color, fade));
+    std::vector<Vector2> cells = GetArcCells(from, bend, to);
+    if (fade >= 1.0f)
+    {
+        DrawCells(cells, arcEdge, inkColor);
+        DrawArcHead(to, arcEdge, inkColor);
+    }
+    DrawCells(cells, 0.0f, Fade(color, fade));
+    DrawArcHead(to, 0.0f, Fade(color, fade));
 }
 
 static float GetRise(int order)
@@ -101,14 +136,14 @@ static void DrawEnemyArcs(const BattleScreenState &state, const Battle &battle, 
             bool hot = aimed || aim == watched;
             float fade = watched == -1 && focus.enemy == -1 ? quietFade : hiddenFade;
             Vector2 from = GetSkillTop(state, battle, assets, enemy, slot, battle.GetHeroCount() / 2);
-            DrawArc(from, GetHeroTop(state, battle, aim), warnColor, arcThin, hot ? 1.0f : fade, GetRise(order));
+            DrawArc(from, GetHeroTop(state, battle, aim), warnColor, hot ? 1.0f : fade, GetRise(order));
         }
     }
 }
 
 static void DrawHeroArc(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero, int target, int slot, bool clashes, float fade)
 {
-    DrawArc(GetHeroTop(state, battle, hero), GetSkillTop(state, battle, assets, target, slot, hero), clashes ? goldColor : textColor, clashes ? arcWide : arcThin, fade, GetRise(hero));
+    DrawArc(GetHeroTop(state, battle, hero), GetSkillTop(state, battle, assets, target, slot, hero), clashes ? goldColor : textColor, fade, GetRise(hero));
 }
 
 void DrawArcs(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Focus &focus)
@@ -135,7 +170,7 @@ void DrawArcs(const BattleScreenState &state, const Battle &battle, const Assets
     }
     else if (state.dragging)
     {
-        DrawArc(GetHeroTop(state, battle, state.holdHero), GetMousePosition(), textColor, arcThin, 1.0f, arcRise);
+        DrawArc(GetHeroTop(state, battle, state.holdHero), GetMousePosition(), textColor, 1.0f, arcRise);
     }
 }
 
@@ -150,13 +185,13 @@ static void DrawHeroTile(const BattleScreenState &state, const Battle &battle, c
     Vector2 center{tile.x + tile.width / 2.0f, tile.y + tile.height / 2.0f};
     if (hero == focus.hero)
     {
-        float edge = slotEdge * 2.0f;
+        float edge = slotEdge;
         DrawRectangleRec({tile.x - edge, tile.y - edge, tile.width + edge * 2.0f, tile.height + edge * 2.0f}, goldColor);
     }
     bool previewing = hero == focus.hero && focus.choosing;
     if (previewing)
     {
-        DrawSkillPicture(assets, battle.GetChoice(hero, focus.choice), center, heroTileScale, WHITE);
+        DrawSkillTile(assets, battle.GetChoice(hero, focus.choice), center, WHITE);
     }
     else if (plan.choice == noChoice)
     {
@@ -165,10 +200,10 @@ static void DrawHeroTile(const BattleScreenState &state, const Battle &battle, c
     }
     else
     {
-        DrawSkillPicture(assets, plan.card, center, heroTileScale, WHITE);
+        DrawSkillTile(assets, plan.card, center, WHITE);
     }
     Vector2 corner{tile.x, tile.y};
-    DrawIcon(assets.speedHero, corner, heroTileScale, WHITE);
+    DrawIcon(assets.speedHero, corner, speedScale, WHITE);
     DrawTextOutlined(assets.font, TextFormat("%d", state.panels[hero].speed), corner, speedText, textColor);
     if (!previewing && plan.choice != noChoice && battle.HasPlan(hero) && battle.GetClasher(plan.target, plan.slot) == hero)
     {
@@ -193,8 +228,9 @@ static DiceRange GetDanger(const Battle &battle, int hero)
             }
             DiceRange dice = battle.GetEnemyDice(enemy, slot, hero);
             int hits = std::max(1, skill.hits);
-            danger.low += dice.low * hits;
-            danger.high += dice.high * hits;
+            int percent = battle.GetHeroPercent(hero, skill.hit);
+            danger.low += dice.low * percent / 100 * hits;
+            danger.high += dice.high * percent / 100 * hits;
         }
     }
     int block = battle.GetHeroBlock(hero);

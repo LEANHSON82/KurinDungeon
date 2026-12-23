@@ -96,6 +96,7 @@ public:
     int GetClasher(int enemyIndex, int slot) const;
     bool CanTakeClash(int hero, int enemyIndex, int slot) const;
     DiceRange GetHeroDice(int hero, const Effect &effect, int enemyIndex, int bonus = 0) const;
+    int GetHeroPercent(int hero, HitType hit) const;
     DiceRange GetEnemyDice(int enemyIndex, int slot, int hero) const;
     int GetDieBonus(int hero, int enemyIndex, int slot, bool clashing) const;
     bool IsEndHero(int hero, bool fastest) const;
@@ -130,7 +131,7 @@ private:
     void ApplySkillEffect(const Card &card, const Effect &effect);
     void RollHeroDie(const Card &card, const Effect &effect);
     void LandHeroDie(const Card &card, int roll, bool direct, bool spent);
-    void DealTyped(int hero, int enemyIndex, int roll, DamageType type);
+    int DealTyped(int source, int target, int roll, int percent, bool pierce = false);
     void RollGuardDie(const Effect &effect);
     bool FaceEnemyDie(const Effect &effect, DiceRange dice);
     void ApplyRider(const Card &card, const Effect &effect);

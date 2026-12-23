@@ -10,26 +10,27 @@
 #include "language/language.h"
 #include "screen/cardView.h"
 #include "screen/portraitView.h"
+#include "screen/typeMark.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
 const float squareSource = 24.0f;
-const float squareRim = 6.0f;
+const float squareRim = 9.0f;
 const float squareStep = 3.0f;
-const float chosenEdge = 4.0f;
-const float pipScale = 1.0f;
-const float pipStep = 20.0f;
+const float chosenEdge = 6.0f;
 const float pipUp = 6.0f;
-const int mostPips = 4;
+const int mostPips = 5;
 const float riderScale = 2.0f;
 const float riderIn = 16.0f;
-const float cornerText = 30.0f;
+const float plusIn = 42.0f;
+const float hitIn = 15.0f;
+const float cornerText = 40.0f;
 const float holdShown = 0.08f;
 const float holdIconScale = 4.0f;
 const float deadShade = 0.7f;
-const float dragSize = 84.0f;
+const float dragSize = 90.0f;
 const Color holdTint{79, 143, 186, 170};
 const Color darkTint{90, 94, 112, 255};
 
@@ -85,26 +86,40 @@ static void DrawSkillDie(const Assets &assets, DeckCard id, Rectangle rect, Colo
     Texture2D picture = assets.cardPictures[static_cast<int>(id.id)];
     Rectangle source{0.0f, (picture.height - squareSource) / 2.0f, squareSource, squareSource};
     DrawDieShape(rect, inkColor);
-    DrawDieShape({rect.x + squareStep, rect.y + squareStep, rect.width - squareStep * 2.0f, rect.height - squareStep * 2.0f}, rim);
+    DrawRectangleRec({rect.x + squareStep, rect.y + squareStep, rect.width - squareStep * 2.0f, rect.height - squareStep * 2.0f}, rim);
     DrawPart(picture, source, {rect.x + squareRim, rect.y + squareRim, rect.width - squareRim * 2.0f, rect.height - squareRim * 2.0f}, tint);
+    if (card.kind == CardKind::Attack)
+    {
+        DrawHitMark(card.hit, {rect.x + hitIn, rect.y + hitIn}, inkColor, tint);
+    }
 }
 
-static void DrawPips(const Assets &assets, const Card &card, Rectangle rect, Color tint)
+static Color GetPipColor(EffectType type)
 {
-    std::vector<Texture2D> dice;
+    switch (type)
+    {
+    case EffectType::Block:
+        return guardPip;
+    case EffectType::Evade:
+        return evadePip;
+    case EffectType::Counter:
+        return counterPip;
+    default:
+        return heroPip;
+    }
+}
+
+static void DrawPips(const Card &card, Rectangle rect, Color tint)
+{
+    std::vector<Color> pips;
     for (const Effect &effect : card.effects)
     {
-        if ((IsHit(effect.type) || IsGuard(effect.type)) && static_cast<int>(dice.size()) < mostPips)
+        if ((IsHit(effect.type) || IsGuard(effect.type)) && static_cast<int>(pips.size()) < mostPips)
         {
-            dice.push_back(GetDieIcon(assets, IsHit(effect.type) ? EffectType::Damage : effect.type));
+            pips.push_back(GetPipColor(effect.type));
         }
     }
-    int count = static_cast<int>(dice.size());
-    for (int i = 0; i < count; i++)
-    {
-        float x = rect.x + rect.width / 2.0f + (i - (count - 1) / 2.0f) * pipStep;
-        DrawIcon(dice[i], {x, rect.y + rect.height - pipUp}, pipScale, tint);
-    }
+    DrawPipRow(pips, {rect.x + rect.width / 2.0f, rect.y + rect.height - pipUp}, tint);
 }
 
 static void DrawChoice(const BattleScreenState &state, const Battle &battle, const Assets &assets, int hero, int tile)
@@ -130,10 +145,10 @@ static void DrawChoice(const BattleScreenState &state, const Battle &battle, con
         DrawDieShape({rect.x - chosenEdge, rect.y - chosenEdge, rect.width + chosenEdge * 2.0f, rect.height + chosenEdge * 2.0f}, chosen ? goldColor : textColor);
     }
     DrawSkillDie(assets, id, rect, tint);
-    DrawPips(assets, card, rect, tint);
+    DrawPips(card, rect, tint);
     if (id.upgraded)
     {
-        DrawTextOutlined(assets.font, "+", {rect.x + riderIn, rect.y + riderIn}, cornerText, goldColor);
+        DrawTextOutlined(assets.font, "+", {rect.x + plusIn, rect.y + riderIn}, cornerText, goldColor);
     }
     if (HasBleed(card))
     {
@@ -152,7 +167,7 @@ void DrawDraggedSkill(const BattleScreenState &state, const Battle &battle, cons
     Rectangle rect{mouse.x - dragSize / 2.0f, mouse.y, dragSize, dragSize};
     DeckCard id = state.panels[state.holdHero].choices[GetTileChoice(battle, state.holdHero, state.holdTile)];
     DrawSkillDie(assets, id, rect, WHITE);
-    DrawPips(assets, GetCard(id), rect, WHITE);
+    DrawPips(GetCard(id), rect, WHITE);
 }
 
 void DrawDashboard(const BattleScreenState &state, const Battle &battle, const Assets &assets, const Focus &focus)

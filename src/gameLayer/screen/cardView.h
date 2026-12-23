@@ -21,10 +21,27 @@ struct DieChip
     int count = 1;
 };
 
+const float tileRim = 6.0f;
+const float tileInk = 3.0f;
+const float tileArtScale = 3.0f;
+const float smallTile = 54.0f;
+
+const Color heroPip{235, 237, 233, 255};
+const Color enemyPip{207, 87, 60, 255};
+const Color guardPip{115, 190, 211, 255};
+const Color evadePip{168, 202, 88, 255};
+const Color counterPip{222, 158, 65, 255};
+const Color brokenPip{57, 74, 80, 255};
+
+void DrawPipRow(const std::vector<Color> &pips, Vector2 center, Color tint);
 void AddChip(std::vector<DieChip> &chips, EffectType kind, DiceRange range);
 Texture2D GetDieIcon(const Assets &assets, EffectType kind);
 void DrawChips(const Assets &assets, const std::vector<DieChip> &chips, Rectangle rect, Color tint);
 std::vector<DieChip> GetCardChips(const Card &card);
+void DrawToneTile(Texture2D picture, Vector2 center, Vector2 size, float scale, Color edge, Color tint);
+void DrawTileHit(HitType hit, Vector2 center, Vector2 size, Color tint);
+std::string DescribeTypes(const Card &card);
+void DrawSkillTile(const Assets &assets, DeckCard id, Vector2 center, Color tint);
 void DrawSkillPicture(const Assets &assets, DeckCard id, Vector2 center, float scale, Color tint);
 void DrawSkillDice(const Assets &assets, const std::vector<DieChip> &chips, Vector2 topCenter, Color tint);
 void DrawCardInfo(const Assets &assets, DeckCard id, Rectangle rect, Color tint);
