@@ -178,7 +178,7 @@ static float GetBreakWorth(const Intent &skill)
 static float GetEnemyDieWorth(const Battle &battle, int enemy, int slot, int hero)
 {
     const Intent &skill = GetSkill(battle.GetEnemies()[enemy], slot);
-    float worth = GetAverage(battle.GetEnemyDice(enemy, slot, hero)) * static_cast<float>(battle.GetHeroPercent(hero, skill.hit)) / 100.0f;
+    float worth = GetAverage(battle.GetEnemyDice(enemy, slot, hero)) * static_cast<float>(battle.GetHeroPercent(hero, skill.hit, skill.heart)) / 100.0f;
     if (skill.type == IntentType::Debuff || skill.type == IntentType::Buff)
     {
         worth += static_cast<float>(skill.value) * 2.5f;
@@ -193,7 +193,7 @@ static float GetTargetPower(const Battle &battle, const Card &card, int target)
     {
         if (battle.IsEnemyAlive(i) && (i == target || card.target == Target::AllEnemies))
         {
-            percent += GetTypePercent(battle.GetEnemies()[i].id, card.hit, card.damage);
+            percent += GetTypePercent(battle.GetEnemies()[i].id, card.hit, card.heart);
         }
     }
     return static_cast<float>(percent) / 100.0f;

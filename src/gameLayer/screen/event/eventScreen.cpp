@@ -119,6 +119,16 @@ static std::string GetChoiceInfo(const EventChoice &choice)
     return StartBig(label.substr(split + 2));
 }
 
+static std::string DescribeBlock(const RunState &run, int choice)
+{
+    const EventChoice &data = GetEvent(run.event).choices[choice];
+    if (data.hasFriend)
+    {
+        return TextFormat(Tr("needs %s"), GetCharacter(data.friendId).name.c_str());
+    }
+    return Tr(CanChooseEvent(run, choice) ? "no one can do it" : GetEventBlock(run, choice));
+}
+
 static std::vector<HallChoice> GetChoices(const RunState &run)
 {
     std::vector<HallChoice> list;
@@ -132,11 +142,15 @@ static std::vector<HallChoice> GetChoices(const RunState &run)
         shown.open = CanSelect(run, i);
         if (!shown.open)
         {
-            shown.note = Tr(CanChooseEvent(run, i) ? "no one can do it" : GetEventBlock(run, i));
+            shown.note = DescribeBlock(run, i);
+        }
+        else if (choice.hasFriend)
+        {
+            shown.note = Tr("certain");
         }
         else if (choice.target > 0)
         {
-            shown.note = TextFormat(Tr("%s, needs %d"), Tr(GetKeywordName(choice.keyword)), choice.target + run.tower * targetPerTower);
+            shown.note = TextFormat(Tr("%s, needs %d"), Tr(GetHeartName(choice.heart)), choice.target + run.tower * targetPerTower);
         }
         list.push_back(shown);
     }
@@ -236,13 +250,13 @@ static void DrawCheck(const EventScreenState &state, const RunState &run, const 
     int left = GetCheckTarget(run, choice, hero);
     DrawHallPanel(assets, checkPanel);
     DrawRow(assets, "Total needed", target, needRow, goldColor);
-    if (HasKeyword(hero.character, choice.keyword))
+    if (GetCharacter(hero.character).heart == choice.heart)
     {
-        DrawRow(assets, TextFormat(Tr("%s knows %s"), name, Tr(GetKeywordName(choice.keyword))), left - target, helpRow, goldColor);
+        DrawRow(assets, TextFormat(Tr("%s has the heart of %s"), name, Tr(GetHeartName(choice.heart))), left - target, helpRow, goldColor);
     }
     else
     {
-        DrawTextLeftFit(assets.font, TextFormat(Tr("%s heroes need %d less"), Tr(GetKeywordName(choice.keyword)), keywordHelp), {checkPanel.x + checkSide, helpRow - checkText / 2.0f}, checkText, checkPanel.width - checkSide * 2.0f, peachColor);
+        DrawTextLeftFit(assets.font, TextFormat(Tr("Heart of %s: %d less"), Tr(GetHeartName(choice.heart)), heartHelp), {checkPanel.x + checkSide, helpRow - checkText / 2.0f}, checkText, checkPanel.width - checkSide * 2.0f, peachColor);
     }
     DrawRow(assets, "Still needed", left, leftRow, goldColor);
 
@@ -365,6 +379,10 @@ void DrawEventScreen(const EventScreenState &state, const RunState &run, const A
     if (state.chosen != -1 && state.result.checked)
     {
         speaker = state.result.hero;
+    }
+    else if (state.chosen != -1 && event.choices[state.chosen].hasFriend)
+    {
+        speaker = event.choices[state.chosen].friendId;
     }
     else if (state.picking != -1 && state.hero != -1)
     {

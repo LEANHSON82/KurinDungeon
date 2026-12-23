@@ -278,6 +278,12 @@ static void PickEventChoice(RunState &run, RunReport &report)
 {
     const Event &event = GetEvent(run.event);
     int count = static_cast<int>(event.choices.size());
+    if (event.choices[count - 1].hasFriend && CanChooseEvent(run, count - 1))
+    {
+        ApplyEventChoice(run, count - 1);
+        report.friendChoices++;
+        return;
+    }
     for (int i = 0; i < count; i++)
     {
         const EventChoice &choice = event.choices[i];

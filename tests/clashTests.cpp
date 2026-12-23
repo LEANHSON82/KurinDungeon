@@ -1,6 +1,7 @@
 #include "testing.h"
 #include "testHelpers.h"
 #include "cards/cardDatabase.h"
+#include "combat/enemies/enemyDatabase.h"
 #include "combat/autoPlan.h"
 #include "characters/characterDatabase.h"
 #include "combat/skillTone.h"
@@ -60,7 +61,7 @@ TEST(NothingHappensUntilTheTurnEnds)
     CHECK(UseSkill(battle, 0, CardId::Meteor, 0));
     CHECK_EQUAL(battle.GetEnemies()[0].hp, hp);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 28);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 28 / 4);
     CHECK_EQUAL(battle.GetTurn(), 2);
     CHECK(!battle.HasPlan(0));
 }
@@ -85,7 +86,7 @@ TEST(WinningAClashStopsTheEnemySkillAndRaisesMorale)
     Battle battle(player, {EnemyId::Slime}, {}, 1);
     UseSkill(battle, 0, CardId::Meteor, 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(player.heroes[0].hp, 200 - 3);
+    CHECK_EQUAL(player.heroes[0].hp, 200 - 6);
     CHECK_EQUAL(battle.GetMorale(0), 1);
     CHECK_EQUAL(battle.GetHeroDice(0, {EffectType::Damage, 10}, 0).low, 6);
 }
@@ -206,32 +207,84 @@ TEST(AiPlansAValidSkillForEveryLivingHero)
     }
 }
 
-TEST(SkillColourFollowsItsDamage)
+TEST(SkillColourFollowsItsHeart)
 {
-    CHECK(GetSkillTone(GetCard(CardId::Strike)) == SkillTone::Physical);
-    CHECK(GetSkillTone(GetCard(CardId::Fireball)) == SkillTone::Fire);
-    CHECK(GetSkillTone(GetCard(CardId::PoisonArrow)) == SkillTone::Poison);
-    CHECK(GetSkillTone(GetCard(CardId::SoulBolt)) == SkillTone::Magic);
+    CHECK(GetSkillTone(GetCard(CardId::Strike)) == SkillTone::Valor);
+    CHECK(GetSkillTone(GetCard(CardId::Fireball)) == SkillTone::Fury);
+    CHECK(GetSkillTone(GetCard(CardId::PoisonArrow)) == SkillTone::Guile);
+    CHECK(GetSkillTone(GetCard(CardId::SoulBolt)) == SkillTone::Dream);
     CHECK(GetSkillTone(GetCard(CardId::Defend)) == SkillTone::Guard);
 }
 
-TEST(HitTypeAndElementAddUp)
+TEST(TheFourHeartsBeatEachOtherInARing)
 {
-    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Pierce, DamageType::Physical), 100);
-    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Slash, DamageType::Physical), 150);
-    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Slash, DamageType::Magic), 200);
-    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Slash, DamageType::Fire), 100);
-    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Blunt, DamageType::Physical), 50);
-    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Blunt, DamageType::Fire), lowestPercent);
+    CHECK(GetBeatenHeart(Heart::Guile) == Heart::Fury);
+    CHECK(GetBeatenHeart(Heart::Fury) == Heart::Valor);
+    CHECK(GetBeatenHeart(Heart::Valor) == Heart::Dream);
+    CHECK(GetBeatenHeart(Heart::Dream) == Heart::Guile);
+    for (int i = 0; i < heartCount; i++)
+    {
+        Heart heart = static_cast<Heart>(i);
+        CHECK(GetFearedHeart(GetBeatenHeart(heart)) == heart);
+        CHECK_EQUAL(GetHeartBonus(heart, GetBeatenHeart(heart)), weakBonus);
+        CHECK_EQUAL(GetHeartBonus(heart, GetFearedHeart(heart)), resistBonus);
+        CHECK_EQUAL(GetHeartBonus(heart, heart), 0);
+        CHECK_EQUAL(GetHeartBonus(heart, GetBeatenHeart(GetBeatenHeart(heart))), 0);
+    }
 }
 
-TEST(HeroesHaveAWeakHitToo)
+TEST(HitTypeAndHeartAddUp)
+{
+    CHECK(GetEnemyDefinition(EnemyId::LavaSlime).heart == Heart::Fury);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Pierce, Heart::Fury), 100);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Slash, Heart::Fury), 150);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Slash, Heart::Guile), 200);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Slash, Heart::Valor), 100);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Blunt, Heart::Dream), 50);
+    CHECK_EQUAL(GetTypePercent(EnemyId::LavaSlime, HitType::Blunt, Heart::Valor), lowestPercent);
+}
+
+TEST(HeroesFollowTheSameHeartRule)
 {
     PlayerState player = MakeTeam(100, fullTeam);
     Battle battle(player, {EnemyId::Slime}, {}, 1);
-    CHECK_EQUAL(battle.GetHeroPercent(0, HitType::Blunt), 150);
-    CHECK_EQUAL(battle.GetHeroPercent(0, HitType::Slash), 50);
-    CHECK_EQUAL(battle.GetHeroPercent(0, HitType::Pierce), 100);
+    CHECK_EQUAL(battle.GetHeroPercent(0, HitType::Blunt, Heart::Valor), 150);
+    CHECK_EQUAL(battle.GetHeroPercent(0, HitType::Slash, Heart::Valor), 50);
+    CHECK_EQUAL(battle.GetHeroPercent(0, HitType::Pierce, Heart::Fury), 150);
+    CHECK_EQUAL(battle.GetHeroPercent(0, HitType::Blunt, Heart::Fury), 200);
+    CHECK_EQUAL(battle.GetHeroPercent(0, HitType::Slash, Heart::Dream), lowestPercent);
+}
+
+TEST(EveryHeroHasFourSkillsOfTheirHeartAndTwoOfAnother)
+{
+    int totals[heartCount] = {};
+    for (int i = 0; i < characterCount; i++)
+    {
+        const CharacterDefinition &hero = GetCharacter(static_cast<CharacterId>(i));
+        std::vector<CardId> skills = hero.skills;
+        for (CardId special : GetSpecialSkills(hero.cardOwner))
+        {
+            skills.push_back(special);
+        }
+        int own = 0;
+        std::vector<Heart> others;
+        for (CardId id : skills)
+        {
+            Heart heart = GetCard(DeckCard{id, false}).heart;
+            totals[static_cast<int>(heart)]++;
+            own += heart == hero.heart ? 1 : 0;
+            if (heart != hero.heart)
+            {
+                others.push_back(heart);
+            }
+        }
+        CHECK_EQUAL(own, 4);
+        CHECK(others.size() == 2 && others[0] == others[1]);
+    }
+    for (int total : totals)
+    {
+        CHECK(total >= 14 && total <= 16);
+    }
 }
 
 TEST(EveryHeroHasAStrongerThirdSkill)

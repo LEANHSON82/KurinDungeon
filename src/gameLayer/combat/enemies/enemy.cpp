@@ -78,15 +78,10 @@ const char *GetIntentName(IntentType type)
     return "Unknown";
 }
 
-int GetTypePercent(EnemyId id, HitType hit, DamageType type)
+int GetTypePercent(EnemyId id, HitType hit, Heart heart)
 {
     const EnemyDefinition &enemy = GetEnemyDefinition(id);
-    int percent = 100 + GetHitBonus(hit, enemy.weakHit, enemy.resistHit);
-    if (type != DamageType::Physical)
-    {
-        percent += enemy.weak == type ? weakBonus : 0;
-        percent += enemy.resists && enemy.resist == type ? resistBonus : 0;
-    }
+    int percent = 100 + GetHitBonus(hit, enemy.weakHit, enemy.resistHit) + GetHeartBonus(heart, enemy.heart);
     return std::max(lowestPercent, percent);
 }
 

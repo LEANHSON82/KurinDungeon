@@ -21,7 +21,7 @@
         },
         "outcomes": [],
         "target": 18,
-        "keyword": "Healing",
+        "heart": "Dream",
         "winOutcomes": [
           { "type": "GainRelic" }
         ],
@@ -45,6 +45,19 @@
         },
         "outcomes": [
           { "type": "Heal", "value": 4 }
+        ]
+      },
+      {
+        "label": "Aria sings to it: gain a relic",
+        "friend": "Bard",
+        "talk": {
+          "heroLine": "I know this song!",
+          "heroMood": "Happy",
+          "npcLine": "It has waited so long for that song.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "GainRelic" }
         ]
       }
     ]
@@ -71,7 +84,7 @@
         },
         "outcomes": [],
         "target": 20,
-        "keyword": "Guard",
+        "heart": "Guile",
         "winOutcomes": [
           { "type": "GainGold", "value": 70 }
         ],
@@ -95,6 +108,19 @@
         },
         "outcomes": [
           { "type": "Heal", "value": 6 }
+        ]
+      },
+      {
+        "label": "Fenna reads the tracks: gain 70 gold",
+        "friend": "Archer",
+        "talk": {
+          "heroLine": "They hid it under the tree.",
+          "heroMood": "Happy",
+          "npcLine": "How did you see that?",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "GainGold", "value": 70 }
         ]
       }
     ]
@@ -121,7 +147,7 @@
         },
         "outcomes": [],
         "target": 19,
-        "keyword": "Burn",
+        "heart": "Fury",
         "winOutcomes": [
           { "type": "LearnSkill" }
         ],
@@ -145,6 +171,19 @@
         },
         "outcomes": [
           { "type": "GainGold", "value": 25 }
+        ]
+      },
+      {
+        "label": "Stella reads the seal: Stella upgrades 2 skills",
+        "friend": "Wizard",
+        "talk": {
+          "heroLine": "My old teacher wrote this.",
+          "heroMood": "Happy",
+          "npcLine": "You can read it? Amazing!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "UpgradeSkill", "value": 2 }
         ]
       }
     ]
@@ -171,7 +210,7 @@
         },
         "outcomes": [],
         "target": 17,
-        "keyword": "Healing",
+        "heart": "Valor",
         "winOutcomes": [
           { "type": "GainMaxHp", "value": 4 }
         ],
@@ -195,6 +234,19 @@
         },
         "outcomes": [
           { "type": "Heal", "value": 6 }
+        ]
+      },
+      {
+        "label": "Olive brews the water: everyone heals 15 HP",
+        "friend": "Alchemist",
+        "talk": {
+          "heroLine": "One drop of this, two of that...",
+          "heroMood": "Happy",
+          "npcLine": "It smells like flowers!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "Heal", "value": 15 }
         ]
       }
     ]
@@ -221,7 +273,7 @@
         },
         "outcomes": [],
         "target": 20,
-        "keyword": "Bleed",
+        "heart": "Fury",
         "winOutcomes": [
           { "type": "GainRelic" }
         ],
@@ -245,6 +297,19 @@
         },
         "outcomes": [
           { "type": "GainGold", "value": 15 }
+        ]
+      },
+      {
+        "label": "Nyx picks the lock: gain a relic",
+        "friend": "Assassin",
+        "talk": {
+          "heroLine": "Click. Too easy.",
+          "heroMood": "Happy",
+          "npcLine": "That was... gentle. Thank you!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "GainRelic" }
         ]
       }
     ]
@@ -271,7 +336,7 @@
         },
         "outcomes": [],
         "target": 21,
-        "keyword": "Clash",
+        "heart": "Valor",
         "winOutcomes": [
           { "type": "UpgradeSkill", "value": 2 }
         ],
@@ -295,6 +360,19 @@
         },
         "outcomes": [
           { "type": "Heal", "value": 5 }
+        ]
+      },
+      {
+        "label": "Iris greets her teacher: Iris upgrades 2 skills",
+        "friend": "Duelist",
+        "talk": {
+          "heroLine": "Teacher, do you remember me?",
+          "heroMood": "Happy",
+          "npcLine": "Iris! Show me your stance.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "UpgradeSkill", "value": 2 }
         ]
       }
     ]
@@ -321,7 +399,7 @@
         },
         "outcomes": [],
         "target": 18,
-        "keyword": "Burn",
+        "heart": "Fury",
         "winOutcomes": [
           { "type": "UpgradeSkill", "value": 1 }
         ],
@@ -359,6 +437,19 @@
         "outcomes": [
           { "type": "GainGold", "value": 15 }
         ]
+      },
+      {
+        "label": "Kurin helps at the anvil: Kurin upgrades 2 skills",
+        "friend": "Knight",
+        "talk": {
+          "heroLine": "I grew up next to a forge.",
+          "heroMood": "Happy",
+          "npcLine": "Good arms! Take these tricks.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "UpgradeSkill", "value": 2 }
+        ]
       }
     ]
   },
@@ -384,7 +475,7 @@
         },
         "outcomes": [],
         "target": 21,
-        "keyword": "Poison",
+        "heart": "Dream",
         "winOutcomes": [
           { "type": "LearnSkill" }
         ],
@@ -408,6 +499,19 @@
         },
         "outcomes": [
           { "type": "Heal", "value": 5 }
+        ]
+      },
+      {
+        "label": "Selene talks to the spirit: everyone +4 max HP",
+        "friend": "Hexer",
+        "talk": {
+          "heroLine": "You are lonely here, too.",
+          "heroMood": "Happy",
+          "npcLine": "Nobody ever asked me that...",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "GainMaxHp", "value": 4 }
         ]
       }
     ]
@@ -436,7 +540,7 @@
           { "type": "LoseGold", "value": 30 }
         ],
         "target": 20,
-        "keyword": "Clash",
+        "heart": "Guile",
         "winOutcomes": [
           { "type": "GainGold", "value": 90 }
         ],
@@ -458,7 +562,7 @@
         },
         "outcomes": [],
         "target": 21,
-        "keyword": "Bleed",
+        "heart": "Fury",
         "winOutcomes": [
           { "type": "GainRelic" }
         ],
@@ -483,6 +587,19 @@
         "outcomes": [
           { "type": "GainGold", "value": 10 }
         ]
+      },
+      {
+        "label": "Brenna slams the table: gain 60 gold",
+        "friend": "Berserker",
+        "talk": {
+          "heroLine": "I saw that card in your sleeve!",
+          "heroMood": "Happy",
+          "npcLine": "Fine, fine! Half of it is yours!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "GainGold", "value": 60 }
+        ]
       }
     ]
   },
@@ -496,9 +613,21 @@
       2
     ],
     "enemies": [
-      ["Deserter", "Soldier", "Soldier"],
-      ["Deserter", "Deserter", "Soldier"],
-      ["Deserter", "Deserter", "Soldier"]
+      [
+        "Deserter",
+        "Soldier",
+        "Soldier"
+      ],
+      [
+        "Deserter",
+        "Deserter",
+        "Soldier"
+      ],
+      [
+        "Deserter",
+        "Deserter",
+        "Soldier"
+      ]
     ],
     "talk": {
       "heroLine": "Let me pass.",
@@ -517,7 +646,7 @@
         },
         "outcomes": [],
         "target": 21,
-        "keyword": "Guard",
+        "heart": "Valor",
         "winOutcomes": [
           { "type": "GainGold", "value": 50 }
         ],
@@ -554,6 +683,19 @@
         "outcomes": [
           { "type": "GainGold", "value": 10 }
         ]
+      },
+      {
+        "label": "Mei drops their leader: gain 50 gold",
+        "friend": "Monk",
+        "talk": {
+          "heroLine": "One step. One palm.",
+          "heroMood": "Happy",
+          "npcLine": "Run! She did not even sweat!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "GainGold", "value": 50 }
+        ]
       }
     ]
   },
@@ -583,7 +725,7 @@
         },
         "outcomes": [],
         "target": 21,
-        "keyword": "Burn",
+        "heart": "Guile",
         "winOutcomes": [
           { "type": "GainRelic" }
         ],
@@ -621,6 +763,19 @@
         "outcomes": [
           { "type": "GainGold", "value": 20 }
         ]
+      },
+      {
+        "label": "Nyx steals the contract: gain a relic",
+        "friend": "Assassin",
+        "talk": {
+          "heroLine": "Looking for this?",
+          "heroMood": "Happy",
+          "npcLine": "My contract! Give it back!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "GainRelic" }
+        ]
       }
     ]
   },
@@ -646,7 +801,7 @@
         },
         "outcomes": [],
         "target": 22,
-        "keyword": "Poison",
+        "heart": "Dream",
         "winOutcomes": [
           { "type": "UpgradeSkill", "value": 2 }
         ],
@@ -670,6 +825,19 @@
         },
         "outcomes": [
           { "type": "Heal", "value": 6 }
+        ]
+      },
+      {
+        "label": "Stella finds the right shelf: Stella upgrades 2 skills",
+        "friend": "Wizard",
+        "talk": {
+          "heroLine": "Third shelf, blue cover. Here!",
+          "heroMood": "Happy",
+          "npcLine": "A real reader, at last.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "UpgradeSkill", "value": 2 }
         ]
       }
     ]

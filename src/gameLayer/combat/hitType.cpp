@@ -1,4 +1,4 @@
-#include "damageType.h"
+#include "hitType.h"
 
 int GetHitBonus(HitType hit, HitType weak, HitType resist)
 {

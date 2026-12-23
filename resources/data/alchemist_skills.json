@@ -17,7 +17,7 @@
     "art": "acid_flask.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Poison",
+    "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -32,7 +32,7 @@
     "art": "healing_draught.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Physical",
+    "heart": "Fury",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -47,7 +47,7 @@
     "art": "fire_flask.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Fire",
+    "heart": "Fury",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -62,7 +62,7 @@
     "art": "concoction.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Fire",
+    "heart": "Fury",
     "tier": 1,
     "target": "SingleEnemy",
     "effects": [
@@ -77,7 +77,7 @@
     "art": "toxic_bomb.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Poison",
+    "heart": "Guile",
     "tier": 2,
     "target": "AllEnemies",
     "area": "Throw",
@@ -92,7 +92,7 @@
     "art": "grand_elixir.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Magic",
+    "heart": "Fury",
     "tier": 3,
     "target": "SingleEnemy",
     "effects": [

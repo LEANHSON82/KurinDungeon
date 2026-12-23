@@ -17,7 +17,7 @@
     "art": "strike.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -32,7 +32,7 @@
     "art": "shield_bash.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -47,7 +47,7 @@
     "art": "barbed_shield.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Physical",
+    "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -63,7 +63,7 @@
     "art": "shield_charge.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 1,
     "target": "SingleEnemy",
     "effects": [
@@ -79,7 +79,7 @@
     "art": "guarded_strike.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Magic",
+    "heart": "Dream",
     "tier": 2,
     "target": "SingleEnemy",
     "effects": [
@@ -94,7 +94,7 @@
     "art": "execute.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 3,
     "target": "SingleEnemy",
     "effects": [

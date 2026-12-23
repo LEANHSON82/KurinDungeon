@@ -146,7 +146,7 @@ TEST(MeteorUsesTheBurnAndSpreadsIt)
 {
     UseEvenDice(true);
     PlayerState player = MakeSolo(200, CharacterId::Wizard, CardId::Meteor);
-    Battle battle(player, {EnemyId::Brute, EnemyId::Brute}, {RelicId::MagicStaff}, 1);
+    Battle battle(player, {EnemyId::Axeman, EnemyId::Axeman}, {RelicId::MagicStaff}, 1);
     CHECK(UseSkill(battle, 0, CardId::Meteor, 0));
     battle.EndPlayerTurn();
     CHECK(battle.GetEnemies()[0].maxHp - battle.GetEnemies()[0].hp > 28);
@@ -198,7 +198,7 @@ TEST(ThornsHurtTheAttackerAndPowerThornStrike)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Knight, CardId::ThornStrike, {}, battle, player), 7 + 8 + 3);
+    CHECK_EQUAL(PlaySkill(CharacterId::Knight, CardId::ThornStrike, {}, battle, player), 7 * 3 / 2 + 8 * 3 / 2 + 3 * 3 / 2);
     CHECK_EQUAL(battle->GetStatuses(GetHeroActor(0)).thorns, 2);
 }
 

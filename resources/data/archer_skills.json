@@ -16,7 +16,7 @@
     "art": "shoot.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Physical",
+    "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -30,7 +30,7 @@
     "art": "poison_arrow.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Poison",
+    "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -46,7 +46,7 @@
     "art": "double_shot.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Physical",
+    "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -61,7 +61,7 @@
     "art": "triple_shot.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Physical",
+    "heart": "Dream",
     "tier": 1,
     "target": "SingleEnemy",
     "effects": [
@@ -76,7 +76,7 @@
     "art": "toxic_cloud.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Poison",
+    "heart": "Guile",
     "tier": 2,
     "target": "AllEnemies",
     "area": "Rain",
@@ -92,7 +92,7 @@
     "art": "deadly_poison.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Poison",
+    "heart": "Guile",
     "tier": 3,
     "target": "SingleEnemy",
     "effects": [

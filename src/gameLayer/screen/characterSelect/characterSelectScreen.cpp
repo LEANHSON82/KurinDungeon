@@ -15,6 +15,7 @@
 #include "screen/hallView.h"
 #include "screen/portraitView.h"
 #include "screen/relicView.h"
+#include "screen/typeMark.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
@@ -267,6 +268,7 @@ static void DrawHero(const CharacterSelectState &state, const Assets &assets, in
         edge = goldColor;
     }
     DrawPortrait(assets, id, face, WHITE, edge);
+    DrawHeartMark(GetCharacter(id).heart, {face.x + pickIn, face.y + face.height - pickIn}, inkColor, WHITE);
     if (picked)
     {
         int place = static_cast<int>(std::find(state.team.begin(), state.team.end(), id) - state.team.begin());
@@ -310,6 +312,13 @@ static void DrawSpecialSkill(const Assets &assets, CardId skill, int index)
     DrawTextLeftFit(assets.font, DescribeCost(GetCard(id)).c_str(), {x + specialTextX, specialCostTop}, specialCostText, specialTextWidth, peachColor);
 }
 
+static std::string DescribeWeakness(const CharacterDefinition &character)
+{
+    std::string text = TextFormat(Tr("Heart: %s. "), Tr(GetHeartName(character.heart)));
+    text += TextFormat(Tr("Weak to %s, %s. "), Tr(GetHitName(character.weakHit)), Tr(GetHeartName(GetFearedHeart(character.heart))));
+    return text + TextFormat(Tr("Resists %s, %s"), Tr(GetHitName(character.resistHit)), Tr(GetHeartName(GetBeatenHeart(character.heart))));
+}
+
 static void DrawHeroInfo(const CharacterSelectState &state, const Assets &assets)
 {
     const CharacterDefinition &character = GetCharacter(static_cast<CharacterId>(state.focused));
@@ -318,7 +327,7 @@ static void DrawHeroInfo(const CharacterSelectState &state, const Assets &assets
     DrawTextFit(assets.font, character.passiveName.c_str(), {infoLeft + infoWidth / 2.0f, passiveY}, smallText, infoWidth, tealColor);
     DrawTextLines(assets.font, character.passiveText.c_str(), {infoLeft + infoWidth / 2.0f, passiveTextY + passiveLine / 2.0f}, passiveText, infoWidth, passiveLine, textColor);
 
-    DrawTextFit(assets.font, TextFormat(Tr("Weak to %s, resists %s"), Tr(GetHitName(character.weakHit)), Tr(GetHitName(character.resistHit))), {infoLeft + infoWidth / 2.0f, weakY}, passiveText, infoWidth, peachColor);
+    DrawTextFit(assets.font, DescribeWeakness(character).c_str(), {infoLeft + infoWidth / 2.0f, weakY}, passiveText, infoWidth, peachColor);
 
     std::vector<CardId> skills = character.skills;
     skills.push_back(character.guard);

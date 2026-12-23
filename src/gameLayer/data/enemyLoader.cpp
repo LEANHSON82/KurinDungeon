@@ -3,11 +3,11 @@
 #include "enumNames.h"
 #include "jsonReader.h"
 
-const std::set<std::string> enemyFields{"id", "name", "folder", "idle", "attacks", "appear", "canBlock", "maxHp", "weakHit", "resistHit", "weak", "resist", "skills", "speedLow", "speedHigh", "thorns", "anger", "summon",
+const std::set<std::string> enemyFields{"id", "name", "folder", "idle", "attacks", "appear", "canBlock", "maxHp", "weakHit", "resistHit", "heart", "skills", "speedLow", "speedHigh", "thorns", "anger", "summon",
                                         "splitCount", "splitInto", "moves", "rageMoves", "aloneMoves", "helpMove"};
-const std::set<std::string> moveFields{"name", "die", "type", "status", "value", "hit", "damage", "hits", "attack", "shot", "slow"};
+const std::set<std::string> moveFields{"name", "die", "type", "status", "value", "hit", "heart", "hits", "attack", "shot", "slow"};
 
-static Intent ReadMove(const Json &data)
+static Intent ReadMove(const Json &data, Heart heart)
 {
     CheckFields(data, moveFields);
 
@@ -26,9 +26,10 @@ static Intent ReadMove(const Json &data)
     {
         move.hit = ReadName(data, "hit", hitTypeNames);
     }
-    if (data.contains("damage"))
+    move.heart = heart;
+    if (data.contains("heart"))
     {
-        move.damage = ReadName(data, "damage", damageTypeNames);
+        move.heart = ReadName(data, "heart", heartNames);
     }
     if (!IsAttack(move.type))
     {
@@ -53,12 +54,12 @@ static Intent ReadMove(const Json &data)
     return move;
 }
 
-static std::vector<Intent> ReadMoves(const Json &list)
+static std::vector<Intent> ReadMoves(const Json &list, Heart heart)
 {
     std::vector<Intent> moves;
     for (const Json &move : list)
     {
-        moves.push_back(ReadMove(move));
+        moves.push_back(ReadMove(move, heart));
     }
     if (moves.empty())
     {
@@ -114,20 +115,7 @@ static EnemyDefinition ReadEnemy(const Json &data)
     {
         throw std::runtime_error("an enemy cannot resist the hit it is weak to");
     }
-    enemy.weak = ReadName(data, "weak", damageTypeNames);
-    if (enemy.weak == DamageType::Physical)
-    {
-        throw std::runtime_error("weak must be Fire, Poison or Magic");
-    }
-    if (data.contains("resist"))
-    {
-        enemy.resists = true;
-        enemy.resist = ReadName(data, "resist", damageTypeNames);
-        if (enemy.resist == enemy.weak)
-        {
-            throw std::runtime_error("an enemy cannot resist the damage it is weak to");
-        }
-    }
+    enemy.heart = ReadName(data, "heart", heartNames);
     if (data.contains("skills"))
     {
         enemy.skills = ReadPositiveNumber(data, "skills");
@@ -137,19 +125,19 @@ static EnemyDefinition ReadEnemy(const Json &data)
         enemy.speedLow = ReadPositiveNumber(data, "speedLow");
         enemy.speedHigh = ReadPositiveNumber(data, "speedHigh");
     }
-    enemy.moves = ReadMoves(data.at("moves"));
+    enemy.moves = ReadMoves(data.at("moves"), enemy.heart);
     if (data.contains("rageMoves"))
     {
-        enemy.rageMoves = ReadMoves(data.at("rageMoves"));
+        enemy.rageMoves = ReadMoves(data.at("rageMoves"), enemy.heart);
     }
     if (data.contains("aloneMoves"))
     {
-        enemy.aloneMoves = ReadMoves(data.at("aloneMoves"));
+        enemy.aloneMoves = ReadMoves(data.at("aloneMoves"), enemy.heart);
     }
     if (data.contains("helpMove"))
     {
         enemy.canHelp = true;
-        enemy.helpMove = ReadMove(data.at("helpMove"));
+        enemy.helpMove = ReadMove(data.at("helpMove"), enemy.heart);
     }
     NumberPictures(enemy);
     if (data.contains("thorns"))

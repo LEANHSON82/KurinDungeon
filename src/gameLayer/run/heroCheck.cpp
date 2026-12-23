@@ -4,12 +4,6 @@
 #include "characters/characterDatabase.h"
 #include "run/player.h"
 
-bool HasKeyword(CharacterId id, Keyword keyword)
-{
-    const std::vector<Keyword> &keywords = GetCharacter(id).keywords;
-    return std::find(keywords.begin(), keywords.end(), keyword) != keywords.end();
-}
-
 static std::vector<DiceRange> GetSkillDice(DeckCard skill)
 {
     std::vector<DiceRange> dice;
@@ -55,9 +49,9 @@ std::vector<DiceRange> GetCheckDice(const HeroState &hero)
 int GetCheckTarget(const RunState &run, const EventChoice &choice, const HeroState &hero)
 {
     int target = choice.target + run.tower * targetPerTower;
-    if (HasKeyword(hero.character, choice.keyword))
+    if (GetCharacter(hero.character).heart == choice.heart)
     {
-        target -= keywordHelp;
+        target -= heartHelp;
     }
     return std::max(1, target);
 }

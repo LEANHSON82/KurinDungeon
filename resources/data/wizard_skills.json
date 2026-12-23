@@ -17,7 +17,7 @@
     "art": "spark.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Fire",
+    "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -32,7 +32,7 @@
     "art": "ignite.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Fire",
+    "heart": "Fury",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -48,7 +48,7 @@
     "art": "fireball.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Fire",
+    "heart": "Fury",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -64,7 +64,7 @@
     "art": "blizzard.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Magic",
+    "heart": "Dream",
     "tier": 1,
     "target": "SingleEnemy",
     "effects": [
@@ -79,7 +79,7 @@
     "art": "flame_wave.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Fire",
+    "heart": "Fury",
     "tier": 2,
     "target": "AllEnemies",
     "area": "Flames",
@@ -94,7 +94,7 @@
     "art": "meteor.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Fire",
+    "heart": "Fury",
     "tier": 3,
     "target": "SingleEnemy",
     "effects": [

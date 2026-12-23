@@ -1,6 +1,7 @@
 #include "rosterView.h"
 #include "characters/characterDatabase.h"
 #include "portraitView.h"
+#include "typeMark.h"
 #include "ui/healthBar.h"
 #include "ui/text.h"
 #include "ui/widget.h"
@@ -56,6 +57,7 @@ void DrawRosterHero(const Assets &assets, const HeroState &hero, const RosterCel
         DrawSelection(assets, face);
     }
     DrawPortrait(assets, hero.character, face, tint, edge);
+    DrawHeartMark(GetCharacter(hero.character).heart, {face.x + numberIn, face.y + face.height - numberIn}, inkColor, tint);
     if (cell.number > 0)
     {
         DrawTextOutlined(assets.font, TextFormat("%d", cell.number), {face.x + numberIn, face.y + numberIn}, bigText, goldColor);

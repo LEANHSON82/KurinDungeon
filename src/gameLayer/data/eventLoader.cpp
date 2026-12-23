@@ -4,7 +4,7 @@
 #include "map/dungeonMap.h"
 
 const std::set<std::string> eventFields{"id", "name", "text", "npc", "talk", "choices", "towers", "enemies"};
-const std::set<std::string> choiceFields{"label", "talk", "outcomes", "target", "keyword", "winOutcomes", "loseOutcomes", "loseTalk"};
+const std::set<std::string> choiceFields{"label", "talk", "outcomes", "target", "heart", "friend", "winOutcomes", "loseOutcomes", "loseTalk"};
 const std::set<std::string> talkFields{"heroLine", "heroMood", "npcLine", "npcMood"};
 const std::set<std::string> outcomeFields{"type", "value"};
 
@@ -87,17 +87,26 @@ static EventChoice ReadChoice(const Json &data)
     choice.label = data.at("label").get<std::string>();
     choice.talk = ReadTalk(data.at("talk"));
     choice.outcomes = ReadOutcomes(data.at("outcomes"));
-    bool check = data.contains("target") || data.contains("keyword") || data.contains("winOutcomes") || data.contains("loseOutcomes") || data.contains("loseTalk");
+    bool check = data.contains("target") || data.contains("heart") || data.contains("winOutcomes") || data.contains("loseOutcomes") || data.contains("loseTalk");
     if (check)
     {
         choice.target = ReadPositiveNumber(data, "target");
-        choice.keyword = ReadName(data, "keyword", keywordNames);
+        choice.heart = ReadName(data, "heart", heartNames);
         choice.winOutcomes = ReadOutcomes(data.at("winOutcomes"));
         choice.loseOutcomes = ReadOutcomes(data.at("loseOutcomes"));
         choice.loseTalk = ReadTalk(data.at("loseTalk"));
         if (choice.winOutcomes.empty() || HasFight(choice.winOutcomes))
         {
             throw std::runtime_error("winOutcomes must give something and cannot be a fight");
+        }
+    }
+    if (data.contains("friend"))
+    {
+        choice.hasFriend = true;
+        choice.friendId = ReadName(data, "friend", characterIdNames);
+        if (check || choice.outcomes.empty())
+        {
+            throw std::runtime_error("a friend choice needs outcomes and cannot be a check");
         }
     }
     return choice;

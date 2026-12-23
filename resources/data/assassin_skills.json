@@ -16,7 +16,7 @@
     "art": "quick_stab.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Physical",
+    "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -31,7 +31,7 @@
     "art": "lacerate.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Physical",
+    "heart": "Fury",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -47,7 +47,7 @@
     "art": "poison_dart.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Poison",
+    "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -63,7 +63,7 @@
     "art": "backstab.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Magic",
+    "heart": "Guile",
     "tier": 1,
     "target": "SingleEnemy",
     "effects": [
@@ -78,7 +78,7 @@
     "art": "crimson_dance.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Physical",
+    "heart": "Fury",
     "tier": 2,
     "target": "AllEnemies",
     "area": "Dash",
@@ -93,7 +93,7 @@
     "art": "blood_harvest.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Magic",
+    "heart": "Guile",
     "tier": 3,
     "target": "SingleEnemy",
     "effects": [

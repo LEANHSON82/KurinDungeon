@@ -162,15 +162,10 @@ static void DrawEnemyInfo(const BattleScreenState &state, const Battle &battle, 
 {
     const Enemy &enemy = battle.GetEnemies()[index];
     std::vector<std::string> lines{Tr(GetEnemyDefinition(enemy.id).name.c_str())};
-    lines.push_back(TextFormat(Tr("HP %d/%d"), enemy.hp, enemy.maxHp));
     const EnemyDefinition &definition = GetEnemyDefinition(enemy.id);
-    lines.push_back(TextFormat(Tr("Weak (+50%%): %s, %s"), Tr(GetHitName(definition.weakHit)), Tr(GetToneName(GetDamageTone(definition.weak)))));
-    std::string resists = Tr(GetHitName(definition.resistHit));
-    if (definition.resists)
-    {
-        resists += std::string(", ") + Tr(GetToneName(GetDamageTone(definition.resist)));
-    }
-    lines.push_back(TextFormat(Tr("Resists (-50%%): %s"), resists.c_str()));
+    lines.push_back(TextFormat(Tr("HP %d/%d, heart: %s"), enemy.hp, enemy.maxHp, Tr(GetHeartName(definition.heart))));
+    lines.push_back(TextFormat(Tr("Weak (+50%%): %s, %s"), Tr(GetHitName(definition.weakHit)), Tr(GetHeartName(GetFearedHeart(definition.heart)))));
+    lines.push_back(TextFormat(Tr("Resists (-50%%): %s, %s"), Tr(GetHitName(definition.resistHit)), Tr(GetHeartName(GetBeatenHeart(definition.heart)))));
     for (int slot = 0; slot < CountSkills(enemy); slot++)
     {
         lines.push_back(std::string(Tr(GetSkill(enemy, slot).name.c_str())) + ": " + DescribeIntent(battle, index, slot));
@@ -185,9 +180,9 @@ static void DrawHeroInfo(const BattleScreenState &state, const Battle &battle, c
     const HeroState &hero = battle.GetPlayer().heroes[index];
     const CharacterDefinition &character = GetCharacter(hero.character);
     std::vector<std::string> lines{DescribeHeroName(character)};
-    lines.push_back(TextFormat(Tr("HP %d/%d"), hero.hp, hero.maxHp));
-    lines.push_back(TextFormat(Tr("Weak (+50%%): %s"), Tr(GetHitName(character.weakHit))));
-    lines.push_back(TextFormat(Tr("Resists (-50%%): %s"), Tr(GetHitName(character.resistHit))));
+    lines.push_back(TextFormat(Tr("HP %d/%d, heart: %s"), hero.hp, hero.maxHp, Tr(GetHeartName(character.heart))));
+    lines.push_back(TextFormat(Tr("Weak (+50%%): %s, %s"), Tr(GetHitName(character.weakHit)), Tr(GetHeartName(GetFearedHeart(character.heart)))));
+    lines.push_back(TextFormat(Tr("Resists (-50%%): %s, %s"), Tr(GetHitName(character.resistHit)), Tr(GetHeartName(GetBeatenHeart(character.heart)))));
     lines.push_back(std::string(Tr(character.passiveName.c_str())) + ": " + Tr(character.passiveText.c_str()));
     if (battle.GetMorale(index) != 0)
     {

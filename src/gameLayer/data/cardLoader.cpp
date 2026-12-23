@@ -5,7 +5,7 @@
 
 const std::string cardPictureFolder = "images/cards/pictures/";
 const std::string specialPictureFolder = "images/cards/specials/";
-const std::set<std::string> cardFields{"id", "name", "art", "kind", "hit", "damage", "tier", "target", "area", "effects"};
+const std::set<std::string> cardFields{"id", "name", "art", "kind", "hit", "heart", "tier", "target", "area", "effects"};
 
 static Card ReadCard(const Json &data)
 {
@@ -18,7 +18,7 @@ static Card ReadCard(const Json &data)
     if (card.kind == CardKind::Attack)
     {
         card.hit = ReadName(data, "hit", hitTypeNames);
-        card.damage = ReadName(data, "damage", damageTypeNames);
+        card.heart = ReadName(data, "heart", heartNames);
     }
     card.tier = ReadNumber(data, "tier");
     if (card.tier < 0 || card.tier > highestTier)

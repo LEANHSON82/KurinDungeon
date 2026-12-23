@@ -1,9 +1,9 @@
 #pragma once
 #include <string>
 #include <vector>
+#include "characters/character.h"
 #include "characters/talk.h"
 #include "combat/enemies/enemyDefinition.h"
-#include "relics/relic.h"
 
 enum class EventId
 {
@@ -50,7 +50,9 @@ struct EventChoice
     Talk talk;
     std::vector<Outcome> outcomes;
     int target = 0;
-    Keyword keyword = Keyword::None;
+    Heart heart = Heart::Valor;
+    bool hasFriend = false;
+    CharacterId friendId = CharacterId::Knight;
     std::vector<Outcome> winOutcomes;
     std::vector<Outcome> loseOutcomes;
     Talk loseTalk;

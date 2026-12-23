@@ -16,7 +16,7 @@
     "art": "wild_swing.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -31,7 +31,7 @@
     "art": "blood_price.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Physical",
+    "heart": "Fury",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -46,7 +46,7 @@
     "art": "rampage.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Physical",
+    "heart": "Fury",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -62,7 +62,7 @@
     "art": "skull_splitter.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Physical",
+    "heart": "Fury",
     "tier": 1,
     "target": "SingleEnemy",
     "effects": [
@@ -77,7 +77,7 @@
     "art": "cleave.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 2,
     "target": "AllEnemies",
     "area": "Sweep",
@@ -91,7 +91,7 @@
     "art": "last_stand.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Physical",
+    "heart": "Fury",
     "tier": 3,
     "target": "SingleEnemy",
     "effects": [

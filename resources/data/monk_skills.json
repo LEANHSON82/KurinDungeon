@@ -17,7 +17,7 @@
     "art": "rapid_fists.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -32,7 +32,7 @@
     "art": "sweep_kick.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -48,7 +48,7 @@
     "art": "rising_kick.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Physical",
+    "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -62,7 +62,7 @@
     "art": "iron_body.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 1,
     "target": "SingleEnemy",
     "effects": [
@@ -77,7 +77,7 @@
     "art": "dragon_palm.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Fire",
+    "heart": "Dream",
     "tier": 2,
     "target": "SingleEnemy",
     "effects": [
@@ -93,7 +93,7 @@
     "art": "hundred_fists.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 3,
     "target": "SingleEnemy",
     "effects": [

@@ -58,7 +58,7 @@ TEST(KillRelicsWorkWhenAnEnemyDies)
         hero.skills = {{CardId::Meteor, false}};
         hero.hp = 100;
     }
-    Battle battle(player, {EnemyId::Bat, EnemyId::Brute}, {RelicId::LootBag, RelicId::BurningInk, RelicId::VenomJar, RelicId::PoisonVial}, 1);
+    Battle battle(player, {EnemyId::Skeleton, EnemyId::Brute}, {RelicId::LootBag, RelicId::BurningInk, RelicId::VenomJar, RelicId::PoisonVial}, 1);
     for (int i = 0; i < maxTeamSize; i++)
     {
         UseSkill(battle, i, CardId::Meteor, 0);

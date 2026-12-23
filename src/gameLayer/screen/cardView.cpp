@@ -26,12 +26,6 @@ const float bigPictureY = 160.0f;
 const float bigNameY = 114.0f;
 const float bigNameWidth = 216.0f;
 const float bigNameSize = 44.0f;
-const float cardFrameScale = 6.0f;
-const float cardPictureScale = 6.0f;
-const float cardPictureY = 96.0f;
-const float cardNameY = 198.0f;
-const float cardNameSize = 30.0f;
-const float cardNameWidth = 132.0f;
 const float tooltipTopLimit = 118.0f;
 const float chipSide = 12.0f;
 const float chipTop = 146.0f;
@@ -193,7 +187,7 @@ std::string DescribeTypes(const Card &card)
     {
         return Tr(GetKindName(card.kind));
     }
-    return std::string(Tr(GetHitName(card.hit))) + " - " + Tr(GetToneName(GetDamageTone(card.damage)));
+    return std::string(Tr(GetHitName(card.hit))) + " - " + Tr(GetHeartName(card.heart));
 }
 
 void DrawCardPicture(const Assets &assets, DeckCard id, Rectangle rect, Color tint)

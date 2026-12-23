@@ -1,7 +1,8 @@
 #pragma once
 #include <string>
 #include <vector>
-#include "combat/damageType.h"
+#include "combat/heart.h"
+#include "combat/hitType.h"
 #include "combat/shots/shot.h"
 #include "combat/status.h"
 
@@ -75,7 +76,7 @@ struct Intent
     IntentType type = IntentType::Attack;
     int value = 0;
     HitType hit = HitType::Blunt;
-    DamageType damage = DamageType::Physical;
+    Heart heart = Heart::Valor;
     int hits = 1;
     StatusType status = StatusType::Weak;
     int attack = 1;
@@ -101,9 +102,7 @@ struct EnemyDefinition
     int maxHp = 0;
     HitType weakHit = HitType::Slash;
     HitType resistHit = HitType::Blunt;
-    DamageType weak = DamageType::Fire;
-    bool resists = false;
-    DamageType resist = DamageType::Physical;
+    Heart heart = Heart::Valor;
     int skills = 1;
     int speedLow = 1;
     int speedHigh = 5;

@@ -436,17 +436,17 @@ TEST(AWonCheckRewardsAndALostOneHurtsTheChosenHero)
     CHECK_EQUAL(GetRosterHero(run, fielded).hp, hp - GetEvent(run.event).choices[choice].loseOutcomes[0].value);
 }
 
-TEST(AMatchingKeywordLowersTheTarget)
+TEST(AMatchingHeartLowersTheTarget)
 {
     RunState run;
     StartTeamRun(run, 100);
     EventChoice choice;
     choice.target = 15;
-    choice.keyword = Keyword::Burn;
+    choice.heart = Heart::Fury;
     HeroState wizard = MakeHero(CharacterId::Wizard);
     HeroState knight = MakeHero(CharacterId::Knight);
     CHECK_EQUAL(GetCheckTarget(run, choice, knight), 15);
-    CHECK_EQUAL(GetCheckTarget(run, choice, wizard), 15 - keywordHelp);
+    CHECK_EQUAL(GetCheckTarget(run, choice, wizard), 15 - heartHelp);
     run.tower = 2;
     CHECK_EQUAL(GetCheckTarget(run, choice, knight), 15 + 2 * targetPerTower);
 }
@@ -519,6 +519,34 @@ TEST(EventsThatCostTooMuchCannotBeChosen)
     CHECK(!CanChooseEvent(run, 1));
     run.player.heroes[1].maxHp = minMaxHpLeft + 7;
     CHECK(CanChooseEvent(run, 1));
+}
+
+TEST(OnlyAFieldedFriendCanUseTheSureChoice)
+{
+    for (int i = 0; i < eventCount; i++)
+    {
+        RunState start;
+        StartTeamRun(start, 100);
+        start.event = static_cast<EventId>(i);
+        const std::vector<EventChoice> &choices = GetEvent(start.event).choices;
+        int choice = static_cast<int>(choices.size()) - 1;
+        CHECK(choices[choice].hasFriend);
+        int place = FindRosterHero(start, choices[choice].friendId);
+        if (place >= maxTeamSize)
+        {
+            CHECK(!CanChooseEvent(start, choice));
+            CHECK(!ApplyEventChoice(start, choice).done);
+            std::swap(start.player.heroes[0], start.bench[place - maxTeamSize]);
+            place = 0;
+        }
+        CHECK(CanChooseEvent(start, choice));
+        RunState run = start;
+        EventResult result = ApplyEventChoice(run, choice);
+        CHECK(result.done && result.won && !result.checked);
+        run = start;
+        run.player.heroes[place].hp = 0;
+        CHECK(!CanChooseEvent(run, choice));
+    }
 }
 
 TEST(ALessonIsForTheHeroWhoWonTheCheck)

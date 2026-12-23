@@ -8,14 +8,14 @@
     "maxHp": 79,
     "speedLow": 2,
     "speedHigh": 5,
+    "heart": "Valor",
     "weakHit": "Blunt",
     "resistHit": "Slash",
     "skills": ["Strike", "ShieldBash", "ThornStrike"],
     "guard": "Defend",
     "passiveName": "Riposte",
     "passiveText": "When her guard die wins a clash, the attacker loses 3 HP",
-    "role": "Guards and hits back",
-    "keywords": ["Guard"]
+    "role": "Guards and hits back"
   },
   {
     "id": "Archer",
@@ -26,6 +26,7 @@
     "maxHp": 94,
     "speedLow": 3,
     "speedHigh": 6,
+    "heart": "Guile",
     "weakHit": "Slash",
     "resistHit": "Pierce",
     "skills": ["Shoot", "PoisonArrow", "DoubleShot"],
@@ -33,7 +34,6 @@
     "passiveName": "Venom Tips",
     "passiveText": "Her dice that hit without a clash add 1 Poison",
     "role": "Many hits and Poison",
-    "keywords": ["Poison"],
     "shot": "Arrow"
   },
   {
@@ -45,6 +45,7 @@
     "maxHp": 52,
     "speedLow": 1,
     "speedHigh": 4,
+    "heart": "Fury",
     "weakHit": "Pierce",
     "resistHit": "Blunt",
     "skills": ["Spark", "Ignite", "Fireball"],
@@ -52,7 +53,6 @@
     "passiveName": "Kindling",
     "passiveText": "Her attack dice are 2 stronger against a burning enemy",
     "role": "Slow, big fire damage",
-    "keywords": ["Burn"],
     "shot": "Fireball"
   },
   {
@@ -64,14 +64,14 @@
     "maxHp": 75,
     "speedLow": 2,
     "speedHigh": 5,
+    "heart": "Valor",
     "weakHit": "Blunt",
     "resistHit": "Slash",
     "skills": ["TwinSlash", "CrossCut", "BattleTrance"],
     "guard": "Parry",
     "passiveName": "Momentum",
     "passiveText": "Each clash won adds 1 Momentum to her attack dice; a lost clash halves it",
-    "role": "Grows with each clash won",
-    "keywords": ["Clash"]
+    "role": "Grows with each clash won"
   },
   {
     "id": "Assassin",
@@ -82,14 +82,14 @@
     "maxHp": 59,
     "speedLow": 4,
     "speedHigh": 7,
+    "heart": "Guile",
     "weakHit": "Blunt",
     "resistHit": "Pierce",
     "skills": ["QuickStab", "Lacerate", "VenomDagger"],
     "guard": "Vanish",
     "passiveName": "First Strike",
     "passiveText": "When faster than the enemy skill, her first die is 3 stronger",
-    "role": "Fast first hit and Bleed",
-    "keywords": ["Bleed"]
+    "role": "Fast first hit and Bleed"
   },
   {
     "id": "Alchemist",
@@ -100,6 +100,7 @@
     "maxHp": 35,
     "speedLow": 2,
     "speedHigh": 4,
+    "heart": "Fury",
     "weakHit": "Pierce",
     "resistHit": "Blunt",
     "skills": ["AcidFlask", "HealingDraught", "FireFlask"],
@@ -107,7 +108,6 @@
     "passiveName": "Field Medicine",
     "passiveText": "At the end of each turn the most hurt hero heals 2 HP",
     "role": "Heals and helps the team",
-    "keywords": ["Healing", "Burn"],
     "shot": "Flask"
   },
   {
@@ -119,6 +119,7 @@
     "maxHp": 46,
     "speedLow": 2,
     "speedHigh": 5,
+    "heart": "Dream",
     "weakHit": "Slash",
     "resistHit": "Blunt",
     "skills": ["HighNote", "BattleHymn", "Lullaby"],
@@ -126,7 +127,6 @@
     "passiveName": "Encore",
     "passiveText": "When she wins a clash, the ally with the lowest Morale gains 1",
     "role": "Lifts the Morale of the team",
-    "keywords": ["Healing"],
     "shot": "Note"
   },
   {
@@ -138,14 +138,14 @@
     "maxHp": 73,
     "speedLow": 1,
     "speedHigh": 4,
+    "heart": "Fury",
     "weakHit": "Pierce",
     "resistHit": "Slash",
     "skills": ["WildSwing", "BloodPrice", "Rampage"],
     "guard": "Brace",
     "passiveName": "Blood Rage",
     "passiveText": "Below half HP, her attack dice are 3 stronger",
-    "role": "Pays HP for heavy hits",
-    "keywords": ["Bleed"]
+    "role": "Pays HP for heavy hits"
   },
   {
     "id": "Hexer",
@@ -156,6 +156,7 @@
     "maxHp": 40,
     "speedLow": 2,
     "speedHigh": 4,
+    "heart": "Dream",
     "weakHit": "Slash",
     "resistHit": "Pierce",
     "skills": ["SoulBolt", "CursedMark", "Wither"],
@@ -163,7 +164,6 @@
     "passiveName": "Hex",
     "passiveText": "Enemies with Weak or Vulnerable roll 2 lower against her",
     "role": "Weakens and curses enemies",
-    "keywords": ["Poison"],
     "shot": "Soul"
   },
   {
@@ -172,16 +172,16 @@
     "job": "Monk",
     "folder": "kurin_monk",
     "cardOwner": "Monk",
-    "maxHp": 85,
+    "maxHp": 94,
     "speedLow": 3,
     "speedHigh": 6,
+    "heart": "Valor",
     "weakHit": "Slash",
     "resistHit": "Blunt",
     "skills": ["RapidFists", "SweepKick", "RisingKick"],
     "guard": "FlowingStep",
     "passiveName": "Flow",
     "passiveText": "Each attack die that wins a clash makes her next die 2 stronger",
-    "role": "Many small hits that chain",
-    "keywords": ["Guard", "Clash"]
+    "role": "Many small hits that chain"
   }
 ]

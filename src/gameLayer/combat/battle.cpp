@@ -609,10 +609,11 @@ void Battle::RollHeroDie(const Card &card, const Effect &effect)
     }
 }
 
-int Battle::GetHeroPercent(int hero, HitType hit) const
+int Battle::GetHeroPercent(int hero, HitType hit, Heart heart) const
 {
     const CharacterDefinition &character = GetCharacter(player.heroes[hero].character);
-    return 100 + GetHitBonus(hit, character.weakHit, character.resistHit);
+    int percent = 100 + GetHitBonus(hit, character.weakHit, character.resistHit) + GetHeartBonus(heart, character.heart);
+    return std::max(lowestPercent, percent);
 }
 
 int Battle::DealTyped(int source, int target, int roll, int percent, bool pierce)
@@ -634,7 +635,7 @@ void Battle::LandHeroDie(const Card &card, int roll, bool direct, bool spent)
     int hero = GetHeroActor(actor);
     int main = duelEnemy;
     std::size_t next = events.size();
-    DealTyped(hero, main, roll, GetTypePercent(enemies[main].id, card.hit, card.damage));
+    DealTyped(hero, main, roll, GetTypePercent(enemies[main].id, card.hit, card.heart));
     if (direct && next < events.size())
     {
         events[next].direct = true;
@@ -653,7 +654,7 @@ void Battle::LandHeroDie(const Card &card, int roll, bool direct, bool spent)
     {
         if (i != main && IsEnemyAlive(i))
         {
-            DealTyped(hero, i, roll, GetTypePercent(enemies[i].id, card.hit, card.damage));
+            DealTyped(hero, i, roll, GetTypePercent(enemies[i].id, card.hit, card.heart));
         }
     }
 }

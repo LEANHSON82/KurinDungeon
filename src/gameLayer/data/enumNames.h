@@ -14,7 +14,7 @@ extern const std::map<std::string, CardId> cardIdNames;
 extern const std::map<std::string, CardOwner> cardOwnerNames;
 extern const std::map<std::string, CardKind> cardKindNames;
 extern const std::map<std::string, HitType> hitTypeNames;
-extern const std::map<std::string, DamageType> damageTypeNames;
+extern const std::map<std::string, Heart> heartNames;
 extern const std::map<std::string, Target> targetNames;
 extern const std::map<std::string, AreaStyle> areaStyleNames;
 extern const std::map<std::string, EffectType> effectTypeNames;

@@ -17,7 +17,7 @@
     "art": "twin_slash.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -31,7 +31,7 @@
     "art": "cross_cut.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -46,7 +46,7 @@
     "art": "battle_trance.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Physical",
+    "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -61,7 +61,7 @@
     "art": "heavy_strike.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 1,
     "target": "SingleEnemy",
     "effects": [
@@ -76,7 +76,7 @@
     "art": "whirlwind.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Physical",
+    "heart": "Valor",
     "tier": 2,
     "target": "AllEnemies",
     "area": "Spin",
@@ -91,7 +91,7 @@
     "art": "finisher.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Physical",
+    "heart": "Guile",
     "tier": 3,
     "target": "SingleEnemy",
     "effects": [

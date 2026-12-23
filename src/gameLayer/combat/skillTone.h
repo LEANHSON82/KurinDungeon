@@ -4,17 +4,16 @@
 
 enum class SkillTone
 {
-    Physical,
-    Fire,
-    Poison,
-    Magic,
+    Valor,
+    Fury,
+    Guile,
+    Dream,
     Guard,
     Count,
 };
 
 const int skillToneCount = static_cast<int>(SkillTone::Count);
 
-SkillTone GetDamageTone(DamageType type);
+SkillTone GetHeartTone(Heart heart);
 SkillTone GetSkillTone(const Card &card);
 SkillTone GetIntentTone(const Intent &intent);
-const char *GetToneName(SkillTone tone);

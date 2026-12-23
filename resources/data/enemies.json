@@ -7,7 +7,7 @@
     "maxHp": 130,
     "weakHit": "Slash",
     "resistHit": "Blunt",
-    "weak": "Fire",
+    "heart": "Guile",
     "skills": 2,
     "speedLow": 1,
     "speedHigh": 3,
@@ -15,8 +15,8 @@
     "splitInto": "SmallSlime",
     "moves": [
       { "name": "Slam", "hit": "Blunt", "type": "Attack", "value": 6 },
-      { "name": "Acid Splash", "hit": "Blunt", "damage": "Poison", "type": "Attack", "value": 6, "attack": 2 },
-      { "name": "Intimidate", "hit": "Blunt", "die": 4, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 1 },
+      { "name": "Acid Splash", "hit": "Blunt", "type": "Attack", "value": 6, "attack": 2 },
+      { "name": "Intimidate", "hit": "Blunt", "die": 4, "type": "Debuff", "status": "Weak", "value": 1 },
       { "name": "Rage", "hit": "Blunt", "die": 4, "type": "Buff", "value": 1 }
     ]
   },
@@ -29,7 +29,7 @@
     "maxHp": 263,
     "weakHit": "Blunt",
     "resistHit": "Slash",
-    "weak": "Magic",
+    "heart": "Valor",
     "skills": 2,
     "speedLow": 1,
     "speedHigh": 3,
@@ -37,7 +37,7 @@
       { "name": "Shield Wall", "die": 5, "type": "DefendAll", "value": 8 },
       { "name": "Cleave", "hit": "Slash", "type": "Attack", "value": 11 },
       { "name": "Mend", "die": 5, "type": "HealAll", "value": 8, "attack": 3 },
-      { "name": "Expose", "hit": "Blunt", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 2 },
+      { "name": "Expose", "hit": "Blunt", "die": 5, "type": "Debuff", "status": "Vulnerable", "value": 2 },
       { "name": "Heavy Chop", "hit": "Slash", "type": "Attack", "value": 11, "attack": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 5, "type": "Buff", "value": 2 }
     ]
@@ -50,14 +50,14 @@
     "maxHp": 255,
     "weakHit": "Pierce",
     "resistHit": "Blunt",
-    "weak": "Fire",
+    "heart": "Fury",
     "skills": 3,
     "speedLow": 2,
     "speedHigh": 4,
     "anger": 1,
     "moves": [
       { "name": "Smash", "hit": "Blunt", "type": "Attack", "value": 6, "hits": 2 },
-      { "name": "Intimidate", "hit": "Blunt", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2, "attack": 3 },
+      { "name": "Intimidate", "hit": "Blunt", "die": 5, "type": "Debuff", "status": "Weak", "value": 2, "attack": 3 },
       { "name": "Double Smash", "hit": "Blunt", "type": "Attack", "value": 6, "hits": 2, "attack": 2 },
       { "name": "Brace", "die": 5, "type": "Defend", "value": 10 }
     ]
@@ -70,14 +70,14 @@
     "maxHp": 222,
     "weakHit": "Pierce",
     "resistHit": "Slash",
-    "weak": "Poison",
+    "heart": "Fury",
     "skills": 3,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
       { "name": "Gather Power", "die": 7, "type": "Charge" },
       { "name": "Execution", "hit": "Slash", "type": "Attack", "value": 21, "attack": 3, "slow": 1 },
-      { "name": "Expose", "hit": "Blunt", "die": 7, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 2 },
+      { "name": "Expose", "hit": "Blunt", "die": 7, "type": "Debuff", "status": "Vulnerable", "value": 2 },
       { "name": "Axe Spin", "hit": "Slash", "type": "Attack", "value": 6, "hits": 2, "attack": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 7, "type": "Buff", "value": 2 }
     ]
@@ -90,25 +90,24 @@
     "maxHp": 427,
     "weakHit": "Slash",
     "resistHit": "Pierce",
-    "weak": "Fire",
-    "resist": "Magic",
+    "heart": "Dream",
     "skills": 5,
     "speedLow": 2,
     "speedHigh": 5,
     "summon": "Skeleton",
     "moves": [
       { "name": "Call Minions", "die": 4, "type": "Summon", "value": 1, "attack": 3, "shot": "SummonCircle" },
-      { "name": "Intimidate", "hit": "Blunt", "die": 4, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2, "attack": 2, "shot": "GhostRain" },
-      { "name": "Dark Bolt", "hit": "Blunt", "damage": "Magic", "type": "Attack", "value": 5, "hits": 2 },
+      { "name": "Intimidate", "hit": "Blunt", "die": 4, "type": "Debuff", "status": "Weak", "value": 2, "attack": 2, "shot": "GhostRain" },
+      { "name": "Dark Bolt", "hit": "Blunt", "type": "Attack", "value": 5, "hits": 2 },
       { "name": "Brace", "die": 4, "type": "Defend", "value": 10 },
-      { "name": "Soul Rend", "hit": "Slash", "damage": "Magic", "type": "Attack", "value": 6, "hits": 2, "attack": 2, "shot": "GhostRain" },
+      { "name": "Soul Rend", "hit": "Slash", "type": "Attack", "value": 6, "hits": 2, "attack": 2, "shot": "GhostRain" },
       { "name": "Rage", "hit": "Blunt", "die": 4, "type": "Buff", "value": 1 }
     ],
     "rageMoves": [
-      { "name": "Life Drain", "hit": "Pierce", "damage": "Magic", "type": "Drain", "value": 3, "hits": 2, "attack": 1 },
-      { "name": "Soul Rend", "hit": "Slash", "damage": "Magic", "type": "Attack", "value": 6, "hits": 2, "attack": 2, "shot": "GhostRain" },
+      { "name": "Life Drain", "hit": "Pierce", "type": "Drain", "value": 3, "hits": 2, "attack": 1 },
+      { "name": "Soul Rend", "hit": "Slash", "type": "Attack", "value": 6, "hits": 2, "attack": 2, "shot": "GhostRain" },
       { "name": "Call Minions", "die": 4, "type": "Summon", "value": 1, "attack": 3, "shot": "SummonCircle" },
-      { "name": "Life Drain", "hit": "Pierce", "damage": "Magic", "type": "Drain", "value": 3, "hits": 2 },
+      { "name": "Life Drain", "hit": "Pierce", "type": "Drain", "value": 3, "hits": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 4, "type": "Buff", "value": 1 }
     ]
   },
@@ -121,13 +120,13 @@
     "maxHp": 91,
     "weakHit": "Pierce",
     "resistHit": "Slash",
-    "weak": "Fire",
+    "heart": "Guile",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Bite", "hit": "Pierce", "type": "Attack", "value": 3, "hits": 2 },
-      { "name": "Life Drain", "hit": "Pierce", "damage": "Magic", "type": "Drain", "value": 5, "attack": 2 },
+      { "name": "Life Drain", "hit": "Pierce", "type": "Drain", "value": 5, "attack": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 2, "type": "Buff", "value": 1 }
     ]
   },
@@ -141,7 +140,7 @@
     "maxHp": 145,
     "weakHit": "Blunt",
     "resistHit": "Pierce",
-    "weak": "Fire",
+    "heart": "Valor",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
@@ -160,7 +159,7 @@
     "maxHp": 297,
     "weakHit": "Pierce",
     "resistHit": "Blunt",
-    "weak": "Fire",
+    "heart": "Fury",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
@@ -183,7 +182,7 @@
     "maxHp": 228,
     "weakHit": "Pierce",
     "resistHit": "Blunt",
-    "weak": "Poison",
+    "heart": "Fury",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
@@ -202,13 +201,13 @@
     "maxHp": 143,
     "weakHit": "Blunt",
     "resistHit": "Pierce",
-    "weak": "Fire",
+    "heart": "Guile",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Bone Arrow", "hit": "Pierce", "type": "Attack", "value": 5, "hits": 2, "shot": "BoneArrow" },
-      { "name": "Ignite", "hit": "Blunt", "die": 2, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 4, "shot": "BoneArrow" },
+      { "name": "Ignite", "hit": "Blunt", "die": 2, "type": "Debuff", "status": "Burn", "value": 4, "shot": "BoneArrow" },
       { "name": "Bone Arrow", "hit": "Pierce", "type": "Attack", "value": 5, "hits": 2, "shot": "BoneArrow" },
       { "name": "Rage", "hit": "Blunt", "die": 2, "type": "Buff", "value": 1 }
     ]
@@ -222,15 +221,14 @@
     "maxHp": 246,
     "weakHit": "Blunt",
     "resistHit": "Slash",
-    "weak": "Fire",
-    "resist": "Poison",
+    "heart": "Valor",
     "skills": 2,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
       { "name": "Brace", "die": 6, "type": "Defend", "value": 14 },
       { "name": "Bone Slash", "hit": "Slash", "type": "Attack", "value": 11 },
-      { "name": "Intimidate", "hit": "Blunt", "die": 6, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 1 },
+      { "name": "Intimidate", "hit": "Blunt", "die": 6, "type": "Debuff", "status": "Weak", "value": 1 },
       { "name": "Brace", "die": 6, "type": "Defend", "value": 14 },
       { "name": "Heavy Blow", "hit": "Blunt", "type": "Attack", "value": 11, "attack": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 6, "type": "Buff", "value": 1 }
@@ -244,13 +242,13 @@
     "maxHp": 251,
     "weakHit": "Slash",
     "resistHit": "Pierce",
-    "weak": "Poison",
+    "heart": "Guile",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Quick Cut", "hit": "Slash", "type": "Attack", "value": 5, "hits": 2 },
-      { "name": "Envenom", "hit": "Blunt", "die": 4, "damage": "Poison", "type": "Debuff", "status": "Poison", "value": 3, "attack": 3 },
+      { "name": "Envenom", "hit": "Blunt", "die": 4, "type": "Debuff", "status": "Poison", "value": 3, "attack": 3 },
       { "name": "Double Cut", "hit": "Slash", "type": "Attack", "value": 5, "hits": 2, "attack": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 4, "type": "Buff", "value": 1 }
     ]
@@ -264,7 +262,7 @@
     "maxHp": 295,
     "weakHit": "Blunt",
     "resistHit": "Slash",
-    "weak": "Magic",
+    "heart": "Valor",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
@@ -273,7 +271,7 @@
       { "name": "Sword Swing", "hit": "Slash", "type": "Attack", "value": 12 },
       { "name": "Brace", "die": 6, "type": "Defend", "value": 9 },
       { "name": "Combo", "hit": "Slash", "type": "Attack", "value": 12, "attack": 2 },
-      { "name": "Expose", "hit": "Blunt", "die": 6, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 1, "attack": 3 },
+      { "name": "Expose", "hit": "Blunt", "die": 6, "type": "Debuff", "status": "Vulnerable", "value": 1, "attack": 3 },
       { "name": "Rage", "hit": "Blunt", "die": 6, "type": "Buff", "value": 1 }
     ]
   },
@@ -286,15 +284,15 @@
     "maxHp": 309,
     "weakHit": "Pierce",
     "resistHit": "Slash",
-    "weak": "Magic",
+    "heart": "Fury",
     "skills": 3,
     "speedLow": 2,
     "speedHigh": 4,
     "moves": [
       { "name": "Gather Power", "die": 8, "type": "Charge" },
-      { "name": "Overrun", "hit": "Blunt", "type": "Attack", "value": 23, "attack": 3, "slow": 1 },
-      { "name": "Lance Charge", "hit": "Pierce", "type": "Attack", "value": 6, "hits": 2 },
-      { "name": "Intimidate", "hit": "Blunt", "die": 8, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2, "attack": 2 },
+      { "name": "Overrun", "hit": "Blunt", "heart": "Valor", "type": "Attack", "value": 23, "attack": 3, "slow": 1 },
+      { "name": "Lance Charge", "hit": "Pierce", "heart": "Valor", "type": "Attack", "value": 6, "hits": 2 },
+      { "name": "Intimidate", "hit": "Blunt", "die": 8, "type": "Debuff", "status": "Weak", "value": 2, "attack": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 8, "type": "Buff", "value": 1 }
     ]
   },
@@ -307,8 +305,7 @@
     "maxHp": 280,
     "weakHit": "Blunt",
     "resistHit": "Pierce",
-    "weak": "Fire",
-    "resist": "Poison",
+    "heart": "Valor",
     "skills": 3,
     "speedLow": 1,
     "speedHigh": 3,
@@ -326,14 +323,14 @@
     "maxHp": 280,
     "weakHit": "Blunt",
     "resistHit": "Pierce",
-    "weak": "Magic",
+    "heart": "Valor",
     "skills": 3,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Thrust", "hit": "Pierce", "type": "Pierce", "value": 4, "hits": 2 },
       { "name": "Twin Thrust", "hit": "Pierce", "type": "Attack", "value": 7, "hits": 2, "attack": 2 },
-      { "name": "Intimidate", "hit": "Blunt", "die": 4, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2 },
+      { "name": "Intimidate", "hit": "Blunt", "die": 4, "type": "Debuff", "status": "Weak", "value": 2 },
       { "name": "Impale", "hit": "Pierce", "type": "Pierce", "value": 4, "hits": 2, "attack": 3 },
       { "name": "Rage", "hit": "Blunt", "die": 4, "type": "Buff", "value": 1 }
     ]
@@ -346,14 +343,14 @@
     "maxHp": 480,
     "weakHit": "Pierce",
     "resistHit": "Blunt",
-    "weak": "Fire",
+    "heart": "Fury",
     "skills": 5,
     "speedLow": 2,
     "speedHigh": 5,
     "moves": [
-      { "name": "Maul", "hit": "Blunt", "type": "Attack", "value": 7, "hits": 2 },
-      { "name": "Expose", "hit": "Blunt", "die": 6, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 2 },
-      { "name": "Bear Swipe", "hit": "Slash", "type": "Attack", "value": 7, "hits": 2, "attack": 2 },
+      { "name": "Maul", "hit": "Blunt", "heart": "Valor", "type": "Attack", "value": 7, "hits": 2 },
+      { "name": "Expose", "hit": "Blunt", "die": 6, "type": "Debuff", "status": "Vulnerable", "value": 2 },
+      { "name": "Bear Swipe", "hit": "Slash", "heart": "Valor", "type": "Attack", "value": 7, "hits": 2, "attack": 2 },
       { "name": "Brace", "die": 6, "type": "Defend", "value": 12 },
       { "name": "Rage", "hit": "Blunt", "die": 6, "type": "Buff", "value": 1 }
     ],
@@ -372,14 +369,14 @@
     "maxHp": 29,
     "weakHit": "Slash",
     "resistHit": "Blunt",
-    "weak": "Fire",
+    "heart": "Guile",
     "skills": 1,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
       { "name": "Slam", "hit": "Blunt", "type": "Attack", "value": 3 },
-      { "name": "Intimidate", "hit": "Blunt", "die": 2, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 1 },
-      { "name": "Acid Splash", "hit": "Blunt", "damage": "Poison", "type": "Attack", "value": 3, "attack": 2 }
+      { "name": "Intimidate", "hit": "Blunt", "die": 2, "type": "Debuff", "status": "Weak", "value": 1 },
+      { "name": "Acid Splash", "hit": "Blunt", "type": "Attack", "value": 3, "attack": 2 }
     ]
   },
   {
@@ -390,15 +387,14 @@
     "maxHp": 175,
     "weakHit": "Pierce",
     "resistHit": "Blunt",
-    "weak": "Magic",
-    "resist": "Fire",
+    "heart": "Guile",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Fire Bite", "hit": "Pierce", "damage": "Fire", "type": "Attack", "value": 6, "hits": 2 },
-      { "name": "Ignite", "hit": "Blunt", "die": 5, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 2 },
-      { "name": "Life Drain", "hit": "Pierce", "damage": "Magic", "type": "Drain", "value": 8, "attack": 2 },
+      { "name": "Fire Bite", "hit": "Pierce", "type": "Attack", "value": 6, "hits": 2 },
+      { "name": "Ignite", "hit": "Blunt", "die": 5, "type": "Debuff", "status": "Burn", "value": 2 },
+      { "name": "Life Drain", "hit": "Pierce", "type": "Drain", "value": 8, "attack": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 5, "type": "Buff", "value": 1 }
     ]
   },
@@ -410,15 +406,14 @@
     "maxHp": 314,
     "weakHit": "Slash",
     "resistHit": "Blunt",
-    "weak": "Magic",
-    "resist": "Fire",
+    "heart": "Fury",
     "skills": 2,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
-      { "name": "Lava Slam", "hit": "Blunt", "damage": "Fire", "type": "Attack", "value": 12 },
-      { "name": "Ignite", "hit": "Blunt", "die": 5, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 4, "attack": 2, "shot": "Spikes" },
-      { "name": "Lava Slam", "hit": "Blunt", "damage": "Fire", "type": "Attack", "value": 12 },
+      { "name": "Lava Slam", "hit": "Blunt", "type": "Attack", "value": 12 },
+      { "name": "Ignite", "hit": "Blunt", "die": 5, "type": "Debuff", "status": "Burn", "value": 4, "attack": 2, "shot": "Spikes" },
+      { "name": "Lava Slam", "hit": "Blunt", "type": "Attack", "value": 12 },
       { "name": "Brace", "die": 5, "type": "Defend", "value": 8 }
     ]
   },
@@ -430,16 +425,15 @@
     "maxHp": 226,
     "weakHit": "Pierce",
     "resistHit": "Slash",
-    "weak": "Poison",
-    "resist": "Magic",
+    "heart": "Dream",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Expose", "hit": "Blunt", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 2, "attack": 2 },
-      { "name": "Death Ray", "hit": "Pierce", "damage": "Magic", "type": "Pierce", "value": 8, "attack": 3, "shot": "EyeBeam" },
-      { "name": "Intimidate", "hit": "Blunt", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2 },
-      { "name": "Death Ray", "hit": "Pierce", "damage": "Magic", "type": "Pierce", "value": 8, "attack": 3, "shot": "EyeBeam" },
+      { "name": "Expose", "hit": "Blunt", "die": 5, "type": "Debuff", "status": "Vulnerable", "value": 2, "attack": 2 },
+      { "name": "Death Ray", "hit": "Pierce", "type": "Pierce", "value": 8, "attack": 3, "shot": "EyeBeam" },
+      { "name": "Intimidate", "hit": "Blunt", "die": 5, "type": "Debuff", "status": "Weak", "value": 2 },
+      { "name": "Death Ray", "hit": "Pierce", "type": "Pierce", "value": 8, "attack": 3, "shot": "EyeBeam" },
       { "name": "Rage", "hit": "Blunt", "die": 5, "type": "Buff", "value": 1 }
     ]
   },
@@ -451,15 +445,14 @@
     "maxHp": 288,
     "weakHit": "Slash",
     "resistHit": "Blunt",
-    "weak": "Magic",
-    "resist": "Fire",
+    "heart": "Guile",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Scratch", "hit": "Slash", "type": "Attack", "value": 8, "hits": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 5, "type": "Buff", "value": 1 },
-      { "name": "Fire Poke", "hit": "Pierce", "damage": "Fire", "type": "Attack", "value": 14, "attack": 2 }
+      { "name": "Fire Poke", "hit": "Pierce", "type": "Attack", "value": 14, "attack": 2 }
     ]
   },
   {
@@ -470,16 +463,15 @@
     "maxHp": 356,
     "weakHit": "Pierce",
     "resistHit": "Slash",
-    "weak": "Poison",
-    "resist": "Fire",
+    "heart": "Fury",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Bite", "hit": "Pierce", "type": "Attack", "value": 6, "hits": 3 },
       { "name": "Rage", "hit": "Blunt", "die": 5, "type": "Buff", "value": 1 },
-      { "name": "Fire Fang", "hit": "Pierce", "damage": "Fire", "type": "Attack", "value": 6, "hits": 3, "attack": 2 },
-      { "name": "Ignite", "hit": "Blunt", "die": 5, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 3 }
+      { "name": "Fire Fang", "hit": "Pierce", "type": "Attack", "value": 6, "hits": 3, "attack": 2 },
+      { "name": "Ignite", "hit": "Blunt", "die": 5, "type": "Debuff", "status": "Burn", "value": 3 }
     ]
   },
   {
@@ -490,15 +482,14 @@
     "maxHp": 263,
     "weakHit": "Slash",
     "resistHit": "Pierce",
-    "weak": "Magic",
-    "resist": "Fire",
+    "heart": "Guile",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Dark Arrow", "hit": "Pierce", "damage": "Magic", "type": "Attack", "value": 8, "hits": 2, "shot": "DemonArrow" },
-      { "name": "Ignite", "hit": "Blunt", "die": 5, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 5, "attack": 2 },
-      { "name": "Dark Arrow", "hit": "Pierce", "damage": "Magic", "type": "Attack", "value": 8, "hits": 2, "shot": "DemonArrow" },
+      { "name": "Dark Arrow", "hit": "Pierce", "type": "Attack", "value": 8, "hits": 2, "shot": "DemonArrow" },
+      { "name": "Ignite", "hit": "Blunt", "die": 5, "type": "Debuff", "status": "Burn", "value": 5, "attack": 2 },
+      { "name": "Dark Arrow", "hit": "Pierce", "type": "Attack", "value": 8, "hits": 2, "shot": "DemonArrow" },
       { "name": "Rage", "hit": "Blunt", "die": 5, "type": "Buff", "value": 1 }
     ]
   },
@@ -510,17 +501,17 @@
     "maxHp": 397,
     "weakHit": "Slash",
     "resistHit": "Blunt",
-    "weak": "Fire",
+    "heart": "Dream",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
     "splitCount": 2,
     "splitInto": "BloodOrb",
     "moves": [
-      { "name": "Life Drain", "hit": "Pierce", "damage": "Magic", "type": "Drain", "value": 12, "attack": 2 },
+      { "name": "Life Drain", "hit": "Pierce", "type": "Drain", "value": 12, "attack": 2 },
       { "name": "Rend", "hit": "Slash", "type": "Attack", "value": 16 },
       { "name": "Rage", "hit": "Blunt", "die": 7, "type": "Buff", "value": 1 },
-      { "name": "Life Drain", "hit": "Pierce", "damage": "Magic", "type": "Drain", "value": 12, "attack": 2 }
+      { "name": "Life Drain", "hit": "Pierce", "type": "Drain", "value": 12, "attack": 2 }
     ]
   },
   {
@@ -531,15 +522,14 @@
     "maxHp": 146,
     "weakHit": "Slash",
     "resistHit": "Pierce",
-    "weak": "Magic",
-    "resist": "Fire",
+    "heart": "Dream",
     "skills": 1,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Ignite", "hit": "Blunt", "die": 7, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 3 },
+      { "name": "Ignite", "hit": "Blunt", "die": 7, "type": "Debuff", "status": "Burn", "value": 3 },
       { "name": "Gather Power", "die": 7, "type": "Charge" },
-      { "name": "Self-destruct", "hit": "Blunt", "damage": "Fire", "type": "Explode", "value": 24, "attack": 2, "shot": "FireBeam", "slow": 1 }
+      { "name": "Self-destruct", "hit": "Blunt", "type": "Explode", "value": 24, "attack": 2, "shot": "FireBeam", "slow": 1 }
     ]
   },
   {
@@ -550,8 +540,7 @@
     "maxHp": 391,
     "weakHit": "Slash",
     "resistHit": "Pierce",
-    "weak": "Fire",
-    "resist": "Magic",
+    "heart": "Valor",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
@@ -571,7 +560,7 @@
     "maxHp": 439,
     "weakHit": "Blunt",
     "resistHit": "Slash",
-    "weak": "Magic",
+    "heart": "Valor",
     "skills": 2,
     "speedLow": 1,
     "speedHigh": 3,
@@ -579,7 +568,7 @@
     "moves": [
       { "name": "Shield Wall", "die": 7, "type": "DefendAll", "value": 10 },
       { "name": "Halberd Swing", "hit": "Slash", "type": "Attack", "value": 14 },
-      { "name": "Intimidate", "hit": "Blunt", "die": 7, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2, "attack": 3, "shot": "Cannonball" },
+      { "name": "Intimidate", "hit": "Blunt", "die": 7, "type": "Debuff", "status": "Weak", "value": 2, "attack": 3, "shot": "Cannonball" },
       { "name": "Heavy Chop", "hit": "Slash", "type": "Attack", "value": 14, "attack": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 7, "type": "Buff", "value": 1 }
     ]
@@ -592,16 +581,16 @@
     "maxHp": 496,
     "weakHit": "Pierce",
     "resistHit": "Blunt",
-    "weak": "Poison",
+    "heart": "Fury",
     "skills": 3,
     "speedLow": 1,
     "speedHigh": 3,
     "anger": 1,
     "moves": [
       { "name": "Gather Power", "die": 11, "type": "Charge" },
-      { "name": "Earthshaker", "hit": "Blunt", "type": "Attack", "value": 30, "attack": 3, "slow": 1 },
-      { "name": "Axe Sweep", "hit": "Slash", "type": "Attack", "value": 8, "hits": 2, "attack": 2 },
-      { "name": "Expose", "hit": "Blunt", "die": 11, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 2 },
+      { "name": "Earthshaker", "hit": "Blunt", "heart": "Valor", "type": "Attack", "value": 30, "attack": 3, "slow": 1 },
+      { "name": "Axe Sweep", "hit": "Slash", "heart": "Valor", "type": "Attack", "value": 8, "hits": 2, "attack": 2 },
+      { "name": "Expose", "hit": "Blunt", "die": 11, "type": "Debuff", "status": "Vulnerable", "value": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 11, "type": "Buff", "value": 2 }
     ]
   },
@@ -613,16 +602,15 @@
     "maxHp": 558,
     "weakHit": "Blunt",
     "resistHit": "Slash",
-    "weak": "Magic",
-    "resist": "Fire",
+    "heart": "Fury",
     "skills": 3,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
       { "name": "Brace", "die": 9, "type": "Defend", "value": 15 },
-      { "name": "Fire Fist", "hit": "Blunt", "damage": "Fire", "type": "Attack", "value": 9, "hits": 2 },
-      { "name": "Ignite", "hit": "Blunt", "die": 9, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 6, "attack": 3 },
-      { "name": "Magma Slam", "hit": "Blunt", "damage": "Fire", "type": "Attack", "value": 9, "hits": 2, "attack": 2 },
+      { "name": "Fire Fist", "hit": "Blunt", "type": "Attack", "value": 9, "hits": 2 },
+      { "name": "Ignite", "hit": "Blunt", "die": 9, "type": "Debuff", "status": "Burn", "value": 6, "attack": 3 },
+      { "name": "Magma Slam", "hit": "Blunt", "type": "Attack", "value": 9, "hits": 2, "attack": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 9, "type": "Buff", "value": 1 }
     ]
   },
@@ -634,15 +622,15 @@
     "maxHp": 459,
     "weakHit": "Slash",
     "resistHit": "Pierce",
-    "weak": "Poison",
+    "heart": "Dream",
     "skills": 3,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Life Drain", "hit": "Pierce", "damage": "Magic", "type": "Drain", "value": 7, "hits": 2 },
-      { "name": "Dark Kiss", "hit": "Blunt", "damage": "Magic", "type": "Attack", "value": 8, "hits": 2, "attack": 2 },
-      { "name": "Intimidate", "hit": "Blunt", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2 },
-      { "name": "Heartpiercer", "hit": "Pierce", "type": "Pierce", "value": 6, "hits": 2, "attack": 3 },
+      { "name": "Life Drain", "hit": "Pierce", "type": "Drain", "value": 7, "hits": 2 },
+      { "name": "Dark Kiss", "hit": "Blunt", "type": "Attack", "value": 8, "hits": 2, "attack": 2 },
+      { "name": "Intimidate", "hit": "Blunt", "die": 5, "type": "Debuff", "status": "Weak", "value": 2 },
+      { "name": "Heartpiercer", "hit": "Pierce", "heart": "Valor", "type": "Pierce", "value": 6, "hits": 2, "attack": 3 },
       { "name": "Rage", "hit": "Blunt", "die": 5, "type": "Buff", "value": 1 }
     ]
   },
@@ -654,16 +642,15 @@
     "maxHp": 427,
     "weakHit": "Slash",
     "resistHit": "Blunt",
-    "weak": "Poison",
-    "resist": "Magic",
+    "heart": "Dream",
     "skills": 3,
     "speedLow": 2,
     "speedHigh": 4,
     "summon": "Hellbat",
     "moves": [
       { "name": "Call Minions", "die": 7, "type": "Summon", "value": 1, "attack": 2, "shot": "Hellfire" },
-      { "name": "Ignite", "hit": "Blunt", "die": 7, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 5, "attack": 2, "shot": "Hellfire" },
-      { "name": "Shadow Bolt", "hit": "Blunt", "damage": "Magic", "type": "Attack", "value": 8, "hits": 2 },
+      { "name": "Ignite", "hit": "Blunt", "die": 7, "type": "Debuff", "status": "Burn", "value": 5, "attack": 2, "shot": "Hellfire" },
+      { "name": "Shadow Bolt", "hit": "Blunt", "type": "Attack", "value": 8, "hits": 2 },
       { "name": "Brace", "die": 7, "type": "Defend", "value": 12 },
       { "name": "Call Minions", "die": 7, "type": "Summon", "value": 1, "attack": 2, "shot": "Hellfire" },
       { "name": "Rage", "hit": "Blunt", "die": 7, "type": "Buff", "value": 1 }
@@ -677,26 +664,25 @@
     "maxHp": 873,
     "weakHit": "Pierce",
     "resistHit": "Slash",
-    "weak": "Magic",
-    "resist": "Fire",
+    "heart": "Fury",
     "skills": 5,
     "speedLow": 2,
     "speedHigh": 5,
     "summon": "Ghostfire",
     "moves": [
-      { "name": "Infernal Slash", "hit": "Slash", "damage": "Fire", "type": "Attack", "value": 9, "hits": 2 },
-      { "name": "Ignite", "hit": "Blunt", "die": 9, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 4 },
-      { "name": "Twin Blades", "hit": "Slash", "type": "Attack", "value": 8, "hits": 2, "attack": 2 },
+      { "name": "Infernal Slash", "hit": "Slash", "type": "Attack", "value": 9, "hits": 2 },
+      { "name": "Ignite", "hit": "Blunt", "die": 9, "type": "Debuff", "status": "Burn", "value": 4 },
+      { "name": "Twin Blades", "hit": "Slash", "heart": "Valor", "type": "Attack", "value": 8, "hits": 2, "attack": 2 },
       { "name": "Brace", "die": 9, "type": "Defend", "value": 15 },
       { "name": "Rage", "hit": "Blunt", "die": 9, "type": "Buff", "value": 1 },
       { "name": "Gather Power", "die": 9, "type": "Charge" },
-      { "name": "Cataclysm", "hit": "Blunt", "damage": "Fire", "type": "Attack", "value": 30, "attack": 3, "slow": 1 }
+      { "name": "Cataclysm", "hit": "Blunt", "type": "Attack", "value": 30, "attack": 3, "slow": 1 }
     ],
     "rageMoves": [
       { "name": "Call Minions", "die": 9, "type": "Summon", "value": 1, "attack": 2 },
-      { "name": "Twin Blades", "hit": "Slash", "type": "Attack", "value": 6, "hits": 3, "attack": 2 },
+      { "name": "Twin Blades", "hit": "Slash", "heart": "Valor", "type": "Attack", "value": 6, "hits": 3, "attack": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 9, "type": "Buff", "value": 1 },
-      { "name": "Cataclysm", "hit": "Blunt", "damage": "Fire", "type": "Attack", "value": 20, "attack": 3 }
+      { "name": "Cataclysm", "hit": "Blunt", "type": "Attack", "value": 20, "attack": 3 }
     ]
   },
   {
@@ -707,7 +693,7 @@
     "maxHp": 120,
     "weakHit": "Blunt",
     "resistHit": "Slash",
-    "weak": "Poison",
+    "heart": "Valor",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
@@ -729,15 +715,14 @@
     "maxHp": 152,
     "weakHit": "Slash",
     "resistHit": "Blunt",
-    "weak": "Poison",
-    "resist": "Magic",
+    "heart": "Dream",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
     "moves": [
-      { "name": "Smite", "hit": "Blunt", "damage": "Magic", "type": "Attack", "value": 5, "shot": "HolyLight" },
-      { "name": "Expose", "hit": "Blunt", "die": 4, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 1, "shot": "HolyLight" },
-      { "name": "Smite", "hit": "Blunt", "damage": "Magic", "type": "Attack", "value": 5, "shot": "HolyLight" },
+      { "name": "Smite", "hit": "Blunt", "type": "Attack", "value": 5, "shot": "HolyLight" },
+      { "name": "Expose", "hit": "Blunt", "die": 4, "type": "Debuff", "status": "Vulnerable", "value": 1, "shot": "HolyLight" },
+      { "name": "Smite", "hit": "Blunt", "type": "Attack", "value": 5, "shot": "HolyLight" },
       { "name": "Rage", "hit": "Blunt", "die": 4, "type": "Buff", "value": 1 }
     ],
     "helpMove": { "name": "Mend", "die": 4, "type": "HealAll", "value": 10, "attack": 2, "shot": "HealingLight" }
@@ -751,13 +736,13 @@
     "maxHp": 239,
     "weakHit": "Blunt",
     "resistHit": "Slash",
-    "weak": "Magic",
+    "heart": "Valor",
     "skills": 2,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
       { "name": "Shield Wall", "die": 6, "type": "DefendAll", "value": 10 },
-      { "name": "Holy Slash", "hit": "Slash", "damage": "Magic", "type": "Attack", "value": 9 }
+      { "name": "Holy Slash", "hit": "Slash", "type": "Attack", "value": 9 }
     ],
     "aloneMoves": [
       { "name": "Lance of Light", "hit": "Pierce", "type": "Pierce", "value": 9, "attack": 2 },
@@ -772,13 +757,13 @@
     "maxHp": 182,
     "weakHit": "Slash",
     "resistHit": "Pierce",
-    "weak": "Fire",
+    "heart": "Guile",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
       { "name": "Arrow Shot", "hit": "Pierce", "type": "Attack", "value": 4, "hits": 3, "shot": "ElfArrow" },
-      { "name": "Expose", "hit": "Blunt", "die": 4, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 1, "attack": 2, "shot": "ElfArrow" },
+      { "name": "Expose", "hit": "Blunt", "die": 4, "type": "Debuff", "status": "Vulnerable", "value": 1, "attack": 2, "shot": "ElfArrow" },
       { "name": "Arrow Shot", "hit": "Pierce", "type": "Attack", "value": 4, "hits": 3, "shot": "ElfArrow" },
       { "name": "Rage", "hit": "Blunt", "die": 4, "type": "Buff", "value": 1 }
     ],
@@ -795,16 +780,15 @@
     "maxHp": 190,
     "weakHit": "Pierce",
     "resistHit": "Blunt",
-    "weak": "Poison",
-    "resist": "Magic",
+    "heart": "Dream",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
     "moves": [
-      { "name": "Ignite", "hit": "Blunt", "die": 4, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 4, "attack": 2, "shot": "Fireball" },
-      { "name": "Arcane Missile", "hit": "Blunt", "damage": "Magic", "type": "Attack", "value": 9, "shot": "Ice" },
-      { "name": "Intimidate", "hit": "Blunt", "die": 4, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 1, "attack": 2, "shot": "Fireball" },
-      { "name": "Arcane Missile", "hit": "Blunt", "damage": "Magic", "type": "Attack", "value": 9, "shot": "Ice" }
+      { "name": "Ignite", "hit": "Blunt", "die": 4, "type": "Debuff", "status": "Burn", "value": 4, "attack": 2, "shot": "Fireball" },
+      { "name": "Arcane Missile", "hit": "Blunt", "type": "Attack", "value": 9, "shot": "Ice" },
+      { "name": "Intimidate", "hit": "Blunt", "die": 4, "type": "Debuff", "status": "Weak", "value": 1, "attack": 2, "shot": "Fireball" },
+      { "name": "Arcane Missile", "hit": "Blunt", "type": "Attack", "value": 9, "shot": "Ice" }
     ]
   },
   {
@@ -815,13 +799,13 @@
     "maxHp": 114,
     "weakHit": "Pierce",
     "resistHit": "Slash",
-    "weak": "Fire",
+    "heart": "Dream",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Blood Shot", "hit": "Pierce", "damage": "Magic", "type": "Attack", "value": 6 },
-      { "name": "Life Drain", "hit": "Pierce", "damage": "Magic", "type": "Drain", "value": 6, "attack": 2 },
+      { "name": "Blood Shot", "hit": "Pierce", "type": "Attack", "value": 6 },
+      { "name": "Life Drain", "hit": "Pierce", "type": "Drain", "value": 6, "attack": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 5, "type": "Buff", "value": 1 }
     ]
   },
@@ -833,8 +817,7 @@
     "maxHp": 324,
     "weakHit": "Blunt",
     "resistHit": "Pierce",
-    "weak": "Magic",
-    "resist": "Fire",
+    "heart": "Valor",
     "skills": 2,
     "speedLow": 2,
     "speedHigh": 4,
@@ -853,14 +836,14 @@
     "maxHp": 288,
     "weakHit": "Pierce",
     "resistHit": "Slash",
-    "weak": "Magic",
+    "heart": "Guile",
     "skills": 2,
     "speedLow": 3,
     "speedHigh": 5,
     "moves": [
-      { "name": "Intimidate", "hit": "Blunt", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Weak", "value": 2, "attack": 2 },
+      { "name": "Intimidate", "hit": "Blunt", "die": 5, "type": "Debuff", "status": "Weak", "value": 2, "attack": 2 },
       { "name": "Whip Crack", "hit": "Slash", "type": "Attack", "value": 12 },
-      { "name": "Expose", "hit": "Blunt", "die": 5, "damage": "Magic", "type": "Debuff", "status": "Vulnerable", "value": 2, "attack": 2 },
+      { "name": "Expose", "hit": "Blunt", "die": 5, "type": "Debuff", "status": "Vulnerable", "value": 2, "attack": 2 },
       { "name": "Whip Crack", "hit": "Slash", "type": "Attack", "value": 6, "hits": 2 }
     ]
   },
@@ -872,16 +855,15 @@
     "maxHp": 481,
     "weakHit": "Slash",
     "resistHit": "Blunt",
-    "weak": "Magic",
-    "resist": "Fire",
+    "heart": "Fury",
     "skills": 3,
     "speedLow": 1,
     "speedHigh": 3,
     "moves": [
       { "name": "Gather Power", "die": 11, "type": "Charge" },
-      { "name": "Quake", "hit": "Blunt", "type": "Attack", "value": 30, "attack": 2, "slow": 1 },
-      { "name": "Ignite", "hit": "Blunt", "die": 11, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 5, "attack": 2 },
-      { "name": "Hammer Blow", "hit": "Blunt", "type": "Attack", "value": 8, "hits": 2 },
+      { "name": "Quake", "hit": "Blunt", "heart": "Valor", "type": "Attack", "value": 30, "attack": 2, "slow": 1 },
+      { "name": "Ignite", "hit": "Blunt", "die": 11, "type": "Debuff", "status": "Burn", "value": 5, "attack": 2 },
+      { "name": "Hammer Blow", "hit": "Blunt", "heart": "Valor", "type": "Attack", "value": 8, "hits": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 11, "type": "Buff", "value": 1 }
     ]
   },
@@ -893,24 +875,24 @@
     "maxHp": 895,
     "weakHit": "Blunt",
     "resistHit": "Slash",
-    "weak": "Magic",
+    "heart": "Valor",
     "skills": 5,
     "speedLow": 2,
     "speedHigh": 5,
     "moves": [
-      { "name": "Hell Slash", "hit": "Slash", "damage": "Fire", "type": "Attack", "value": 9, "hits": 2 },
+      { "name": "Hell Slash", "hit": "Slash", "heart": "Fury", "type": "Attack", "value": 9, "hits": 2 },
       { "name": "Impale", "hit": "Pierce", "type": "Pierce", "value": 6, "hits": 2, "attack": 2 },
       { "name": "Brace", "die": 9, "type": "Defend", "value": 14 },
       { "name": "Rage", "hit": "Blunt", "die": 9, "type": "Buff", "value": 1 },
       { "name": "Gather Power", "die": 9, "type": "Charge" },
-      { "name": "Doom Blade", "hit": "Slash", "damage": "Magic", "type": "Attack", "value": 30, "attack": 3, "shot": "HellPillar", "slow": 1 }
+      { "name": "Doom Blade", "hit": "Slash", "type": "Attack", "value": 30, "attack": 3, "shot": "HellPillar", "slow": 1 }
     ],
     "rageMoves": [
       { "name": "Impale", "hit": "Pierce", "type": "Attack", "value": 10, "hits": 2, "attack": 2 },
-      { "name": "Ignite", "hit": "Blunt", "die": 9, "damage": "Fire", "type": "Debuff", "status": "Burn", "value": 5, "attack": 3, "shot": "HellPillar" },
+      { "name": "Ignite", "hit": "Blunt", "die": 9, "type": "Debuff", "status": "Burn", "value": 5, "attack": 3, "shot": "HellPillar" },
       { "name": "Impale", "hit": "Pierce", "type": "Pierce", "value": 7, "hits": 2, "attack": 2 },
       { "name": "Rage", "hit": "Blunt", "die": 9, "type": "Buff", "value": 1 },
-      { "name": "Doom Blade", "hit": "Slash", "damage": "Magic", "type": "Attack", "value": 20, "attack": 3, "shot": "HellPillar" }
+      { "name": "Doom Blade", "hit": "Slash", "type": "Attack", "value": 20, "attack": 3, "shot": "HellPillar" }
     ]
   }
 ]

@@ -103,7 +103,7 @@ public:
     int GetClasher(int enemyIndex, int slot) const;
     bool CanTakeClash(int hero, int enemyIndex, int slot) const;
     DiceRange GetHeroDice(int hero, const Effect &effect, int enemyIndex, int bonus = 0) const;
-    int GetHeroPercent(int hero, HitType hit) const;
+    int GetHeroPercent(int hero, HitType hit, Heart heart) const;
     DiceRange GetEnemyDice(int enemyIndex, int slot, int hero) const;
     int GetDieBonus(int hero, int enemyIndex, int slot, bool clashing) const;
     bool IsEndHero(int hero, bool fastest) const;

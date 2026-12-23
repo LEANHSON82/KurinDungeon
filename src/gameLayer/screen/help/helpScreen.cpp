@@ -14,6 +14,7 @@
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "screen/cardView.h"
+#include "screen/heroColor.h"
 #include "screen/portraitView.h"
 #include "screen/stage.h"
 #include "screen/typeMark.h"
@@ -23,7 +24,14 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const int helpPageCount = 11;
+const int helpPageCount = 12;
+const float ringDown = 252.0f;
+const float ringSize = 170.0f;
+const float ringCell = 6.0f;
+const int ringCells = 9;
+const int ringHead = 4;
+const float ringMarkUp = 30.0f;
+const float ringNameDown = 18.0f;
 const float boardWidth = 1524.0f;
 const float boardHeight = 864.0f;
 const float boardY = 130.0f;
@@ -254,7 +262,7 @@ static void DrawSkillPage(const Assets &assets)
         "The bag holds 3 of the first skill, 2 of the second, 1 of the strong third.",
         "Hold a skill: it turns into guard, dodge or counter. Hold again to undo.",
         "These 4 skills are fixed. They cost nothing and can only be upgraded once each.",
-        "Corner sign: hit type. Colour: element. Signs by an HP bar: weak, +50% each.",
+        "Corner sign: hit type. Colour: heart. Signs by an HP bar: weak, +50% each.",
     };
     DrawSteps(assets, steps, 5);
 }
@@ -269,14 +277,6 @@ static void DrawSpecialPage(const Assets &assets)
         DrawTextOutlined(assets.font, TextFormat("%d", GetEnergyCost(GetCard(shown[i]))), {tile.x + tile.width, tile.y}, bigText, goldColor);
     }
     DrawEnergyCells({box.x + 180.0f, box.y + 344.0f}, 8, 5);
-    for (int i = 0; i < damageTypeCount; i++)
-    {
-        DamageType type = static_cast<DamageType>(i);
-        float x = box.x + 110.0f + (i % 2) * 230.0f;
-        float y = box.y + 420.0f + (i / 2) * 44.0f;
-        DrawElementMark(type, {x, y}, inkColor, WHITE);
-        DrawTextLeft(assets.font, GetToneName(GetDamageTone(type)), {x + 36.0f, y - stepText / 2.0f}, stepText, GetToneColor(GetDamageTone(type)));
-    }
 
     const char *const steps[] = {
         "Your team gets 2 energy every turn, and 1 more for each skill that wins a clash.",
@@ -284,6 +284,48 @@ static void DrawSpecialPage(const Assets &assets)
         "Special skills cost 3, 5 or 8 energy by tier. The team shares it and keeps up to 10.",
         "Hold a portrait to open them. One replaces the lower skill. Gold dot: ready.",
         "Battles teach tier I, elites II, bosses III. Your first hero starts with tier I.",
+    };
+    DrawSteps(assets, steps, 5);
+}
+
+static void DrawRingArrow(Vector2 start, float stepX, float stepY)
+{
+    for (int i = 0; i < ringCells; i++)
+    {
+        DrawRectangleRec({start.x + stepX * i * ringCell, start.y + stepY * i * ringCell, ringCell, ringCell}, textColor);
+    }
+    Vector2 tip{start.x + stepX * (ringCells - 1) * ringCell, start.y + stepY * (ringCells - 1) * ringCell};
+    for (int i = 1; i <= ringHead; i++)
+    {
+        DrawRectangleRec({tip.x - stepX * i * ringCell, tip.y, ringCell, ringCell}, textColor);
+        DrawRectangleRec({tip.x, tip.y - stepY * i * ringCell, ringCell, ringCell}, textColor);
+    }
+}
+
+static void DrawHeartPage(const Assets &assets)
+{
+    Vector2 box = DrawPictureBox();
+    Vector2 middle{box.x + pictureWidth / 2.0f, box.y + ringDown};
+    const Vector2 places[heartCount] = {{0.0f, -ringSize}, {ringSize, 0.0f}, {0.0f, ringSize}, {-ringSize, 0.0f}};
+    for (int i = 0; i < heartCount; i++)
+    {
+        Heart heart = static_cast<Heart>(i);
+        Vector2 next = places[(i + 1) % heartCount];
+        Vector2 center{middle.x + places[i].x, middle.y + places[i].y};
+        float stepX = next.x > places[i].x ? 1.0f : -1.0f;
+        float stepY = next.y > places[i].y ? 1.0f : -1.0f;
+        Vector2 between{middle.x + (places[i].x + next.x) / 2.0f, middle.y + (places[i].y + next.y) / 2.0f};
+        DrawRingArrow({between.x - stepX * ringCells * ringCell / 2.0f, between.y - stepY * ringCells * ringCell / 2.0f}, stepX, stepY);
+        DrawHeartMark(heart, {center.x, center.y - ringMarkUp}, inkColor, WHITE);
+        DrawTextOutlined(assets.font, GetHeartName(heart), {center.x, center.y + ringNameDown}, bigText, GetToneColor(GetHeartTone(heart)));
+    }
+
+    const char *const steps[] = {
+        "Every hero, enemy and skill has a heart, shown by its colour.",
+        "Arrows show who beats whom: Guile, Fury, Valor, Dream, then Guile again.",
+        "A skill that beats the heart of its target deals 50% more. The other way: 50% less.",
+        "Hit type counts too, so both together can reach +100%.",
+        "In events, a hero with the wanted heart needs 7 less. A hero who knows the place always succeeds.",
     };
     DrawSteps(assets, steps, 5);
 }
@@ -342,7 +384,7 @@ static void DrawSpeedPage(const Assets &assets)
         Rectangle tile = DrawHeroTile(assets, shown[i], {box.x + 100.0f + i * 170.0f, box.y + 300.0f});
         if (i == 0)
         {
-            DrawAimLine(tile, enemy, goldColor);
+            DrawAimLine(tile, enemy, GetHeroColor(CharacterId::Archer));
         }
         Vector2 corner{tile.x + tileDieOut, tile.y + tileDieOut};
         DrawIcon(assets.speedHero, corner, tileDieScale, WHITE);
@@ -351,7 +393,7 @@ static void DrawSpeedPage(const Assets &assets)
 
     const char *const steps[] = {
         "Every hero and every enemy skill rolls a speed each turn (the number in the small arrow).",
-        "Gold arrow: the dice clash. White: a free hit. Red: an enemy attack nobody has answered. Blue: others a wide skill also hits.",
+        "Each hero has an arrow colour. Solid: the dice clash. Broken: a free hit. Red: an enemy attack nobody has answered.",
         "The hero it aims at can always clash with it. Another hero must be faster: 5 is above 3.",
         "A slower hero hits freely, but the enemy skill still hits its target.",
     };
@@ -422,7 +464,7 @@ static void DrawRunPage(const Assets &assets)
 
 static const char *GetPageTitle(int page)
 {
-    const char *const titles[] = {"Your turn", "Skills", "Special skills", "Enemy skills", "Dice clash", "Speed", "Your heroes", "Statuses", "Relics", "The map", "Your run"};
+    const char *const titles[] = {"Your turn", "Skills", "Special skills", "The four hearts", "Enemy skills", "Dice clash", "Speed", "Your heroes", "Statuses", "Relics", "The map", "Your run"};
     return titles[page];
 }
 
@@ -440,24 +482,27 @@ static void DrawPage(int page, const Assets &assets)
         DrawSpecialPage(assets);
         break;
     case 3:
-        DrawEnemyPage(assets);
+        DrawHeartPage(assets);
         break;
     case 4:
-        DrawClashPage(assets);
+        DrawEnemyPage(assets);
         break;
     case 5:
-        DrawSpeedPage(assets);
+        DrawClashPage(assets);
         break;
     case 6:
-        DrawHeroesPage(assets);
+        DrawSpeedPage(assets);
         break;
     case 7:
-        DrawStatusPage(assets);
+        DrawHeroesPage(assets);
         break;
     case 8:
-        DrawRelicPage(assets);
+        DrawStatusPage(assets);
         break;
     case 9:
+        DrawRelicPage(assets);
+        break;
+    case 10:
         DrawMapPage(assets);
         break;
     default:

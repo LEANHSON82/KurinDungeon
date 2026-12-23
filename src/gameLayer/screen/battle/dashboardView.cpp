@@ -9,6 +9,7 @@
 #include "combat/autoPlan.h"
 #include "language/language.h"
 #include "screen/cardView.h"
+#include "screen/heroColor.h"
 #include "screen/portraitView.h"
 #include "screen/typeMark.h"
 #include "screen/ui/image.h"
@@ -40,6 +41,7 @@ const float energyNameRoom = 138.0f;
 const float energyNumberX = 460.0f;
 const Color cellEmpty{62, 50, 58, 255};
 const Color cellSpent{150, 134, 142, 255};
+const float faceLine = 6.0f;
 const float lampSize = 12.0f;
 const float lampEdge = 3.0f;
 const float lampPitch = 21.0f;
@@ -254,6 +256,7 @@ void DrawDashboard(const BattleScreenState &state, const Battle &battle, const A
         CharacterId character = battle.GetPlayer().heroes[hero].character;
         Rectangle face = GetHeroFace(hero, count);
         DrawFaceBadge(assets, character, face, active ? goldColor : unplayableTint);
+        DrawRectangleRec({face.x, face.y, face.width, faceLine}, GetHeroColor(character));
         if (state.heroes[hero].dead)
         {
             DrawRectangleRec(face, Fade(inkColor, deadShade));

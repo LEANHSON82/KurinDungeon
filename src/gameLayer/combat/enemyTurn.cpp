@@ -163,7 +163,7 @@ void Battle::LandEnemyDie(int enemyIndex, int slot, int hero, int roll)
 {
     Intent skill = GetSkill(enemies[enemyIndex], slot);
     int target = GetHeroActor(hero);
-    int dealt = DealTyped(enemyIndex, target, roll, GetHeroPercent(hero, skill.hit), skill.type == IntentType::Pierce);
+    int dealt = DealTyped(enemyIndex, target, roll, GetHeroPercent(hero, skill.hit, skill.heart), skill.type == IntentType::Pierce);
     CheckResult();
     if (IsOver() || roll <= 0 || !IsEnemyAlive(enemyIndex))
     {
@@ -236,7 +236,7 @@ void Battle::PerformIntent(int enemyIndex, int slot, int hero)
         }
         break;
     case IntentType::Explode:
-        DealTyped(enemyIndex, GetHeroActor(hero), RollDie(GetEnemyDice(enemyIndex, slot, hero)), GetHeroPercent(hero, intent.hit));
+        DealTyped(enemyIndex, GetHeroActor(hero), RollDie(GetEnemyDice(enemyIndex, slot, hero)), GetHeroPercent(hero, intent.hit, intent.heart));
         LoseHp(enemyIndex, enemies[enemyIndex].hp);
         break;
     }

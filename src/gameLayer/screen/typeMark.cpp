@@ -25,22 +25,22 @@ static const char *const *GetHitGlyph(HitType hit)
     }
 }
 
-static const char *const *GetElementGlyph(DamageType type)
+static const char *const *GetHeartGlyph(Heart heart)
 {
-    static const char *const sword[glyphSize] = {".......", "..###..", ".#...#.", ".#...#.", ".#...#.", "..###..", "......."};
+    static const char *const shield[glyphSize] = {"#######", "#######", "#######", ".#####.", ".#####.", "..###..", "...#..."};
     static const char *const flame[glyphSize] = {"...#...", "..##...", "..###.#", ".######", "#######", "##...##", ".##.##."};
-    static const char *const drop[glyphSize] = {"...#...", "...#...", "..###..", ".#####.", ".#####.", ".##.##.", "..###.."};
-    static const char *const star[glyphSize] = {"...#...", "...#...", "..###..", "#######", "..###..", "...#...", "...#..."};
-    switch (type)
+    static const char *const eye[glyphSize] = {".......", "..###..", ".#####.", "##.#.##", ".#####.", "..###..", "......."};
+    static const char *const moon[glyphSize] = {"..###..", ".###...", "###....", "###....", "###....", ".###...", "..###.."};
+    switch (heart)
     {
-    case DamageType::Fire:
+    case Heart::Fury:
         return flame;
-    case DamageType::Poison:
-        return drop;
-    case DamageType::Magic:
-        return star;
+    case Heart::Guile:
+        return eye;
+    case Heart::Dream:
+        return moon;
     default:
-        return sword;
+        return shield;
     }
 }
 
@@ -68,7 +68,7 @@ void DrawHitMark(HitType hit, Vector2 center, Color edge, Color tint)
     DrawMark(GetHitGlyph(hit), center, edge, hitBack, tint);
 }
 
-void DrawElementMark(DamageType type, Vector2 center, Color edge, Color tint)
+void DrawHeartMark(Heart heart, Vector2 center, Color edge, Color tint)
 {
-    DrawMark(GetElementGlyph(type), center, edge, GetToneColor(GetDamageTone(type)), tint);
+    DrawMark(GetHeartGlyph(heart), center, edge, GetToneColor(GetHeartTone(heart)), tint);
 }

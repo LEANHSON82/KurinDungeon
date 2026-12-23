@@ -18,6 +18,7 @@ struct RunReport
     int goldSpentOnCare = 0;
     int checksTried = 0;
     int checksWon = 0;
+    int friendChoices = 0;
     std::vector<int> hpAfterFloor;
     std::vector<RoomType> roomsVisited;
 };

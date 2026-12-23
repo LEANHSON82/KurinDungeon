@@ -142,11 +142,11 @@ const std::map<std::string, HitType> hitTypeNames{
     {"Blunt", HitType::Blunt},
 };
 
-const std::map<std::string, DamageType> damageTypeNames{
-    {"Physical", DamageType::Physical},
-    {"Fire", DamageType::Fire},
-    {"Poison", DamageType::Poison},
-    {"Magic", DamageType::Magic},
+const std::map<std::string, Heart> heartNames{
+    {"Guile", Heart::Guile},
+    {"Fury", Heart::Fury},
+    {"Valor", Heart::Valor},
+    {"Dream", Heart::Dream},
 };
 
 const std::map<std::string, StatusType> statusNames{

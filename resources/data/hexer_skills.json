@@ -17,7 +17,7 @@
     "art": "soul_bolt.png",
     "kind": "Attack",
     "hit": "Pierce",
-    "damage": "Magic",
+    "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -32,7 +32,7 @@
     "art": "cursed_mark.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Magic",
+    "heart": "Dream",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -47,7 +47,7 @@
     "art": "wither.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Poison",
+    "heart": "Guile",
     "tier": 0,
     "target": "SingleEnemy",
     "effects": [
@@ -63,7 +63,7 @@
     "art": "soul_drain.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Magic",
+    "heart": "Guile",
     "tier": 1,
     "target": "SingleEnemy",
     "effects": [
@@ -78,7 +78,7 @@
     "art": "nightmare.png",
     "kind": "Attack",
     "hit": "Slash",
-    "damage": "Magic",
+    "heart": "Dream",
     "tier": 2,
     "target": "AllEnemies",
     "area": "Rise",
@@ -93,7 +93,7 @@
     "art": "doom.png",
     "kind": "Attack",
     "hit": "Blunt",
-    "damage": "Magic",
+    "heart": "Dream",
     "tier": 3,
     "target": "SingleEnemy",
     "effects": [

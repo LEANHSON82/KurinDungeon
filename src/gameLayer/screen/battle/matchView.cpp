@@ -140,7 +140,7 @@ static void DrawEnemySkill(const Battle &battle, const Assets &assets, const Foc
     std::string name = Tr(skill.name.c_str());
     if (DealsDamage(skill.type))
     {
-        name += std::string(" (") + Tr(GetHitName(skill.hit)) + " - " + Tr(GetToneName(GetIntentTone(skill))) + ")";
+        name += std::string(" (") + Tr(GetHitName(skill.hit)) + " - " + Tr(GetHeartName(skill.heart)) + ")";
         DrawTileHit(skill.hit, {enemyBox.x + enemyBox.width - pictureIn, enemyBox.y + pictureDown}, enemyPicture, WHITE);
     }
     DrawWords(assets, name, GetIntentTone(skill), DescribeIntent(battle, focus.enemy, focus.slot), left, enemyBox.y, left);
@@ -208,7 +208,7 @@ static void DrawOdds(const Battle &battle, const Assets &assets, const Focus &fo
     }
     int damage = static_cast<int>(std::round(guess.damage));
     int saved = static_cast<int>(std::round(guess.saved));
-    int percent = GetTypePercent(battle.GetEnemies()[focus.enemy].id, GetCard(battle.GetChoice(focus.hero, focus.choice)).hit, GetCard(battle.GetChoice(focus.hero, focus.choice)).damage);
+    int percent = GetTypePercent(battle.GetEnemies()[focus.enemy].id, GetCard(battle.GetChoice(focus.hero, focus.choice)).hit, GetCard(battle.GetChoice(focus.hero, focus.choice)).heart);
     bool strikes = GetCard(battle.GetChoice(focus.hero, focus.choice)).kind == CardKind::Attack;
     std::string worth = TextFormat(Tr("About %d damage dealt, %d stopped"), damage, saved);
     if (strikes && percent != 100)

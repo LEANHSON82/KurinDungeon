@@ -1,7 +1,8 @@
 #pragma once
 #include <string>
 #include <vector>
-#include "combat/damageType.h"
+#include "combat/heart.h"
+#include "combat/hitType.h"
 #include "combat/status.h"
 
 enum class CardId
@@ -166,7 +167,7 @@ struct Card
     std::string picture;
     CardKind kind = CardKind::Attack;
     HitType hit = HitType::Slash;
-    DamageType damage = DamageType::Physical;
+    Heart heart = Heart::Valor;
     int tier = 0;
     Target target = Target::SingleEnemy;
     AreaStyle area = AreaStyle::None;

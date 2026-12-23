@@ -769,9 +769,20 @@ static bool CanAnyoneTry(const RunState &run, int choiceIndex)
     return false;
 }
 
+static int GetFriend(const RunState &run, const EventChoice &choice)
+{
+    int hero = choice.hasFriend ? FindRosterHero(run, choice.friendId) : -1;
+    bool ready = hero != -1 && hero < GetTeamSize(run) && GetRosterHero(run, hero).hp > 0;
+    return ready ? hero : -1;
+}
+
 const char *GetEventBlock(const RunState &run, int choiceIndex)
 {
     const EventChoice &choice = GetEvent(run.event).choices[choiceIndex];
+    if (choice.hasFriend && GetFriend(run, choice) == -1)
+    {
+        return "not in the team";
+    }
     for (const Outcome &outcome : choice.outcomes)
     {
         const char *block = GetOutcomeBlock(run, outcome);
@@ -807,7 +818,7 @@ EventResult ApplyEventChoice(RunState &run, int choiceIndex, int hero)
     const EventChoice &choice = GetEvent(run.event).choices[choiceIndex];
     if (choice.target == 0)
     {
-        ApplyOutcomes(run, choice.outcomes, -1);
+        ApplyOutcomes(run, choice.outcomes, GetFriend(run, choice));
         result.done = true;
         return result;
     }

@@ -24,6 +24,7 @@ static void ReportTeam(int runs, bool hard, CharacterId starter)
     int care = 0;
     int tried = 0;
     int won = 0;
+    int friends = 0;
     int gold = 0;
     int floorCount = GetFloorsBelow(towerCount);
     std::vector<int> deaths(floorCount);
@@ -43,6 +44,7 @@ static void ReportTeam(int runs, bool hard, CharacterId starter)
         care += report.goldSpentOnCare;
         tried += report.checksTried;
         won += report.checksWon;
+        friends += report.friendChoices;
         gold += run.gold;
         battles += report.battlesWon + (report.won ? 0 : 1);
         if (report.won)
@@ -64,7 +66,7 @@ static void ReportTeam(int runs, bool hard, CharacterId starter)
     std::printf("average turns in a battle: %.1f\n", static_cast<double>(turns) / battles);
     std::printf("special skills in a battle: %.1f\n", static_cast<double>(specials) / battles);
     std::printf("in a run: %.1f heroes fallen, %.1f revived, %.1f healed, %d gold spent on care, %d gold left\n", static_cast<double>(fallen) / runs, static_cast<double>(revives) / runs, static_cast<double>(heals) / runs, care / runs, gold / runs);
-    std::printf("event checks won: %d of %d\n", won, tried);
+    std::printf("event checks won: %d of %d, friend choices: %d\n", won, tried, friends);
     std::printf("floor   average HP   deaths\n");
     for (int floor = 0; floor < floorCount; floor++)
     {

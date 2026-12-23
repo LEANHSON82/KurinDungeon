@@ -173,42 +173,41 @@ static void DrawActorInfo(const Assets &assets, const ActorView &view, Vector2 f
     DrawStatuses(assets, view.status, {feet.x, feet.y + statusBelowFeet});
 }
 
-static bool IsAimedByHit(const Battle &battle, int hero, HitType hit)
-{
-    for (int enemy = 0; enemy < static_cast<int>(battle.GetEnemies().size()); enemy++)
-    {
-        for (int slot = 0; battle.IsEnemyAlive(enemy) && slot < CountSkills(battle.GetEnemies()[enemy]); slot++)
-        {
-            const Intent &skill = GetSkill(battle.GetEnemies()[enemy], slot);
-            if (skill.aim == hero && skill.hit == hit && DealsDamage(skill.type))
-            {
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
 static void DrawHeroWeakMark(const BattleScreenState &state, const Battle &battle, int hero, Vector2 feet)
 {
-    HitType weak = GetCharacter(battle.GetPlayer().heroes[hero].character).weakHit;
-    bool danger = !IsPlayingBack(state) && IsAimedByHit(battle, hero, weak);
-    DrawHitMark(weak, {feet.x + heroBarWidth / 2.0f + markOut, feet.y + infoBelowFeet}, danger ? warnColor : inkColor, WHITE);
+    const CharacterDefinition &character = GetCharacter(battle.GetPlayer().heroes[hero].character);
+    Heart feared = GetFearedHeart(character.heart);
+    bool hitDanger = false;
+    bool heartDanger = false;
+    for (int enemy = 0; enemy < static_cast<int>(battle.GetEnemies().size()); enemy++)
+    {
+        int count = battle.IsEnemyAlive(enemy) && !IsPlayingBack(state) ? CountSkills(battle.GetEnemies()[enemy]) : 0;
+        for (int slot = 0; slot < count; slot++)
+        {
+            const Intent &skill = GetSkill(battle.GetEnemies()[enemy], slot);
+            bool aimed = skill.aim == hero && DealsDamage(skill.type);
+            hitDanger = hitDanger || (aimed && skill.hit == character.weakHit);
+            heartDanger = heartDanger || (aimed && skill.heart == feared);
+        }
+    }
+    Vector2 center{feet.x + heroBarWidth / 2.0f + markOut + markStep, feet.y + infoBelowFeet};
+    DrawHeartMark(feared, center, heartDanger ? warnColor : inkColor, WHITE);
+    DrawHitMark(character.weakHit, {center.x - markStep, center.y}, hitDanger ? warnColor : inkColor, WHITE);
 }
 
 static void DrawWeakMark(const Battle &battle, int enemy, Vector2 feet, float width, const Focus &focus)
 {
     const EnemyDefinition &definition = GetEnemyDefinition(battle.GetEnemies()[enemy].id);
     bool hitFits = false;
-    bool typeFits = false;
+    bool heartFits = false;
     if (focus.choosing && focus.hero != -1 && focus.choice != noChoice)
     {
         const Card &card = GetCard(battle.GetChoice(focus.hero, focus.choice));
         hitFits = card.kind == CardKind::Attack && card.hit == definition.weakHit;
-        typeFits = card.kind == CardKind::Attack && card.damage == definition.weak;
+        heartFits = card.kind == CardKind::Attack && card.heart == GetFearedHeart(definition.heart);
     }
     Vector2 center{feet.x + width / 2.0f + markOut, feet.y + infoBelowFeet};
-    DrawElementMark(definition.weak, center, typeFits ? goldColor : inkColor, WHITE);
+    DrawHeartMark(GetFearedHeart(definition.heart), center, heartFits ? goldColor : inkColor, WHITE);
     DrawHitMark(definition.weakHit, {center.x - markStep, center.y}, hitFits ? goldColor : inkColor, WHITE);
 }
 

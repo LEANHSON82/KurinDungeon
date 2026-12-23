@@ -22,6 +22,7 @@ const float bossTitleY = 48.0f;
 const float bossNameY = 100.0f;
 const float bossLeft = 24.0f;
 const float bossFeetY = 486.0f;
+const float bossHeartY = 142.0f;
 const float bossHpY = 526.0f;
 const float bossSkillsY = 566.0f;
 const float bossSpeedY = 604.0f;
@@ -112,6 +113,7 @@ static void DrawBossPanel(const RunState &run, const Assets &assets)
     DrawTooltipPanel(assets, rosterPanel);
     DrawTextFit(assets.font, "Boss of this tower", {middle, rosterPanel.y + bossTitleY}, smallText, width, peachColor);
     DrawTextFit(assets.font, boss.name.c_str(), {middle, rosterPanel.y + bossNameY}, bigText, width, goldColor);
+    DrawTextFit(assets.font, TextFormat(Tr("Heart: %s, weak to %s"), Tr(GetHeartName(boss.heart)), Tr(GetHeartName(GetFearedHeart(boss.heart)))), {middle, rosterPanel.y + bossHeartY}, smallText, width, textColor);
     const SpriteSheet &idle = GetEnemySprites(assets, boss.id).idle;
     DrawSprite(idle, GetLoopFrame(idle, static_cast<float>(GetTime())), {middle - bossLeft, rosterPanel.y + bossFeetY}, true, WHITE);
     DrawTextFit(assets.font, TextFormat(Tr("%d HP"), hp), {middle, rosterPanel.y + bossHpY}, smallText, width, textColor);

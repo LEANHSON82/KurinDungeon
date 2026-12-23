@@ -10,6 +10,7 @@
 #include "cardView.h"
 #include "relicView.h"
 #include "stage.h"
+#include "typeMark.h"
 #include "ui/image.h"
 #include "ui/text.h"
 #include "ui/widget.h"
@@ -55,6 +56,7 @@ const float giftTextDown = 72.0f;
 const float giftText = 32.0f;
 const float giftLine = 36.0f;
 const float giftGoldText = 90.0f;
+const float slotMarkIn = 18.0f;
 const float slotLeft = 66.0f;
 const float slotTop = 840.0f;
 const float slotPitch = 171.0f;
@@ -306,6 +308,7 @@ void DrawHallHeroes(const Assets &assets, const RunState &run, const std::vector
         DrawRectangleRec(GrowRect(slot, slotEdge), lit ? goldColor : metalColor);
         DrawRectangleRec(slot, slotBack);
         DrawPart(assets.heroFaces[static_cast<int>(hero.character)], small ? benchFace : slotFace, slot, hero.hp <= 0 ? slotFallen : (open ? WHITE : slotClosed));
+        DrawHeartMark(GetCharacter(hero.character).heart, {slot.x + slotMarkIn, slot.y + slotMarkIn}, inkColor, hero.hp <= 0 || !open ? unplayableTint : WHITE);
         const char *text = noted ? notes[i].text.c_str() : GetCharacter(hero.character).name.c_str();
         Color color = noted ? notes[i].color : (hero.hp <= 0 ? unplayableTint : textColor);
         DrawTextFit(assets.font, text, {slot.x + slot.width / 2.0f, slot.y + slot.height + slotNameDown}, small ? benchNameText : slotNameText, small ? benchNoteRoom : slotNoteRoom, color);
