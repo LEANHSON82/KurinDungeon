@@ -21,7 +21,7 @@ struct DieChip
     int count = 1;
 };
 
-const float tileRim = 6.0f;
+const float tileRim = 3.0f;
 const float tileInk = 3.0f;
 const float smallTile = 54.0f;
 const Vector2 basicPicture{24.0f, 28.0f};
@@ -31,7 +31,7 @@ const Color enemyPip{207, 87, 60, 255};
 const Color guardPip{115, 190, 211, 255};
 const Color evadePip{168, 202, 88, 255};
 const Color counterPip{222, 158, 65, 255};
-const Color brokenPip{62, 50, 58, 255};
+const Color brokenPip{112, 94, 104, 255};
 
 void DrawPipRow(const std::vector<Color> &pips, Vector2 center, Color tint);
 Texture2D GetDieIcon(const Assets &assets, EffectType kind);

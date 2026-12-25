@@ -1,10 +1,9 @@
-#include <string>
 #include <raylib.h>
 #include "language/language.h"
 #include "endScreen.h"
 #include "gameConfig.h"
-#include "combat/enemies/enemyDatabase.h"
 #include "screen/stage.h"
+#include "screen/teamView.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
@@ -12,12 +11,11 @@
 
 const Vector2 moonCenter{960.0f, 420.0f};
 const float titleY = 120.0f;
-const float faceY = 430.0f;
-const float messageY = 830.0f;
-const float statsY = 884.0f;
-const float statsLine = 44.0f;
+const Vector2 teamFeet{960.0f, 700.0f};
+const float teamGap = 210.0f;
+const float progressY = 870.0f;
 const float buttonY = 968.0f;
-const float menuButtonWidth = 432.0f;
+const float menuButtonWidth = 330.0f;
 
 static Rectangle GetMenuButton()
 {
@@ -33,30 +31,18 @@ ScreenAction UpdateEndScreen()
     return ScreenAction::None;
 }
 
-static void DrawHero(const RunState &run, bool won, const Assets &assets)
-{
-    Texture2D faces = assets.heroFaces[static_cast<int>(GetSpeaker(run.player))];
-    DrawFace(faces, won ? Mood::Happy : Mood::Fallen, CenteredRect(faceY, faceWindowWidth, faceWindowHeight));
-}
-
 void DrawEndScreen(const RunState &run, bool won, const Assets &assets)
 {
     float centerX = screenWidth / 2.0f;
-    int skills = CountTeamSkills(run.player);
-    int relicsOwned = static_cast<int>(run.relics.size());
-    std::string message = won ? TextFormat(Tr("The %s has fallen."), Tr(GetEnemyDefinition(run.map.GetBoss()).name.c_str())) : Tr("Your run ends here.");
-
     DrawSceneBackdrop(assets, won ? assets.duskField : assets.cave, 150);
     DrawIcon(won ? assets.bigMoon : assets.lockedMoon, moonCenter, uiScale, WHITE);
-    DrawHero(run, won, assets);
+    DrawTeamLine(assets, run, teamFeet, teamGap);
     DrawFloorShade();
     if (won)
     {
         DrawFireflies(assets);
     }
     DrawHeading(assets.titleFont, won ? "Victory" : "Defeat", {centerX, titleY}, bannerText, won ? goldColor : redColor);
-    DrawTextOutlined(assets.font, message.c_str(), {centerX, messageY}, bigText, textColor);
-    DrawTextOutlined(assets.font, TextFormat(Tr("Gold %d      Relics %d      Skills %d"), run.gold, relicsOwned, skills), {centerX, statsY}, smallText, textColor);
-    DrawTextOutlined(assets.font, TextFormat(Tr("Tower %d of %d      %s"), run.tower + 1, towerCount, Tr(run.hard ? "Difficulty: Hard" : "Difficulty: Normal")), {centerX, statsY + statsLine}, smallText, peachColor);
+    DrawTextOutlined(assets.font, TextFormat(Tr("Tower %d of %d      %s"), run.tower + 1, towerCount, Tr(run.hard ? "Difficulty: Hard" : "Difficulty: Normal")), {centerX, progressY}, bigText, peachColor);
     DrawButton(assets, GetMenuButton(), "Back to menu", true);
 }

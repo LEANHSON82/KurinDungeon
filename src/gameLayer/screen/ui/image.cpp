@@ -4,11 +4,17 @@
 #include "style.h"
 
 const float animationFrameTime = 0.1f;
+const float usualIconSize = 16.0f;
 const Color shadowTint{34, 26, 32, 120};
 
 void DrawPart(Texture2D texture, Rectangle fromImage, Rectangle toScreen, Color tint)
 {
     DrawTexturePro(texture, fromImage, toScreen, {0.0f, 0.0f}, 0.0f, tint);
+}
+
+void DrawEvenIcon(Texture2D texture, Vector2 center, float scale, Color tint)
+{
+    DrawIcon(texture, center, scale * usualIconSize / texture.width, tint);
 }
 
 void DrawIcon(Texture2D texture, Vector2 center, float scale, Color tint)

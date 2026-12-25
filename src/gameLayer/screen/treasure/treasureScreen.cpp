@@ -25,7 +25,7 @@ void DrawTreasureScreen(const RunState &run, bool reacting, const Assets &assets
     CharacterId hero = GetSpeaker(run.player);
     Talk talk = GetTreasureTalk(hero, reacting);
     DrawHall(assets, "Inside the chest");
-    DrawHallScene(assets, assets.cave, assets.chestProp, assets.npcFaces[static_cast<int>(NpcId::Chest)], talk.npcMood, "Treasure");
+    DrawHallScene(assets, assets.cave, assets.chestProp, "Treasure");
     float y = DrawHallTalk(assets, GetNpcName(NpcId::Chest), talk.npcLine.c_str(), hallTitleY, goldColor);
     DrawHallTalk(assets, GetCharacter(hero).name.c_str(), talk.heroLine.c_str(), y, textColor);
     DrawHallGift(assets, run, run.hasRewardRelic, run.rewardRelic, noRelicGold, hallSide);

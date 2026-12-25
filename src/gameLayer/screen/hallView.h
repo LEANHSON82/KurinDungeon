@@ -14,7 +14,8 @@ struct HeroNote
 };
 
 const Rectangle hallSide{1170.0f, 123.0f, 714.0f, 654.0f};
-const Rectangle hallButton{1518.0f, 810.0f, 366.0f, 246.0f};
+const Rectangle hallButton{1560.0f, 897.0f, 285.0f, buttonHeight};
+const Vector2 hallTeamFeet{588.0f, 440.0f};
 const float sceneRise = 52.0f;
 const float hallTextLeft = 84.0f;
 const float hallTextWidth = 1008.0f;
@@ -36,7 +37,7 @@ const float hallChoiceHeight = 153.0f;
 
 void DrawHallBack(const Assets &assets);
 void DrawHall(const Assets &assets, const char *sideTitle);
-void DrawHallScene(const Assets &assets, const Scene &scene, Texture2D prop, Texture2D face, Mood mood, const char *title, float rise = sceneRise);
+void DrawHallScene(const Assets &assets, const Scene &scene, Texture2D prop, const char *title, float rise = sceneRise);
 void DrawHallPanel(const Assets &assets, Rectangle rect);
 void DrawHallTile(const Assets &assets, Rectangle rect, bool lit, Color tint);
 void DrawHallButton(const Assets &assets, const char *label, bool open);
@@ -44,7 +45,7 @@ bool UpdateHallChoices(const std::vector<HallChoice> &choices, int &selected);
 void DrawHallChoices(const Assets &assets, const std::vector<HallChoice> &choices, int selected);
 Rectangle GetHallChoice(int index);
 void DrawHallSkill(const Assets &assets, const RunState &run, const SkillOffer &offer);
-float DrawHallRelic(const Assets &assets, const std::vector<RelicId> &owned, RelicId id);
+float DrawHallRelic(const Assets &assets, const RunState &run, RelicId id);
 void DrawHallGift(const Assets &assets, const RunState &run, bool hasRelic, RelicId id, int gold, Rectangle rect);
 float DrawHallTalk(const Assets &assets, const char *name, const char *line, float y, Color color);
 

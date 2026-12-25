@@ -236,7 +236,7 @@ static void DrawChanceBar(const Assets &assets, int chance)
 {
     Color color = GetChanceColor(chance);
     Rectangle inside{chanceBar.x + chanceEdge, chanceBar.y + chanceEdge, chanceBar.width - chanceEdge * 2.0f, chanceBar.height - chanceEdge * 2.0f};
-    DrawRectangleRec(chanceBar, inkColor);
+    DrawRectangleRec(chanceBar, edgeColor);
     DrawRectangleRec({inside.x, inside.y, inside.width * chance / 100.0f, inside.height}, Fade(color, chanceShade));
     DrawRectangleRec({inside.x, inside.y, inside.width * chance / 100.0f, chanceEdge * 2.0f}, color);
     std::string text = std::string(Tr("Chance")) + ": " + Tr(GetChanceName(chance)) + TextFormat(", %d%%", chance);
@@ -414,7 +414,7 @@ void DrawEventScreen(const EventScreenState &state, const RunState &run, const A
     }
 
     DrawHall(assets, GetSideTitle(state));
-    DrawHallScene(assets, GetEventScene(assets, event.id), GetEventProp(assets, event.id), assets.npcFaces[static_cast<int>(event.npc)], talk.npcMood, event.name.c_str());
+    DrawHallScene(assets, GetEventScene(assets, event.id), GetEventProp(assets, event.id), event.name.c_str());
     float y = DrawTextLinesLeft(assets.font, event.text.c_str(), {hallTextLeft, eventTextRow}, hallText, hallTextWidth, hallLine, textColor);
     y = DrawHallTalk(assets, GetNpcName(event.npc), talk.npcLine.c_str(), y, goldColor);
     DrawHallTalk(assets, GetCharacter(speaker).name.c_str(), talk.heroLine.c_str(), y, peachColor);

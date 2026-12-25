@@ -30,13 +30,14 @@ void DrawTextOutlined(const Font &font, const char *english, Vector2 center, flo
 {
     const char *text = Tr(english);
     float thickness = size * outlineRatio;
+    Color edge = Fade(GetEdgeColor(color), color.a / 255.0f);
     for (int x = -1; x <= 1; x++)
     {
         for (int y = -1; y <= 1; y++)
         {
             if (x != 0 || y != 0)
             {
-                DrawCentered(font, text, {center.x + x * thickness, center.y + y * thickness}, size, Fade(inkColor, color.a / 255.0f));
+                DrawCentered(font, text, {center.x + x * thickness, center.y + y * thickness}, size, edge);
             }
         }
     }

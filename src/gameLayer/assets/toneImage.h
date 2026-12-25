@@ -4,3 +4,4 @@
 
 void PaintInTone(Image &image, SkillTone tone);
 Color GetToneColor(SkillTone tone);
+Color GetFrameColor(SkillTone tone);

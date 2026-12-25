@@ -109,9 +109,10 @@ static void DrawArc(const Arc &arc, float peak)
     float end = 1.0f - head * 0.8f / (length * 2.0f);
     if (arc.fade > hiddenFade)
     {
-        DrawCurve(arc, bend, 0.0f, end, thick + arcEdge * 2.0f + softEdge, Fade(inkColor, arc.fade * softShade));
-        DrawCurve(arc, bend, 0.0f, end, thick + arcEdge * 2.0f, Fade(inkColor, arc.fade));
-        DrawArcHead(arc.to, way, head, arcEdge, Fade(inkColor, arc.fade));
+        Color edge = GetEdgeColor(arc.color);
+        DrawCurve(arc, bend, 0.0f, end, thick + arcEdge * 2.0f + softEdge, Fade(edge, arc.fade * softShade));
+        DrawCurve(arc, bend, 0.0f, end, thick + arcEdge * 2.0f, Fade(edge, arc.fade));
+        DrawArcHead(arc.to, way, head, arcEdge, Fade(edge, arc.fade));
     }
     DrawCurve(arc, bend, 0.0f, end, thick + softEdge, Fade(arc.color, arc.fade * softShade));
     DrawCurve(arc, bend, 0.0f, end, thick, Fade(arc.color, arc.fade));

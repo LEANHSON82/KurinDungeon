@@ -31,7 +31,7 @@ const float panelSide = 37.0f;
 const float faceTop = 972.0f;
 const float faceSize = 94.0f;
 const Rectangle energyBox{12.0f, 930.0f, 290.0f, 138.0f};
-const Rectangle endTurnButton{1618.0f, 984.0f, 290.0f, buttonHeight};
+const Rectangle endTurnButton{1660.0f, 990.0f, 230.0f, buttonHeight};
 const float autoGap = 18.0f;
 
 Vector2 GetHeroFeet(int hero, int heroCount)
@@ -122,7 +122,7 @@ Rectangle GetAutoButton()
 
 Rectangle GetContinueButton()
 {
-    return CenteredRect(500.0f, 336.0f, buttonHeight);
+    return CenteredRect(500.0f, 270.0f, buttonHeight);
 }
 
 bool GetChoiceUnderMouse(const Battle &battle, int &hero, int &tile)

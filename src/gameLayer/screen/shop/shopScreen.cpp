@@ -369,7 +369,7 @@ static void DrawShelf(const ShopScreenState &state, const RunState &run, const A
     {
         if (IsRelicItem(item))
         {
-            DrawHallRelic(assets, run.relics, run.shop.relics[item - shopSkillCount]);
+            DrawHallRelic(assets, run, run.shop.relics[item - shopSkillCount]);
         }
         else
         {
@@ -382,7 +382,7 @@ static void DrawShelf(const ShopScreenState &state, const RunState &run, const A
         std::vector<RelicId> parts = GetFuseParts(run, choices[0]);
         std::string first = GetRelicTitle(GetRelic(parts[0]));
         std::string second = GetRelicTitle(GetRelic(parts[1]));
-        float y = DrawHallRelic(assets, run.relics, GetFusedRelic(choices[0]));
+        float y = DrawHallRelic(assets, run, GetFusedRelic(choices[0]));
         DrawTextLeftFit(assets.font, TextFormat(Tr("%s + %s turn into this relic"), first.c_str(), second.c_str()), {hallTextLeft, y}, hallText, hallTextWidth, goldColor);
     }
     else
@@ -397,7 +397,7 @@ void DrawShopScreen(const ShopScreenState &state, const RunState &run, const Ass
 {
     Talk talk = GetShopTalk(state, run);
     DrawHall(assets, state.healing ? "Heal and revive" : "Goods");
-    DrawHallScene(assets, assets.desert, {}, assets.npcFaces[static_cast<int>(NpcId::Shopkeeper)], talk.npcMood, "Shop");
+    DrawHallScene(assets, assets.desert, {}, "Shop");
     DrawGoldAmount(assets, TextFormat("%d", run.gold), goldSpot);
     if (state.healing)
     {

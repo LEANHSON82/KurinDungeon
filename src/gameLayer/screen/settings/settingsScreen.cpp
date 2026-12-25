@@ -12,12 +12,12 @@ const float boardY = 185.0f;
 const float firstRowY = 140.0f;
 const float rowGap = 110.0f;
 const float labelX = 84.0f;
-const float minusX = 420.0f;
+const float minusX = 480.0f;
 const float plusX = 690.0f;
-const float stepButtonWidth = 144.0f;
-const float toggleWidth = 414.0f;
+const float stepButtonWidth = 90.0f;
+const float toggleWidth = 300.0f;
 const float backY = 586.0f;
-const float backWidth = 360.0f;
+const float backWidth = 270.0f;
 const float creditGap = 48.0f;
 const float creditLine = 44.0f;
 const unsigned char settingsShade = 200;
@@ -101,9 +101,9 @@ static void DrawVolumeRow(const Assets &assets, const char *label, int volume, i
     float valueX = (minus.x + minus.width + plus.x) / 2.0f;
 
     DrawTextLeft(assets.font, label, {GetBoard().x + labelX, centerY - bigText / 2.0f}, bigText, textColor);
-    DrawStoneButton(assets, minus, "-");
+    DrawButton(assets, minus, "-", false);
     DrawTextCenter(assets.font, TextFormat("%d%%", volume), {valueX, centerY}, bigText, goldColor);
-    DrawStoneButton(assets, plus, "+");
+    DrawButton(assets, plus, "+", false);
 }
 
 void DrawSettingsScreen(const Settings &settings, const Assets &assets)

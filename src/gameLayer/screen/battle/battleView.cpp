@@ -206,7 +206,7 @@ static void DrawHeroWeakMark(const BattleScreenState &state, const Battle &battl
             heartDanger = heartDanger || (aimed && skill.heart == feared);
         }
     }
-    DrawWeakMarks(feared, character.weakHit, feet, heroBarWidth, heartDanger ? warnColor : inkColor, hitDanger ? warnColor : inkColor);
+    DrawWeakMarks(feared, character.weakHit, feet, heroBarWidth, heartDanger ? warnColor : edgeColor, hitDanger ? warnColor : edgeColor);
 }
 
 static void DrawWeakMark(const BattleScreenState &state, const Battle &battle, int enemy, Vector2 feet, float width, const Focus &focus)
@@ -220,7 +220,7 @@ static void DrawWeakMark(const BattleScreenState &state, const Battle &battle, i
         hitFits = card.kind == CardKind::Attack && card.hit == definition.weakHit;
         heartFits = card.kind == CardKind::Attack && card.heart == GetFearedHeart(definition.heart);
     }
-    DrawWeakMarks(GetFearedHeart(definition.heart), definition.weakHit, feet, width, heartFits ? goldColor : inkColor, hitFits ? goldColor : inkColor);
+    DrawWeakMarks(GetFearedHeart(definition.heart), definition.weakHit, feet, width, heartFits ? goldColor : edgeColor, hitFits ? goldColor : edgeColor);
 }
 
 static int CountFuse(const Enemy &enemy)
@@ -373,7 +373,7 @@ static void DrawHint(const Battle &battle, const Assets &assets)
     }
     if (GetFaceUnderMouse(battle) != -1)
     {
-        hint = "Hold the portrait to choose a special skill";
+        hint = "Hold the emblem to choose a special skill";
     }
     else if (GetHeroUnderMouse(battle) != -1 || GetEnemyUnderMouse(battle) != -1)
     {

@@ -8,6 +8,7 @@
 #include "relics/relicDatabase.h"
 #include "run/roster.h"
 #include "cardView.h"
+#include "emblemView.h"
 #include "relicView.h"
 #include "stage.h"
 #include "typeMark.h"
@@ -19,23 +20,18 @@ const float hallScale = 3.0f;
 const float hallMargin = 9.0f;
 const Rectangle storyPanel{39.0f, 18.0f, 1098.0f, 759.0f};
 const Rectangle sideHeader{1170.0f, 18.0f, 352.0f, 84.0f};
-const Rectangle heroPanel{39.0f, 810.0f, 1452.0f, 246.0f};
+const Rectangle heroPanel{39.0f, 810.0f, 1845.0f, 246.0f};
 const Rectangle scenePart{57.0f, 36.0f, 1062.0f, 447.0f};
 const float sceneLeft = 90.0f;
 const float sceneEdge = 3.0f;
 const float sceneRim = 6.0f;
-const Vector2 scenePropCenter{560.0f, 370.0f};
-const Vector2 npcFaceSpot{765.0f, 165.0f};
-const Vector2 npcFaceSize{315.0f, 318.0f};
+const Vector2 scenePropCenter{561.0f, 369.0f};
 const float sceneTitleX = 84.0f;
 const float sceneTitleY = 72.0f;
 const float sceneTitleText = 48.0f;
 const float headerTextX = 1206.0f;
 const float headerText = 42.0f;
 const float headerRoom = 145.0f;
-const float buttonLabelSize = 62.0f;
-const float buttonLabelRoom = 290.0f;
-const float buttonLabelSink = 3.0f;
 
 const float choiceSide = 36.0f;
 const float choiceNameDown = 25.0f;
@@ -49,25 +45,23 @@ const float infoTitleText = 44.0f;
 const float infoTypeText = 33.0f;
 const float infoTypeGap = 50.0f;
 const float giftSide = 42.0f;
-const float giftRise = 78.0f;
+const float giftRise = 87.0f;
 const float giftRelicScale = 6.0f;
-const float giftNameDown = 26.0f;
-const float giftTextDown = 72.0f;
+const float giftNameDown = 9.0f;
+const float giftTextDown = 51.0f;
 const float giftText = 32.0f;
 const float giftLine = 36.0f;
 const float giftGoldText = 90.0f;
-const float slotMarkIn = 18.0f;
-const float slotLeft = 66.0f;
+const float slotMarkIn = 3.0f;
+const float slotLeft = 78.0f;
 const float slotTop = 840.0f;
 const float slotPitch = 171.0f;
-const Vector2 slotSize{150.0f, 126.0f};
-const Rectangle slotFace{28.0f, 36.0f, 50.0f, 42.0f};
+const Vector2 slotSize{126.0f, 126.0f};
 const float benchLeft = 948.0f;
-const float benchTop = 876.0f;
+const float benchTop = 882.0f;
 const float benchPitch = 105.0f;
 const int benchRoom = 5;
-const Vector2 benchSize{90.0f, 96.0f};
-const Rectangle benchFace{37.0f, 42.0f, 30.0f, 32.0f};
+const Vector2 benchSize{90.0f, 90.0f};
 const float benchLineX = 921.0f;
 const float benchTitleX = 1206.0f;
 const float benchTitleY = 850.0f;
@@ -80,7 +74,6 @@ const float slotBarHeight = 18.0f;
 const float benchNameText = 25.0f;
 const float slotNoteRoom = 160.0f;
 const float benchNoteRoom = 100.0f;
-const Color slotBack{78, 64, 73, 255};
 const Color slotClosed{118, 108, 116, 255};
 const Color slotFallen{78, 78, 80, 255};
 const Color metalColor{172, 126, 72, 255};
@@ -119,7 +112,7 @@ void DrawHall(const Assets &assets, const char *sideTitle)
     DrawLeftOutlined(assets, sideTitle, {headerTextX, sideHeader.y + sideHeader.height / 2.0f}, size, goldColor);
 }
 
-void DrawHallScene(const Assets &assets, const Scene &scene, Texture2D prop, Texture2D face, Mood mood, const char *title, float rise)
+void DrawHallScene(const Assets &assets, const Scene &scene, Texture2D prop, const char *title, float rise)
 {
     float width = scenePart.width / worldScale;
     float height = scenePart.height / worldScale;
@@ -129,9 +122,8 @@ void DrawHallScene(const Assets &assets, const Scene &scene, Texture2D prop, Tex
     {
         DrawPropAt(prop, scenePropCenter);
     }
-    DrawFace(face, MoveMouth(mood, 0.0f), {npcFaceSpot.x, npcFaceSpot.y, npcFaceSize.x, npcFaceSize.y});
     float bottom = scenePart.y + scenePart.height;
-    DrawRectangleRec({scenePart.x, bottom, scenePart.width, sceneRim + sceneEdge * 2.0f}, inkColor);
+    DrawRectangleRec({scenePart.x, bottom, scenePart.width, sceneRim + sceneEdge * 2.0f}, edgeColor);
     DrawRectangleRec({scenePart.x, bottom + sceneEdge, scenePart.width, sceneRim}, metalColor);
     DrawRectangleRec({scenePart.x, bottom + sceneEdge, scenePart.width, sceneEdge}, metalLight);
     DrawIcon(assets.hallClasp, {storyPanel.x + storyPanel.width / 2.0f, storyPanel.y + hallMargin}, hallScale, WHITE);
@@ -145,17 +137,12 @@ void DrawHallTile(const Assets &assets, Rectangle rect, bool lit, Color tint)
 
 void DrawHallButton(const Assets &assets, const char *label, bool open)
 {
-    bool hovered = open && IsHovered(hallButton);
-    bool held = hovered && IsMouseButtonDown(MOUSE_BUTTON_LEFT);
     if (open)
     {
-        UpdateHover(assets, hallButton);
+        DrawButton(assets, hallButton, label, true);
+        return;
     }
-    const BoxImage &image = held || !open ? assets.hallButtonPressed : (hovered ? assets.hallButtonHover : assets.hallButtonNormal);
-    DrawBox(image, GrowRect(hallButton, hallMargin), WHITE);
-    Vector2 center{hallButton.x + hallButton.width / 2.0f, hallButton.y + hallButton.height / 2.0f + (held ? buttonLabelSink : 0.0f)};
-    Color color = open ? (hovered ? goldColor : textColor) : unplayableTint;
-    DrawTextOutlined(assets.font, label, center, FitSize(assets.font, label, buttonLabelSize, buttonLabelRoom), color);
+    DrawLockedButton(assets, hallButton, label);
 }
 
 float DrawHallTalk(const Assets &assets, const char *name, const char *line, float y, Color color)
@@ -204,14 +191,15 @@ void DrawHallChoices(const Assets &assets, const std::vector<HallChoice> &choice
     }
 }
 
-float DrawHallRelic(const Assets &assets, const std::vector<RelicId> &owned, RelicId id)
+float DrawHallRelic(const Assets &assets, const RunState &run, RelicId id)
 {
     const Relic &relic = GetRelic(id);
     DrawTextLeftFit(assets.font, GetRelicTitle(relic).c_str(), {hallTextLeft, hallTitleY - infoTitleText / 2.0f}, infoTitleText, hallTextWidth, goldColor);
     float y = DrawTextLinesLeft(assets.font, DescribeRelic(relic).c_str(), {hallTextLeft, hallTextTop}, hallText, hallTextWidth, hallLine, textColor);
     if (relic.keyword != Keyword::None)
     {
-        y = DrawTextLinesLeft(assets.font, DescribeSet(relic.keyword, owned).c_str(), {hallTextLeft, y}, hallText, hallTextWidth, hallLine, peachColor);
+        y = DrawTextLinesLeft(assets.font, DescribeSuits(relic.keyword, GetTeamIds(run.player)).c_str(), {hallTextLeft, y}, hallText, hallTextWidth, hallLine, goldColor);
+        y = DrawTextLinesLeft(assets.font, DescribeSet(relic.keyword, run.relics).c_str(), {hallTextLeft, y}, hallText, hallTextWidth, hallLine, peachColor);
     }
     return y;
 }
@@ -249,7 +237,8 @@ void DrawHallGift(const Assets &assets, const RunState &run, bool hasRelic, Reli
     DrawTextFit(assets.font, DescribeRelic(relic).c_str(), {middle.x, middle.y + giftTextDown}, giftText, width, textColor);
     if (relic.keyword != Keyword::None)
     {
-        DrawTextFit(assets.font, DescribeSet(relic.keyword, run.relics).c_str(), {middle.x, middle.y + giftTextDown + giftLine}, giftText, width, peachColor);
+        DrawTextFit(assets.font, DescribeSuits(relic.keyword, GetTeamIds(run.player)).c_str(), {middle.x, middle.y + giftTextDown + giftLine}, giftText, width, goldColor);
+        DrawTextFit(assets.font, DescribeSet(relic.keyword, run.relics).c_str(), {middle.x, middle.y + giftTextDown + giftLine * 2.0f}, giftText, width, peachColor);
     }
 }
 
@@ -291,7 +280,7 @@ static void DrawSlotBar(const HeroState &hero, Rectangle slot)
     Rectangle back{slot.x, slot.y + slot.height + slotBarDown - slotBarHeight / 2.0f, slot.width, slotBarHeight};
     float room = back.width - slotEdge * 2.0f;
     float width = hero.maxHp > 0 ? room * hero.hp / hero.maxHp : 0.0f;
-    DrawRectangleRec(back, inkColor);
+    DrawRectangleRec(back, edgeColor);
     DrawRectangleRec({back.x + slotEdge, back.y + slotEdge, width, back.height - slotEdge * 2.0f}, barColor);
     DrawRectangleRec({back.x + slotEdge, back.y + slotEdge, width, slotEdge}, barLight);
 }
@@ -312,11 +301,10 @@ void DrawHallHeroes(const Assets &assets, const RunState &run, const std::vector
         bool noted = !notes.empty();
         bool open = !noted || notes[i].open;
         bool lit = i == picked || (noted && open && IsHovered(slot));
-        DrawRectangleRec(GrowRect(slot, slotRim), lit ? goldColor : inkColor);
+        DrawRectangleRec(GrowRect(slot, slotRim), lit ? goldColor : edgeColor);
         DrawRectangleRec(GrowRect(slot, slotEdge), lit ? goldColor : metalColor);
-        DrawRectangleRec(slot, slotBack);
-        DrawPart(assets.heroFaces[static_cast<int>(hero.character)], small ? benchFace : slotFace, slot, hero.hp <= 0 ? slotFallen : (open ? WHITE : slotClosed));
-        DrawHeartMark(GetCharacter(hero.character).heart, {slot.x + slotMarkIn, slot.y + slotMarkIn}, inkColor, hero.hp <= 0 || !open ? unplayableTint : WHITE);
+        DrawEmblem(assets, hero.character, slot, hero.hp <= 0 ? slotFallen : (open ? WHITE : slotClosed));
+        DrawHeartMark(GetCharacter(hero.character).heart, {slot.x + slotMarkIn, slot.y + slotMarkIn}, edgeColor, hero.hp <= 0 || !open ? unplayableTint : WHITE);
         const char *text = noted ? notes[i].text.c_str() : GetCharacter(hero.character).name.c_str();
         Color color = noted ? notes[i].color : (hero.hp <= 0 ? unplayableTint : textColor);
         DrawTextFit(assets.font, text, {slot.x + slot.width / 2.0f, slot.y + slot.height + slotNameDown}, small ? benchNameText : slotNameText, small ? benchNoteRoom : slotNoteRoom, color);

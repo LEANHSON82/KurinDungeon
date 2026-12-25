@@ -40,7 +40,7 @@ void OpenLineup(LineupScreenState &state, const RunState &run)
 
 static Rectangle GetConfirmButton()
 {
-    return CenteredRect(confirmY, 420.0f, buttonHeight);
+    return CenteredRect(confirmY, 270.0f, buttonHeight);
 }
 
 static int GetPlace(const LineupScreenState &state, CharacterId id)

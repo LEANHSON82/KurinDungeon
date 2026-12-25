@@ -9,6 +9,7 @@
 #include "language/language.h"
 #include "run/roster.h"
 #include "screen/cardView.h"
+#include "screen/emblemView.h"
 #include "screen/hallView.h"
 #include "screen/relicView.h"
 #include "screen/rosterView.h"
@@ -23,7 +24,7 @@ const Rectangle teamButton{1540.0f, 8.0f, 92.0f, 100.0f};
 const float titleY = 74.0f;
 const float hintY = 878.0f;
 const float closeY = 948.0f;
-const float closeWidth = 420.0f;
+const float closeWidth = 270.0f;
 const float relicTitleY = 48.0f;
 const float relicTop = 124.0f;
 const float relicPitch = 87.0f;
@@ -31,7 +32,8 @@ const int relicColumns = 4;
 const float relicScale = 4.0f;
 const float relicTipGap = 12.0f;
 const Rectangle facePanel{40.0f, 140.0f, 500.0f, 780.0f};
-const float faceDown = 28.0f;
+const float faceDown = 36.0f;
+const float emblemWindow = 416.0f;
 const float nameDown = 492.0f;
 const float roleDown = 548.0f;
 const float barDown = 610.0f;
@@ -162,7 +164,7 @@ static void DrawFacePanel(const RunState &run, const HeroState &hero, const Asse
     HealthBar bar;
     ResetHealthBar(bar, hero.hp);
     DrawPanel(assets, facePanel);
-    DrawFace(assets.heroFaces[static_cast<int>(hero.character)], MoveMouth(Mood::Normal, 0.0f), {middle - faceWindowWidth / 2.0f, facePanel.y + faceDown, faceWindowWidth, faceWindowHeight});
+    DrawFramedEmblem(assets, hero.character, {middle - emblemWindow / 2.0f, facePanel.y + faceDown, emblemWindow, emblemWindow}, WHITE, edgeColor);
     DrawTextFit(assets.font, DescribeHeroName(character).c_str(), {middle, facePanel.y + nameDown}, bigText, faceRoom, goldColor);
     DrawTextFit(assets.font, character.role.c_str(), {middle, facePanel.y + roleDown}, smallText, faceRoom, peachColor);
     DrawHealthBar(assets, bar, {middle, facePanel.y + barDown}, barWidth, barHeight, hero.maxHp);

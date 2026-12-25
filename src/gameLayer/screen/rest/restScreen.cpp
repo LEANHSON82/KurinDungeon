@@ -47,7 +47,7 @@ void DrawRestScreen(const RunState &run, int selected, bool reacting, const Asse
     CharacterId hero = GetSpeaker(run.player);
     Talk talk = GetRestTalk(hero, selected, reacting);
     DrawHall(assets, "Choices");
-    DrawHallScene(assets, assets.lagoon, assets.campfireProp, assets.npcFaces[static_cast<int>(NpcId::Traveler)], talk.npcMood, "Rest", shoreRise);
+    DrawHallScene(assets, assets.lagoon, assets.campfireProp, "Rest", shoreRise);
     float y = DrawHallTalk(assets, GetNpcName(NpcId::Traveler), talk.npcLine.c_str(), hallTitleY, goldColor);
     DrawHallTalk(assets, GetCharacter(hero).name.c_str(), talk.heroLine.c_str(), y, textColor);
     DrawHallChoices(assets, GetChoices(run), selected);

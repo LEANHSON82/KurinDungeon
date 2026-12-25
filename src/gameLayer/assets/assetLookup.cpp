@@ -64,6 +64,31 @@ Texture2D GetStatusIcon(const Assets &assets, StatusType type)
     return assets.strengthIcon;
 }
 
+Texture2D GetKeywordIcon(const Assets &assets, Keyword keyword)
+{
+    switch (keyword)
+    {
+    case Keyword::Guard:
+        return assets.relicArt[static_cast<int>(RelicId::OakShield)];
+    case Keyword::Clash:
+        return assets.swordIcon;
+    case Keyword::Burn:
+        return assets.burnIcon;
+    case Keyword::Poison:
+        return assets.poisonIcon;
+    case Keyword::Bleed:
+        return assets.bleedIcon;
+    case Keyword::Healing:
+        return assets.heartIcon;
+    case Keyword::Curse:
+        return assets.relicArt[static_cast<int>(RelicId::StrawDoll)];
+    case Keyword::None:
+    case Keyword::Count:
+        break;
+    }
+    return assets.swordIcon;
+}
+
 Texture2D GetRoomIcon(const Assets &assets, RoomType type)
 {
     switch (type)
@@ -168,7 +193,7 @@ const Scene &GetEventScene(const Assets &assets, EventId id)
     case EventId::LostScroll:
         return assets.cave;
     case EventId::HiddenSpring:
-        return assets.lagoon;
+        return assets.forest;
     case EventId::CursedChest:
         return assets.cave;
     case EventId::OldVeteran:

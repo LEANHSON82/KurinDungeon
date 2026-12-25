@@ -16,32 +16,33 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const Rectangle heroBox{12.0f, 106.0f, 628.0f, 186.0f};
-const Rectangle oddsBox{652.0f, 106.0f, 616.0f, 186.0f};
-const Rectangle enemyBox{1280.0f, 106.0f, 628.0f, 186.0f};
-const float pictureIn = 76.0f;
-const float pictureDown = 93.0f;
-const float pictureScale = 4.0f;
-const Vector2 enemyPicture{96.0f, 112.0f};
-const float wordsIn = 140.0f;
-const float wordsWidth = 464.0f;
-const float nameY = 36.0f;
-const float nameText = 40.0f;
-const float effectY = 82.0f;
-const float effectText = 40.0f;
-const float smallEffectText = 30.0f;
-const float effectLine = 38.0f;
-const float smallEffectLine = 28.0f;
+const Rectangle heroBox{200.0f, 100.0f, 520.0f, 144.0f};
+const Rectangle oddsBox{730.0f, 100.0f, 460.0f, 144.0f};
+const Rectangle enemyBox{1200.0f, 100.0f, 520.0f, 144.0f};
+const float pictureIn = 58.0f;
+const float pictureDown = 72.0f;
+const float pictureScale = 3.0f;
+const Vector2 enemyPicture{72.0f, 84.0f};
+const float wordsIn = 106.0f;
+const float wordsWidth = 396.0f;
+const float nameY = 28.0f;
+const float nameText = 32.0f;
+const float effectY = 62.0f;
+const float effectText = 30.0f;
+const float smallEffectText = 25.0f;
+const float effectLine = 28.0f;
+const float smallEffectLine = 21.0f;
 const int effectRows = 3;
-const float reasonY = 34.0f;
-const float reasonText = 40.0f;
-const float percentY = 80.0f;
-const float barY = 122.0f;
-const float worthY = 155.0f;
-const float oddsRoom = 540.0f;
-const float barWidth = 480.0f;
-const float barHeight = 24.0f;
-const float barEdge = 6.0f;
+const float reasonY = 27.0f;
+const float reasonText = 30.0f;
+const float percentY = 61.0f;
+const float percentText = 44.0f;
+const float barY = 92.0f;
+const float worthY = 119.0f;
+const float oddsRoom = 420.0f;
+const float barWidth = 360.0f;
+const float barHeight = 15.0f;
+const float barEdge = 3.0f;
 
 bool IsAiming(const BattleScreenState &state, const Battle &battle)
 {
@@ -216,16 +217,16 @@ static void DrawOdds(const BattleScreenState &state, const Battle &battle, const
     DrawTextFit(assets.font, GetReason(battle, focus.hero, focus.enemy, focus.slot), {middle, oddsBox.y + reasonY}, reasonText, oddsRoom, peachColor);
     if (guess.clashing)
     {
-        DrawTextFit(assets.font, TextFormat(Tr(GetVerdict(guess.winPercent)), guess.winPercent), {middle, oddsBox.y + percentY}, bigText, oddsRoom, GetOddsColor(guess.winPercent));
+        DrawTextFit(assets.font, TextFormat(Tr(GetVerdict(guess.winPercent)), guess.winPercent), {middle, oddsBox.y + percentY}, percentText, oddsRoom, GetOddsColor(guess.winPercent));
         Rectangle bar{middle - barWidth / 2.0f, oddsBox.y + barY - barHeight / 2.0f, barWidth, barHeight};
         Rectangle inside{bar.x + barEdge, bar.y + barEdge, bar.width - barEdge * 2.0f, bar.height - barEdge * 2.0f};
-        DrawRectangleRec(bar, inkColor);
+        DrawRectangleRec(bar, edgeColor);
         DrawRectangleRec(inside, redColor);
         DrawRectangleRec({inside.x, inside.y, inside.width * guess.winPercent / 100.0f, inside.height}, tealColor);
     }
     else
     {
-        DrawTextFit(assets.font, "Free hit", {middle, oddsBox.y + (percentY + barY) / 2.0f}, bigText, oddsRoom, textColor);
+        DrawTextFit(assets.font, "Free hit", {middle, oddsBox.y + (percentY + barY) / 2.0f}, percentText, oddsRoom, textColor);
     }
     int damage = static_cast<int>(std::round(guess.damage));
     int saved = static_cast<int>(std::round(guess.saved));

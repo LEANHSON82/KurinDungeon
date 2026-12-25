@@ -13,7 +13,7 @@
 #include "characters/characterDatabase.h"
 #include "screen/cardView.h"
 #include "screen/heroColor.h"
-#include "screen/portraitView.h"
+#include "screen/emblemView.h"
 #include "screen/stage.h"
 #include "screen/typeMark.h"
 #include "screen/ui/healthBar.h"
@@ -94,7 +94,9 @@ bool IsHelpRequested()
 void DrawHelpButton(const Assets &assets)
 {
     Vector2 center{helpButton.x + helpButton.width / 2.0f, helpButton.y + helpButton.height / 2.0f};
-    DrawIcon(assets.scrollProp, center, helpButtonScale, WHITE);
+    float width = propWidth * helpButtonScale;
+    float height = assets.scrollProp.height * helpButtonScale;
+    DrawPart(assets.scrollProp, {0.0f, 0.0f, propWidth, static_cast<float>(assets.scrollProp.height)}, {center.x - width / 2.0f, center.y - height / 2.0f, width, height}, WHITE);
     DrawTextOutlined(assets.font, "?", {center.x + smallText / 2.0f, center.y + smallText}, smallText, IsHovered(helpButton) ? goldColor : textColor);
 }
 
@@ -113,7 +115,7 @@ static void DrawLine(const Assets &assets, int row, Texture2D icon, const char *
     float y = board.y + firstLineY + row * lineGap;
     if (icon.id != 0)
     {
-        DrawIcon(icon, {board.x + iconX, y + smallText / 2.0f}, helpIconScale, WHITE);
+        DrawEvenIcon(icon, {board.x + iconX, y + smallText / 2.0f}, helpIconScale, WHITE);
     }
     DrawTextLeftFit(assets.font, text, {board.x + textX, y}, smallText, boardWidth - textX - textMargin, textColor);
 }
@@ -179,7 +181,7 @@ static void DrawAimLine(Rectangle tile, Rectangle slot, Color color)
     Vector2 from{tile.x + tile.width / 2.0f, tile.y};
     Vector2 to{slot.x + slot.width / 2.0f, slot.y};
     Vector2 bend{(from.x + to.x) / 2.0f, std::min(from.y, to.y) - lineRise};
-    DrawSplineSegmentBezierQuadratic(from, bend, to, lineWidth + lineEdge * 2.0f, inkColor);
+    DrawSplineSegmentBezierQuadratic(from, bend, to, lineWidth + lineEdge * 2.0f, GetEdgeColor(color));
     DrawSplineSegmentBezierQuadratic(from, bend, to, lineWidth, color);
 }
 
@@ -205,7 +207,7 @@ static void DrawTurnPage(const Assets &assets)
 
     const char *const steps[] = {
         "Click 1 of the 2 skills of each hero, then click the enemy skill to meet.",
-        "Or drag it onto an enemy skill. Hold a skill to defend, a portrait for specials.",
+        "Or drag it onto an enemy skill. Hold a skill to defend, an emblem for specials.",
         "The boxes at the top show your skill, the chance to win and the enemy skill.",
         "Press End Turn (E). The faster side acts first and the dice are rolled.",
         "Auto (A) picks basic skills for the team. Special skills are left to you.",
@@ -255,7 +257,7 @@ static void DrawSpecialPage(const Assets &assets)
         "Your team gets 2 energy every turn, and 1 more for each basic skill that wins a clash.",
         "Attack, guard, dodge and counter all count, once per skill. A free hit gives none.",
         "Special skills cost 3, 5 or 8 energy by tier. The team shares it and keeps up to 10.",
-        "Hold a portrait to open them. The chosen one replaces the lower skill.",
+        "Hold an emblem to open them. The chosen one replaces the lower skill.",
         "A special skill works once, then it is gone. Get more in shops and events.",
     };
     DrawSteps(assets, steps, 5);
@@ -289,7 +291,7 @@ static void DrawHeartPage(const Assets &assets)
         float stepY = next.y > places[i].y ? 1.0f : -1.0f;
         Vector2 between{middle.x + (places[i].x + next.x) / 2.0f, middle.y + (places[i].y + next.y) / 2.0f};
         DrawRingArrow({between.x - stepX * ringCells * ringCell / 2.0f, between.y - stepY * ringCells * ringCell / 2.0f}, stepX, stepY);
-        DrawHeartMark(heart, {center.x, center.y - ringMarkUp}, inkColor, WHITE);
+        DrawHeartMark(heart, {center.x, center.y - ringMarkUp}, edgeColor, WHITE);
         DrawTextOutlined(assets.font, GetHeartName(heart), {center.x, center.y + ringNameDown}, bigText, GetToneColor(GetHeartTone(heart)));
     }
 
@@ -383,7 +385,7 @@ static void DrawHeroesPage(const Assets &assets)
         const CharacterDefinition &hero = GetCharacter(id);
         float x = board.x + heroColumnLeft + (i / heroRows) * heroColumnGap;
         float y = board.y + heroRowTop + (i % heroRows) * heroRowGap;
-        DrawPortrait(assets, id, {x, y, heroFaceSize, heroFaceSize}, WHITE, peachColor);
+        DrawFramedEmblem(assets, id, {x, y, heroFaceSize, heroFaceSize}, WHITE, peachColor);
         DrawTextLeftFit(assets.font, TextFormat("%s: %s", DescribeHeroName(hero).c_str(), Tr(hero.role.c_str())), {x + heroTextLeft, y}, heroNameText, heroTextWidth, goldColor);
         DrawTextLinesLeft(assets.font, hero.passiveText.c_str(), {x + heroTextLeft, y + heroNameText}, heroPassiveText, heroTextWidth, heroPassiveLine, textColor);
     }

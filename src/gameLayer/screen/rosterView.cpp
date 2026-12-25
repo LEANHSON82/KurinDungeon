@@ -1,6 +1,6 @@
 #include "rosterView.h"
 #include "characters/characterDatabase.h"
-#include "portraitView.h"
+#include "emblemView.h"
 #include "typeMark.h"
 #include "ui/healthBar.h"
 #include "ui/text.h"
@@ -13,7 +13,7 @@ const float cellPitchX = 284.0f;
 const float cellPitchY = 330.0f;
 const float cellWidth = 264.0f;
 const float cellHeight = 306.0f;
-const float faceWidth = 210.0f;
+const float faceWidth = 160.0f;
 const float faceHeight = 160.0f;
 const float nameDown = 186.0f;
 const float nameText = 36.0f;
@@ -23,6 +23,7 @@ const float barHeight = 42.0f;
 const float noteDown = 276.0f;
 const float noteText = 34.0f;
 const float numberIn = 26.0f;
+const float numberOut = 36.0f;
 const Color fallenTint{78, 78, 80, 255};
 
 static Rectangle GetRosterCell(CharacterId id)
@@ -51,16 +52,16 @@ void DrawRosterHero(const Assets &assets, const HeroState &hero, const RosterCel
     Rectangle face{middle - faceWidth / 2.0f, area.y, faceWidth, faceHeight};
     bool hovered = cell.open && IsHovered(area);
     Color tint = hero.hp <= 0 ? fallenTint : (cell.open || cell.number > 0 ? WHITE : unplayableTint);
-    Color edge = cell.number > 0 ? goldColor : (hovered ? textColor : inkColor);
+    Color edge = cell.number > 0 ? goldColor : (hovered ? textColor : edgeColor);
     if (cell.number > 0 || hovered)
     {
         DrawSelection(assets, face);
     }
-    DrawPortrait(assets, hero.character, face, tint, edge);
-    DrawHeartMark(GetCharacter(hero.character).heart, {face.x + numberIn, face.y + face.height - numberIn}, inkColor, tint);
+    DrawFramedEmblem(assets, hero.character, face, tint, edge);
+    DrawHeartMark(GetCharacter(hero.character).heart, {face.x - numberOut, face.y + face.height - numberIn}, edgeColor, tint);
     if (cell.number > 0)
     {
-        DrawTextOutlined(assets.font, TextFormat("%d", cell.number), {face.x + numberIn, face.y + numberIn}, bigText, goldColor);
+        DrawTextOutlined(assets.font, TextFormat("%d", cell.number), {face.x - numberOut, face.y + numberIn}, bigText, goldColor);
     }
     DrawTextFit(assets.font, GetCharacter(hero.character).name.c_str(), {middle, area.y + nameDown}, nameText, area.width, cell.number > 0 ? goldColor : (hero.hp <= 0 ? unplayableTint : textColor));
     HealthBar bar;

@@ -11,7 +11,6 @@ float UpdateHover(const Assets &assets, Rectangle rect);
 float MoveToward(float value, float goal, float step);
 
 void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool main);
-void DrawStoneButton(const Assets &assets, Rectangle rect, const char *label);
 void DrawLockedButton(const Assets &assets, Rectangle rect, const char *label);
 void DrawCornerIcon(const Assets &assets, Rectangle rect, Texture2D icon, const char *label);
 void DrawSelection(const Assets &assets, Rectangle rect);

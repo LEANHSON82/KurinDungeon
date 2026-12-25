@@ -29,9 +29,9 @@ const float specialsTop = 718.0f;
 const float lockedShade = 0.65f;
 const float buttonsY = 972.0f;
 const float tooltipGap = 8.0f;
-const float closeWidth = 360.0f;
-const float closeLeft = 540.0f;
-const float reservesWidth = 440.0f;
+const float closeWidth = 270.0f;
+const float closeLeft = 635.0f;
+const float reservesWidth = 340.0f;
 const float buttonGap = 40.0f;
 
 bool IsDeckRequested()

@@ -9,8 +9,8 @@
 #include "combat/enemies/enemyDatabase.h"
 #include "run/runRules.h"
 #include "screen/hallView.h"
+#include "screen/teamView.h"
 #include "screen/relicView.h"
-#include "screen/ui/healthBar.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
@@ -26,7 +26,7 @@ const float tileSize = 132.0f;
 const Vector2 gateArea{294.0f, 294.0f};
 const float iconLift = 9.0f;
 const float gateIconDrop = 24.0f;
-const float gateIconScale = 6.0f;
+const float gateIconScale = 4.0f;
 const float gateReach = 120.0f;
 const float labelDrop = 96.0f;
 const float gateLabelDrop = 176.0f;
@@ -43,17 +43,13 @@ const float stripY = 1006.0f;
 const float stripPitch = 42.0f;
 const float stripSquare = 24.0f;
 const float stripEdge = 3.0f;
-const float stripBossScale = 3.0f;
+const float stripBossScale = 2.0f;
 const float lookHintY = 1050.0f;
 
-const Vector2 heartCenter{56.0f, 60.0f};
-const float heartScale = 5.0f;
-const Vector2 healthCenter{220.0f, 58.0f};
-const float healthWidth = 252.0f;
-const float healthHeight = 48.0f;
-const Vector2 goldCenter{450.0f, 58.0f};
+const Vector2 teamCount{24.0f, 58.0f};
+const Vector2 goldCenter{540.0f, 58.0f};
 const float towerLabelY = 72.0f;
-const float roomIconScale = 5.0f;
+const float roomIconScale = 4.0f;
 
 const Color clearedTint{115, 115, 118, 255};
 const Color laterTint{196, 188, 192, 255};
@@ -269,7 +265,7 @@ static const char *DescribeState(const DungeonMap &map, int currentRoom, int roo
 static void DrawPath(Vector2 from, Vector2 to, bool open)
 {
     float thick = open ? openPathThick : pathThick;
-    DrawLineEx(from, to, thick + pathEdge * 2.0f, inkColor);
+    DrawLineEx(from, to, thick + pathEdge * 2.0f, edgeColor);
     DrawLineEx(from, to, thick, open ? goldColor : pathColor);
 }
 
@@ -349,7 +345,7 @@ static void DrawFloorStrip(const RunState &run, const Assets &assets)
     for (int floor = 0; floor < floors; floor++)
     {
         Rectangle square{left + floor * stripPitch - stripSquare / 2.0f, stripY - stripSquare / 2.0f, stripSquare, stripSquare};
-        DrawRectangleRec({square.x - stripEdge, square.y - stripEdge, square.width + stripEdge * 2.0f, square.height + stripEdge * 2.0f}, inkColor);
+        DrawRectangleRec({square.x - stripEdge, square.y - stripEdge, square.width + stripEdge * 2.0f, square.height + stripEdge * 2.0f}, edgeColor);
         DrawRectangleRec(square, floor == here ? goldColor : (floor < here ? peachColor : pathColor));
     }
     DrawIcon(assets.bossRoom, {left + floors * stripPitch, stripY}, stripBossScale, here >= floors ? goldColor : WHITE);
@@ -390,11 +386,7 @@ static void DrawRoomInfo(const RunState &run, int room, Vector2 position, const 
 
 static void DrawRunPanel(const RunState &run, const Assets &assets)
 {
-    const PlayerState &player = run.player;
-    HealthBar bar;
-    ResetHealthBar(bar, GetTeamHp(player));
-    DrawIcon(assets.heartIcon, heartCenter, heartScale, WHITE);
-    DrawHealthBar(assets, bar, healthCenter, healthWidth, healthHeight, GetTeamMaxHp(player));
+    DrawTeamCount(assets, run, teamCount);
     DrawGoldAmount(assets, TextFormat("%d", run.gold), goldCenter);
 }
 
@@ -416,9 +408,8 @@ void DrawMapScreen(const MapScreenState &view, const RunState &run, const Assets
             DrawRoom(view, map, currentRoom, id, wave, assets);
         }
     }
-    const SpriteSheet &hero = GetHeroSprites(assets, GetSpeaker(run.player)).idle;
     Vector2 here = GetRoomPosition(view, map.GetRoom(currentRoom));
-    DrawSprite(hero, GetLoopFrame(hero, static_cast<float>(GetTime())), {here.x, here.y + walkerDrop}, false, WHITE);
+    DrawTeamGroup(assets, run, {here.x, here.y + walkerDrop});
     DrawFireflies(assets);
     DrawRibbon(assets, TextFormat(Tr(run.hard ? "Tower %d: %s - Hard" : "Tower %d: %s"), run.tower + 1, Tr(GetTheme(run.theme).name.c_str())), {screenWidth / 2.0f, towerLabelY});
     DrawRunPanel(run, assets);

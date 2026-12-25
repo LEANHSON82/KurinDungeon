@@ -6,16 +6,16 @@
 #include "cards/cardDatabase.h"
 #include "screen/cardView.h"
 #include "screen/heroColor.h"
-#include "screen/portraitView.h"
+#include "screen/emblemView.h"
 #include "screen/typeMark.h"
 #include "screen/ui/image.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float squareRim = 9.0f;
+const float squareRim = 7.0f;
 const float squareStep = 3.0f;
-const float chosenEdge = 6.0f;
+const float chosenEdge = 3.0f;
 const float pipUp = 6.0f;
 const int mostPips = 5;
 const float riderScale = 2.0f;
@@ -93,13 +93,13 @@ static void DrawDieShape(Rectangle rect, Color color)
 static void DrawSkillDie(const Assets &assets, DeckCard id, Rectangle rect, Color tint)
 {
     const Card &card = GetCard(id);
-    Color rim = ColorTint(GetToneColor(GetSkillTone(card)), tint);
-    DrawDieShape(rect, inkColor);
+    Color rim = ColorTint(GetFrameColor(GetSkillTone(card)), tint);
+    DrawDieShape(rect, GetEdgeColor(rim));
     DrawRectangleRec({rect.x + squareStep, rect.y + squareStep, rect.width - squareStep * 2.0f, rect.height - squareStep * 2.0f}, rim);
     DrawCardPicture(assets, id, {rect.x + squareRim, rect.y + squareRim, rect.width - squareRim * 2.0f, rect.height - squareRim * 2.0f}, tint);
     if (card.kind == CardKind::Attack)
     {
-        DrawHitMark(card.hit, {rect.x + hitIn, rect.y + hitIn}, inkColor, tint);
+        DrawHitMark(card.hit, {rect.x + hitIn, rect.y + hitIn}, edgeColor, tint);
     }
 }
 
@@ -143,7 +143,7 @@ void DrawEnergyCells(Vector2 left, int energy, int kept)
     {
         Rectangle cell{left.x + i * cellPitch, left.y - cellHeight / 2.0f, cellWidth, cellHeight};
         Rectangle inside{cell.x + cellEdge, cell.y + cellEdge, cell.width - cellEdge * 2.0f, cell.height - cellEdge * 2.0f};
-        DrawRectangleRec(cell, inkColor);
+        DrawRectangleRec(cell, edgeColor);
         DrawRectangleRec(inside, i < kept ? goldColor : cellEmpty);
         if (i >= kept && i < energy)
         {
@@ -235,7 +235,7 @@ void DrawDashboard(const BattleScreenState &state, const Battle &battle, const A
         bool active = hero == state.activeHero || hero == focus.hero;
         CharacterId character = battle.GetPlayer().heroes[hero].character;
         Rectangle face = GetHeroFace(hero, count);
-        DrawFaceBadge(assets, character, face, active ? goldColor : unplayableTint);
+        DrawEmblemBadge(assets, character, face, active ? goldColor : unplayableTint);
         DrawRectangleRec({face.x, face.y, face.width, faceLine}, GetHeroColor(character));
         if (state.heroes[hero].dead)
         {

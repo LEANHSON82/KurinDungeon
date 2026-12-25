@@ -139,7 +139,7 @@ void DrawPipRow(const std::vector<Color> &pips, Vector2 center, Color tint)
     int count = static_cast<int>(pips.size());
     float left = std::round(center.x - (count * pipStep + pipInk) / 2.0f);
     float top = std::round(center.y - pipStep / 2.0f);
-    DrawRectangleRec({left, top, count * pipStep + pipInk, pipStep + pipInk}, inkColor);
+    DrawRectangleRec({left, top, count * pipStep + pipInk, pipStep + pipInk}, edgeColor);
     for (int i = 0; i < count; i++)
     {
         DrawRectangleRec({left + pipInk + i * pipStep, top + pipInk, pipSize, pipSize}, ColorTint(pips[i], tint));
@@ -149,7 +149,7 @@ void DrawPipRow(const std::vector<Color> &pips, Vector2 center, Color tint)
 static void DrawToneEdge(Vector2 center, Vector2 size, Color edge, Color tint)
 {
     Rectangle rect{std::round(center.x - size.x / 2.0f), std::round(center.y - size.y / 2.0f), size.x, size.y};
-    Color ink = Fade(inkColor, tint.a / 255.0f);
+    Color ink = Fade(GetEdgeColor(edge), tint.a / 255.0f);
     DrawRectangleRec({rect.x - tileRim - tileInk, rect.y - tileRim, rect.width + (tileRim + tileInk) * 2.0f, rect.height + tileRim * 2.0f}, ink);
     DrawRectangleRec({rect.x - tileRim, rect.y - tileRim - tileInk, rect.width + tileRim * 2.0f, rect.height + (tileRim + tileInk) * 2.0f}, ink);
     DrawRectangleRec({rect.x - tileRim, rect.y - tileRim, rect.width + tileRim * 2.0f, rect.height + tileRim * 2.0f}, ColorTint(edge, tint));
@@ -177,7 +177,7 @@ void DrawToneTile(Texture2D picture, Vector2 center, Vector2 size, Color edge, C
 
 void DrawTileHit(HitType hit, Vector2 center, Vector2 size, Color tint)
 {
-    DrawHitMark(hit, {center.x - size.x / 2.0f + hitIn, center.y + size.y / 2.0f - hitIn}, inkColor, tint);
+    DrawHitMark(hit, {center.x - size.x / 2.0f + hitIn, center.y + size.y / 2.0f - hitIn}, edgeColor, tint);
 }
 
 static void DrawCardHit(const Card &card, Vector2 center, Vector2 size, Color tint)
@@ -204,7 +204,7 @@ void DrawCardPicture(const Assets &assets, DeckCard id, Rectangle rect, Color ti
 
 static void DrawEdgedPicture(const Assets &assets, DeckCard id, Vector2 center, Vector2 size, Color tint)
 {
-    DrawToneTile(assets.cardPictures[static_cast<int>(id.id)], center, size, GetToneColor(GetSkillTone(GetCard(id))), tint);
+    DrawToneTile(assets.cardPictures[static_cast<int>(id.id)], center, size, GetFrameColor(GetSkillTone(GetCard(id))), tint);
 }
 
 void DrawSkillTile(const Assets &assets, DeckCard id, Vector2 center, Color tint)
@@ -272,7 +272,7 @@ void DrawSmallCard(const Assets &assets, DeckCard id, Vector2 center, float scal
     DrawCardBody(assets, id, center, scale);
     if (card.kind == CardKind::Attack)
     {
-        DrawHitMark(card.hit, {rect.x + smallMarkIn, rect.y + smallMarkIn}, inkColor, WHITE);
+        DrawHitMark(card.hit, {rect.x + smallMarkIn, rect.y + smallMarkIn}, edgeColor, WHITE);
     }
     if (card.tier > 0)
     {

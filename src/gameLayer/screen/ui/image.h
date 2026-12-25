@@ -3,6 +3,7 @@
 #include "assets/assets.h"
 
 void DrawPart(Texture2D texture, Rectangle fromImage, Rectangle toScreen, Color tint);
+void DrawEvenIcon(Texture2D texture, Vector2 center, float scale, Color tint);
 void DrawIcon(Texture2D texture, Vector2 center, float scale, Color tint);
 void DrawLayer(Texture2D texture, float bottom);
 void DrawScene(const Scene &scene);

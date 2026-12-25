@@ -51,7 +51,7 @@ void DrawShrineScreen(const RunState &run, int selected, bool reacting, const As
     Talk talk = GetShrineTalk(run, selected, reacting);
     std::vector<HallChoice> choices = GetChoices(run);
     DrawHall(assets, "Choices");
-    DrawHallScene(assets, assets.duskField, assets.shrineProp, assets.npcFaces[static_cast<int>(NpcId::Maiden)], talk.npcMood, "Shrine");
+    DrawHallScene(assets, assets.duskField, assets.shrineProp, "Shrine");
     float y = DrawTextLinesLeft(assets.font, "The old gods take an offering and give a gift.", {hallTextLeft, shrineTextRow}, hallText, hallTextWidth, hallLine, textColor);
     y = DrawHallTalk(assets, GetNpcName(NpcId::Maiden), talk.npcLine.c_str(), y, goldColor);
     DrawHallTalk(assets, GetCharacter(GetSpeaker(run.player)).name.c_str(), talk.heroLine.c_str(), y, peachColor);

@@ -7,10 +7,12 @@
 #include "run/roster.h"
 #include "screen/cardView.h"
 #include "screen/hallView.h"
+#include "screen/teamView.h"
 #include "screen/ui/style.h"
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
+const float teamGap = 180.0f;
 const float offerHeight = 180.0f;
 const float offerPitch = 192.0f;
 const Rectangle skipTile{1170.0f, 699.0f, 714.0f, 78.0f};
@@ -81,9 +83,9 @@ void DrawRewardScreen(const RunState &run, int selected, const Scene &scene, con
 {
     int count = static_cast<int>(run.rewardChoices.size());
     int shown = selected;
-    CharacterId speaker = GetSpeaker(run.player);
     DrawHall(assets, count > 0 ? "Special" : "You won");
-    DrawHallScene(assets, scene, {}, assets.heroFaces[static_cast<int>(speaker)], Mood::Happy, "Reward");
+    DrawHallScene(assets, scene, {}, "Reward");
+    DrawTeamLine(assets, run, hallTeamFeet, teamGap);
     if (count == 0)
     {
         DrawLoot(run, assets);

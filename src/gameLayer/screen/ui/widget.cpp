@@ -9,18 +9,18 @@
 #include "text.h"
 
 const float ribbonPadding = 120.0f;
+const float ribbonHeight = 84.0f;
 const float speechHeight = 72.0f;
 const float speechPadding = 36.0f;
 const float speechBobSpeed = 4.0f;
 const float speechLettersPerSecond = 45.0f;
 const int floorShadeHeight = 360;
 const float hoverSpeed = 12.0f;
-const float buttonLift = 6.0f;
-const float buttonFaceCenter = 40.0f;
-const float buttonTextSide = 57.0f;
-const float buttonSink = 6.0f;
-const float stoneTextRise = 2.0f;
-const float cornerIconScale = 5.0f;
+const float buttonLift = 3.0f;
+const float buttonFaceCenter = 34.0f;
+const float buttonTextSide = 30.0f;
+const float buttonSink = 3.0f;
+const float cornerIconScale = 4.0f;
 const float cornerIconGrow = 0.12f;
 const float selectMargin = 18.0f;
 const float fireflySize = 9.0f;
@@ -128,7 +128,7 @@ void DrawButton(const Assets &assets, Rectangle rect, const char *label, bool ma
 
     DrawBox(GetButtonImage(assets, main, hovered, held), box, WHITE);
     Vector2 center{box.x + box.width / 2.0f, box.y + buttonFaceCenter + (held ? buttonSink : 0.0f)};
-    DrawTextOutlined(assets.font, label, center, FitSize(assets.font, label, bigText, box.width - buttonTextSide * 2.0f), hovered ? goldColor : textColor);
+    DrawTextOutlined(assets.font, label, center, FitSize(assets.font, label, buttonText, box.width - buttonTextSide * 2.0f), hovered ? goldColor : textColor);
 }
 
 void DrawCornerIcon(const Assets &assets, Rectangle rect, Texture2D icon, const char *label)
@@ -139,19 +139,10 @@ void DrawCornerIcon(const Assets &assets, Rectangle rect, Texture2D icon, const 
     DrawTextOutlined(assets.font, label, {center.x + smallText / 2.0f, center.y + smallText}, smallText, IsHovered(rect) ? goldColor : textColor);
 }
 
-void DrawStoneButton(const Assets &assets, Rectangle rect, const char *label)
-{
-    bool hovered = IsHovered(rect);
-    float lift = UpdateHover(assets, rect) * buttonLift;
-    Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f - lift};
-    DrawIcon(hovered ? assets.openStone : assets.roomStone, center, plateScale, WHITE);
-    DrawTextOutlined(assets.font, label, {center.x, center.y - stoneTextRise}, bigText, hovered ? goldColor : textColor);
-}
-
 void DrawLockedButton(const Assets &assets, Rectangle rect, const char *label)
 {
     DrawBox(assets.buttonPressed, rect, unplayableTint);
-    DrawTextOutlined(assets.font, label, {rect.x + rect.width / 2.0f, rect.y + buttonFaceCenter + buttonSink}, FitSize(assets.font, label, bigText, rect.width - buttonTextSide * 2.0f), unplayableTint);
+    DrawTextOutlined(assets.font, label, {rect.x + rect.width / 2.0f, rect.y + buttonFaceCenter + buttonSink}, FitSize(assets.font, label, buttonText, rect.width - buttonTextSide * 2.0f), unplayableTint);
 }
 
 void DrawSelection(const Assets &assets, Rectangle rect)
@@ -209,8 +200,8 @@ void DrawSpeech(const Assets &assets, const char *english, Vector2 tip, bool onR
 
 static Rectangle GetPageButton(float y, int index)
 {
-    const float width = 384.0f;
-    const float gap = 402.0f;
+    const float width = 270.0f;
+    const float gap = 294.0f;
     float center = screenWidth / 2.0f + (index - 1) * gap;
     return {center - width / 2.0f, y, width, buttonHeight};
 }
@@ -244,7 +235,7 @@ void DrawPageButtons(const Assets &assets, float y, int page, int pageCount, con
 void DrawRibbon(const Assets &assets, const char *title, Vector2 center)
 {
     float width = MeasureTextEx(assets.titleFont, Tr(title), headingText, 0.0f).x + ribbonPadding * 2;
-    Rectangle box{center.x - width / 2.0f, center.y - buttonHeight / 2.0f, width, buttonHeight};
+    Rectangle box{center.x - width / 2.0f, center.y - ribbonHeight / 2.0f, width, ribbonHeight};
     DrawBox(assets.titleBox, box, WHITE);
     DrawHeading(assets.titleFont, title, center, headingText, goldColor);
 }

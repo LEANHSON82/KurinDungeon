@@ -33,14 +33,14 @@ const float cornerUp = 2.0f;
 const float pipUp = 6.0f;
 const float hotEdge = 6.0f;
 const float openInk = 3.0f;
-const float openEdge = 9.0f;
-const float openGlow = 15.0f;
+const float openEdge = 6.0f;
+const float openGlow = 9.0f;
 const float openSpeed = 3.0f;
 const float openFaint = 0.15f;
-const float openStrong = 0.55f;
+const float openStrong = 0.4f;
 const float plateEdge = 6.0f;
 const float plateShade = 0.92f;
-const Color openColor{236, 30, 30, 255};
+const Color openColor{176, 62, 60, 255};
 const Color brokenTint{96, 96, 102, 255};
 
 static bool HasDice(const Intent &intent)
@@ -50,7 +50,7 @@ static bool HasDice(const Intent &intent)
 
 void DrawIntentPicture(Texture2D picture, Vector2 center, float scale, SkillTone tone, Color tint)
 {
-    DrawToneTile(picture, center, {basicPicture.x * scale, basicPicture.y * scale}, GetToneColor(tone), tint);
+    DrawToneTile(picture, center, {basicPicture.x * scale, basicPicture.y * scale}, GetFrameColor(tone), tint);
 }
 
 int CountShownSkills(const BattleScreenState &state, int enemy)
@@ -106,7 +106,7 @@ void DrawPlated(const Assets &assets, const char *text, Vector2 center, float te
 void DrawTab(Rectangle tile, const std::vector<Color> &colors)
 {
     Rectangle tab{tile.x, tile.y - tabUp, tile.width, tabHeight};
-    DrawRectangleRec({tab.x - tabInk, tab.y - tabInk, tab.width + tabInk * 2.0f, tab.height + tabInk * 2.0f}, inkColor);
+    DrawRectangleRec({tab.x - tabInk, tab.y - tabInk, tab.width + tabInk * 2.0f, tab.height + tabInk * 2.0f}, edgeColor);
     float width = tab.width / colors.size();
     for (int i = 0; i < static_cast<int>(colors.size()); i++)
     {
@@ -167,7 +167,7 @@ static void DrawOpenFrame(Rectangle tile)
     float wave = (std::sin(static_cast<float>(GetTime()) * openSpeed) + 1.0f) / 2.0f;
     DrawFrame(tile, openGlow, Fade(openColor, openFaint + (openStrong - openFaint) * wave));
     DrawFrame(tile, openEdge, openColor);
-    DrawFrame(tile, openInk, inkColor);
+    DrawFrame(tile, openInk, GetEdgeColor(openColor));
 }
 
 static bool IsActiveSkill(const BattleScreenState &state, int enemy, int slot)
@@ -197,7 +197,7 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
     Color tint = broken || (answer != -1 && !chosen) ? brokenTint : WHITE;
     if (skill.picture < static_cast<int>(tiles.size()))
     {
-        DrawToneTile(tiles[skill.picture], center, {smallTile, smallTile}, GetToneColor(GetIntentTone(skill)), tint);
+        DrawToneTile(tiles[skill.picture], center, {smallTile, smallTile}, GetFrameColor(GetIntentTone(skill)), tint);
     }
     if (IsCharging(battle.GetEnemies()[enemy], skill))
     {
