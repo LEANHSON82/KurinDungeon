@@ -102,7 +102,7 @@ private:
     TutorialState tutorial;
     MapScreenState mapView;
     int helpPage = 0;
-    int deckPage = 0;
+    DeckScreenState deckView;
     GameScreen pickReturn = GameScreen::Map;
     Settings settings;
     Progress progress;

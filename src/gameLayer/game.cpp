@@ -165,7 +165,7 @@ bool Game::UpdateRunButtons()
     if (IsDeckRequested())
     {
         overlay = Overlay::Deck;
-        deckPage = 0;
+        deckView = DeckScreenState{};
         return true;
     }
     if (IsTeamRequested())
@@ -238,7 +238,7 @@ void Game::UpdateOverlay()
     }
     if (overlay == Overlay::Deck)
     {
-        if (UpdateDeckScreen(deckPage, run) == ScreenAction::BackPressed)
+        if (UpdateDeckScreen(deckView, run) == ScreenAction::BackPressed)
         {
             overlay = Overlay::None;
         }
@@ -537,7 +537,7 @@ void Game::DrawOverlay() const
     }
     if (overlay == Overlay::Deck)
     {
-        DrawDeckScreen(run, deckPage, assets);
+        DrawDeckScreen(run, deckView, assets);
     }
 }
 

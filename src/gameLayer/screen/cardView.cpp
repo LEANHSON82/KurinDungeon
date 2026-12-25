@@ -6,7 +6,6 @@
 #include <string>
 #include "gameConfig.h"
 #include "cards/cardDatabase.h"
-#include "combat/energy.h"
 #include "language/language.h"
 #include "ui/image.h"
 #include "ui/style.h"
@@ -27,6 +26,11 @@ const float bigPictureY = 160.0f;
 const float bigNameY = 148.0f;
 const float bigNameWidth = 216.0f;
 const float bigNameSize = 44.0f;
+const float smallMarkIn = 22.0f;
+const float smallNameY = 90.0f;
+const float smallNameText = 30.0f;
+const float smallNameRoom = 142.0f;
+const float smallNameLine = 27.0f;
 const float tooltipTopLimit = 118.0f;
 const float chipSide = 12.0f;
 const float chipTop = 146.0f;
@@ -80,10 +84,19 @@ Texture2D GetDieIcon(const Assets &assets, EffectType kind)
     }
 }
 
+static const char *GetChipText(const DieChip &chip)
+{
+    if (chip.count > 1)
+    {
+        return TextFormat("%d-%d x%d", chip.range.low, chip.range.high, chip.count);
+    }
+    return TextFormat("%d-%d", chip.range.low, chip.range.high);
+}
+
 static void DrawChip(const Assets &assets, const DieChip &chip, Vector2 center, float iconScale, float size, Color tint)
 {
     Texture2D die = GetDieIcon(assets, chip.kind);
-    const char *text = chip.count > 1 ? TextFormat("%d-%d x%d", chip.range.low, chip.range.high, chip.count) : TextFormat("%d-%d", chip.range.low, chip.range.high);
+    const char *text = GetChipText(chip);
     float dieWidth = die.width * iconScale;
     float gap = chipGap * iconScale;
     float textWidth = MeasureTextEx(assets.font, text, size, 0.0f).x;
@@ -263,6 +276,23 @@ void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center)
     DrawCardBody(assets, id, center, bigCardScale);
     DrawTextFit(assets.font, GetCardName(GetCard(id)).c_str(), {center.x, center.y + bigNameY}, bigNameSize, bigNameWidth, textColor);
     DrawCardInfo(assets, id, {center.x - bigCardWidth / 2.0f, center.y - bigCardHeight / 2.0f, bigCardWidth, bigCardHeight}, WHITE);
+}
+
+void DrawSmallCard(const Assets &assets, DeckCard id, Vector2 center, float scale)
+{
+    const Card &card = GetCard(id);
+    float part = scale / bigCardScale;
+    Rectangle rect{center.x - bigCardWidth * part / 2.0f, center.y - bigCardHeight * part / 2.0f, bigCardWidth * part, bigCardHeight * part};
+    DrawCardBody(assets, id, center, scale);
+    if (card.kind == CardKind::Attack)
+    {
+        DrawHitMark(card.hit, {rect.x + smallMarkIn, rect.y + smallMarkIn}, edgeColor, WHITE);
+    }
+    DrawCardInfo(assets, id, rect, WHITE);
+    std::string name = GetCardName(card);
+    int lines = CountTextLines(assets.font, name.c_str(), smallNameText, smallNameRoom);
+    float top = center.y + smallNameY - (lines - 1) * smallNameLine / 2.0f;
+    DrawTextLines(assets.font, name.c_str(), {center.x, top}, smallNameText, smallNameRoom, smallNameLine, id.upgraded ? goldColor : textColor);
 }
 
 float GetCardTooltipHeight(const Assets &assets, const std::string &effects, float maxWidth)
