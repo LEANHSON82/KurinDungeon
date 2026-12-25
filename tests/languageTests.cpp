@@ -2,6 +2,7 @@
 #include "combat/enemies/enemy.h"
 #include "testing.h"
 #include "cards/cardDatabase.h"
+#include "cards/technique.h"
 #include "characters/characterDatabase.h"
 #include "characters/heroLines.h"
 #include "combat/enemies/enemyDatabase.h"
@@ -52,6 +53,16 @@ TEST(EveryCardRelicAndEnemyNameHasVietnamese)
     for (int i = 0; i < characterCount; i++)
     {
         CHECK(HasVietnamese(GetCharacter(static_cast<CharacterId>(i)).job));
+    }
+}
+
+TEST(EveryTechniqueHasVietnamese)
+{
+    for (int i = 1; i < techniqueCount; i++)
+    {
+        const Technique &technique = GetTechnique(static_cast<TechniqueId>(i));
+        CHECK(HasVietnamese(technique.name));
+        CHECK(HasVietnamese(technique.text));
     }
 }
 

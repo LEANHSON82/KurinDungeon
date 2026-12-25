@@ -1,4 +1,5 @@
 #include "card.h"
+#include "technique.h"
 #include <cstdio>
 #include "combat/clash.h"
 #include "combat/damage.h"
@@ -136,7 +137,7 @@ std::string DescribeEffects(const Card &card)
 
 bool operator==(const DeckCard &a, const DeckCard &b)
 {
-    return a.id == b.id && a.upgraded == b.upgraded;
+    return a.id == b.id && a.upgraded == b.upgraded && a.technique == b.technique;
 }
 
 std::string GetCardName(const Card &card)
@@ -147,6 +148,15 @@ std::string GetCardName(const Card &card)
         name += "+";
     }
     return name;
+}
+
+std::string GetCardTitle(const Card &card)
+{
+    if (card.technique == TechniqueId::None)
+    {
+        return GetCardName(card);
+    }
+    return GetCardName(card) + ": " + Tr(GetTechnique(card.technique).name.c_str());
 }
 
 const char *GetKindName(CardKind kind)

@@ -283,7 +283,7 @@ static std::vector<DeckCard> FindUpgrades(const RunState &before, const RunState
         std::vector<DeckCard> skills = GetAllSkills(hero);
         for (const DeckCard &now : skills)
         {
-            DeckCard plain{now.id, false};
+            DeckCard plain{now.id, false, now.technique};
             std::vector<DeckCard> past = GetAllSkills(old);
             if (now.upgraded && std::find(past.begin(), past.end(), plain) != past.end())
             {

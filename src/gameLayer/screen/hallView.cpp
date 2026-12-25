@@ -7,6 +7,7 @@
 #include "language/language.h"
 #include "relics/relicDatabase.h"
 #include "run/roster.h"
+#include "run/runRules.h"
 #include "cardView.h"
 #include "emblemView.h"
 #include "relicView.h"
@@ -206,16 +207,16 @@ float DrawHallRelic(const Assets &assets, const RunState &run, RelicId id)
 
 void DrawHallSkill(const Assets &assets, const RunState &run, const SkillOffer &offer)
 {
-    DeckCard id{offer.card, offer.upgrade};
-    const Card &card = GetCard(id);
+    const Card &card = GetCard(GetOfferCard(run, offer));
+    bool taught = offer.technique != TechniqueId::None;
     std::string types = DescribeTypes(card);
-    if (!offer.upgrade)
+    if (!offer.upgrade && !taught)
     {
         types += ". " + DescribeCost(card);
     }
     const char *name = GetCharacter(GetRosterHero(run, offer.hero).character).name.c_str();
-    const char *owner = TextFormat(Tr(offer.upgrade ? "Upgrades this skill for %s." : "A new skill for %s."), name);
-    DrawTextLeftFit(assets.font, GetCardName(card).c_str(), {hallTextLeft, hallTitleY - infoTitleText / 2.0f}, infoTitleText, hallTextWidth, goldColor);
+    const char *owner = TextFormat(Tr(offer.upgrade || taught ? "Changes this skill for %s until the end of the run." : "A new skill for %s."), name);
+    DrawTextLeftFit(assets.font, GetCardTitle(card).c_str(), {hallTextLeft, hallTitleY - infoTitleText / 2.0f}, infoTitleText, hallTextWidth, goldColor);
     DrawTextLeftFit(assets.font, types.c_str(), {hallTextLeft, hallTextTop}, infoTypeText, hallTextWidth, peachColor);
     float y = DrawTextLinesLeft(assets.font, DescribeEffects(card).c_str(), {hallTextLeft, hallTextTop + infoTypeGap}, hallText, hallTextWidth, hallLine, textColor);
     DrawTextLinesLeft(assets.font, owner, {hallTextLeft, y}, hallText, hallTextWidth, hallLine, goldColor);

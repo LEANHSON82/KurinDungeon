@@ -177,7 +177,7 @@ static void DrawSkillRow(const Assets &assets, DeckCard id, float y)
     const Card &card = GetCard(id);
     float left = skillPanel.x + panelSide;
     float room = skillPanel.width - panelSide * 2.0f - rowText;
-    std::string name = GetCardName(card) + " (" + DescribeTypes(card) + ")";
+    std::string name = GetCardTitle(card) + " (" + DescribeTypes(card) + ")";
     std::string effects = DescribeEffects(card);
     if (card.tier > 0)
     {

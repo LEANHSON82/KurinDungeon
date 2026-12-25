@@ -6,11 +6,12 @@
 #include "save/saveFolder.h"
 #include "cards/cardDatabase.h"
 #include "cards/skillBag.h"
+#include "cards/technique.h"
 #include "characters/characterDatabase.h"
 #include "run/roster.h"
 #include "run/runRules.h"
 
-const int saveVersion = 14;
+const int saveVersion = 15;
 
 static std::string GetSavePath()
 {
@@ -39,12 +40,17 @@ static void WriteSkills(std::ofstream &file, const char *key, const std::vector<
     {
         file << " " << (skill.upgraded ? 1 : 0);
     }
+    file << "\ntechniques " << skills.size();
+    for (DeckCard skill : skills)
+    {
+        file << " " << static_cast<int>(skill.technique);
+    }
     file << "\n";
 }
 
 static void WriteHero(std::ofstream &file, const HeroState &hero)
 {
-    file << "hero " << static_cast<int>(hero.character) << " " << hero.hp << " " << hero.maxHp << " " << static_cast<int>(hero.guard.id) << " " << (hero.guard.upgraded ? 1 : 0) << " " << (hero.fought ? 1 : 0) << "\n";
+    file << "hero " << static_cast<int>(hero.character) << " " << hero.hp << " " << hero.maxHp << " " << static_cast<int>(hero.guard.id) << " " << (hero.guard.upgraded ? 1 : 0) << " " << (hero.fought ? 1 : 0) << " " << static_cast<int>(hero.guard.technique) << "\n";
     WriteSkills(file, "skills", hero.skills);
     WriteSkills(file, "specials", hero.specials);
 }
@@ -167,11 +173,21 @@ static bool ReadList(std::ifstream &file, const char *key, int limit, std::vecto
     return true;
 }
 
+static bool CanCarry(CardId id, TechniqueId technique)
+{
+    return technique == TechniqueId::None || FitsTechnique(GetCard(id), technique);
+}
+
 static bool ReadSkills(std::ifstream &file, const char *key, CardOwner owner, std::vector<DeckCard> &skills)
 {
     std::vector<int> ids;
     std::vector<int> upgraded;
-    if (!ReadList(file, key, cardCount, ids) || !ReadList(file, "upgraded", 2, upgraded) || upgraded.size() != ids.size())
+    std::vector<int> techniques;
+    if (!ReadList(file, key, cardCount, ids) || !ReadList(file, "upgraded", 2, upgraded) || !ReadList(file, "techniques", techniqueCount, techniques))
+    {
+        return false;
+    }
+    if (upgraded.size() != ids.size() || techniques.size() != ids.size())
     {
         return false;
     }
@@ -179,11 +195,12 @@ static bool ReadSkills(std::ifstream &file, const char *key, CardOwner owner, st
     for (std::size_t i = 0; i < ids.size(); i++)
     {
         CardId id = static_cast<CardId>(ids[i]);
-        if (GetCard(id).owner != owner || GetCard(id).kind == CardKind::Guard)
+        TechniqueId technique = static_cast<TechniqueId>(techniques[i]);
+        if (GetCard(id).owner != owner || GetCard(id).kind == CardKind::Guard || !CanCarry(id, technique))
         {
             return false;
         }
-        skills.push_back({id, upgraded[i] == 1});
+        skills.push_back({id, upgraded[i] == 1, technique});
     }
     return true;
 }
@@ -216,12 +233,13 @@ static bool ReadHero(std::ifstream &file, HeroState &hero)
     int guard = -1;
     int guardUpgraded = 0;
     int fought = 0;
+    int technique = 0;
     if (!ReadValue(file, "hero", character))
     {
         return false;
     }
-    file >> hp >> maxHp >> guard >> guardUpgraded >> fought;
-    if (!file || character < 0 || character >= characterCount || maxHp <= 0 || hp < 0 || hp > maxHp || guard < 0 || guard >= cardCount)
+    file >> hp >> maxHp >> guard >> guardUpgraded >> fought >> technique;
+    if (!file || character < 0 || character >= characterCount || maxHp <= 0 || hp < 0 || hp > maxHp || guard < 0 || guard >= cardCount || technique < 0 || technique >= techniqueCount)
     {
         return false;
     }
@@ -230,8 +248,8 @@ static bool ReadHero(std::ifstream &file, HeroState &hero)
     hero.fought = fought == 1;
     hero.maxHp = maxHp;
     CardOwner owner = GetCharacter(hero.character).cardOwner;
-    hero.guard = {static_cast<CardId>(guard), guardUpgraded == 1};
-    if (GetCard(hero.guard.id).owner != owner || GetCard(hero.guard.id).kind != CardKind::Guard)
+    hero.guard = {static_cast<CardId>(guard), guardUpgraded == 1, static_cast<TechniqueId>(technique)};
+    if (GetCard(hero.guard.id).owner != owner || GetCard(hero.guard.id).kind != CardKind::Guard || !CanCarry(hero.guard.id, hero.guard.technique))
     {
         return false;
     }

@@ -307,7 +307,7 @@ void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, co
     DrawTooltipPanel(assets, box);
 
     float x = box.x + box.width / 2.0f;
-    DrawTextCenter(assets.font, GetCardName(card).c_str(), {x, box.y + tooltipNameY}, bigText, goldColor);
+    DrawTextCenter(assets.font, GetCardTitle(card).c_str(), {x, box.y + tooltipNameY}, bigText, goldColor);
     DrawTextCenter(assets.font, DescribeTypes(card).c_str(), {x, box.y + tooltipKindY}, smallText, peachColor);
     DrawEffectLines(assets.font, effects, {x, box.y + tooltipEffectsY}, smallText, room, cardTooltipLine, textColor);
 }

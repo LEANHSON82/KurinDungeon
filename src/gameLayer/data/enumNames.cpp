@@ -86,6 +86,25 @@ const std::map<std::string, CardOwner> cardOwnerNames{
     {"Monk", CardOwner::Monk},
 };
 
+const std::map<std::string, TechniqueId> techniqueIdNames{
+    {"ExtraSwing", TechniqueId::ExtraSwing},
+    {"BigBlow", TechniqueId::BigBlow},
+    {"ShieldUp", TechniqueId::ShieldUp},
+    {"StepBack", TechniqueId::StepBack},
+    {"WideSwing", TechniqueId::WideSwing},
+    {"AllIn", TechniqueId::AllIn},
+    {"FirstStrike", TechniqueId::FirstStrike},
+    {"LastWord", TechniqueId::LastWord},
+    {"Embers", TechniqueId::Embers},
+    {"Toxin", TechniqueId::Toxin},
+    {"DeepCut", TechniqueId::DeepCut},
+    {"KindHand", TechniqueId::KindHand},
+    {"Spikes", TechniqueId::Spikes},
+    {"SharedShield", TechniqueId::SharedShield},
+    {"HitBack", TechniqueId::HitBack},
+    {"Jinx", TechniqueId::Jinx},
+};
+
 const std::map<std::string, CardKind> cardKindNames{
     {"Attack", CardKind::Attack},
     {"Guard", CardKind::Guard},

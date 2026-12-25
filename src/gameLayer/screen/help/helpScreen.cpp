@@ -236,7 +236,7 @@ static void DrawSkillPage(const Assets &assets)
         "Each hero has exactly 3 attack skills. Every turn 2 random ones come from the bag.",
         "The bag holds 3 of the first skill, 2 of the second, 1 of the strong third.",
         "Hold a skill: it turns into guard, dodge or counter. Hold again to undo.",
-        "These 4 skills are fixed. They cost nothing and can only be upgraded once each.",
+        "They cost nothing. Each takes 1 upgrade and 1 technique, won in normal battles.",
         "Corner sign: hit type. Colour: heart. Signs by an HP bar: weak, +50% each.",
     };
     DrawSteps(assets, steps, 5);
@@ -258,7 +258,7 @@ static void DrawSpecialPage(const Assets &assets)
         "Attack, guard, dodge and counter all count, once per skill. A free hit gives none.",
         "Special skills cost 3, 5 or 8 energy by tier. The team shares it and keeps up to 10.",
         "Hold an emblem to open them. The chosen one replaces the lower skill.",
-        "A special skill works once, then it is gone. Get more in shops and events.",
+        "Every hero starts with one. It works once, then find more in shops and events.",
     };
     DrawSteps(assets, steps, 5);
 }

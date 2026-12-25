@@ -1,0 +1,18 @@
+[
+  { "id": "ExtraSwing", "name": "Extra Swing", "text": "One more hit at the end", "kind": "Attack", "back": [{ "type": "Damage", "value": 3 }] },
+  { "id": "BigBlow", "name": "Big Blow", "text": "All hits become one big die", "kind": "Attack", "merge": true, "dicePercent": 80 },
+  { "id": "ShieldUp", "name": "Shield Up", "text": "Strikes, then blocks", "kind": "Attack", "back": [{ "type": "Block", "value": 6 }] },
+  { "id": "StepBack", "name": "Step Back", "text": "Strikes, then dodges", "kind": "Attack", "back": [{ "type": "Evade", "value": 7 }] },
+  { "id": "WideSwing", "name": "Wide Swing", "text": "Hits every enemy, but weaker", "kind": "Attack", "wide": true, "dicePercent": 70 },
+  { "id": "AllIn", "name": "All In", "text": "Costs 2 HP, hits much harder", "kind": "Attack", "front": [{ "type": "LoseHp", "value": 2 }], "dicePercent": 125 },
+  { "id": "FirstStrike", "name": "First Strike", "text": "Stronger when the hero is the fastest", "kind": "Attack", "front": [{ "type": "FastBoost", "value": 3 }] },
+  { "id": "LastWord", "name": "Last Word", "text": "Stronger when the hero is the slowest", "kind": "Attack", "front": [{ "type": "SlowBoost", "value": 3 }] },
+  { "id": "Embers", "name": "Embers", "text": "The last hit burns", "kind": "Attack", "back": [{ "type": "ApplyStatus", "status": "Burn", "value": 3 }] },
+  { "id": "Toxin", "name": "Toxin", "text": "The last hit poisons", "kind": "Attack", "back": [{ "type": "ApplyStatus", "status": "Poison", "value": 2 }] },
+  { "id": "DeepCut", "name": "Deep Cut", "text": "The last hit makes the enemy bleed", "kind": "Attack", "back": [{ "type": "ApplyStatus", "status": "Bleed", "value": 2 }] },
+  { "id": "KindHand", "name": "Kind Hand", "text": "Also heals the most hurt hero", "kind": "Attack", "back": [{ "type": "HealAlly", "value": 1 }] },
+  { "id": "Spikes", "name": "Spikes", "text": "Gains Thorns while guarding", "kind": "Guard", "front": [{ "type": "GainStatus", "status": "Thorns", "value": 2 }] },
+  { "id": "SharedShield", "name": "Shared Shield", "text": "Also gives Block to the team", "kind": "Guard", "back": [{ "type": "TeamBlock", "value": 5 }] },
+  { "id": "HitBack", "name": "Hit Back", "text": "One more die that strikes back", "kind": "Guard", "back": [{ "type": "Counter", "value": 6 }] },
+  { "id": "Jinx", "name": "Jinx", "text": "Weakens the enemy it guards against", "kind": "Guard", "back": [{ "type": "ApplyStatus", "status": "Weak", "value": 1 }] }
+]

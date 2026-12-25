@@ -296,7 +296,7 @@ static void DrawPrice(const Assets &assets, int price, Vector2 center, float siz
 
 static void DrawSkillItem(const Assets &assets, const RunState &run, const SkillOffer &offer, Rectangle rect, bool open)
 {
-    DeckCard card{offer.card, offer.upgrade};
+    DeckCard card = GetOfferCard(run, offer);
     const std::string &owner = GetCharacter(GetRosterHero(run, offer.hero).character).name;
     DrawSkillPicture(assets, card, {rect.x + pictureSpot.x, rect.y + pictureSpot.y}, skillScale, open ? WHITE : unplayableTint);
     DrawTextFit(assets.font, owner.c_str(), {rect.x + sideX, rect.y + ownerDown}, ownerText, ownerRoom, open ? peachColor : unplayableTint);
@@ -440,8 +440,8 @@ static void DrawItemSummary(const Assets &assets, const RunState &run, const Sho
         return;
     }
     const SkillOffer &offer = run.shop.skills[item.index];
-    const Card &card = GetCard({offer.card, offer.upgrade});
-    DrawSummary(assets, GetCardName(card), DescribeEffects(card));
+    const Card &card = GetCard(GetOfferCard(run, offer));
+    DrawSummary(assets, GetCardTitle(card), DescribeEffects(card));
 }
 
 static void DrawFuseSummary(const Assets &assets, const RunState &run)

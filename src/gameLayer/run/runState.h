@@ -52,6 +52,7 @@ struct SkillOffer
     int hero = 0;
     CardId card = CardId::Strike;
     bool upgrade = false;
+    TechniqueId technique = TechniqueId::None;
 };
 
 struct ShopStock

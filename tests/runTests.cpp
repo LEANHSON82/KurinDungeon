@@ -227,14 +227,18 @@ TEST(SkillOffersFitTheTeam)
     }
 }
 
-TEST(SpecialSkillsAreAddedInOrderAndTheLeaderStartsWithOne)
+TEST(SpecialSkillsAreAddedInOrderAndEveryHeroStartsWithOne)
 {
     RunState run;
     StartTeamRun(run, 100);
     HeroState &knight = run.player.heroes[0];
     CHECK_EQUAL(static_cast<int>(knight.specials.size()), 1);
     CHECK(knight.specials[0].id == CardId::ShieldCharge);
-    CHECK(run.player.heroes[1].specials.empty());
+    for (int i = 0; i < GetRosterSize(run); i++)
+    {
+        CHECK_EQUAL(static_cast<int>(GetRosterHero(run, i).specials.size()), 1);
+        CHECK_EQUAL(GetCard(GetRosterHero(run, i).specials[0].id).tier, 1);
+    }
     CHECK(TakeOffer(run, {0, CardId::Execute, false}));
     CHECK(TakeOffer(run, {0, CardId::GuardianBlade, false}));
     CHECK(knight.specials[1].id == CardId::GuardianBlade);
@@ -251,7 +255,7 @@ TEST(SpecialSkillsAreAddedInOrderAndTheLeaderStartsWithOne)
     CHECK_EQUAL(static_cast<int>(knight.skills.size()), baseSkillCount);
 }
 
-TEST(NoBattleTeachesOrUpgradesASkill)
+TEST(OnlyANormalBattleOffersTechniques)
 {
     const RoomType rooms[] = {RoomType::Combat, RoomType::Elite, RoomType::Boss};
     for (RoomType room : rooms)
@@ -260,7 +264,12 @@ TEST(NoBattleTeachesOrUpgradesASkill)
         CHECK(StartRunInRoom(run, room));
         int skills = CountTeamSkills(run.player);
         GiveBattleRewards(run);
-        CHECK(run.rewardChoices.empty());
+        CHECK_EQUAL(static_cast<int>(run.rewardChoices.size()), room == RoomType::Combat ? rewardChoiceCount : 0);
+        for (const SkillOffer &offer : run.rewardChoices)
+        {
+            CHECK(offer.technique != TechniqueId::None);
+            CHECK(CanTakeOffer(run, offer));
+        }
         CHECK(run.rewardGold > 0);
         CHECK_EQUAL(run.hasRewardRelic, room != RoomType::Combat);
         CHECK_EQUAL(CountTeamSkills(run.player), skills);
@@ -314,6 +323,8 @@ TEST(BattleRewardsGiveGoldAndHealing)
     CHECK_EQUAL(run.player.heroes[0].hp, 30 + GetRelicPower(RelicId::FieldBandage, CountStyle(run.player, Keyword::Healing)));
     CHECK_EQUAL(run.player.heroes[1].hp, 0);
     CHECK(run.player.heroes[1].fought);
+    CHECK_EQUAL(static_cast<int>(run.rewardChoices.size()), rewardChoiceCount);
+    CHECK(TakeReward(run, 0));
     CHECK(!TakeReward(run, 0));
 }
 

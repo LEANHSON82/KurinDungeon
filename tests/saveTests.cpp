@@ -77,6 +77,8 @@ TEST(SavedRunLoadsBackTheSame)
     TakeOffer(run, {0, CardId::Execute, false});
     FindSkill(run.player.heroes[0], CardId::Execute)->upgraded = true;
     run.player.heroes[1].guard.upgraded = true;
+    run.player.heroes[1].guard.technique = TechniqueId::HitBack;
+    run.player.heroes[0].skills[0].technique = TechniqueId::BigBlow;
     run.relics.push_back(RelicId::WolfFang);
     run.relics.push_back(RelicId::BurningInk);
     run.seenEvents = {static_cast<EventId>(2), static_cast<EventId>(0)};
@@ -114,6 +116,8 @@ TEST(SavedRunLoadsBackTheSame)
     CHECK(loaded.player.heroes[0].specials == run.player.heroes[0].specials);
     CHECK(loaded.player.heroes[0].specials[1].upgraded);
     CHECK(loaded.player.heroes[1].guard.upgraded);
+    CHECK(loaded.player.heroes[1].guard.technique == TechniqueId::HitBack);
+    CHECK(loaded.player.heroes[0].skills[0].technique == TechniqueId::BigBlow);
     CHECK(loaded.player.heroes[0].guard == run.player.heroes[0].guard);
     CHECK(loaded.theme == run.theme);
     CHECK(loaded.themeChoices == run.themeChoices);

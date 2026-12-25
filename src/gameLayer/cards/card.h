@@ -153,6 +153,30 @@ enum class EffectType
     GainGold,
 };
 
+enum class TechniqueId
+{
+    None,
+    ExtraSwing,
+    BigBlow,
+    ShieldUp,
+    StepBack,
+    WideSwing,
+    AllIn,
+    FirstStrike,
+    LastWord,
+    Embers,
+    Toxin,
+    DeepCut,
+    KindHand,
+    Spikes,
+    SharedShield,
+    HitBack,
+    Jinx,
+    Count,
+};
+
+const int techniqueCount = static_cast<int>(TechniqueId::Count);
+
 struct Effect
 {
     EffectType type = EffectType::Damage;
@@ -175,12 +199,14 @@ struct Card
     StrikeStyle strike = StrikeStyle::None;
     std::vector<Effect> effects;
     bool upgraded = false;
+    TechniqueId technique = TechniqueId::None;
 };
 
 struct DeckCard
 {
     CardId id = CardId::Strike;
     bool upgraded = false;
+    TechniqueId technique = TechniqueId::None;
 };
 
 bool operator==(const DeckCard &a, const DeckCard &b);
@@ -190,6 +216,7 @@ std::string DescribeEffects(const Card &card, const Statuses &source, const Stat
 std::string DescribeEffects(const Card &card);
 const char *GetKindName(CardKind kind);
 std::string GetCardName(const Card &card);
+std::string GetCardTitle(const Card &card);
 bool IsHit(EffectType type);
 bool IsGuard(EffectType type);
 bool IsDie(EffectType type);

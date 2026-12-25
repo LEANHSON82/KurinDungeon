@@ -1,6 +1,7 @@
 #include "cardDatabase.h"
 #include <algorithm>
 #include "data/cardLoader.h"
+#include "technique.h"
 
 const int dicePerUpgrade = 4;
 const int statusUpgrade = 1;
@@ -9,6 +10,7 @@ const int tierPrices[highestTier + 1] = {50, 25, 45, 70};
 
 static std::vector<Card> cards;
 static std::vector<Card> upgradedCards;
+static std::vector<Card> taughtCards;
 
 static Card UpgradeCard(Card card)
 {
@@ -44,6 +46,28 @@ static Card UpgradeCard(Card card)
     return card;
 }
 
+static int GetTaughtPlace(DeckCard card)
+{
+    return (static_cast<int>(card.id) * 2 + (card.upgraded ? 1 : 0)) * techniqueCount + static_cast<int>(card.technique);
+}
+
+static void TeachCards()
+{
+    taughtCards.assign(cards.size() * 2 * techniqueCount, Card{});
+    for (const Card &card : cards)
+    {
+        for (int i = 1; i < techniqueCount; i++)
+        {
+            TechniqueId id = static_cast<TechniqueId>(i);
+            if (FitsTechnique(card, id))
+            {
+                taughtCards[GetTaughtPlace({card.id, false, id})] = AddTechnique(card, id);
+                taughtCards[GetTaughtPlace({card.id, true, id})] = AddTechnique(upgradedCards[static_cast<int>(card.id)], id);
+            }
+        }
+    }
+}
+
 void LoadCards(const std::string &folder)
 {
     cards = ReadAllCards(folder);
@@ -52,6 +76,7 @@ void LoadCards(const std::string &folder)
     {
         upgradedCards.push_back(UpgradeCard(card));
     }
+    TeachCards();
 }
 
 const Card &GetCard(CardId id)
@@ -61,6 +86,10 @@ const Card &GetCard(CardId id)
 
 const Card &GetCard(DeckCard card)
 {
+    if (card.technique != TechniqueId::None)
+    {
+        return taughtCards[GetTaughtPlace(card)];
+    }
     return card.upgraded ? upgradedCards[static_cast<int>(card.id)] : GetCard(card.id);
 }
 

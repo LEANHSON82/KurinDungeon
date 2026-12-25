@@ -1,6 +1,7 @@
 #include "runRules.h"
 #include <algorithm>
 #include "cards/cardDatabase.h"
+#include "cards/technique.h"
 #include "characters/characterDatabase.h"
 #include "events/eventDatabase.h"
 #include "relics/relicDatabase.h"
@@ -43,8 +44,11 @@ void StartNewRun(RunState &run, std::uint32_t seed, const std::vector<CharacterI
     run.hard = hard;
     run.rng.seed(seed);
     FillRoster(run, team);
-    HeroState &leader = run.player.heroes[0];
-    LearnSpecial(leader, GetSpecialSkills(GetCharacter(leader.character).cardOwner)[0]);
+    for (int i = 0; i < GetRosterSize(run); i++)
+    {
+        HeroState &hero = GetRosterHero(run, i);
+        LearnSpecial(hero, GetSpecialSkills(GetCharacter(hero.character).cardOwner)[0]);
+    }
     run.relics.push_back(relic);
     OfferThemes(run);
 }
@@ -85,6 +89,23 @@ static std::vector<SkillOffer> GetUpgradeOffers(const RunState &run, int hero)
         if (!skill.upgraded)
         {
             offers.push_back({hero, skill.id, true});
+        }
+    }
+    return offers;
+}
+
+static std::vector<SkillOffer> GetTechniqueOffers(const RunState &run, int hero)
+{
+    std::vector<SkillOffer> offers;
+    for (const DeckCard &skill : GetBasicSkills(GetRosterHero(run, hero)))
+    {
+        for (int i = 1; skill.technique == TechniqueId::None && i < techniqueCount; i++)
+        {
+            TechniqueId id = static_cast<TechniqueId>(i);
+            if (FitsTechnique(GetCard(skill), id))
+            {
+                offers.push_back({hero, skill.id, false, id});
+            }
         }
     }
     return offers;
@@ -144,7 +165,7 @@ static bool HasOffer(const std::vector<SkillOffer> &offers, const SkillOffer &wa
 {
     for (const SkillOffer &offer : offers)
     {
-        if (offer.hero == wanted.hero && offer.card == wanted.card)
+        if (offer.hero == wanted.hero && offer.card == wanted.card && offer.technique == wanted.technique)
         {
             return true;
         }
@@ -181,14 +202,69 @@ std::vector<SkillOffer> RollSkillOffers(RunState &run, int count, int topTier, b
     return RollOffersFor(run, heroes, count, topTier, learnOnly);
 }
 
+static bool HasTechnique(const std::vector<SkillOffer> &offers, TechniqueId id)
+{
+    for (const SkillOffer &offer : offers)
+    {
+        if (offer.technique == id)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+static std::vector<SkillOffer> RollTechniqueOffers(RunState &run, int count)
+{
+    std::vector<SkillOffer> offers;
+    std::vector<int> heroes;
+    for (int i = 0; i < GetTeamSize(run); i++)
+    {
+        heroes.push_back(i);
+    }
+    std::shuffle(heroes.begin(), heroes.end(), run.rng);
+    for (int hero : heroes)
+    {
+        std::vector<SkillOffer> open = GetTechniqueOffers(run, hero);
+        if (run.player.heroes[hero].hp <= 0 || open.empty() || static_cast<int>(offers.size()) == count)
+        {
+            continue;
+        }
+        SkillOffer offer = open[RollNumber(run, 0, static_cast<int>(open.size()) - 1)];
+        if (!HasTechnique(offers, offer.technique))
+        {
+            offers.push_back(offer);
+        }
+    }
+    return offers;
+}
+
+DeckCard GetOfferCard(const RunState &run, const SkillOffer &offer)
+{
+    HeroState hero = GetRosterHero(run, offer.hero);
+    DeckCard *known = FindSkill(hero, offer.card);
+    DeckCard card = known != nullptr ? *known : DeckCard{offer.card, false};
+    card.upgraded = card.upgraded || offer.upgrade;
+    card.technique = offer.technique != TechniqueId::None ? offer.technique : card.technique;
+    return card;
+}
+
+static std::vector<SkillOffer> GetOpenOffers(const RunState &run, const SkillOffer &offer)
+{
+    if (offer.technique != TechniqueId::None)
+    {
+        return GetTechniqueOffers(run, offer.hero);
+    }
+    return offer.upgrade ? GetUpgradeOffers(run, offer.hero) : GetLearnOffers(run, offer.hero);
+}
+
 bool CanTakeOffer(const RunState &run, const SkillOffer &offer)
 {
     if (offer.hero < 0 || offer.hero >= GetRosterSize(run))
     {
         return false;
     }
-    std::vector<SkillOffer> open = offer.upgrade ? GetUpgradeOffers(run, offer.hero) : GetLearnOffers(run, offer.hero);
-    return HasOffer(open, offer);
+    return HasOffer(GetOpenOffers(run, offer), offer);
 }
 
 bool TakeOffer(RunState &run, const SkillOffer &offer)
@@ -198,9 +274,9 @@ bool TakeOffer(RunState &run, const SkillOffer &offer)
         return false;
     }
     HeroState &hero = GetRosterHero(run, offer.hero);
-    if (offer.upgrade)
+    if (offer.upgrade || offer.technique != TechniqueId::None)
     {
-        FindSkill(hero, offer.card)->upgraded = true;
+        *FindSkill(hero, offer.card) = GetOfferCard(run, offer);
     }
     else
     {
@@ -458,6 +534,10 @@ void GiveBattleRewards(RunState &run)
         run.relics.push_back(run.rewardRelic);
     }
     run.rewardChoices.clear();
+    if (!elite)
+    {
+        run.rewardChoices = RollTechniqueOffers(run, rewardChoiceCount);
+    }
 }
 
 bool TakeReward(RunState &run, int choiceIndex)

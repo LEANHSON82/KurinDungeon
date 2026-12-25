@@ -3,6 +3,7 @@
 #include <string>
 #include <raylib.h>
 #include "cards/cardDatabase.h"
+#include "cards/technique.h"
 #include "characters/characterDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "combat/shots/shotDatabase.h"
@@ -15,6 +16,7 @@ bool LoadGameData()
     std::string folder = std::string(GetApplicationDirectory()) + "resources/data/";
     try
     {
+        LoadTechniques(folder);
         LoadCards(folder);
         LoadRelics(folder);
         LoadShots(folder);

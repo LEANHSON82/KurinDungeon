@@ -1,10 +1,12 @@
 #include <raylib.h>
 #include "rewardScreen.h"
 #include "cards/cardDatabase.h"
+#include "cards/technique.h"
 #include "characters/characterDatabase.h"
 #include "combat/energy.h"
 #include "language/language.h"
 #include "run/roster.h"
+#include "run/runRules.h"
 #include "screen/cardView.h"
 #include "screen/hallView.h"
 #include "screen/teamView.h"
@@ -63,18 +65,28 @@ static void DrawLoot(const RunState &run, const Assets &assets)
     DrawHallGift(assets, run, true, run.rewardRelic, 0, relicPanel);
 }
 
+static std::string DescribeOffer(const RunState &run, const SkillOffer &offer)
+{
+    std::string start = GetCharacter(GetRosterHero(run, offer.hero).character).name + ". ";
+    if (offer.technique != TechniqueId::None)
+    {
+        return start + Tr(GetTechnique(offer.technique).text.c_str());
+    }
+    return start + (offer.upgrade ? Tr("Upgrade") : DescribeCost(GetCard(offer.card)));
+}
+
 static void DrawOffer(const RunState &run, int index, bool lit, const Assets &assets)
 {
     const SkillOffer &offer = run.rewardChoices[index];
-    DeckCard card{offer.card, offer.upgrade};
+    DeckCard card = GetOfferCard(run, offer);
     Rectangle tile = GetOfferTile(index);
     float left = tile.x + offerTextX;
     float room = tile.width - offerTextX - offerSide;
-    std::string owner = GetCharacter(GetRosterHero(run, offer.hero).character).name + ". " + (offer.upgrade ? Tr("Upgrade") : DescribeCost(GetCard(card)));
+    std::string owner = DescribeOffer(run, offer);
     UpdateHover(assets, tile);
     DrawHallTile(assets, tile, lit || IsHovered(tile), WHITE);
     DrawSkillPicture(assets, card, {tile.x + pictureSpot.x, tile.y + pictureSpot.y}, pictureScale, WHITE);
-    DrawTextLeftFit(assets.font, GetCardName(GetCard(card)).c_str(), {left, tile.y + offerNameDown}, offerNameText, room, lit ? goldColor : textColor);
+    DrawTextLeftFit(assets.font, GetCardTitle(GetCard(card)).c_str(), {left, tile.y + offerNameDown}, offerNameText, room, lit ? goldColor : textColor);
     DrawTextLeftFit(assets.font, owner.c_str(), {left, tile.y + offerOwnerDown}, offerOwnerText, room, peachColor);
     DrawDiceRow(assets, GetCardChips(GetCard(card)), {left + offerDiceX, tile.y + offerDiceDown}, WHITE);
 }
@@ -83,13 +95,15 @@ void DrawRewardScreen(const RunState &run, int selected, const Scene &scene, con
 {
     int count = static_cast<int>(run.rewardChoices.size());
     int shown = selected;
-    DrawHall(assets, count > 0 ? "Special" : "You won");
-    DrawHallScene(assets, scene, {}, "Reward");
+    bool taught = count > 0 && run.rewardChoices[0].technique != TechniqueId::None;
+    DrawHall(assets, taught ? "Technique" : (count > 0 ? "Special" : "You won"));
+    std::string gold = std::string(Tr("Reward")) + ": " + TextFormat(Tr("+%d gold"), run.rewardGold);
+    DrawHallScene(assets, scene, {}, taught ? gold.c_str() : "Reward");
     DrawTeamLine(assets, run, hallTeamFeet, teamGap);
     if (count == 0)
     {
         DrawLoot(run, assets);
-        DrawTextLinesLeft(assets.font, "Learn special skills and upgrade in shops and events", {hallTextLeft, hallTitleY}, hallText, hallTextWidth, hallLine, textColor);
+        DrawTextLinesLeft(assets.font, "Win normal battles to change your basic skills", {hallTextLeft, hallTitleY}, hallText, hallTextWidth, hallLine, textColor);
         DrawHallHeroes(assets, run, {}, -1);
         DrawHallButton(assets, "Continue", true);
         return;
