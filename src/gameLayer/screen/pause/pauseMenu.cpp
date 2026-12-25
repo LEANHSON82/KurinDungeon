@@ -7,12 +7,12 @@
 
 const Rectangle pauseButton{1730.0f, 8.0f, 92.0f, 100.0f};
 const float boardWidth = 588.0f;
-const float boardHeight = 624.0f;
-const float boardY = 220.0f;
+const float boardHeight = 711.0f;
+const float boardY = 176.0f;
 const float firstButtonY = 96.0f;
 const float buttonGap = 87.0f;
 const float menuButtonWidth = 330.0f;
-const float noteY = 558.0f;
+const float noteY = 645.0f;
 const unsigned char pauseShade = 170;
 
 static Rectangle GetBoard()
@@ -38,17 +38,21 @@ ScreenAction UpdatePauseMenu()
     }
     if (IsClicked(GetMenuButton(1)))
     {
-        return ScreenAction::HelpPressed;
+        return ScreenAction::BestiaryPressed;
     }
     if (IsClicked(GetMenuButton(2)))
     {
-        return ScreenAction::SettingsPressed;
+        return ScreenAction::HelpPressed;
     }
     if (IsClicked(GetMenuButton(3)))
     {
-        return ScreenAction::ReturnToMenu;
+        return ScreenAction::SettingsPressed;
     }
     if (IsClicked(GetMenuButton(4)))
+    {
+        return ScreenAction::ReturnToMenu;
+    }
+    if (IsClicked(GetMenuButton(5)))
     {
         return ScreenAction::QuitPressed;
     }
@@ -68,9 +72,10 @@ void DrawPauseMenu(const Assets &assets)
     DrawBoard(assets, board, "Paused");
 
     DrawButton(assets, GetMenuButton(0), "Resume", true);
-    DrawButton(assets, GetMenuButton(1), "How to play", false);
-    DrawButton(assets, GetMenuButton(2), "Settings", false);
-    DrawButton(assets, GetMenuButton(3), "Main menu", false);
-    DrawButton(assets, GetMenuButton(4), "Exit game", false);
+    DrawButton(assets, GetMenuButton(1), "Bestiary", false);
+    DrawButton(assets, GetMenuButton(2), "How to play", false);
+    DrawButton(assets, GetMenuButton(3), "Settings", false);
+    DrawButton(assets, GetMenuButton(4), "Main menu", false);
+    DrawButton(assets, GetMenuButton(5), "Exit game", false);
     DrawTextCenter(assets.font, "Unfinished rooms are not saved.", {centerX, board.y + noteY}, smallText, peachColor);
 }

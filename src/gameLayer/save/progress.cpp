@@ -3,6 +3,7 @@
 #include <fstream>
 #include <sstream>
 #include <raylib.h>
+#include "data/enumNames.h"
 #include "save/saveFolder.h"
 
 const int oldCharacterCount = 3;
@@ -38,6 +39,23 @@ static bool ReadCounts(std::ifstream &file, const char *key, int *counts)
     return true;
 }
 
+static void ReadSeen(std::ifstream &file, bool *seen)
+{
+    std::string word;
+    if (!(file >> word) || word != "seen")
+    {
+        return;
+    }
+    while (file >> word)
+    {
+        auto found = enemyIdNames.find(word);
+        if (found != enemyIdNames.end())
+        {
+            seen[static_cast<int>(found->second)] = true;
+        }
+    }
+}
+
 bool WriteProgress(const Progress &progress, const std::string &path)
 {
     std::ofstream file(path);
@@ -56,7 +74,15 @@ bool WriteProgress(const Progress &progress, const std::string &path)
     {
         file << " " << wins;
     }
-    file << "\nguide " << (progress.guideDone ? 1 : 0) << "\n";
+    file << "\nguide " << (progress.guideDone ? 1 : 0) << "\nseen";
+    for (const auto &enemy : enemyIdNames)
+    {
+        if (progress.seen[static_cast<int>(enemy.second)])
+        {
+            file << " " << enemy.first;
+        }
+    }
+    file << "\n";
     return static_cast<bool>(file);
 }
 
@@ -73,6 +99,7 @@ bool ReadProgress(Progress &progress, const std::string &path)
     if (file >> word >> done && word == "guide")
     {
         loaded.guideDone = done != 0;
+        ReadSeen(file, loaded.seen);
     }
     progress = loaded;
     return true;
@@ -101,6 +128,24 @@ void AddWin(Progress &progress, CharacterId character, bool hard)
     {
         progress.wins[index]++;
     }
+}
+
+bool MarkSeen(Progress &progress, EnemyId enemy)
+{
+    bool &seen = progress.seen[static_cast<int>(enemy)];
+    bool isNew = !seen;
+    seen = true;
+    return isNew;
+}
+
+int CountSeen(const Progress &progress)
+{
+    int count = 0;
+    for (bool seen : progress.seen)
+    {
+        count += seen ? 1 : 0;
+    }
+    return count;
 }
 
 Progress LoadProgress()

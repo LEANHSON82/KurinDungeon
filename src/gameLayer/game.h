@@ -6,6 +6,7 @@
 #include "combat/battle.h"
 #include "run/runState.h"
 #include "screen/battle/battleScreen.h"
+#include "screen/bestiary/bestiaryScreen.h"
 #include "screen/characterSelect/characterSelectScreen.h"
 #include "screen/deck/deckScreen.h"
 #include "screen/event/eventScreen.h"
@@ -24,6 +25,7 @@ enum class Overlay
     Help,
     Deck,
     Team,
+    Bestiary,
 };
 
 class Game
@@ -46,6 +48,8 @@ private:
     void StartEventBattle();
     void LeaveEvent();
     void UpdateBattle(float deltaTime);
+    void MeetEnemies();
+    void OpenBestiary();
     void EnterRoom(int roomId);
     void OnBattleOver(BattleResult result);
     void TakeReward(int choiceIndex);
@@ -92,6 +96,7 @@ private:
     bool paused = false;
     Overlay overlay = Overlay::None;
     TeamScreenState teamView;
+    BestiaryScreenState bestiary;
     MapScreenState mapView;
     int helpPage = 0;
     int deckPage = 0;

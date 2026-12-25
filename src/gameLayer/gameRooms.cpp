@@ -116,6 +116,19 @@ void Game::StartEventBattle()
     ChangeScreen(GameScreen::Battle);
 }
 
+void Game::MeetEnemies()
+{
+    bool metNew = false;
+    for (const Enemy &enemy : battle->GetEnemies())
+    {
+        metNew = MarkSeen(progress, enemy.id) || metNew;
+    }
+    if (metNew)
+    {
+        SaveProgress(progress);
+    }
+}
+
 void Game::UpdateBattle(float deltaTime)
 {
     if (!battle)
@@ -124,6 +137,7 @@ void Game::UpdateBattle(float deltaTime)
         return;
     }
     ScreenAction action = UpdateBattleScreen(battleView, *battle, assets, deltaTime);
+    MeetEnemies();
     if (battle->GetResult() == BattleResult::Lost && HasSave())
     {
         DeleteSave();

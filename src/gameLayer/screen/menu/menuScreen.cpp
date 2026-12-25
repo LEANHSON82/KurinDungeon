@@ -15,7 +15,7 @@ const float menuLogoHeight = 192.0f;
 const float menuLogoY = 190.0f;
 const float menuTextY = 330.0f;
 const float menuNoticeY = 480.0f;
-const float firstButtonY = 630.0f;
+const float firstButtonY = 570.0f;
 const float buttonGap = 84.0f;
 const float menuButtonWidth = 480.0f;
 const float arrowWidth = 54.0f;
@@ -44,7 +44,7 @@ static int GetMarkedRow(int count)
 
 ScreenAction UpdateMenuScreen(bool hasSave)
 {
-    std::vector<ScreenAction> actions{ScreenAction::StartPressed, ScreenAction::HelpPressed, ScreenAction::SettingsPressed, ScreenAction::QuitPressed};
+    std::vector<ScreenAction> actions{ScreenAction::StartPressed, ScreenAction::BestiaryPressed, ScreenAction::HelpPressed, ScreenAction::SettingsPressed, ScreenAction::QuitPressed};
     if (hasSave)
     {
         actions.insert(actions.begin(), ScreenAction::ContinuePressed);
@@ -93,10 +93,10 @@ void DrawMenuBackdrop(const Assets &assets)
 
 void DrawMenuScreen(bool hasSave, bool saveBroken, const Assets &assets)
 {
-    std::vector<const char *> labels{"Play", "How to play", "Settings", "Exit"};
+    std::vector<const char *> labels{"Play", "Bestiary", "How to play", "Settings", "Exit"};
     if (hasSave)
     {
-        labels = {"Continue", "New game", "How to play", "Settings", "Exit"};
+        labels = {"Continue", "New game", "Bestiary", "How to play", "Settings", "Exit"};
     }
     int count = static_cast<int>(labels.size());
 

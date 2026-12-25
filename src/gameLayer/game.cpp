@@ -147,6 +147,13 @@ bool Game::IsInRun() const
     }
 }
 
+void Game::OpenBestiary()
+{
+    bestiary = BestiaryScreenState{};
+    bestiary.enemy = GetFirstSeen(progress);
+    overlay = Overlay::Bestiary;
+}
+
 bool Game::UpdateRunButtons()
 {
     bool dragging = screen == GameScreen::Battle && battleView.dragging;
@@ -193,6 +200,10 @@ bool Game::UpdatePause()
     {
         paused = false;
     }
+    else if (action == ScreenAction::BestiaryPressed)
+    {
+        OpenBestiary();
+    }
     else if (action == ScreenAction::HelpPressed)
     {
         helpPage = 0;
@@ -236,6 +247,14 @@ void Game::UpdateOverlay()
     if (overlay == Overlay::Team)
     {
         if (UpdateTeamScreen(teamView) == ScreenAction::BackPressed)
+        {
+            overlay = Overlay::None;
+        }
+        return;
+    }
+    if (overlay == Overlay::Bestiary)
+    {
+        if (UpdateBestiaryScreen(bestiary, progress) == ScreenAction::BackPressed)
         {
             overlay = Overlay::None;
         }
@@ -293,6 +312,10 @@ void Game::UpdateMenu()
     else if (action == ScreenAction::ContinuePressed)
     {
         ContinueRun();
+    }
+    else if (action == ScreenAction::BestiaryPressed)
+    {
+        OpenBestiary();
     }
     else if (action == ScreenAction::HelpPressed)
     {
@@ -488,6 +511,10 @@ void Game::DrawOverlay() const
     if (overlay == Overlay::Team)
     {
         DrawTeamScreen(teamView, run, assets);
+    }
+    if (overlay == Overlay::Bestiary)
+    {
+        DrawBestiaryScreen(bestiary, progress, assets);
     }
     if (overlay == Overlay::Deck)
     {

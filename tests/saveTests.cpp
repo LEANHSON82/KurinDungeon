@@ -62,6 +62,28 @@ TEST(PracticeBattleIsRememberedAndOldProgressFilesStillLoad)
     std::remove(testProgressPath);
 }
 
+TEST(MetEnemiesAreRemembered)
+{
+    Progress progress;
+    CHECK_EQUAL(CountSeen(progress), 0);
+    CHECK(MarkSeen(progress, EnemyId::Bat));
+    CHECK(!MarkSeen(progress, EnemyId::Bat));
+    CHECK(MarkSeen(progress, EnemyId::Captain));
+    CHECK(WriteProgress(progress, testProgressPath));
+    Progress loaded;
+    CHECK(ReadProgress(loaded, testProgressPath));
+    CHECK_EQUAL(CountSeen(loaded), 2);
+    CHECK(loaded.seen[static_cast<int>(EnemyId::Bat)]);
+    CHECK(loaded.seen[static_cast<int>(EnemyId::Captain)]);
+    std::ofstream old(testProgressPath);
+    old << "wins 1 0 0\nhardWins 0 0 0\nguide 1\n";
+    old.close();
+    CHECK(ReadProgress(loaded, testProgressPath));
+    CHECK(loaded.guideDone);
+    CHECK_EQUAL(CountSeen(loaded), 0);
+    std::remove(testProgressPath);
+}
+
 TEST(SavedRunLoadsBackTheSame)
 {
     RunState run;
