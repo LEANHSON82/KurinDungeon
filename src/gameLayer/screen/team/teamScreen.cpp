@@ -137,7 +137,7 @@ static void DrawRelics(const RunState &run, const Assets &assets)
     if (hovered != -1)
     {
         Vector2 center = GetRelicCenter(hovered);
-        DrawRelicTooltip(assets, run.relics[hovered], run.relics, {rosterPanel.x, center.y + relicPitch / 2.0f + relicTipGap});
+        DrawRelicTooltip(assets, run, run.relics[hovered], {rosterPanel.x, center.y + relicPitch / 2.0f + relicTipGap});
     }
 }
 

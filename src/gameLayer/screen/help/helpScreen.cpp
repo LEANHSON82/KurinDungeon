@@ -392,7 +392,7 @@ static void DrawHeroesPage(const Assets &assets)
 static void DrawRelicPage(const Assets &assets)
 {
     DrawLine(assets, 0, assets.treasureRoom, "Relics help the whole team for the whole run. Hover over a relic to read it.");
-    DrawLine(assets, 1, assets.burnIcon, "Most relics have a keyword: Burn, Poison, Bleed, Guard, Clash or Healing.");
+    DrawLine(assets, 1, assets.burnIcon, "Relics and heroes share 7 styles. The more heroes of its style, the stronger the relic.");
     DrawLine(assets, 2, assets.arenaRoom, "3 relics of one keyword make a set with an extra bonus each turn.");
     DrawLine(assets, 3, assets.forgeRoom, "In the shop, 2 relics of one keyword can be fused into a stronger one. It counts as 2.");
     DrawLine(assets, 4, assets.startRoom, "Each tower lets you choose 1 of 2 places. The place decides the enemies and the relics you find.");

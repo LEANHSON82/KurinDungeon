@@ -1,6 +1,7 @@
 #include <algorithm>
 #include "testing.h"
 #include "testHelpers.h"
+#include "characters/characterDatabase.h"
 #include "relics/relicDatabase.h"
 #include "run/runRules.h"
 
@@ -16,13 +17,13 @@ static Battle StartBattle(PlayerState &player, const std::vector<RelicId> &relic
 TEST(BattleStartRelicsWorkAtOnce)
 {
     PlayerState player;
-    CHECK_EQUAL(StartBattle(player, {RelicId::PoisonVial}).GetStatuses(1).poison, 3);
-    CHECK_EQUAL(StartBattle(player, {RelicId::MagicStaff}).GetStatuses(1).burn, 5);
-    CHECK_EQUAL(StartBattle(player, {RelicId::BloodFang}).GetStatuses(1).bleed, 3);
-    CHECK_EQUAL(StartBattle(player, {RelicId::OakShield}).GetHeroBlock(1), 5);
-    CHECK_EQUAL(StartBattle(player, {RelicId::WarDrum}).GetMorale(1), 1);
-    CHECK_EQUAL(StartBattle(player, {RelicId::FireRing}).GetStatuses(GetHeroActor(1)).strength, 1);
-    CHECK_EQUAL(StartBattle(player, {RelicId::SpikedShield}).GetStatuses(GetHeroActor(1)).thorns, 2);
+    CHECK_EQUAL(StartBattle(player, {RelicId::PoisonVial}).GetStatuses(1).poison, GetRelicPower(RelicId::PoisonVial, 1));
+    CHECK_EQUAL(StartBattle(player, {RelicId::MagicStaff}).GetStatuses(1).burn, GetRelicPower(RelicId::MagicStaff, 0));
+    CHECK_EQUAL(StartBattle(player, {RelicId::BloodFang}).GetStatuses(1).bleed, GetRelicPower(RelicId::BloodFang, 0));
+    CHECK_EQUAL(StartBattle(player, {RelicId::OakShield}).GetHeroBlock(1), GetRelicPower(RelicId::OakShield, 1));
+    CHECK_EQUAL(StartBattle(player, {RelicId::WarDrum}).GetMorale(0), 2);
+    CHECK_EQUAL(StartBattle(player, {RelicId::FireRing}).GetStatuses(GetHeroActor(0)).strength, GetRelicPower(RelicId::FireRing, 0));
+    CHECK_EQUAL(StartBattle(player, {RelicId::SpikedShield}).GetStatuses(GetHeroActor(1)).thorns, GetRelicPower(RelicId::SpikedShield, 1));
     CHECK_EQUAL(StartBattle(player, {RelicId::MagicBattery}).GetMoraleLimit(), Battle::moraleLimit + 1);
     CHECK_EQUAL(StartBattle(player, {RelicId::LightQuiver}).GetDieBonus(0, 0, 0, false), Battle::quiverDie);
 }
@@ -34,7 +35,7 @@ TEST(ThirdTurnRelicsWaitForTheThirdTurn)
     battle.EndPlayerTurn();
     CHECK_EQUAL(battle.GetHeroBlock(0), 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetHeroBlock(0), 10);
+    CHECK_EQUAL(battle.GetHeroBlock(0), GetRelicPower(RelicId::HeavyPlate, 1));
 }
 
 TEST(AnchorKeepsBlockBetweenTurns)
@@ -42,8 +43,8 @@ TEST(AnchorKeepsBlockBetweenTurns)
     UseEvenDice(true);
     PlayerState player = MakeTeam(200, {CharacterId::Knight});
     Battle battle(player, {EnemyId::Slime}, {RelicId::Anchor, RelicId::IronBuckler, RelicId::OakShield}, 1);
-    CHECK(battle.GetHeroBlock(0) >= 10);
     int start = battle.GetHeroBlock(0);
+    CHECK(start > 0);
     UseSkill(battle, 0, CardId::Defend, 0);
     battle.EndPlayerTurn();
     CHECK(battle.GetHeroBlock(0) > start - 6);
@@ -65,8 +66,8 @@ TEST(KillRelicsWorkWhenAnEnemyDies)
     }
     battle.EndPlayerTurn();
     CHECK(!battle.IsEnemyAlive(0));
-    CHECK_EQUAL(battle.GetStatuses(1).poison, 3 + 3 - 1);
-    CHECK_EQUAL(battle.GetStatuses(1).burn, 4 / 2);
+    CHECK_EQUAL(battle.GetStatuses(1).poison, GetRelicPower(RelicId::PoisonVial, 0) * 2 - 1);
+    CHECK_EQUAL(battle.GetStatuses(1).burn, GetRelicPower(RelicId::BurningInk, 5) / 2);
     int heals = 0;
     for (const BattleEvent &event : battle.TakeEvents())
     {
@@ -78,7 +79,7 @@ TEST(KillRelicsWorkWhenAnEnemyDies)
 TEST(BrawlerGlovesCountAttacks)
 {
     UseEvenDice(true);
-    PlayerState player = MakeTeam(9999, {CharacterId::Archer, CharacterId::Archer});
+    PlayerState player = MakeTeam(9999, {CharacterId::Duelist, CharacterId::Duelist});
     Battle battle(player, {EnemyId::Brute, EnemyId::Brute}, {RelicId::BrawlerGloves}, 1);
     for (int turn = 1; turn <= 4; turn++)
     {
@@ -93,8 +94,10 @@ TEST(BrawlerGlovesCountAttacks)
 TEST(ThreeRelicsOfAKindGiveASetBonus)
 {
     PlayerState player;
-    CHECK_EQUAL(StartBattle(player, {RelicId::PoisonVial, RelicId::SnakeFang}).GetStatuses(0).poison, 3);
-    CHECK_EQUAL(StartBattle(player, {RelicId::PoisonVial, RelicId::SnakeFang, RelicId::VenomJar}).GetStatuses(0).poison, 4);
+    int alone = GetRelicPower(RelicId::PoisonVial, 1);
+    int bonus = GetSetBonus(Keyword::Poison).effect.value + GetSetBonus(Keyword::Poison).grow;
+    CHECK_EQUAL(StartBattle(player, {RelicId::PoisonVial, RelicId::SnakeFang}).GetStatuses(0).poison, alone);
+    CHECK_EQUAL(StartBattle(player, {RelicId::PoisonVial, RelicId::SnakeFang, RelicId::VenomJar}).GetStatuses(0).poison, alone + bonus);
     CHECK_EQUAL(CountKeyword({RelicId::HexAmulet, RelicId::SnakeFang}, Keyword::Poison), setSize);
     for (int i = 1; i < keywordCount; i++)
     {
@@ -184,5 +187,46 @@ TEST(FirstHpLossRelicsAlsoWorkForLostHp)
         }
         CHECK(hurt);
         CHECK(battle.GetStatuses(0).bleed > 0 || !battle.IsEnemyAlive(0));
+    }
+}
+
+TEST(RelicsGrowWithHeroesOfTheirStyle)
+{
+    UseEvenDice(true);
+    PlayerState none = MakeTeam(200, {CharacterId::Knight, CharacterId::Duelist, CharacterId::Monk});
+    PlayerState three = MakeTeam(200, {CharacterId::Archer, CharacterId::Assassin, CharacterId::Hexer});
+    CHECK_EQUAL(Battle(none, {EnemyId::Slime}, {RelicId::PoisonVial}, 1).GetStatuses(0).poison, GetRelicPower(RelicId::PoisonVial, 0));
+    CHECK_EQUAL(Battle(three, {EnemyId::Slime}, {RelicId::PoisonVial}, 1).GetStatuses(0).poison, GetRelicPower(RelicId::PoisonVial, 3));
+}
+
+TEST(ClashRelicsOnlyHelpClashHeroes)
+{
+    PlayerState player;
+    Battle battle = StartBattle(player, {RelicId::FireRing, RelicId::WarDrum, RelicId::LightQuiver});
+    CHECK(battle.GetStatuses(GetHeroActor(0)).strength > 0);
+    CHECK_EQUAL(battle.GetStatuses(GetHeroActor(1)).strength, 0);
+    CHECK_EQUAL(battle.GetMorale(1), 0);
+    CHECK_EQUAL(battle.GetDieBonus(1, 0, 0, false), 0);
+}
+
+TEST(CurseRelicsOnlyHurtCursedEnemies)
+{
+    PlayerState player;
+    Battle plain = StartBattle(player, {RelicId::BlackCandle});
+    CHECK_EQUAL(plain.GetEnemies()[0].hp, plain.GetEnemies()[0].maxHp);
+    Battle cursed(player, {EnemyId::Slime}, {RelicId::CrackedMirror, RelicId::BlackCandle}, 1);
+    CHECK_EQUAL(cursed.GetEnemies()[0].hp, cursed.GetEnemies()[0].maxHp - GetRelicPower(RelicId::BlackCandle, 0));
+}
+
+TEST(EveryStyleHasAHeroAndARelicGroup)
+{
+    for (int i = 1; i < keywordCount; i++)
+    {
+        int heroes = 0;
+        for (int id = 0; id < characterCount; id++)
+        {
+            heroes += HasStyle(GetCharacter(static_cast<CharacterId>(id)), static_cast<Keyword>(i)) ? 1 : 0;
+        }
+        CHECK(heroes >= 2);
     }
 }

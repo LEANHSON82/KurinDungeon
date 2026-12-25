@@ -6,7 +6,8 @@
     "keyword": "Burn",
     "trigger": "BattleStart",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 5 }
+    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 2 },
+    "grow": 4
   },
   {
     "id": "Tinder",
@@ -15,7 +16,8 @@
     "keyword": "Burn",
     "trigger": "TurnStart",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 2 }
+    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 1 },
+    "grow": 3
   },
   {
     "id": "EmberOrb",
@@ -24,7 +26,8 @@
     "keyword": "Burn",
     "trigger": "AttackUsed",
     "target": "SingleEnemy",
-    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 2 }
+    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 1 },
+    "grow": 2
   },
   {
     "id": "OilLamp",
@@ -42,7 +45,8 @@
     "keyword": "Burn",
     "trigger": "EnemyKilled",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 4 }
+    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 3 },
+    "grow": 2
   },
   {
     "id": "AshUrn",
@@ -52,7 +56,8 @@
     "fused": true,
     "trigger": "TurnStart",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 4 }
+    "effect": { "type": "ApplyStatus", "status": "Burn", "value": 2 },
+    "grow": 2
   },
   {
     "id": "PoisonVial",
@@ -61,7 +66,8 @@
     "keyword": "Poison",
     "trigger": "BattleStart",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 3 }
+    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 2 },
+    "grow": 3
   },
   {
     "id": "SnakeFang",
@@ -70,7 +76,8 @@
     "keyword": "Poison",
     "trigger": "AttackUsed",
     "target": "SingleEnemy",
-    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 1 }
+    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 1 },
+    "grow": 1
   },
   {
     "id": "VenomJar",
@@ -88,7 +95,8 @@
     "keyword": "Poison",
     "trigger": "EnemyKilled",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 2 }
+    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 2 },
+    "grow": 1
   },
   {
     "id": "Satchel",
@@ -97,17 +105,19 @@
     "keyword": "Poison",
     "trigger": "ThirdTurn",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 5 }
+    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 3 },
+    "grow": 3
   },
   {
     "id": "HexAmulet",
-    "name": "Hex Amulet",
+    "name": "Venom Amulet",
     "art": "relic_hex_amulet.png",
     "keyword": "Poison",
     "fused": true,
     "trigger": "TurnStart",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 2 }
+    "effect": { "type": "ApplyStatus", "status": "Poison", "value": 1 },
+    "grow": 1
   },
   {
     "id": "BloodFang",
@@ -116,7 +126,8 @@
     "keyword": "Bleed",
     "trigger": "BattleStart",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 3 }
+    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 1 },
+    "grow": 2
   },
   {
     "id": "WolfFang",
@@ -125,7 +136,8 @@
     "keyword": "Bleed",
     "trigger": "ClashWon",
     "target": "SingleEnemy",
-    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 2 }
+    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 1 },
+    "grow": 1
   },
   {
     "id": "NightCloak",
@@ -134,7 +146,8 @@
     "keyword": "Bleed",
     "trigger": "TurnStart",
     "target": "SingleEnemy",
-    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 3 }
+    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 2 },
+    "grow": 2
   },
   {
     "id": "WarriorScar",
@@ -143,7 +156,8 @@
     "keyword": "Bleed",
     "trigger": "FirstHpLoss",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 4 }
+    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 1 },
+    "grow": 2
   },
   {
     "id": "Hourglass",
@@ -152,7 +166,8 @@
     "keyword": "Bleed",
     "trigger": "ThirdTurn",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 6 }
+    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 3 },
+    "grow": 3
   },
   {
     "id": "ThornCrown",
@@ -162,7 +177,8 @@
     "fused": true,
     "trigger": "TurnStart",
     "target": "AllEnemies",
-    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 2 }
+    "effect": { "type": "ApplyStatus", "status": "Bleed", "value": 1 },
+    "grow": 1
   },
   {
     "id": "OakShield",
@@ -171,7 +187,8 @@
     "keyword": "Guard",
     "trigger": "BattleStart",
     "target": "Self",
-    "effect": { "type": "TeamBlock", "value": 5 }
+    "effect": { "type": "TeamBlock", "value": 1 },
+    "grow": 2
   },
   {
     "id": "IronBuckler",
@@ -180,7 +197,8 @@
     "keyword": "Guard",
     "trigger": "TurnStart",
     "target": "Self",
-    "effect": { "type": "TeamBlock", "value": 2 }
+    "effect": { "type": "TeamBlock", "value": 1 },
+    "grow": 1
   },
   {
     "id": "SpikedShield",
@@ -189,7 +207,8 @@
     "keyword": "Guard",
     "trigger": "BattleStart",
     "target": "Self",
-    "effect": { "type": "ApplyStatus", "status": "Thorns", "value": 2 }
+    "effect": { "type": "ApplyStatus", "status": "Thorns", "value": 1 },
+    "grow": 1
   },
   {
     "id": "HeavyPlate",
@@ -198,7 +217,8 @@
     "keyword": "Guard",
     "trigger": "ThirdTurn",
     "target": "Self",
-    "effect": { "type": "TeamBlock", "value": 10 }
+    "effect": { "type": "TeamBlock", "value": 4 },
+    "grow": 4
   },
   {
     "id": "HolyHammer",
@@ -207,7 +227,8 @@
     "keyword": "Guard",
     "trigger": "GuardWon",
     "target": "SingleEnemy",
-    "effect": { "type": "LoseHp", "value": 4 }
+    "effect": { "type": "LoseHp", "value": 2 },
+    "grow": 2
   },
   {
     "id": "Anchor",
@@ -226,7 +247,8 @@
     "keyword": "Clash",
     "trigger": "BattleStart",
     "target": "Self",
-    "effect": { "type": "TeamMorale", "value": 1 }
+    "effect": { "type": "TeamMorale", "value": 2 },
+    "own": true
   },
   {
     "id": "BrawlerGloves",
@@ -236,7 +258,8 @@
     "trigger": "AttackUsed",
     "every": 8,
     "target": "Self",
-    "effect": { "type": "GiveStatus", "status": "Strength", "value": 1 }
+    "effect": { "type": "GiveStatus", "status": "Strength", "value": 1 },
+    "own": true
   },
   {
     "id": "FireRing",
@@ -245,7 +268,8 @@
     "keyword": "Clash",
     "trigger": "BattleStart",
     "target": "Self",
-    "effect": { "type": "GiveStatus", "status": "Strength", "value": 1 }
+    "effect": { "type": "GiveStatus", "status": "Strength", "value": 3 },
+    "own": true
   },
   {
     "id": "ScoutBoots",
@@ -254,7 +278,7 @@
     "keyword": "Clash",
     "trigger": "Passive",
     "target": "Self",
-    "text": "Every hero is 1 faster"
+    "text": "Clash heroes are 2 faster"
   },
   {
     "id": "LightQuiver",
@@ -263,7 +287,7 @@
     "keyword": "Clash",
     "trigger": "Passive",
     "target": "Self",
-    "text": "When a skill hits without a clash, its first die is 3 stronger"
+    "text": "When a Clash hero hits without a clash, the first die is 4 stronger"
   },
   {
     "id": "MagicBattery",
@@ -282,7 +306,8 @@
     "keyword": "Healing",
     "trigger": "BattleWon",
     "target": "Self",
-    "effect": { "type": "HealTeam", "value": 4 }
+    "effect": { "type": "HealTeam", "value": 2 },
+    "grow": 1
   },
   {
     "id": "OldTome",
@@ -291,7 +316,8 @@
     "keyword": "Healing",
     "trigger": "TurnStart",
     "target": "Self",
-    "effect": { "type": "HealAlly", "value": 2 }
+    "effect": { "type": "HealAlly", "value": 1 },
+    "grow": 1
   },
   {
     "id": "LootBag",
@@ -300,7 +326,8 @@
     "keyword": "Healing",
     "trigger": "EnemyKilled",
     "target": "Self",
-    "effect": { "type": "HealAlly", "value": 5 }
+    "effect": { "type": "HealAlly", "value": 2 },
+    "grow": 3
   },
   {
     "id": "EmberStone",
@@ -309,7 +336,8 @@
     "keyword": "Healing",
     "trigger": "ThirdTurn",
     "target": "Self",
-    "effect": { "type": "HealTeam", "value": 4 }
+    "effect": { "type": "HealTeam", "value": 1 },
+    "grow": 1
   },
   {
     "id": "OldCompass",
@@ -318,7 +346,8 @@
     "keyword": "Healing",
     "trigger": "FirstHpLoss",
     "target": "Self",
-    "effect": { "type": "HealAlly", "value": 6 }
+    "effect": { "type": "HealAlly", "value": 3 },
+    "grow": 3
   },
   {
     "id": "PocketForge",
@@ -328,7 +357,71 @@
     "fused": true,
     "trigger": "TurnStart",
     "target": "Self",
-    "effect": { "type": "HealTeam", "value": 2 }
+    "effect": { "type": "HealTeam", "value": 1 },
+    "grow": 1
+  },
+  {
+    "id": "StrawDoll",
+    "name": "Straw Doll",
+    "art": "relic_straw_doll.png",
+    "keyword": "Curse",
+    "trigger": "FirstHpLoss",
+    "target": "AllEnemies",
+    "effect": { "type": "ApplyStatus", "status": "Weak", "value": 1 },
+    "grow": 1
+  },
+  {
+    "id": "CrackedMirror",
+    "name": "Cracked Mirror",
+    "art": "relic_cracked_mirror.png",
+    "keyword": "Curse",
+    "trigger": "BattleStart",
+    "target": "SingleEnemy",
+    "effect": { "type": "ApplyStatus", "status": "Vulnerable", "value": 1 },
+    "grow": 3
+  },
+  {
+    "id": "RavenFeather",
+    "name": "Raven Feather",
+    "art": "relic_raven_feather.png",
+    "keyword": "Curse",
+    "trigger": "BattleStart",
+    "target": "SingleEnemy",
+    "effect": { "type": "ApplyStatus", "status": "Weak", "value": 1 },
+    "grow": 2
+  },
+  {
+    "id": "BoneChime",
+    "name": "Bone Chime",
+    "art": "relic_bone_chime.png",
+    "keyword": "Curse",
+    "trigger": "ThirdTurn",
+    "target": "AllEnemies",
+    "effect": { "type": "ApplyStatus", "status": "Vulnerable", "value": 2 },
+    "grow": 1
+  },
+  {
+    "id": "BlackCandle",
+    "name": "Black Candle",
+    "art": "relic_black_candle.png",
+    "keyword": "Curse",
+    "trigger": "TurnStart",
+    "target": "AllEnemies",
+    "effect": { "type": "LoseHp", "value": 1 },
+    "grow": 2,
+    "cursed": true
+  },
+  {
+    "id": "CursedIdol",
+    "name": "Cursed Idol",
+    "art": "relic_cursed_idol.png",
+    "keyword": "Curse",
+    "fused": true,
+    "trigger": "TurnStart",
+    "target": "AllEnemies",
+    "effect": { "type": "LoseHp", "value": 2 },
+    "grow": 3,
+    "cursed": true
   },
   {
     "id": "LuckyCoin",

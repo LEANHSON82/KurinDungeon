@@ -304,9 +304,20 @@ void EnterNextTower(RunState &run)
     OfferThemes(run);
 }
 
+static Keyword RollFavourite(RunState &run)
+{
+    if (RollNumber(run, 1, 2) == 1)
+    {
+        return GetTheme(run.theme).keyword;
+    }
+    int hero = RollNumber(run, 0, static_cast<int>(run.player.heroes.size()) - 1);
+    const std::vector<Keyword> &styles = GetCharacter(run.player.heroes[hero].character).styles;
+    return styles[RollNumber(run, 0, static_cast<int>(styles.size()) - 1)];
+}
+
 static bool RollRunRelic(RunState &run, RelicId &relic)
 {
-    return RollRelic(run.rng, run.relics, relic, GetTheme(run.theme).keyword);
+    return RollRelic(run.rng, run.relics, relic, RollFavourite(run));
 }
 
 static void StockSkills(RunState &run)
@@ -323,7 +334,7 @@ static void StockShop(RunState &run)
     for (int i = 0; i < shopRelicCount; i++)
     {
         RelicId relic = RelicId::OakShield;
-        if (RollRelic(run.rng, taken, relic, GetTheme(run.theme).keyword))
+        if (RollRelic(run.rng, taken, relic, RollFavourite(run)))
         {
             run.shop.relics.push_back(relic);
             taken.push_back(relic);
@@ -388,7 +399,7 @@ static void ApplyBattleWonRelics(RunState &run)
         {
             for (HeroState &hero : run.player.heroes)
             {
-                HealHero(hero, relic.effect.value);
+                HealHero(hero, relic.effect.value + relic.grow * CountStyle(run.player, relic.keyword));
             }
         }
         if (relic.trigger == RelicTrigger::BattleWon && relic.effect.type == EffectType::GainGold)

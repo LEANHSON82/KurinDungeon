@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include "cards/card.h"
+#include "keyword.h"
 
 enum class RelicId
 {
@@ -41,6 +42,12 @@ enum class RelicId
     LightQuiver,
     OilLamp,
     BurningInk,
+    StrawDoll,
+    CrackedMirror,
+    RavenFeather,
+    BoneChime,
+    BlackCandle,
+    CursedIdol,
     Count,
 };
 
@@ -60,19 +67,6 @@ enum class RelicTrigger
     Passive,
 };
 
-enum class Keyword
-{
-    None,
-    Burn,
-    Poison,
-    Bleed,
-    Guard,
-    Clash,
-    Healing,
-    Count,
-};
-
-const int keywordCount = static_cast<int>(Keyword::Count);
 const int setSize = 3;
 const int fusedWeight = 2;
 
@@ -85,10 +79,12 @@ struct Relic
     int every = 1;
     Target target = Target::Self;
     Effect effect;
+    int grow = 0;
+    bool own = false;
+    bool cursed = false;
     std::string text;
     Keyword keyword = Keyword::None;
     bool fused = false;
 };
 
 std::string DescribeRelic(const Relic &relic);
-const char *GetKeywordName(Keyword keyword);

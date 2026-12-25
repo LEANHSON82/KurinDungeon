@@ -4,7 +4,7 @@
 #include "jsonReader.h"
 
 const std::string relicArtFolder = "images/ui/kurin/";
-const std::set<std::string> relicFields{"id", "name", "art", "keyword", "fused", "trigger", "every", "target", "effect", "text"};
+const std::set<std::string> relicFields{"id", "name", "art", "keyword", "fused", "trigger", "every", "target", "effect", "grow", "own", "cursed", "text"};
 
 static Relic ReadRelic(const Json &data)
 {
@@ -25,6 +25,12 @@ static Relic ReadRelic(const Json &data)
     else
     {
         relic.effect = ReadEffect(data.at("effect"));
+    }
+    relic.own = data.value("own", false);
+    relic.cursed = data.value("cursed", false);
+    if (data.contains("grow"))
+    {
+        relic.grow = ReadPositiveNumber(data, "grow");
     }
     if (data.contains("every"))
     {

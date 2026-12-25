@@ -41,3 +41,4 @@ void HurtHero(HeroState &hero, int amount);
 void HurtTeam(PlayerState &player, int amount);
 void ChangeMaxHp(HeroState &hero, int amount);
 CharacterId GetSpeaker(const PlayerState &player);
+int CountStyle(const PlayerState &player, Keyword keyword);

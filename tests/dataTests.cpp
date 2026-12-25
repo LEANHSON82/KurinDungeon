@@ -51,6 +51,7 @@ TEST(EveryHeroHasOneGuardThreeSkillsAndThreeSpecials)
             CHECK(special.kind == CardKind::Attack);
         }
         CHECK(!hero.passiveName.empty() && !hero.passiveText.empty() && !hero.role.empty());
+        CHECK(!hero.styles.empty() && hero.styles.size() <= 2);
     }
 }
 

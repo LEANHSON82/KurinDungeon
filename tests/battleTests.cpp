@@ -128,8 +128,9 @@ TEST(DeadlyPoisonDoublesThePoison)
 {
     PlayerState player;
     Battle *battle = nullptr;
-    CHECK_EQUAL(PlaySkill(CharacterId::Archer, CardId::DeadlyPoison, {RelicId::PoisonVial}, battle, player), 10 + 11 + 16);
-    CHECK_EQUAL(battle->GetStatuses(0).poison, 15);
+    int doubled = (GetRelicPower(RelicId::PoisonVial, 1) + 5) * 2;
+    CHECK_EQUAL(PlaySkill(CharacterId::Archer, CardId::DeadlyPoison, {RelicId::PoisonVial}, battle, player), 10 + 11 + doubled);
+    CHECK_EQUAL(battle->GetStatuses(0).poison, doubled - 1);
 }
 
 TEST(WizardHitsBurningEnemiesHarder)
@@ -150,7 +151,7 @@ TEST(MeteorUsesTheBurnAndSpreadsIt)
     CHECK(UseSkill(battle, 0, CardId::Meteor, 0));
     battle.EndPlayerTurn();
     CHECK(battle.GetEnemies()[0].maxHp - battle.GetEnemies()[0].hp > 28);
-    CHECK_EQUAL(battle.GetEnemies()[1].maxHp - battle.GetEnemies()[1].hp, 5 + 5);
+    CHECK_EQUAL(battle.GetEnemies()[1].maxHp - battle.GetEnemies()[1].hp, GetRelicPower(RelicId::MagicStaff, 1) * 2);
 }
 
 TEST(DuelistGainsMomentumForEachClashWon)
@@ -224,11 +225,15 @@ TEST(PoisonBurnAndBleedFadeInTheirOwnWay)
     PlayerState player = MakeTeam(200, {CharacterId::Knight});
     Battle battle(player, {EnemyId::Slime}, {RelicId::PoisonVial, RelicId::MagicStaff, RelicId::BloodFang}, 1);
     int hp = battle.GetEnemies()[0].hp;
+    int poison = battle.GetStatuses(0).poison;
+    int burn = battle.GetStatuses(0).burn;
+    int bleed = battle.GetStatuses(0).bleed;
+    CHECK(poison > 0 && burn > 0 && bleed > 0);
     battle.EndPlayerTurn();
-    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - 3 - 3 - 3 - 5);
-    CHECK_EQUAL(battle.GetStatuses(0).poison, 2);
-    CHECK_EQUAL(battle.GetStatuses(0).burn, 2);
-    CHECK_EQUAL(battle.GetStatuses(0).bleed, 1);
+    CHECK_EQUAL(battle.GetEnemies()[0].hp, hp - bleed * 2 - poison - burn);
+    CHECK_EQUAL(battle.GetStatuses(0).poison, poison - 1);
+    CHECK_EQUAL(battle.GetStatuses(0).burn, burn / 2);
+    CHECK_EQUAL(battle.GetStatuses(0).bleed, bleed / 2);
 }
 
 TEST(DefendingSpendsTheHeldSkill)

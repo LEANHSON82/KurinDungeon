@@ -310,6 +310,12 @@ const std::map<std::string, RelicId> relicIdNames{
     {"LightQuiver", RelicId::LightQuiver},
     {"OilLamp", RelicId::OilLamp},
     {"BurningInk", RelicId::BurningInk},
+    {"StrawDoll", RelicId::StrawDoll},
+    {"CrackedMirror", RelicId::CrackedMirror},
+    {"RavenFeather", RelicId::RavenFeather},
+    {"BoneChime", RelicId::BoneChime},
+    {"BlackCandle", RelicId::BlackCandle},
+    {"CursedIdol", RelicId::CursedIdol},
 };
 
 const std::map<std::string, RelicTrigger> relicTriggerNames{
@@ -401,6 +407,7 @@ const std::map<std::string, Keyword> keywordNames{
     {"Guard", Keyword::Guard},
     {"Clash", Keyword::Clash},
     {"Healing", Keyword::Healing},
+    {"Curse", Keyword::Curse},
 };
 
 const std::map<std::string, ThemeId> themeIdNames{

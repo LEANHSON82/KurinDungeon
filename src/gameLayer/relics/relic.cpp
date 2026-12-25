@@ -1,4 +1,6 @@
 #include "relic.h"
+#include <raylib.h>
+#include "combat/status.h"
 #include "language/language.h"
 
 static const char *GetTriggerText(RelicTrigger trigger)
@@ -29,8 +31,26 @@ static const char *GetTriggerText(RelicTrigger trigger)
     return "";
 }
 
+static std::string DescribeOwn(const Relic &relic)
+{
+    const char *gift = GetStatusDefinition(relic.effect.status).name;
+    if (relic.effect.type == EffectType::TeamMorale)
+    {
+        gift = "Morale";
+    }
+    if (relic.effect.type == EffectType::TeamBlock)
+    {
+        gift = "Block";
+    }
+    return TextFormat(Tr("%s heroes gain %d %s"), Tr(GetKeywordName(relic.keyword)), relic.effect.value, Tr(gift));
+}
+
 static std::string DescribeTarget(const Relic &relic)
 {
+    if (relic.own)
+    {
+        return DescribeOwn(relic);
+    }
     Effect effect = relic.effect;
     if (relic.target == Target::Self && effect.type == EffectType::ApplyStatus)
     {
@@ -39,6 +59,10 @@ static std::string DescribeTarget(const Relic &relic)
     if (relic.target == Target::SingleEnemy && effect.type == EffectType::LoseHp)
     {
         return Tr("a random enemy loses ") + std::to_string(effect.value) + " HP";
+    }
+    if (relic.cursed)
+    {
+        return Tr("each enemy with Weak or Vulnerable loses ") + std::to_string(effect.value) + " HP";
     }
     std::string text = DescribeEffect(effect, relic.target, Statuses{}, Statuses{});
     if (relic.target == Target::SingleEnemy)
@@ -59,28 +83,10 @@ std::string DescribeRelic(const Relic &relic)
     {
         text = Tr("Every ") + std::to_string(relic.every) + Tr(" attack skills used: ");
     }
-    return text + DescribeTarget(relic);
-}
-
-const char *GetKeywordName(Keyword keyword)
-{
-    switch (keyword)
+    text += DescribeTarget(relic);
+    if (relic.grow > 0)
     {
-    case Keyword::Burn:
-        return "Burn";
-    case Keyword::Poison:
-        return "Poison";
-    case Keyword::Bleed:
-        return "Bleed";
-    case Keyword::Guard:
-        return "Guard";
-    case Keyword::Clash:
-        return "Clash";
-    case Keyword::Healing:
-        return "Healing";
-    case Keyword::None:
-    case Keyword::Count:
-        break;
+        text += TextFormat(Tr(", +%d per %s hero"), relic.grow, Tr(GetKeywordName(relic.keyword)));
     }
-    return "";
+    return text;
 }

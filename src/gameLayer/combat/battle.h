@@ -63,7 +63,8 @@ public:
     static constexpr int kindleHit = 2;
     static constexpr int ambushDie = 3;
     static constexpr int medicineHeal = 2;
-    static constexpr int quiverDie = 3;
+    static constexpr int quiverDie = 4;
+    static constexpr int bootSpeed = 2;
     static constexpr int rageDie = 3;
     static constexpr int hexDie = 2;
     static constexpr int flowDie = 2;
@@ -210,6 +211,10 @@ private:
     void Bleed(int actor);
 
     bool HasRelic(RelicId id) const;
+    bool HelpsHero(RelicId id, int hero) const;
+    void AddPower(Relic power);
+    void ApplyOwnPower(const Relic &power);
+    void ApplyHeroEffect(const Effect &effect, int hero);
     int PickRandomEnemy();
     int PickLivingHero(int preferred);
     void TriggerRelics(RelicTrigger trigger, int count = 0);

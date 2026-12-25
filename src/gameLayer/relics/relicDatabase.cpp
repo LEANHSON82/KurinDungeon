@@ -55,7 +55,7 @@ bool RollRelic(std::mt19937 &rng, const std::vector<RelicId> &owned, RelicId &re
 
 std::vector<RelicId> GetStartingRelics()
 {
-    return {RelicId::MagicStaff, RelicId::PoisonVial, RelicId::BloodFang, RelicId::OakShield, RelicId::WarDrum, RelicId::FieldBandage};
+    return {RelicId::MagicStaff, RelicId::PoisonVial, RelicId::BloodFang, RelicId::OakShield, RelicId::WarDrum, RelicId::FieldBandage, RelicId::CrackedMirror};
 }
 
 int CountKeyword(const std::vector<RelicId> &owned, Keyword keyword)
@@ -72,7 +72,7 @@ int CountKeyword(const std::vector<RelicId> &owned, Keyword keyword)
     return count;
 }
 
-static Relic MakeSet(Keyword keyword, RelicTrigger trigger, Target target, EffectType type, int value, StatusType status = StatusType::Strength)
+static Relic MakeSet(Keyword keyword, RelicTrigger trigger, Target target, EffectType type, int value, int grow, StatusType status = StatusType::Strength)
 {
     Relic set;
     set.keyword = keyword;
@@ -80,6 +80,9 @@ static Relic MakeSet(Keyword keyword, RelicTrigger trigger, Target target, Effec
     set.target = target;
     set.effect.type = type;
     set.effect.value = value;
+    set.grow = grow;
+    set.own = keyword == Keyword::Clash || keyword == Keyword::Guard;
+    set.cursed = keyword == Keyword::Curse;
     set.effect.status = status;
     return set;
 }
@@ -88,12 +91,13 @@ const Relic &GetSetBonus(Keyword keyword)
 {
     static const Relic sets[keywordCount]{
         Relic{},
-        MakeSet(Keyword::Burn, RelicTrigger::TurnStart, Target::AllEnemies, EffectType::ApplyStatus, 2, StatusType::Burn),
-        MakeSet(Keyword::Poison, RelicTrigger::TurnStart, Target::AllEnemies, EffectType::ApplyStatus, 1, StatusType::Poison),
-        MakeSet(Keyword::Bleed, RelicTrigger::TurnStart, Target::AllEnemies, EffectType::ApplyStatus, 2, StatusType::Bleed),
-        MakeSet(Keyword::Guard, RelicTrigger::TurnStart, Target::Self, EffectType::TeamBlock, 3),
-        MakeSet(Keyword::Clash, RelicTrigger::TurnStart, Target::Self, EffectType::TeamMorale, 1),
-        MakeSet(Keyword::Healing, RelicTrigger::TurnStart, Target::Self, EffectType::HealAlly, 4),
+        MakeSet(Keyword::Burn, RelicTrigger::TurnStart, Target::AllEnemies, EffectType::ApplyStatus, 1, 3, StatusType::Burn),
+        MakeSet(Keyword::Poison, RelicTrigger::TurnStart, Target::AllEnemies, EffectType::ApplyStatus, 1, 1, StatusType::Poison),
+        MakeSet(Keyword::Bleed, RelicTrigger::TurnStart, Target::AllEnemies, EffectType::ApplyStatus, 1, 1, StatusType::Bleed),
+        MakeSet(Keyword::Guard, RelicTrigger::TurnStart, Target::Self, EffectType::TeamBlock, 5, 0),
+        MakeSet(Keyword::Clash, RelicTrigger::TurnStart, Target::Self, EffectType::TeamMorale, 1, 0),
+        MakeSet(Keyword::Healing, RelicTrigger::TurnStart, Target::Self, EffectType::HealAlly, 1, 1),
+        MakeSet(Keyword::Curse, RelicTrigger::TurnStart, Target::AllEnemies, EffectType::LoseHp, 1, 5),
     };
     return sets[static_cast<int>(keyword)];
 }

@@ -306,7 +306,7 @@ TEST(BattleRewardsGiveGoldAndHealing)
     CHECK(run.rewardGold >= minCombatGold && run.rewardGold <= maxCombatGold);
     CHECK_EQUAL(run.gold, startingGold + run.rewardGold);
     CHECK(!run.hasRewardRelic);
-    CHECK_EQUAL(run.player.heroes[0].hp, 34);
+    CHECK_EQUAL(run.player.heroes[0].hp, 30 + GetRelicPower(RelicId::FieldBandage, CountStyle(run.player, Keyword::Healing)));
     CHECK_EQUAL(run.player.heroes[1].hp, 0);
     CHECK(run.player.heroes[1].fought);
     CHECK(!TakeReward(run, 0));

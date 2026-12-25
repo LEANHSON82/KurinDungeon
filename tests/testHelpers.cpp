@@ -1,4 +1,5 @@
 #include "testHelpers.h"
+#include "relics/relicDatabase.h"
 #include "run/runRules.h"
 
 PlayerState MakeTeam(int hp, const std::vector<CharacterId> &heroes)
@@ -52,4 +53,10 @@ void StartTeamRun(RunState &run, std::uint32_t seed, int heroes, bool hard)
     }
     StartNewRun(run, seed, team, RelicId::LuckyCoin, hard);
     ChooseTheme(run, 0);
+}
+
+int GetRelicPower(RelicId id, int helpers)
+{
+    const Relic &relic = GetRelic(id);
+    return relic.effect.value + relic.grow * helpers;
 }

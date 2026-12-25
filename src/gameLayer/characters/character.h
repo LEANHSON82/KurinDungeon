@@ -3,6 +3,7 @@
 #include <vector>
 #include "cards/card.h"
 #include "combat/shots/shot.h"
+#include "relics/keyword.h"
 
 enum class CharacterId
 {
@@ -36,8 +37,11 @@ struct CharacterDefinition
     std::string passiveName;
     std::string passiveText;
     std::string role;
+    std::vector<Keyword> styles;
     Heart heart = Heart::Valor;
     ShotId shot = ShotId::None;
     HitType weakHit = HitType::Slash;
     HitType resistHit = HitType::Blunt;
 };
+
+bool HasStyle(const CharacterDefinition &character, Keyword keyword);

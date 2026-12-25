@@ -43,14 +43,14 @@ Battle::Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, c
     }
     for (RelicId id : relics)
     {
-        powers.push_back(GetRelic(id));
+        AddPower(GetRelic(id));
     }
     for (int i = 1; i < keywordCount; i++)
     {
         Keyword keyword = static_cast<Keyword>(i);
         if (CountKeyword(relics, keyword) >= setSize)
         {
-            powers.push_back(GetSetBonus(keyword));
+            AddPower(GetSetBonus(keyword));
         }
     }
 
@@ -60,6 +60,12 @@ Battle::Battle(PlayerState &playerState, const std::vector<EnemyId> &enemyIds, c
     TriggerRelics(RelicTrigger::BattleStart);
     StartPlayerTurn();
     CheckResult();
+}
+
+void Battle::AddPower(Relic power)
+{
+    power.effect.value += power.grow * CountStyle(player, power.keyword);
+    powers.push_back(power);
 }
 
 void Battle::StartPlayerTurn()
@@ -81,10 +87,10 @@ void Battle::StartPlayerTurn()
 void Battle::RollSpeeds()
 {
     const int evenSpeeds[maxTeamSize] = {5, 4, 3, 2, 1};
-    int bonus = HasRelic(RelicId::ScoutBoots) ? 1 : 0;
-    for (int i = 0; i < GetHeroCount(); i++)
+        for (int i = 0; i < GetHeroCount(); i++)
     {
         const CharacterDefinition &definition = GetCharacter(player.heroes[i].character);
+        int bonus = HelpsHero(RelicId::ScoutBoots, i) ? bootSpeed : 0;
         heroes[i].speed = HasEvenDice() ? evenSpeeds[i % maxTeamSize] : RollDie({definition.speedLow, definition.speedHigh}) + bonus;
         heroes[i].speed = std::max(1, heroes[i].speed - heroes[i].slowed);
         heroes[i].slowed = 0;
@@ -296,7 +302,7 @@ bool Battle::IsEndHero(int hero, bool fastest) const
 int Battle::GetDieBonus(int hero, int enemyIndex, int slot, bool clashing) const
 {
     int bonus = 0;
-    if (!clashing && HasRelic(RelicId::LightQuiver))
+    if (!clashing && HelpsHero(RelicId::LightQuiver, hero))
     {
         bonus += quiverDie;
     }
@@ -909,26 +915,7 @@ void Battle::ApplyTeamEffect(const Effect &effect, int hero)
     case EffectType::TeamMorale:
         for (int i = 0; i < GetHeroCount(); i++)
         {
-            if (!IsHeroAlive(i))
-            {
-                continue;
-            }
-            if (effect.type == EffectType::HealTeam)
-            {
-                HealPlayer(i, effect.value);
-            }
-            else if (effect.type == EffectType::TeamBlock)
-            {
-                GainBlock(GetHeroActor(i), GetHeroActor(i), effect.value);
-            }
-            else if (effect.type == EffectType::TeamMorale)
-            {
-                heroes[i].morale = std::min(GetMoraleLimit(), heroes[i].morale + effect.value);
-            }
-            else
-            {
-                ApplyStatus(GetHeroActor(i), GetHeroActor(i), effect.status, effect.value);
-            }
+            ApplyHeroEffect(effect, i);
         }
         break;
     default:
@@ -936,9 +923,37 @@ void Battle::ApplyTeamEffect(const Effect &effect, int hero)
     }
 }
 
+void Battle::ApplyHeroEffect(const Effect &effect, int hero)
+{
+    if (!IsHeroAlive(hero))
+    {
+        return;
+    }
+    switch (effect.type)
+    {
+    case EffectType::HealTeam:
+        HealPlayer(hero, effect.value);
+        break;
+    case EffectType::TeamBlock:
+        GainBlock(GetHeroActor(hero), GetHeroActor(hero), effect.value);
+        break;
+    case EffectType::TeamMorale:
+        heroes[hero].morale = std::min(GetMoraleLimit(), heroes[hero].morale + effect.value);
+        break;
+    default:
+        ApplyStatus(GetHeroActor(hero), GetHeroActor(hero), effect.status, effect.value);
+        break;
+    }
+}
+
 bool Battle::HasRelic(RelicId id) const
 {
     return ::HasRelic(relics, id);
+}
+
+bool Battle::HelpsHero(RelicId id, int hero) const
+{
+    return HasRelic(id) && HasStyle(GetCharacter(player.heroes[hero].character), GetRelic(id).keyword);
 }
 
 int Battle::PickRandomEnemy()
@@ -968,6 +983,17 @@ int Battle::PickLivingHero(int preferred)
     return std::max(0, GetHealthyHero(player));
 }
 
+void Battle::ApplyOwnPower(const Relic &power)
+{
+    for (int i = 0; i < GetHeroCount(); i++)
+    {
+        if (HasStyle(GetCharacter(player.heroes[i].character), power.keyword))
+        {
+            ApplyHeroEffect(power.effect, i);
+        }
+    }
+}
+
 void Battle::TriggerRelics(RelicTrigger trigger, int count)
 {
     for (const Relic &power : powers)
@@ -978,7 +1004,11 @@ void Battle::TriggerRelics(RelicTrigger trigger, int count)
         }
         bool wasLanded = landed;
         landed = true;
-        if (power.target == Target::Self)
+        if (power.own)
+        {
+            ApplyOwnPower(power);
+        }
+        else if (power.target == Target::Self)
         {
             ApplyTeamEffect(power.effect, PickLivingHero(actor));
         }
@@ -986,7 +1016,8 @@ void Battle::TriggerRelics(RelicTrigger trigger, int count)
         for (int i = 0; i < static_cast<int>(enemies.size()); i++)
         {
             bool chosen = power.target == Target::AllEnemies || i == only;
-            if (!chosen || !IsEnemyAlive(i))
+            bool spared = power.cursed && enemies[i].status.weak <= 0 && enemies[i].status.vulnerable <= 0;
+            if (!chosen || spared || !IsEnemyAlive(i))
             {
                 continue;
             }

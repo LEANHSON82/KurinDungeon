@@ -181,3 +181,13 @@ CharacterId GetSpeaker(const PlayerState &player)
     int hero = GetHealthyHero(player);
     return player.heroes[hero == -1 ? 0 : hero].character;
 }
+
+int CountStyle(const PlayerState &player, Keyword keyword)
+{
+    int count = 0;
+    for (const HeroState &hero : player.heroes)
+    {
+        count += HasStyle(GetCharacter(hero.character), keyword) ? 1 : 0;
+    }
+    return count;
+}
