@@ -2,6 +2,7 @@
 set -e
 cd "$(dirname "$0")"
 game=$1
+version=0.9.1
 
 pack() {
     mkdir -p "out/$1"
@@ -28,6 +29,6 @@ if [ -z "$game" ]; then
     exit 0
 fi
 
-butler push out/linux "$game:linux"
-butler push out/windows "$game:windows"
+butler push --userversion "$version" out/linux "$game:linux"
+butler push --userversion "$version" out/windows "$game:windows"
 butler status "$game"
