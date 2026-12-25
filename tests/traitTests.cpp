@@ -1,6 +1,7 @@
 #include "testing.h"
 #include "testHelpers.h"
 #include "cards/cardDatabase.h"
+#include "combat/autoPlan.h"
 #include "combat/enemies/enemyAi.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "map/dungeonMap.h"
@@ -412,4 +413,81 @@ TEST(MeleeHeroesBurnOnMoltenSkin)
         }
         CHECK(id == CharacterId::Knight || burned == 0);
     }
+}
+
+static bool WaitForNote(Battle &battle, BattleNote note)
+{
+    for (int turn = 0; turn < 12; turn++)
+    {
+        battle.EndPlayerTurn();
+        if (CountNotes(battle.TakeEvents(), note) > 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+TEST(AScreechLowersMorale)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeTeam(9999, {CharacterId::Knight});
+    Battle battle(player, {EnemyId::Bat}, {}, 1);
+    CHECK(WaitForNote(battle, BattleNote::Scared));
+}
+
+TEST(AGooTrapSlowsForOneTurn)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeTeam(9999, {CharacterId::Assassin});
+    Battle battle(player, {EnemyId::GreatSlime}, {}, 1);
+    CHECK(WaitForNote(battle, BattleNote::Slowed));
+}
+
+TEST(MindTheftStealsEnergy)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeTeam(9999, {CharacterId::Knight});
+    Battle battle(player, {EnemyId::EvilEye}, {}, 1);
+    CHECK(WaitForNote(battle, BattleNote::EnergyStolen));
+}
+
+TEST(AHowlStrengthensThePack)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeTeam(9999, {CharacterId::Knight});
+    Battle battle(player, {EnemyId::Hellhound, EnemyId::Soldier}, {}, 1);
+    int before = battle.GetEnemies()[1].status.strength;
+    for (int turn = 0; turn < 6; turn++)
+    {
+        battle.EndPlayerTurn();
+    }
+    CHECK(battle.GetEnemies()[1].status.strength > before);
+}
+
+TEST(TheGreatSlimeDropsPieces)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeTeam(9999, fullTeam);
+    Battle battle(player, {EnemyId::GreatSlime}, {}, 1);
+    int start = battle.GetEnemies()[0].maxHp;
+    while (battle.GetEnemies()[0].hp > start * (100 - shedPercent) / 100)
+    {
+        CHECK_EQUAL(static_cast<int>(battle.GetEnemies().size()), 1);
+        PlanTurn(battle);
+        battle.EndPlayerTurn();
+    }
+    CHECK_EQUAL(static_cast<int>(battle.GetEnemies().size()), 2);
+    CHECK(battle.GetEnemies()[1].id == EnemyId::SmallSlime);
+}
+
+TEST(TheCaptainAlternatesHisOrders)
+{
+    UseEvenDice(true);
+    PlayerState player = MakeTeam(9999, fullTeam);
+    Battle battle(player, {EnemyId::Captain, EnemyId::Soldier}, {}, 1);
+    CHECK_EQUAL(battle.GetEnemies()[0].stack, attackOrder);
+    battle.EndPlayerTurn();
+    CHECK_EQUAL(battle.GetEnemies()[0].stack, shieldOrder);
+    CHECK(battle.GetEnemies()[1].block >= orderBlock);
 }

@@ -7,23 +7,29 @@
     "floors": 7,
     "keyword": "Poison",
     "bossGroups": [
-      ["Warden", "Slime"]
+      ["GreatSlime", "SmallSlime", "SmallSlime"]
     ],
     "earlyGroups": [
       ["Slime", "Bat", "Bat"],
       ["Slime", "Slime", "Soldier"],
-      ["Soldier", "Soldier", "Bat"]
+      ["Soldier", "Soldier", "Bat"],
+      ["Slime", "SmallSlime", "SmallSlime", "Bat"],
+      ["Priest", "Soldier", "Soldier"]
     ],
     "lateGroups": [
       ["Werewolf", "Bat", "Bat"],
       ["Slime", "Slime", "Slime"],
       ["Guardian", "Soldier", "Bat"],
       ["Werewolf", "Slime"],
-      ["Soldier", "Priest", "Slime"]
+      ["Soldier", "Priest", "Slime"],
+      ["Werewolf", "Priest"],
+      ["Guardian", "Slime"],
+      ["Soldier", "Soldier", "Soldier", "Bat"]
     ],
     "eliteGroups": [
       ["Brute", "Bat", "Bat"],
-      ["Brute", "Slime"]
+      ["Brute", "Slime"],
+      ["Brute", "Priest"]
     ]
   },
   {
@@ -39,18 +45,23 @@
     "earlyGroups": [
       ["Skeleton", "Bat", "Bat"],
       ["Skeleton", "Skeleton"],
-      ["Soldier", "Skeleton", "Bat"]
+      ["Soldier", "Skeleton", "Bat"],
+      ["Bat", "Bat", "Soldier"],
+      ["Priest", "Skeleton"]
     ],
     "lateGroups": [
       ["Skeleton", "Skeleton", "Bat"],
       ["Priest", "Skeleton", "Skeleton"],
       ["Bat", "Bat", "Bat", "Bat"],
       ["Guardian", "Skeleton"],
-      ["Guardian", "Bat", "Bat"]
+      ["Guardian", "Bat", "Bat"],
+      ["SkeletonArcher", "Skeleton", "Bat"],
+      ["Skeleton", "Skeleton", "Soldier"]
     ],
     "eliteGroups": [
       ["Axeman", "Bat", "Bat"],
-      ["Axeman", "Skeleton"]
+      ["Axeman", "Skeleton"],
+      ["Axeman", "Priest"]
     ]
   },
   {
@@ -61,23 +72,29 @@
     "floors": 8,
     "keyword": "Clash",
     "bossGroups": [
-      ["Werebear", "Soldier", "Soldier"]
+      ["Captain", "Soldier", "Soldier"]
     ],
     "earlyGroups": [
       ["Deserter", "Soldier", "Soldier"],
       ["SkeletonArcher", "SkeletonArcher", "Soldier"],
-      ["Soldier", "Soldier", "OldMage"]
+      ["Soldier", "Soldier", "OldMage"],
+      ["ElfRanger", "Soldier", "Soldier"],
+      ["Mercenary", "Soldier"]
     ],
     "lateGroups": [
       ["Mercenary", "SkeletonArcher", "Soldier"],
       ["Templar", "ElfRanger", "Soldier"],
       ["Templar", "Priest", "Deserter"],
       ["Mercenary", "OldMage", "Soldier"],
-      ["Deserter", "Deserter", "ElfRanger"]
+      ["Deserter", "Deserter", "ElfRanger"],
+      ["Mercenary", "Mercenary"],
+      ["OldMage", "OldMage", "Templar"],
+      ["Soldier", "Soldier", "Soldier", "Priest"]
     ],
     "eliteGroups": [
       ["BlackLancer", "Soldier", "Soldier"],
-      ["BlackLancer", "Priest"]
+      ["BlackLancer", "Priest"],
+      ["BlackLancer", "OldMage"]
     ]
   },
   {
@@ -88,23 +105,28 @@
     "floors": 8,
     "keyword": "Bleed",
     "bossGroups": [
-      ["Werebear", "SkeletonArcher", "SkeletonArcher"]
+      ["Werebear", "Bat", "Bat"]
     ],
     "earlyGroups": [
       ["Orc", "SkeletonArcher", "Bat"],
       ["SkeletonArcher", "SkeletonArcher", "SkeletonArcher"],
-      ["ArmoredSkeleton", "SkeletonArcher", "Bat"]
+      ["ArmoredSkeleton", "SkeletonArcher", "Bat"],
+      ["Werewolf", "Bat", "Bat"],
+      ["Orc", "Soldier", "Soldier"]
     ],
     "lateGroups": [
       ["Orc", "Orc", "SkeletonArcher"],
       ["ArmoredSkeleton", "SkeletonArcher", "SkeletonArcher"],
       ["Werewolf", "Werewolf"],
       ["Orc", "ArmoredSkeleton", "Bat"],
-      ["ElfRanger", "Orc", "SkeletonArcher"]
+      ["ElfRanger", "Orc", "SkeletonArcher"],
+      ["Werewolf", "Orc"],
+      ["ArmoredSkeleton", "Orc"]
     ],
     "eliteGroups": [
       ["OrcRider", "SkeletonArcher"],
-      ["GreatswordSkeleton", "SkeletonArcher", "SkeletonArcher"]
+      ["GreatswordSkeleton", "SkeletonArcher", "SkeletonArcher"],
+      ["OrcRider", "Bat", "Bat"]
     ]
   },
   {
@@ -120,7 +142,8 @@
     "earlyGroups": [
       ["BloodOrb", "BloodOrb", "BloodOrb"],
       ["TridentDemon", "Hellbat", "BloodOrb"],
-      ["EvilEye", "BloodOrb", "BloodOrb"]
+      ["EvilEye", "BloodOrb", "BloodOrb"],
+      ["WhipDemoness", "BloodOrb", "BloodOrb"]
     ],
     "lateGroups": [
       ["BloodFiend", "BloodOrb", "BloodOrb"],
@@ -128,11 +151,14 @@
       ["DarkSpearman", "EvilEye", "BloodOrb"],
       ["BloodFiend", "WhipDemoness"],
       ["BloodOrb", "BloodOrb", "BloodOrb", "BloodOrb"],
-      ["TridentDemon", "DarkSpearman", "Hellbat"]
+      ["TridentDemon", "DarkSpearman", "Hellbat"],
+      ["EvilEye", "EvilEye", "TridentDemon"],
+      ["DarkSpearman", "BloodOrb", "BloodOrb"]
     ],
     "eliteGroups": [
       ["Demoness", "BloodOrb", "BloodOrb"],
-      ["HammerDemon", "TridentDemon"]
+      ["HammerDemon", "TridentDemon"],
+      ["Demoness", "EvilEye"]
     ]
   },
   {
@@ -148,7 +174,8 @@
     "earlyGroups": [
       ["LavaSlime", "Hellbat", "Hellbat"],
       ["Imp", "Hellbat", "Hellbat"],
-      ["Ghostfire", "LavaSlime", "Hellbat"]
+      ["Ghostfire", "LavaSlime", "Hellbat"],
+      ["Imp", "Imp", "Hellbat"]
     ],
     "lateGroups": [
       ["DemonArcher", "Imp", "Hellbat"],
@@ -156,7 +183,9 @@
       ["LavaSlime", "Ghostfire", "Imp"],
       ["Hellhound", "Hellhound"],
       ["HellGuard", "Hellhound", "Hellbat"],
-      ["Imp", "Imp", "Ghostfire"]
+      ["Imp", "Imp", "Ghostfire"],
+      ["LavaSlime", "LavaSlime", "Hellbat"],
+      ["DemonArcher", "DemonArcher", "Ghostfire"]
     ],
     "eliteGroups": [
       ["Minotaur", "Imp"],

@@ -40,6 +40,8 @@ enum class EnemyTrait
     Fuse,
     Kindler,
     PackHunt,
+    Shedding,
+    Orders,
     Count,
 };
 
@@ -85,6 +87,13 @@ const int thiefEnergy = 1;
 const int moltenBurn = 2;
 const int kindlerPercent = 150;
 const int packHuntDie = 3;
+const int twistSlow = 2;
+const int twistEnergy = 1;
+const int shedPercent = 20;
+const int orderDie = 2;
+const int orderBlock = 8;
+const int attackOrder = 1;
+const int shieldOrder = 2;
 
 struct TraitDefinition
 {
@@ -109,6 +118,7 @@ enum class BattleNote
     Stopped,
     Rises,
     Slowed,
+    Scared,
     EnergyStolen,
     Count,
 };

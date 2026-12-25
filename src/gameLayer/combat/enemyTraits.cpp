@@ -55,12 +55,51 @@ int Battle::GetTraitDie(int enemyIndex, const Intent &skill, int hero) const
     {
         bonus += enemy.stack * castingDie;
     }
+    bonus += CountOrders(enemyIndex) * orderDie;
     bool bitten = heroes[hero].bitten != -1 && heroes[hero].bitten != enemyIndex;
     if (HasTrait(enemy, EnemyTrait::PackHunt) && bitten)
     {
         bonus += packHuntDie;
     }
     return bonus;
+}
+
+int Battle::CountOrders(int enemyIndex) const
+{
+    int count = 0;
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    {
+        bool commands = i != enemyIndex && IsEnemyAlive(i) && HasTrait(enemies[i], EnemyTrait::Orders);
+        count += commands && enemies[i].stack == attackOrder ? 1 : 0;
+    }
+    return count;
+}
+
+void Battle::GiveOrder(int enemyIndex, bool stopped)
+{
+    enemies[enemyIndex].stack = turn % 2 == 1 ? attackOrder : shieldOrder;
+    if (stopped)
+    {
+        enemies[enemyIndex].stack = 0;
+    }
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    {
+        if (enemies[enemyIndex].stack == shieldOrder && IsEnemyAlive(i))
+        {
+            GainBlock(enemyIndex, i, orderBlock);
+        }
+    }
+}
+
+void Battle::DropPiece(int enemyIndex)
+{
+    const Enemy &enemy = enemies[enemyIndex];
+    int lost = (enemy.maxHp - enemy.hp) * 100 / enemy.maxHp;
+    if (enemy.stack < lost / shedPercent)
+    {
+        enemies[enemyIndex].stack++;
+        SummonEnemy(enemyIndex);
+    }
 }
 
 bool Battle::IsShielded(int enemyIndex) const
@@ -230,6 +269,7 @@ void Battle::BurnAttacker(int enemyIndex)
 
 void Battle::ApplyTraitHit(int enemyIndex, int hero)
 {
+    enemies[enemyIndex].hitHero = true;
     if (HasTrait(enemies[enemyIndex], EnemyTrait::Ambusher))
     {
         ApplyQuietly(enemyIndex, GetHeroActor(hero), StatusType::Poison, ambusherPoison);
@@ -384,6 +424,9 @@ void Battle::EndTrait(int enemyIndex)
             enemy.stack = 0;
         }
         break;
+    case EnemyTrait::Shedding:
+        DropPiece(enemyIndex);
+        break;
     case EnemyTrait::Casting:
         enemy.stack = enemy.lostClash ? 0 : 1;
         break;
@@ -414,11 +457,16 @@ void Battle::BeginTrait(int enemyIndex)
     enemy.markMet = false;
     enemy.markWon = false;
     enemy.wonClash = false;
+    bool stopped = turn > 1 && !enemy.hitHero;
+    enemy.hitHero = false;
     enemy.struck = false;
     switch (GetEnemyDefinition(enemy.id).trait)
     {
     case EnemyTrait::HotFloor:
         enemy.stack++;
+        break;
+    case EnemyTrait::Orders:
+        GiveOrder(enemyIndex, stopped);
         break;
     case EnemyTrait::Bulwark:
         GainBlock(enemyIndex, enemyIndex, bulwarkBlock);

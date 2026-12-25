@@ -39,6 +39,8 @@ static const TraitDefinition traits[traitCount]{
     {"Fuse", "Explodes on your whole team when the count ends. Kill it or stop Gather Power first"},
     {"Kindler", "Deals 50% more damage to heroes with Burn"},
     {"Pack hunt", "After one Hellhound bites a hero, the others have dice +3 against that hero this turn"},
+    {"Falls apart", "Every 20% HP it loses drops one Small Slime"},
+    {"Orders", "Gives an order each turn: allies get dice +2, or 8 Block. If none of his hits land this turn, he gives no order next turn"},
 };
 
 static const char *const notes[noteCount]{
@@ -57,6 +59,7 @@ static const char *const notes[noteCount]{
     "Special stopped!",
     "Rises again!",
     "Slowed",
+    "Scared",
     "-1 energy",
 };
 

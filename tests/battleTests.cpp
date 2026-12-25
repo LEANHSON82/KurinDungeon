@@ -90,7 +90,7 @@ TEST(HardModeMakesEnemiesTougher)
 TEST(HeroSpeedStaysInTheirOwnRange)
 {
     PlayerState player = MakeTeam(9999, {CharacterId::Knight, CharacterId::Assassin});
-    Battle battle(player, {EnemyId::Slime}, {}, 3);
+    Battle battle(player, {EnemyId::Orc}, {}, 3);
     for (int turn = 0; turn < 40; turn++)
     {
         CHECK(battle.GetSpeed(0) >= 2 && battle.GetSpeed(0) <= 5);

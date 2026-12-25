@@ -56,7 +56,7 @@ static std::string DescribeMove(const Battle &battle, int index, const Intent &i
     case IntentType::Drain:
         return DescribeHits(intent, dice) + ", " + Tr("heals by the HP you lose");
     case IntentType::Buff:
-        return DescribeHits(intent, dice) + ", " + TextFormat(Tr("on hit: gains %d Strength"), intent.value);
+        return DescribeHits(intent, dice) + ", " + TextFormat(Tr("on hit: gains %d %s"), intent.value, Tr(GetStatusDefinition(intent.status).name));
     case IntentType::Debuff:
         return DescribeHits(intent, dice) + ", " + TextFormat(Tr("on hit: %d %s"), intent.value, Tr(GetStatusDefinition(intent.status).name));
     case IntentType::Defend:
@@ -98,6 +98,14 @@ static std::string DescribeTwist(const Intent &intent)
         return text + ". " + TextFormat(Tr("On hit: kills its followers and heals %d HP for each"), sacrificeHeal);
     case Twist::SpendMomentum:
         return text + ". " + TextFormat(Tr("Dice +%d for each Momentum"), momentumSpent);
+    case Twist::Slow:
+        return text + ". " + TextFormat(Tr("On hit: %d less speed next turn"), twistSlow);
+    case Twist::Scare:
+        return text + ". " + Tr("On hit: the hero loses 1 Morale");
+    case Twist::StealEnergy:
+        return text + ". " + TextFormat(Tr("On hit: steals %d energy"), twistEnergy);
+    case Twist::Rally:
+        return text + ". " + Tr("Its allies gain the same");
     case Twist::None:
         break;
     }

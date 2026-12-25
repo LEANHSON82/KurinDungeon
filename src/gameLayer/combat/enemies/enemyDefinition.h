@@ -53,6 +53,8 @@ enum class EnemyId
     WhipDemoness,
     HammerDemon,
     HellKnight,
+    GreatSlime,
+    Captain,
     Count,
 };
 
@@ -81,6 +83,10 @@ enum class Twist
     Lock,
     Sacrifice,
     SpendMomentum,
+    Slow,
+    Scare,
+    StealEnergy,
+    Rally,
 };
 
 struct Intent

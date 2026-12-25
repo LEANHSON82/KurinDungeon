@@ -25,6 +25,7 @@ struct Enemy
     bool markMet = false;
     bool markWon = false;
     bool wonClash = false;
+    bool hitHero = false;
     bool struck = false;
     bool risen = false;
     Intent intent;

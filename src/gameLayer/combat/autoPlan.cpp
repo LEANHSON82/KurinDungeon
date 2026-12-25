@@ -12,6 +12,8 @@ const float wastedWeight = 0.1f;
 const float energyWorth = 1.0f;
 const float challengeWorth = 7.0f;
 const float lockWorth = 6.0f;
+const float energyTheftWorth = 4.0f;
+const float hinderWorth = 2.0f;
 const float stopPart = 0.6f;
 const float leastStop = 14.0f;
 const float likelyChance = 0.5f;
@@ -199,6 +201,23 @@ static float GetBreakWorth(const Battle &battle, const Intent &skill, int target
     return static_cast<float>(skill.value) * 0.6f;
 }
 
+static float GetTwistWorth(Twist twist)
+{
+    switch (twist)
+    {
+    case Twist::Lock:
+        return lockWorth;
+    case Twist::StealEnergy:
+        return energyTheftWorth;
+    case Twist::Slow:
+    case Twist::Scare:
+        return hinderWorth;
+    default:
+        break;
+    }
+    return 0.0f;
+}
+
 static float GetEnemyDieWorth(const Battle &battle, int enemy, int slot, int hero)
 {
     const Intent &skill = GetSkill(battle.GetEnemies()[enemy], slot);
@@ -207,7 +226,7 @@ static float GetEnemyDieWorth(const Battle &battle, int enemy, int slot, int her
     {
         worth += static_cast<float>(skill.value) * 2.5f;
     }
-    worth += skill.twist == Twist::Lock ? lockWorth : 0.0f;
+    worth += GetTwistWorth(skill.twist);
     if (skill.wide)
     {
         worth *= static_cast<float>(battle.CountHeroesAlive());

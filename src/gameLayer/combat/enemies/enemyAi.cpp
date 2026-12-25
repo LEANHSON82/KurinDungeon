@@ -27,7 +27,8 @@ bool CanSummon(EnemyId id)
 
 bool AddsEnemies(EnemyId id)
 {
-    return CanSummon(id) || GetEnemyDefinition(id).splitCount > 0;
+    const EnemyDefinition &definition = GetEnemyDefinition(id);
+    return CanSummon(id) || definition.splitCount > 0 || definition.trait == EnemyTrait::Shedding;
 }
 
 int GetNextOpening(EnemyId id, int step)

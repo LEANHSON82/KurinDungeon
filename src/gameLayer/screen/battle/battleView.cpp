@@ -244,6 +244,8 @@ static std::string GetTraitPlate(const Battle &battle, const Enemy &enemy)
         return enemy.stack > 0 ? TextFormat(Tr("Graves %d"), enemy.stack) : "";
     case EnemyTrait::Stances:
         return Tr(GetNoteText(enemy.stance ? BattleNote::BearStance : BattleNote::PounceStance));
+    case EnemyTrait::Orders:
+        return enemy.stack == attackOrder ? TextFormat(Tr("Order: dice +%d"), orderDie) : (enemy.stack == shieldOrder ? Tr("Order: shields up") : Tr("No order"));
     case EnemyTrait::Challenge:
         return TextFormat(Tr("Challenges %s"), GetCharacter(battle.GetPlayer().heroes[enemy.mark].character).name.c_str());
     case EnemyTrait::HotFloor:

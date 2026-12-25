@@ -22,6 +22,10 @@ static Intent ReadMove(const Json &data, Heart heart)
     {
         move.status = ReadName(data, "status", statusNames);
     }
+    if (move.type == IntentType::Buff)
+    {
+        move.status = data.contains("status") ? ReadName(data, "status", statusNames) : StatusType::Strength;
+    }
     if (DealsDamage(move.type))
     {
         move.hit = ReadName(data, "hit", hitTypeNames);

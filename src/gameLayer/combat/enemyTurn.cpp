@@ -195,10 +195,41 @@ void Battle::MarkHero(int enemyIndex, const Intent &skill, int hero)
         heroes[hero].morale--;
         AddNote(enemyIndex, GetHeroActor(hero), BattleNote::Charmed);
     }
-    if (skill.twist == Twist::Lock)
+    TwistHero(enemyIndex, skill.twist, hero);
+}
+
+void Battle::TwistHero(int enemyIndex, Twist twist, int hero)
+{
+    if (twist == Twist::Slow && heroes[hero].slowed == 0)
+    {
+        heroes[hero].slowed = twistSlow;
+        AddNote(enemyIndex, GetHeroActor(hero), BattleNote::Slowed);
+    }
+    if (twist == Twist::Scare && heroes[hero].morale > -moraleLimit)
+    {
+        heroes[hero].morale--;
+        AddNote(enemyIndex, GetHeroActor(hero), BattleNote::Scared);
+    }
+    if (twist == Twist::StealEnergy && energy > 0)
+    {
+        energy -= twistEnergy;
+        AddNote(enemyIndex, enemyIndex, BattleNote::EnergyStolen);
+    }
+    if (twist == Twist::Lock)
     {
         heroes[hero].locked = lockTurns;
         AddNote(enemyIndex, GetHeroActor(hero), BattleNote::Locked);
+    }
+}
+
+void Battle::CheerAllies(int enemyIndex, const Intent &skill)
+{
+    for (int i = 0; i < static_cast<int>(enemies.size()); i++)
+    {
+        if (skill.twist == Twist::Rally && i != enemyIndex && IsEnemyAlive(i))
+        {
+            ApplyQuietly(enemyIndex, i, skill.status, skill.value);
+        }
     }
 }
 
@@ -264,7 +295,8 @@ void Battle::LandEnemyDie(int enemyIndex, int slot, int hero, int roll)
     }
     if (skill.type == IntentType::Buff)
     {
-        ApplyStatus(enemyIndex, enemyIndex, StatusType::Strength, skill.value);
+        ApplyStatus(enemyIndex, enemyIndex, skill.status, skill.value);
+        CheerAllies(enemyIndex, skill);
     }
     UseTwist(enemyIndex, slot);
 }

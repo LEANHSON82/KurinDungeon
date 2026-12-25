@@ -170,6 +170,8 @@ private:
     std::vector<int> GetStruck(int enemyIndex, const Intent &skill, int hero) const;
     void MarkHero(int enemyIndex, const Intent &skill, int hero);
     void ApplyTraitHit(int enemyIndex, int hero);
+    void TwistHero(int enemyIndex, Twist twist, int hero);
+    void CheerAllies(int enemyIndex, const Intent &skill);
     void UseTwist(int enemyIndex, int slot);
     void RaiseEnemies(int summoner, const Intent &skill);
     int SummonEnemy(int summoner);
@@ -182,6 +184,9 @@ private:
 
     int GetTraitDie(int enemyIndex, const Intent &skill, int hero) const;
     int GetReach(int enemyIndex, const Intent &skill, int hero) const;
+    int CountOrders(int enemyIndex) const;
+    void GiveOrder(int enemyIndex, bool stopped);
+    void DropPiece(int enemyIndex);
     int GetNeighbour(int hero) const;
     bool IsShielded(int enemyIndex) const;
     int PickTarget(int enemyIndex, int slot, const std::vector<int> &aimed);

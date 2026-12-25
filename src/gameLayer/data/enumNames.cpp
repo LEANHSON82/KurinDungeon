@@ -245,6 +245,8 @@ const std::map<std::string, EnemyId> enemyIdNames{
     {"WhipDemoness", EnemyId::WhipDemoness},
     {"HammerDemon", EnemyId::HammerDemon},
     {"HellKnight", EnemyId::HellKnight},
+    {"GreatSlime", EnemyId::GreatSlime},
+    {"Captain", EnemyId::Captain},
 };
 
 const std::map<std::string, IntentType> intentTypeNames{
@@ -477,6 +479,8 @@ const std::map<std::string, EnemyTrait> enemyTraitNames{
     {"Fuse", EnemyTrait::Fuse},
     {"Kindler", EnemyTrait::Kindler},
     {"PackHunt", EnemyTrait::PackHunt},
+    {"Shedding", EnemyTrait::Shedding},
+    {"Orders", EnemyTrait::Orders},
 };
 
 const std::map<std::string, Twist> twistNames{
@@ -486,4 +490,8 @@ const std::map<std::string, Twist> twistNames{
     {"Lock", Twist::Lock},
     {"Sacrifice", Twist::Sacrifice},
     {"SpendMomentum", Twist::SpendMomentum},
+    {"Slow", Twist::Slow},
+    {"Scare", Twist::Scare},
+    {"StealEnergy", Twist::StealEnergy},
+    {"Rally", Twist::Rally},
 };

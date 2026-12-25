@@ -175,6 +175,7 @@ static AttackSounds GetAttackSounds(const BattleScreenState &state, const Battle
         return clawSounds;
     case EnemyId::Slime:
     case EnemyId::SmallSlime:
+    case EnemyId::GreatSlime:
     case EnemyId::LavaSlime:
         return slimeSounds;
     case EnemyId::SkeletonArcher:
