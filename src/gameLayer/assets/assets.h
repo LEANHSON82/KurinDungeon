@@ -143,6 +143,14 @@ struct Assets
     Texture2D bannerProp{};
     Texture2D contractProp{};
     Texture2D candleProp{};
+    Texture2D ferryProp{};
+    Texture2D nestProp{};
+    Texture2D barrelProp{};
+    Texture2D eggProp{};
+    Texture2D lanternProp{};
+    Texture2D bridgeProp{};
+    Texture2D mirrorProp{};
+    Texture2D cauldronProp{};
     Texture2D targetArrow{};
     Texture2D cursor{};
 

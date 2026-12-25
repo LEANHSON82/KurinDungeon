@@ -89,6 +89,7 @@ private:
     MusicTrack GetWantedMusic() const;
     MusicTrack GetBattleMusic() const;
     MusicTrack GetWantedAmbience() const;
+    MusicTrack GetEventAmbience() const;
     void ChangeMusic(float deltaTime);
 
     Assets assets;

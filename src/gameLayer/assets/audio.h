@@ -11,6 +11,8 @@ enum class SoundId
     Denied,
     CardPick,
     CardPlay,
+    Dice,
+    DiceRoll,
     SwordSwing,
     SwordHit,
     SwordBlocked,
@@ -63,6 +65,8 @@ enum class MusicTrack
     NightForest,
     Campfire,
     Cave,
+    DayForest,
+    Stream,
     Count,
 };
 

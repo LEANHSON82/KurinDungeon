@@ -30,6 +30,22 @@ const char *GetNpcName(NpcId id)
         return "Little Imp";
     case NpcId::Librarian:
         return "Librarian";
+    case NpcId::Ferryman:
+        return "Ferryman";
+    case NpcId::Magpie:
+        return "Magpie";
+    case NpcId::Champion:
+        return "Champion";
+    case NpcId::EggHunter:
+        return "Egg Hunter";
+    case NpcId::LanternGirl:
+        return "Lantern Girl";
+    case NpcId::Troll:
+        return "Little Troll";
+    case NpcId::Shadow:
+        return "Your Shadow";
+    case NpcId::DemonCook:
+        return "Demon Cook";
     case NpcId::Count:
         break;
     }

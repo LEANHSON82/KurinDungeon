@@ -365,6 +365,14 @@ const std::map<std::string, EventId> eventIdNames{
     {"Ambush", EventId::Ambush},
     {"DemonContract", EventId::DemonContract},
     {"RuinedLibrary", EventId::RuinedLibrary},
+    {"GhostFerry", EventId::GhostFerry},
+    {"MagpieNest", EventId::MagpieNest},
+    {"ArmWrestling", EventId::ArmWrestling},
+    {"BigEgg", EventId::BigEgg},
+    {"LanternNight", EventId::LanternNight},
+    {"TrollBridge", EventId::TrollBridge},
+    {"ShadowMirror", EventId::ShadowMirror},
+    {"DemonKitchen", EventId::DemonKitchen},
 };
 
 const std::map<std::string, OutcomeType> outcomeTypeNames{
@@ -378,6 +386,8 @@ const std::map<std::string, OutcomeType> outcomeTypeNames{
     {"UpgradeSkill", OutcomeType::UpgradeSkill},
     {"LearnSkill", OutcomeType::LearnSkill},
     {"Fight", OutcomeType::Fight},
+    {"Revive", OutcomeType::Revive},
+    {"LoseRelic", OutcomeType::LoseRelic},
 };
 
 const std::map<std::string, NpcId> npcIdNames{
@@ -394,6 +404,14 @@ const std::map<std::string, NpcId> npcIdNames{
     {"Deserter", NpcId::Deserter},
     {"Imp", NpcId::Imp},
     {"Librarian", NpcId::Librarian},
+    {"Ferryman", NpcId::Ferryman},
+    {"Magpie", NpcId::Magpie},
+    {"Champion", NpcId::Champion},
+    {"EggHunter", NpcId::EggHunter},
+    {"LanternGirl", NpcId::LanternGirl},
+    {"Troll", NpcId::Troll},
+    {"Shadow", NpcId::Shadow},
+    {"DemonCook", NpcId::DemonCook},
 };
 
 const std::map<std::string, Mood> moodNames{

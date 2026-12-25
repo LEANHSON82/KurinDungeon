@@ -126,5 +126,5 @@ void DrawSettingsScreen(const Settings &settings, const Assets &assets)
     DrawButton(assets, GetBackButton(), "Back", true);
     float creditY = board.y + board.height + creditGap;
     DrawTextOutlined(assets.font, "Original music by Marllon Silva (xDeviruchi), Leohpaz", {screenWidth / 2.0f, creditY}, smallText, peachColor);
-    DrawTextOutlined(assets.font, "Sound effects: TomMusic, Leohpaz, Margaritana, Kenney", {screenWidth / 2.0f, creditY + creditLine}, smallText, peachColor);
+    DrawTextOutlined(assets.font, "Sound effects: TomMusic, Leohpaz, Margaritana, Kenney, Halfwits & Failed Crits", {screenWidth / 2.0f, creditY + creditLine}, smallText, peachColor);
 }

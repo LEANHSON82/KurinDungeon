@@ -14,6 +14,8 @@ static bool NeedsValue(OutcomeType type)
     case OutcomeType::GainRelic:
     case OutcomeType::LearnSkill:
     case OutcomeType::Fight:
+    case OutcomeType::Revive:
+    case OutcomeType::LoseRelic:
         return false;
     case OutcomeType::LoseHp:
     case OutcomeType::Heal:

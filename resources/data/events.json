@@ -776,5 +776,572 @@
         ]
       }
     ]
+  },
+  {
+    "id": "GhostFerry",
+    "name": "Ghost Ferry",
+    "text": "A small boat waits on the still lake. The lantern on it burns blue.",
+    "npc": "Ferryman",
+    "talk": {
+      "heroLine": "Where does this boat go?",
+      "npcLine": "There. And sometimes, for a coin, back.",
+      "npcMood": "Normal"
+    },
+    "choices": [
+      {
+        "label": "Row for him tonight: win 80 gold or lose 12 HP",
+        "talk": {
+          "heroLine": "My arms are gone. But look, tips!",
+          "npcLine": "Nobody ever tips me...",
+          "npcMood": "Sad"
+        },
+        "outcomes": [],
+        "target": 20,
+        "heart": "Fury",
+        "winOutcomes": [
+          { "type": "GainGold", "value": 80 }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 12 }
+        ],
+        "loseTalk": {
+          "heroLine": "Something in the water held the oar!",
+          "npcLine": "Ah. They do that to new people.",
+          "npcMood": "Normal"
+        }
+      },
+      {
+        "label": "Pay 40 gold: a fallen hero returns with half HP",
+        "talk": {
+          "heroLine": "There you are! Do not do that again!",
+          "npcLine": "This one talked the whole way back.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "LoseGold", "value": 40 },
+          { "type": "Revive" }
+        ]
+      },
+      {
+        "label": "Sit by the lantern: everyone heals 5 HP",
+        "talk": {
+          "heroLine": "It is a cold light, but a kind one.",
+          "npcLine": "Stay a while. The dead can wait.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "Heal", "value": 5 }
+        ]
+      },
+      {
+        "label": "Selene greets the passengers: everyone +4 max HP",
+        "friend": "Hexer",
+        "talk": {
+          "heroLine": "Grandma says to eat more. All of you.",
+          "npcLine": "You can hear them? They like you.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "GainMaxHp", "value": 4 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "MagpieNest",
+    "name": "Magpie Nest",
+    "text": "A nest as big as a cart glitters in a bare tree.",
+    "npc": "Magpie",
+    "talk": {
+      "heroLine": "Is that a crown? In a nest?",
+      "npcLine": "Mine! All mine! ...What is THAT on your belt?",
+      "npcMood": "Normal"
+    },
+    "choices": [
+      {
+        "label": "Climb up quietly: win a relic or lose 12 HP",
+        "talk": {
+          "heroLine": "Got it. Nobody breathe.",
+          "npcLine": "One, two, three... wait. One, two...",
+          "npcMood": "Normal"
+        },
+        "outcomes": [],
+        "target": 21,
+        "heart": "Guile",
+        "winOutcomes": [
+          { "type": "GainRelic" }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 12 }
+        ],
+        "loseTalk": {
+          "heroLine": "Not the eyes! Not the hair!",
+          "npcLine": "Thief! Thief! THIEF!",
+          "npcMood": "Panic"
+        }
+      },
+      {
+        "label": "Pick up what fell: gain 20 gold",
+        "talk": {
+          "heroLine": "Three coins, a button and a spoon.",
+          "npcLine": "Keep the button. It has a scratch.",
+          "npcMood": "Normal"
+        },
+        "outcomes": [
+          { "type": "GainGold", "value": 20 }
+        ]
+      },
+      {
+        "label": "Trade with it: give a random relic, gain 130 gold",
+        "talk": {
+          "heroLine": "It is only a... wow, that is a lot of coins.",
+          "npcLine": "Shiny! Shiny! Coins are boring, take them!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "LoseRelic" },
+          { "type": "GainGold", "value": 130 }
+        ]
+      },
+      {
+        "label": "Fenna haggles with it: gain a relic",
+        "friend": "Archer",
+        "talk": {
+          "heroLine": "That dusty thing for this bottle cap. Last one in the land!",
+          "npcLine": "LAST ONE? Deal! Deal! Deal!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "GainRelic" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ArmWrestling",
+    "name": "Arm Wrestling",
+    "text": "A crowd shouts around a barrel. One huge arm waits on top.",
+    "npc": "Champion",
+    "talk": {
+      "heroLine": "Has anyone beaten you yet?",
+      "npcLine": "One. It was my mother.",
+      "npcMood": "Normal"
+    },
+    "choices": [
+      {
+        "label": "Take the seat: win a relic or lose 12 HP",
+        "talk": {
+          "heroLine": "Did I... did I just win?",
+          "npcLine": "Good arm! Take my prize. Mother must meet you!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [],
+        "target": 21,
+        "heart": "Fury",
+        "winOutcomes": [
+          { "type": "GainRelic" }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 12 }
+        ],
+        "loseTalk": {
+          "heroLine": "I cannot feel my elbow.",
+          "npcLine": "You will. Tomorrow. A lot.",
+          "npcMood": "Normal"
+        }
+      },
+      {
+        "label": "Pay 30 gold for a feast: everyone heals 14 HP",
+        "talk": {
+          "heroLine": "Food for everyone! Yes, you too!",
+          "npcLine": "I like this one! Bring the big pot!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "LoseGold", "value": 30 },
+          { "type": "Heal", "value": 14 }
+        ]
+      },
+      {
+        "label": "Collect the bets: gain 15 gold",
+        "talk": {
+          "heroLine": "Bets here! No pushing!",
+          "npcLine": "You shout well. Here is your share.",
+          "npcMood": "Normal"
+        },
+        "outcomes": [
+          { "type": "GainGold", "value": 15 }
+        ]
+      },
+      {
+        "label": "Brenna sits down: gain 90 gold",
+        "friend": "Berserker",
+        "talk": {
+          "heroLine": "Two hands, big one. I will use one finger.",
+          "npcLine": "...Mother? Is that you?",
+          "npcMood": "Panic"
+        },
+        "outcomes": [
+          { "type": "GainGold", "value": 90 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BigEgg",
+    "name": "Big Egg",
+    "text": "A warm egg as tall as a child sits alone in the grass. It moves.",
+    "npc": "EggHunter",
+    "towers": [1, 2],
+    "enemies": [
+      ["Bat", "Bat", "Bat", "Bat"],
+      ["Hellbat", "Hellbat", "Hellbat"],
+      ["Hellbat", "Hellbat", "Hellbat"]
+    ],
+    "talk": {
+      "heroLine": "Who lays an egg this big?",
+      "npcLine": "Bats! I read it in a book I wrote!",
+      "npcMood": "Happy"
+    },
+    "choices": [
+      {
+        "label": "Sneak it away: win a relic or fight",
+        "talk": {
+          "heroLine": "It is a shell full of treasure. Not a chick.",
+          "npcLine": "Then who... never mind! Page two!",
+          "npcMood": "Normal"
+        },
+        "outcomes": [],
+        "target": 20,
+        "heart": "Guile",
+        "winOutcomes": [
+          { "type": "GainRelic" }
+        ],
+        "loseOutcomes": [
+          { "type": "Fight" }
+        ],
+        "loseTalk": {
+          "heroLine": "Why is the sky full of wings?",
+          "npcLine": "Chapter five: RUN!",
+          "npcMood": "Panic"
+        }
+      },
+      {
+        "label": "Wait for the flock: fight, win an elite reward",
+        "talk": {
+          "heroLine": "Everybody ready? Here they come.",
+          "npcLine": "I will write this down! From far away!",
+          "npcMood": "Panic"
+        },
+        "outcomes": [
+          { "type": "Fight" }
+        ]
+      },
+      {
+        "label": "Warm up beside it: everyone heals 5 HP",
+        "talk": {
+          "heroLine": "It is like hugging a stove.",
+          "npcLine": "Note: heroes also sit on eggs.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "Heal", "value": 5 }
+        ]
+      },
+      {
+        "label": "Mei calms the egg: gain a relic",
+        "friend": "Monk",
+        "talk": {
+          "heroLine": "Breathe in. Breathe out. No, I will not eat you.",
+          "npcLine": "It stopped shaking! Take this and teach me!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "GainRelic" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "LanternNight",
+    "name": "Lantern Night",
+    "text": "Paper lanterns drift over the field. Each one carries a wish.",
+    "npc": "LanternGirl",
+    "talk": {
+      "heroLine": "How many wishes do we get?",
+      "npcLine": "One each! Ten if you do not tell anyone.",
+      "npcMood": "Happy"
+    },
+    "choices": [
+      {
+        "label": "Wish with your eyes shut: learn a special skill or lose 10 HP",
+        "talk": {
+          "heroLine": "I saw it! I know what to do now!",
+          "npcLine": "It worked? It never works for me!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [],
+        "target": 19,
+        "heart": "Dream",
+        "winOutcomes": [
+          { "type": "LearnSkill" }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 10 }
+        ],
+        "loseTalk": {
+          "heroLine": "Hot! My sleeve! My sleeve!",
+          "npcLine": "Eyes shut, but not THAT close!",
+          "npcMood": "Panic"
+        }
+      },
+      {
+        "label": "Buy 25 gold of lanterns: everyone +3 max HP",
+        "talk": {
+          "heroLine": "One for each of us. Nobody is left out.",
+          "npcLine": "Look how high yours is going!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "LoseGold", "value": 25 },
+          { "type": "GainMaxHp", "value": 3 }
+        ]
+      },
+      {
+        "label": "Lie down and watch: everyone heals 6 HP",
+        "talk": {
+          "heroLine": "Five more minutes. Please.",
+          "npcLine": "Take ten. The night is long.",
+          "npcMood": "Normal"
+        },
+        "outcomes": [
+          { "type": "Heal", "value": 6 }
+        ]
+      },
+      {
+        "label": "Aria leads the song: everyone heals 16 HP",
+        "friend": "Bard",
+        "talk": {
+          "heroLine": "From the top! And this time, with tears!",
+          "npcLine": "I am crying! I am really crying!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "Heal", "value": 16 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "TrollBridge",
+    "name": "Troll Bridge",
+    "text": "A bridge, a sign and a very small troll with a very big club.",
+    "npc": "Troll",
+    "talk": {
+      "heroLine": "The sign says the toll is... everything?",
+      "npcLine": "Prices went up! It is a good bridge!",
+      "npcMood": "Normal"
+    },
+    "choices": [
+      {
+        "label": "Walk straight across: everyone +4 max HP or lose 14 HP",
+        "talk": {
+          "heroLine": "Good day. Nice club. Goodbye.",
+          "npcLine": "Nobody ever just... walks...",
+          "npcMood": "Sad"
+        },
+        "outcomes": [],
+        "target": 21,
+        "heart": "Valor",
+        "winOutcomes": [
+          { "type": "GainMaxHp", "value": 4 }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 14 }
+        ],
+        "loseTalk": {
+          "heroLine": "He is small! Why does it hurt so much?",
+          "npcLine": "Small troll, big club! It is on the sign!",
+          "npcMood": "Happy"
+        }
+      },
+      {
+        "label": "Wade through the river: gain 15 gold",
+        "talk": {
+          "heroLine": "Cold! Cold! Oh, coins!",
+          "npcLine": "Hey! That is where I keep my savings!",
+          "npcMood": "Panic"
+        },
+        "outcomes": [
+          { "type": "GainGold", "value": 15 }
+        ]
+      },
+      {
+        "label": "Pay with a random relic: upgrade 2 skills, everyone +3 max HP",
+        "talk": {
+          "heroLine": "That was from my grandmother. Maybe.",
+          "npcLine": "Then I teach you club tricks! Fair is fair!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "LoseRelic" },
+          { "type": "UpgradeSkill", "value": 2 },
+          { "type": "GainMaxHp", "value": 3 }
+        ]
+      },
+      {
+        "label": "Kurin fixes the railing: Kurin upgrades 2 skills",
+        "friend": "Knight",
+        "talk": {
+          "heroLine": "There. Now nobody falls. Not even you.",
+          "npcLine": "...You are the first who asked how I am.",
+          "npcMood": "Sad"
+        },
+        "outcomes": [
+          { "type": "UpgradeSkill", "value": 2 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ShadowMirror",
+    "name": "Shadow Mirror",
+    "text": "A tall mirror stands in the cave. Your shadow in it moves first.",
+    "npc": "Shadow",
+    "talk": {
+      "heroLine": "I did not wave. Why did it wave?",
+      "npcLine": "You were going to. I am quicker.",
+      "npcMood": "Normal"
+    },
+    "choices": [
+      {
+        "label": "Fight your shadow: upgrade 2 skills or lose 12 HP",
+        "talk": {
+          "heroLine": "So that is where I leave a gap.",
+          "npcLine": "Finally. I was getting bored of winning.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [],
+        "target": 21,
+        "heart": "Valor",
+        "winOutcomes": [
+          { "type": "UpgradeSkill", "value": 2 }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 12 }
+        ],
+        "loseTalk": {
+          "heroLine": "It knows everything I do!",
+          "npcLine": "I had a good teacher. You.",
+          "npcMood": "Happy"
+        }
+      },
+      {
+        "label": "Lend it some life: everyone -3 max HP, upgrade 2 skills",
+        "talk": {
+          "heroLine": "Cold... but my hands feel lighter.",
+          "npcLine": "Warm... So this is a heartbeat.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "LoseMaxHp", "value": 3 },
+          { "type": "UpgradeSkill", "value": 2 }
+        ]
+      },
+      {
+        "label": "Cover the mirror and nap: everyone heals 5 HP",
+        "talk": {
+          "heroLine": "Good night, me.",
+          "npcLine": "Hey! It is dark in here!",
+          "npcMood": "Panic"
+        },
+        "outcomes": [
+          { "type": "Heal", "value": 5 }
+        ]
+      },
+      {
+        "label": "Iris bows to her shadow: Iris upgrades 2 skills",
+        "friend": "Duelist",
+        "talk": {
+          "heroLine": "Again. Slower. Show me the wrist.",
+          "npcLine": "You are the only one who says please.",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "UpgradeSkill", "value": 2 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "DemonKitchen",
+    "name": "Demon Kitchen",
+    "text": "A demon in an apron stirs a pot. It smells... good?",
+    "npc": "DemonCook",
+    "towers": [2, 3],
+    "talk": {
+      "heroLine": "What is in the soup?",
+      "npcLine": "Carrots! Why does everyone ask that?",
+      "npcMood": "Sad"
+    },
+    "choices": [
+      {
+        "label": "Eat the red pepper: everyone +5 max HP or lose 14 HP",
+        "talk": {
+          "heroLine": "I can see sounds. I feel great.",
+          "npcLine": "Nobody has ever finished one!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [],
+        "target": 22,
+        "heart": "Valor",
+        "winOutcomes": [
+          { "type": "GainMaxHp", "value": 5 }
+        ],
+        "loseOutcomes": [
+          { "type": "LoseHp", "value": 14 }
+        ],
+        "loseTalk": {
+          "heroLine": "Water! Milk! ANYTHING!",
+          "npcLine": "I said lick it! LICK it!",
+          "npcMood": "Panic"
+        }
+      },
+      {
+        "label": "Pay 45 gold for the full menu: everyone heals 22 HP",
+        "talk": {
+          "heroLine": "Seconds? Is there a third?",
+          "npcLine": "They want MORE! Best day ever!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "LoseGold", "value": 45 },
+          { "type": "Heal", "value": 22 }
+        ]
+      },
+      {
+        "label": "Wash the dishes: gain 25 gold",
+        "talk": {
+          "heroLine": "This plate has teeth marks.",
+          "npcLine": "The plates are the crunchy part!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "GainGold", "value": 25 }
+        ]
+      },
+      {
+        "label": "Olive adds a pinch: learn a special skill",
+        "friend": "Alchemist",
+        "talk": {
+          "heroLine": "One drop. ONE. Why is it glowing?",
+          "npcLine": "It is ALIVE! It is DELICIOUS!",
+          "npcMood": "Happy"
+        },
+        "outcomes": [
+          { "type": "LearnSkill" }
+        ]
+      }
+    ]
   }
 ]

@@ -19,6 +19,14 @@ enum class EventId
     Ambush,
     DemonContract,
     RuinedLibrary,
+    GhostFerry,
+    MagpieNest,
+    ArmWrestling,
+    BigEgg,
+    LanternNight,
+    TrollBridge,
+    ShadowMirror,
+    DemonKitchen,
     Count,
 };
 
@@ -36,6 +44,8 @@ enum class OutcomeType
     UpgradeSkill,
     LearnSkill,
     Fight,
+    Revive,
+    LoseRelic,
 };
 
 struct Outcome

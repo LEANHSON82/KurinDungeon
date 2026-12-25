@@ -289,6 +289,14 @@ void LoadAssets(Assets &assets)
     assets.bannerProp = LoadGameTexture(assets, "images/props/torn_banner.png");
     assets.contractProp = LoadGameTexture(assets, "images/props/contract.png");
     assets.candleProp = LoadGameTexture(assets, "images/props/candle_books.png");
+    assets.ferryProp = LoadGameTexture(assets, "images/props/ferry.png");
+    assets.nestProp = LoadGameTexture(assets, "images/props/nest.png");
+    assets.barrelProp = LoadGameTexture(assets, "images/props/barrel.png");
+    assets.eggProp = LoadGameTexture(assets, "images/props/egg.png");
+    assets.lanternProp = LoadGameTexture(assets, "images/props/lantern.png");
+    assets.bridgeProp = LoadGameTexture(assets, "images/props/bridge.png");
+    assets.mirrorProp = LoadGameTexture(assets, "images/props/mirror.png");
+    assets.cauldronProp = LoadGameTexture(assets, "images/props/cauldron.png");
 
     assets.lockedMoon = LoadGameTexture(assets, "images/ui/kurin/moon_locked.png");
     assets.bigMoon = LoadGameTexture(assets, "images/ui/kurin/moon_big.png");

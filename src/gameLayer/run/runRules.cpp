@@ -571,6 +571,11 @@ bool CanReviveHero(const RunState &run, int hero)
     return hero >= 0 && hero < GetRosterSize(run) && GetRosterHero(run, hero).hp <= 0 && run.gold >= revivePrice;
 }
 
+static void ReviveHero(HeroState &hero)
+{
+    hero.hp = GetShare(hero.maxHp, reviveHpPercent);
+}
+
 bool BuyRevive(RunState &run, int hero)
 {
     if (!CanReviveHero(run, hero))
@@ -578,8 +583,7 @@ bool BuyRevive(RunState &run, int hero)
         return false;
     }
     run.gold -= revivePrice;
-    HeroState &state = GetRosterHero(run, hero);
-    state.hp = GetShare(state.maxHp, reviveHpPercent);
+    ReviveHero(GetRosterHero(run, hero));
     return true;
 }
 
@@ -751,6 +755,27 @@ static void GainRandomRelic(RunState &run)
     run.gold += noRelicGold;
 }
 
+static void LoseRandomRelic(RunState &run)
+{
+    if (!run.relics.empty())
+    {
+        int index = RollNumber(run, 0, static_cast<int>(run.relics.size()) - 1);
+        run.relics.erase(run.relics.begin() + index);
+    }
+}
+
+static int FindFallenHero(const RunState &run)
+{
+    for (int i = 0; i < GetRosterSize(run); i++)
+    {
+        if (GetRosterHero(run, i).hp <= 0)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
 static void ChangeEveryMaxHp(RunState &run, int amount)
 {
     for (int i = 0; i < GetRosterSize(run); i++)
@@ -830,6 +855,15 @@ static void ApplyOutcome(RunState &run, const Outcome &outcome, int hero)
     case OutcomeType::Fight:
         run.eventEnemies = GetEvent(run.event).enemies[run.tower];
         break;
+    case OutcomeType::Revive:
+        if (FindFallenHero(run) != -1)
+        {
+            ReviveHero(GetRosterHero(run, FindFallenHero(run)));
+        }
+        break;
+    case OutcomeType::LoseRelic:
+        LoseRandomRelic(run);
+        break;
     }
 }
 
@@ -863,6 +897,10 @@ static const char *GetOutcomeBlock(const RunState &run, const Outcome &outcome, 
         bool open = hero == -1 ? CanLearnAnySkill(run) : CanGetLesson(run, hero);
         return open ? "" : "no skill to learn";
     }
+    case OutcomeType::Revive:
+        return FindFallenHero(run) != -1 ? "" : "nobody has fallen";
+    case OutcomeType::LoseRelic:
+        return run.relics.empty() ? "no relic to give" : "";
     case OutcomeType::Heal:
     case OutcomeType::GainGold:
     case OutcomeType::GainRelic:

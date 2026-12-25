@@ -365,6 +365,12 @@ static void DrawNewSkills(const Assets &assets, const std::vector<DeckCard> &ski
     }
 }
 
+static void DrawGivenRelic(const Assets &assets, RelicId id, Vector2 center, float width)
+{
+    std::string text = TextFormat(Tr("Given away: %s"), Tr(GetRelic(id).name.c_str()));
+    DrawTextFit(assets.font, text.c_str(), center, giftText, width, peachColor);
+}
+
 static void DrawResult(const EventScreenState &state, const RunState &run, const Assets &assets)
 {
     const EventChoice &choice = GetEvent(run.event).choices[state.chosen];
@@ -375,6 +381,10 @@ static void DrawResult(const EventScreenState &state, const RunState &run, const
     DrawHallPanel(assets, hallSide);
     DrawTextLines(assets.font, text.c_str(), {middle, resultTop}, resultText, width, resultLine, color);
     bool rolling = state.rollTime > 0.0f;
+    if (state.gaveRelic)
+    {
+        DrawGivenRelic(assets, state.givenRelic, {middle, giftGoldY}, width);
+    }
     if (rolling || (!state.gotRelic && state.skills.empty()))
     {
         if (state.result.checked)

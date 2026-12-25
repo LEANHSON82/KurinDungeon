@@ -25,6 +25,8 @@ static const SoundFile soundFiles[] = {
     {SoundId::Denied, "denied"},
     {SoundId::CardPick, "card_pick"},
     {SoundId::CardPlay, "card_play"},
+    {SoundId::Dice, "dice"},
+    {SoundId::DiceRoll, "dice_roll"},
     {SoundId::SwordSwing, "sword_swing"},
     {SoundId::SwordHit, "sword_hit"},
     {SoundId::SwordBlocked, "sword_blocked"},
@@ -74,6 +76,8 @@ static const MusicFile musicFiles[] = {
     {MusicTrack::NightForest, "night"},
     {MusicTrack::Campfire, "fire"},
     {MusicTrack::Cave, "cave"},
+    {MusicTrack::DayForest, "day"},
+    {MusicTrack::Stream, "stream"},
 };
 
 void LoadAudio(GameAudio &audio)

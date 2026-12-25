@@ -469,7 +469,7 @@ static void StartClash(BattleScreenState &state, const Battle &battle, const Ass
     {
         SpendDice(GetView(state, state.clashEnemy), event.slot, event.hitsLeft);
     }
-    PlayGameSound(assets.audio, SoundId::CardPick);
+    PlayGameSound(assets.audio, SoundId::Dice);
 }
 
 static void PlayEvent(BattleScreenState &state, const Battle &battle, const Assets &assets, const BattleEvent &event)

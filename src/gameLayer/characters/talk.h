@@ -28,6 +28,14 @@ enum class NpcId
     Deserter,
     Imp,
     Librarian,
+    Ferryman,
+    Magpie,
+    Champion,
+    EggHunter,
+    LanternGirl,
+    Troll,
+    Shadow,
+    DemonCook,
     Count,
 };
 

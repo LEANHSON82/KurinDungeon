@@ -587,6 +587,35 @@ TEST(ALessonIsForTheHeroWhoWonTheCheck)
     CHECK(TakeReward(run, 0));
 }
 
+TEST(TheFerryBringsBackAFallenHero)
+{
+    RunState run;
+    StartTeamRun(run, 100);
+    run.event = EventId::GhostFerry;
+    run.gold = 100;
+    CHECK(std::string(GetEventBlock(run, 1)) == "nobody has fallen");
+    HeroState &hero = GetRosterHero(run, 1);
+    hero.hp = 0;
+    CHECK(ApplyEventChoice(run, 1).done);
+    CHECK_EQUAL(hero.hp, hero.maxHp * reviveHpPercent / 100);
+    CHECK_EQUAL(run.gold, 60);
+}
+
+TEST(TheMagpieTakesARelicForGold)
+{
+    RunState run;
+    StartTeamRun(run, 100);
+    run.event = EventId::MagpieNest;
+    int gold = run.gold;
+    int relics = static_cast<int>(run.relics.size());
+    CHECK(relics > 0);
+    CHECK(ApplyEventChoice(run, 2).done);
+    CHECK_EQUAL(static_cast<int>(run.relics.size()), relics - 1);
+    CHECK_EQUAL(run.gold, gold + 130);
+    run.relics.clear();
+    CHECK(std::string(GetEventBlock(run, 2)) == "no relic to give");
+}
+
 TEST(AmbushStartsAFightWithAnEliteReward)
 {
     RunState run;
@@ -608,7 +637,12 @@ TEST(EventsDoNotRepeatAndSomeNeedTheirTower)
     std::mt19937 rng(3);
     std::vector<EventId> seen;
     std::vector<EventId> rolled;
-    for (int i = 0; i < eventCount - 1; i++)
+    int met = 0;
+    for (int i = 0; i < eventCount; i++)
+    {
+        met += CanMeetEvent(static_cast<EventId>(i), 0) ? 1 : 0;
+    }
+    for (int i = 0; i < met; i++)
     {
         EventId event = RollEvent(rng, seen, 0);
         CHECK(std::find(rolled.begin(), rolled.end(), event) == rolled.end());

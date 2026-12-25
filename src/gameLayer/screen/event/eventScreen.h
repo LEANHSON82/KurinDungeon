@@ -15,6 +15,8 @@ struct EventScreenState
     int hero = -1;
     float rollTime = 0.0f;
     bool gotRelic = false;
+    bool gaveRelic = false;
+    RelicId givenRelic = RelicId::OakShield;
     int goldChange = 0;
     std::vector<DeckCard> skills;
     EventResult result;

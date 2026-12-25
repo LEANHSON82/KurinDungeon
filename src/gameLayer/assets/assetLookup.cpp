@@ -210,6 +210,22 @@ const Scene &GetEventScene(const Assets &assets, EventId id)
         return assets.hell;
     case EventId::RuinedLibrary:
         return assets.cave;
+    case EventId::GhostFerry:
+        return assets.lagoon;
+    case EventId::MagpieNest:
+        return assets.autumnForest;
+    case EventId::ArmWrestling:
+        return assets.desert;
+    case EventId::BigEgg:
+        return assets.forest;
+    case EventId::LanternNight:
+        return assets.duskField;
+    case EventId::TrollBridge:
+        return assets.autumnForest;
+    case EventId::ShadowMirror:
+        return assets.cave;
+    case EventId::DemonKitchen:
+        return assets.hell;
     case EventId::Count:
         break;
     }
@@ -244,6 +260,22 @@ Texture2D GetEventProp(const Assets &assets, EventId id)
         return assets.contractProp;
     case EventId::RuinedLibrary:
         return assets.candleProp;
+    case EventId::GhostFerry:
+        return assets.ferryProp;
+    case EventId::MagpieNest:
+        return assets.nestProp;
+    case EventId::ArmWrestling:
+        return assets.barrelProp;
+    case EventId::BigEgg:
+        return assets.eggProp;
+    case EventId::LanternNight:
+        return assets.lanternProp;
+    case EventId::TrollBridge:
+        return assets.bridgeProp;
+    case EventId::ShadowMirror:
+        return assets.mirrorProp;
+    case EventId::DemonKitchen:
+        return assets.cauldronProp;
     case EventId::Count:
         break;
     }

@@ -320,6 +320,16 @@ void Game::SaveEventResult() const
     SaveRun(after);
 }
 
+static RelicId FindGivenRelic(const RunState &before, const RunState &after)
+{
+    std::size_t place = 0;
+    while (place < after.relics.size() && after.relics[place] == before.relics[place])
+    {
+        place++;
+    }
+    return before.relics[place];
+}
+
 void Game::ChooseEventOption(int choiceIndex, int hero)
 {
     RunState before = run;
@@ -327,10 +337,22 @@ void Game::ChooseEventOption(int choiceIndex, int hero)
     eventView.chosen = choiceIndex;
     eventView.picking = -1;
     eventView.gotRelic = run.relics.size() > before.relics.size();
+    eventView.gaveRelic = run.relics.size() < before.relics.size();
+    if (eventView.gaveRelic)
+    {
+        eventView.givenRelic = FindGivenRelic(before, run);
+    }
     eventView.skills = FindUpgrades(before, run);
     eventView.goldChange = run.gold - before.gold;
     eventView.rollTime = eventView.result.checked ? rollLength : 0.0f;
-    PlayGameSound(assets.audio, eventView.gotRelic && !eventView.result.checked ? SoundId::Relic : SoundId::Click);
+    if (eventView.result.checked)
+    {
+        PlayGameSound(assets.audio, SoundId::DiceRoll);
+    }
+    else
+    {
+        PlayGameSound(assets.audio, eventView.gotRelic ? SoundId::Relic : SoundId::Click);
+    }
     SaveEventResult();
 }
 

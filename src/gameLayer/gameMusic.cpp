@@ -59,13 +59,41 @@ MusicTrack Game::GetWantedAmbience() const
     {
     case GameScreen::Map:
     case GameScreen::Shrine:
-    case GameScreen::Event:
         return MusicTrack::NightForest;
+    case GameScreen::Event:
+        return GetEventAmbience();
     case GameScreen::Rest:
         return MusicTrack::Campfire;
     case GameScreen::Treasure:
         return MusicTrack::Cave;
     default:
         return MusicTrack::None;
+    }
+}
+
+MusicTrack Game::GetEventAmbience() const
+{
+    switch (run.event)
+    {
+    case EventId::HiddenSpring:
+    case EventId::GhostFerry:
+    case EventId::TrollBridge:
+        return MusicTrack::Stream;
+    case EventId::LostScroll:
+    case EventId::CursedChest:
+    case EventId::RuinedLibrary:
+    case EventId::ShadowMirror:
+        return MusicTrack::Cave;
+    case EventId::WanderingSmith:
+    case EventId::DemonContract:
+    case EventId::DemonKitchen:
+        return MusicTrack::Campfire;
+    case EventId::OldShrine:
+    case EventId::ForgettingPool:
+    case EventId::Crossroads:
+    case EventId::LanternNight:
+        return MusicTrack::NightForest;
+    default:
+        return MusicTrack::DayForest;
     }
 }
