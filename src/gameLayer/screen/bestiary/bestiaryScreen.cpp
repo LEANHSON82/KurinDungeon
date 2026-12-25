@@ -159,7 +159,7 @@ static std::vector<std::string> GetNature(const EnemyDefinition &enemy)
     }
     if (!enemy.aloneMoves.empty())
     {
-        lines.push_back(Tr("Uses other moves once it is alone"));
+        lines.push_back(Tr("Uses other cards once it is alone"));
     }
     return lines;
 }
@@ -170,7 +170,7 @@ static void DrawAbout(const EnemyDefinition &enemy, const Assets &assets)
     float room = pagePanel.width - aboutLeft - pageSide;
     std::string stats = TextFormat(Tr("%d HP"), enemy.maxHp);
     stats += std::string("   ") + TextFormat(Tr("Speed %d-%d"), enemy.speedLow, enemy.speedHigh);
-    stats += std::string("   ") + TextFormat(Tr("Up to %d skills a turn"), enemy.skills);
+    stats += std::string("   ") + TextFormat(Tr("Up to %d cards a turn"), enemy.skills);
     DrawHeartMark(enemy.heart, {left + typeMarkSize / 2.0f, pagePanel.y + nameDown + bigText / 2.0f}, edgeColor, WHITE);
     DrawTextLeftFit(assets.font, enemy.name.c_str(), {left + typePitch, pagePanel.y + nameDown}, bigText, room - typePitch, goldColor);
     DrawTextLeftFit(assets.font, stats.c_str(), {left, pagePanel.y + statsDown}, lineText, room, textColor);

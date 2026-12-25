@@ -229,13 +229,13 @@ static std::string DescribeRoom(const Room &room, int heal)
     case RoomType::Boss:
         return DescribeEnemies(room.enemies);
     case RoomType::Rest:
-        return TextFormat(Tr("Heal %d%% HP or upgrade a skill"), heal);
+        return TextFormat(Tr("Heal %d%% HP or upgrade a card"), heal);
     case RoomType::Forge:
-        return Tr("Upgrade a skill");
+        return Tr("Upgrade a card");
     case RoomType::Shrine:
         return Tr("Trade HP for a relic");
     case RoomType::Shop:
-        return Tr("Buy skills and relics, heal and revive");
+        return Tr("Buy cards and relics, heal and revive");
     case RoomType::Event:
         return Tr("Something strange");
     case RoomType::Treasure:

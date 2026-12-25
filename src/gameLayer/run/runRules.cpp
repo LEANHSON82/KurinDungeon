@@ -890,12 +890,12 @@ static const char *GetOutcomeBlock(const RunState &run, const Outcome &outcome, 
     case OutcomeType::UpgradeSkill:
     {
         bool open = hero == -1 ? CanUpgradeAnySkill(run) : !GetUpgradeOffers(run, hero).empty();
-        return open ? "" : "no skill to upgrade";
+        return open ? "" : "no card to upgrade";
     }
     case OutcomeType::LearnSkill:
     {
         bool open = hero == -1 ? CanLearnAnySkill(run) : CanGetLesson(run, hero);
-        return open ? "" : "no skill to learn";
+        return open ? "" : "no card to learn";
     }
     case OutcomeType::Revive:
         return FindFallenHero(run) != -1 ? "" : "nobody has fallen";

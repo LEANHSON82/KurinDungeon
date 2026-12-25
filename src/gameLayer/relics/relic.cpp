@@ -14,7 +14,7 @@ static const char *GetTriggerText(RelicTrigger trigger)
     case RelicTrigger::ThirdTurn:
         return "Start of turn 3: ";
     case RelicTrigger::AttackUsed:
-        return "Each attack skill used: ";
+        return "Each attack card used: ";
     case RelicTrigger::ClashWon:
         return "Each clash won: ";
     case RelicTrigger::GuardWon:
@@ -81,7 +81,7 @@ std::string DescribeRelic(const Relic &relic)
     std::string text = Tr(GetTriggerText(relic.trigger));
     if (relic.every > 1)
     {
-        text = Tr("Every ") + std::to_string(relic.every) + Tr(" attack skills used: ");
+        text = Tr("Every ") + std::to_string(relic.every) + Tr(" attack cards used: ");
     }
     text += DescribeTarget(relic);
     if (relic.grow > 0)

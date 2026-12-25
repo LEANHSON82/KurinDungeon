@@ -56,7 +56,7 @@ static void AddTraitLines(std::vector<std::string> &lines, const Battle &battle,
     AddHabitLines(lines, definition);
     if (enemy.raging)
     {
-        lines.push_back(Tr("Enraged: it now uses stronger moves"));
+        lines.push_back(Tr("Enraged: it now uses stronger cards"));
     }
     else if (!definition.rageMoves.empty())
     {
@@ -64,11 +64,11 @@ static void AddTraitLines(std::vector<std::string> &lines, const Battle &battle,
     }
     if (enemy.alone)
     {
-        lines.push_back(Tr("Alone: it now uses other moves"));
+        lines.push_back(Tr("Alone: it now uses other cards"));
     }
     else if (!definition.aloneMoves.empty())
     {
-        lines.push_back(Tr("Uses other moves once it is alone"));
+        lines.push_back(Tr("Uses other cards once it is alone"));
     }
 }
 

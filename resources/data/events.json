@@ -127,7 +127,7 @@
     },
     "choices": [
       {
-        "label": "Burn off the seal: learn a special skill or lose 10 HP",
+        "label": "Burn off the seal: learn a special card or lose 10 HP",
         "talk": {
           "heroLine": "Oh. Oh! So that is how it works!",
           "npcLine": "Teach me! Please! I will carry your bag!",
@@ -160,7 +160,7 @@
         ]
       },
       {
-        "label": "Stella reads the seal: Stella upgrades 2 skills",
+        "label": "Stella reads the seal: Stella upgrades 2 cards",
         "friend": "Wizard",
         "talk": {
           "heroLine": "I know this handwriting. My teacher's!",
@@ -301,7 +301,7 @@
     },
     "choices": [
       {
-        "label": "Spar with her: upgrade 2 skills or lose 10 HP",
+        "label": "Spar with her: upgrade 2 cards or lose 10 HP",
         "talk": {
           "heroLine": "Ha! You blinked first!",
           "npcLine": "Hm! Took me ten years to learn that.",
@@ -334,7 +334,7 @@
         ]
       },
       {
-        "label": "Iris greets her teacher: Iris upgrades 2 skills",
+        "label": "Iris greets her teacher: Iris upgrades 2 cards",
         "friend": "Duelist",
         "talk": {
           "heroLine": "Your left foot is still too far back.",
@@ -359,7 +359,7 @@
     },
     "choices": [
       {
-        "label": "Work the forge: upgrade a skill or lose 8 HP",
+        "label": "Work the forge: upgrade a card or lose 8 HP",
         "talk": {
           "heroLine": "I can see my face in it!",
           "npcLine": "Best one this week! Do not drop it.",
@@ -381,7 +381,7 @@
         }
       },
       {
-        "label": "Pay 50 gold: upgrade 1 random skill",
+        "label": "Pay 50 gold: upgrade 1 random card",
         "talk": {
           "heroLine": "I can see my face in it!",
           "npcLine": "Best one this week! Do not drop it.",
@@ -404,7 +404,7 @@
         ]
       },
       {
-        "label": "Kurin helps at the anvil: Kurin upgrades 2 skills",
+        "label": "Kurin helps at the anvil: Kurin upgrades 2 cards",
         "friend": "Knight",
         "talk": {
           "heroLine": "Dad always let me do the hammering.",
@@ -429,7 +429,7 @@
     },
     "choices": [
       {
-        "label": "Look into the pool: learn a special skill or lose 12 HP",
+        "label": "Look into the pool: learn a special card or lose 12 HP",
         "talk": {
           "heroLine": "I knew this move... when I was six.",
           "npcLine": "You dropped it here. I kept it dry.",
@@ -731,7 +731,7 @@
     },
     "choices": [
       {
-        "label": "Open the poisoned book: learn a special skill or lose 12 HP",
+        "label": "Open the poisoned book: learn a special card or lose 12 HP",
         "talk": {
           "heroLine": "Page three alone is worth it!",
           "npcLine": "Due back in two weeks. I will find you.",
@@ -764,7 +764,7 @@
         ]
       },
       {
-        "label": "Stella finds the right shelf: Stella upgrades 2 skills",
+        "label": "Stella finds the right shelf: Stella upgrades 2 cards",
         "friend": "Wizard",
         "talk": {
           "heroLine": "It is misfiled! Third shelf, blue cover!",
@@ -1074,7 +1074,7 @@
     },
     "choices": [
       {
-        "label": "Wish with your eyes shut: learn a special skill or lose 10 HP",
+        "label": "Wish with your eyes shut: learn a special card or lose 10 HP",
         "talk": {
           "heroLine": "I saw it! I know what to do now!",
           "npcLine": "It worked? It never works for me!",
@@ -1177,7 +1177,7 @@
         ]
       },
       {
-        "label": "Pay with a random relic: upgrade 2 skills, everyone +3 max HP",
+        "label": "Pay with a random relic: upgrade 2 cards, everyone +3 max HP",
         "talk": {
           "heroLine": "That was from my grandmother. Maybe.",
           "npcLine": "Then I teach you club tricks! Fair is fair!",
@@ -1190,7 +1190,7 @@
         ]
       },
       {
-        "label": "Kurin fixes the railing: Kurin upgrades 2 skills",
+        "label": "Kurin fixes the railing: Kurin upgrades 2 cards",
         "friend": "Knight",
         "talk": {
           "heroLine": "There. Now nobody falls. Not even you.",
@@ -1215,7 +1215,7 @@
     },
     "choices": [
       {
-        "label": "Fight your shadow: upgrade 2 skills or lose 12 HP",
+        "label": "Fight your shadow: upgrade 2 cards or lose 12 HP",
         "talk": {
           "heroLine": "So that is where I leave a gap.",
           "npcLine": "Finally. I was getting bored of winning.",
@@ -1237,7 +1237,7 @@
         }
       },
       {
-        "label": "Lend it some life: everyone -3 max HP, upgrade 2 skills",
+        "label": "Lend it some life: everyone -3 max HP, upgrade 2 cards",
         "talk": {
           "heroLine": "Cold... but my hands feel lighter.",
           "npcLine": "Warm... So this is a heartbeat.",
@@ -1260,7 +1260,7 @@
         ]
       },
       {
-        "label": "Iris bows to her shadow: Iris upgrades 2 skills",
+        "label": "Iris bows to her shadow: Iris upgrades 2 cards",
         "friend": "Duelist",
         "talk": {
           "heroLine": "Again. Slower. Show me the wrist.",
@@ -1331,7 +1331,7 @@
         ]
       },
       {
-        "label": "Olive adds a pinch: learn a special skill",
+        "label": "Olive adds a pinch: learn a special card",
         "friend": "Alchemist",
         "talk": {
           "heroLine": "One drop. ONE. Why is it glowing?",

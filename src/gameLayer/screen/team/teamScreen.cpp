@@ -151,7 +151,7 @@ static void DrawList(const RunState &run, const Assets &assets)
         const HeroState &hero = GetRosterHero(run, i);
         DrawRosterHero(assets, hero, DescribePlace(run, hero));
     }
-    DrawTextOutlined(assets.font, "Click a hero to see their skills. Hover over a relic to read it.", {screenWidth / 2.0f, hintY}, smallText, peachColor);
+    DrawTextOutlined(assets.font, "Click a hero to see their cards. Hover over a relic to read it.", {screenWidth / 2.0f, hintY}, smallText, peachColor);
     DrawButton(assets, GetCloseButton(), "Close", true);
     DrawRelics(run, assets);
 }

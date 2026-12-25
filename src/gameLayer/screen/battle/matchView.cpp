@@ -178,7 +178,7 @@ static const char *GetReason(const Battle &battle, int hero, int target, int slo
     const Intent &skill = GetSkill(battle.GetEnemies()[target], slot);
     if (!battle.CanClash(target, slot))
     {
-        return Tr("This skill has no dice: yours acts freely");
+        return Tr("This card has no dice: yours acts freely");
     }
     if (!battle.Meets(hero, target, slot))
     {
@@ -190,7 +190,7 @@ static const char *GetReason(const Battle &battle, int hero, int target, int slo
     }
     if (skill.aim == hero)
     {
-        return Tr("This skill aims at this hero: the dice clash");
+        return Tr("This card aims at this hero: the dice clash");
     }
     return TextFormat(Tr("Speed %d beats %d: this hero takes the clash"), battle.GetSpeed(hero), skill.speed);
 }
@@ -210,7 +210,7 @@ static void DrawOdds(const BattleScreenState &state, const Battle &battle, const
     DrawPanel(assets, oddsBox);
     if (focus.enemy == -1)
     {
-        DrawTextFit(assets.font, state.dragging ? "Drop it on an enemy skill" : "Now click an enemy skill", {middle, oddsBox.y + oddsBox.height / 2.0f}, smallText, oddsRoom, goldColor);
+        DrawTextFit(assets.font, state.dragging ? "Drop it on an enemy card" : "Now click an enemy card", {middle, oddsBox.y + oddsBox.height / 2.0f}, smallText, oddsRoom, goldColor);
         return;
     }
     SkillGuess guess = GuessSkill(battle, focus.hero, focus.choice, focus.enemy, focus.slot);

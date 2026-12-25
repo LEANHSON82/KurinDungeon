@@ -94,7 +94,7 @@ void DrawSpecials(const BattleScreenState &state, const Battle &battle, const As
         return;
     }
     const CharacterDefinition &character = GetCharacter(battle.GetPlayer().heroes[state.specialHero].character);
-    std::string title = std::string(Tr("Special skills")) + " - " + Tr(character.name.c_str());
+    std::string title = std::string(Tr("Special cards")) + " - " + Tr(character.name.c_str());
     DrawHeading(assets.titleFont, title.c_str(), {screenWidth / 2.0f, specialTitleY}, titleText, goldColor);
     std::vector<CardId> cards = GetSpecialSkills(character.cardOwner);
     for (int i = 0; i < static_cast<int>(cards.size()) && i < highestTier; i++)

@@ -272,7 +272,7 @@ static void DrawCheck(const EventScreenState &state, const RunState &run, const 
     DrawSkillPicture(assets, skill, {skillTile.x + skillSpot.x, skillTile.y + skillSpot.y}, skillScale, WHITE);
     float textX = skillTile.x + skillTextX;
     float room = skillTile.width - skillTextX - choiceSide;
-    DrawTextLeftFit(assets.font, TextFormat(Tr("%s rolls the strongest skill"), name), {textX, skillTile.y + skillHeadDown}, choiceInfoText, room, peachColor);
+    DrawTextLeftFit(assets.font, TextFormat(Tr("%s rolls the strongest card"), name), {textX, skillTile.y + skillHeadDown}, choiceInfoText, room, peachColor);
     DrawTextLeftFit(assets.font, GetCardName(GetCard(skill)).c_str(), {textX, skillTile.y + skillNameDown}, choiceNameText, room, goldColor);
     DrawDiceRow(assets, GetCardChips(GetCard(skill)), {textX + skillDiceX, skillTile.y + skillDiceDown + choiceInfoLine / 2.0f}, WHITE);
 

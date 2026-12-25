@@ -16,7 +16,7 @@ static std::vector<HallChoice> GetChoices(const RunState &run)
     sleep.info = TextFormat(Tr("Each hero heals %d%% HP"), GetRestHeal(run));
     HallChoice train;
     train.name = Tr("Train");
-    train.info = Tr("Upgrade a skill");
+    train.info = Tr("Upgrade a card");
     return {sleep, train};
 }
 

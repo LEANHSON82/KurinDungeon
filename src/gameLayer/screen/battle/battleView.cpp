@@ -368,7 +368,7 @@ static void DrawHint(const Battle &battle, const Assets &assets)
     {
         planned += battle.HasPlan(i) ? 1 : 0;
     }
-    const char *hint = "Click a skill, then an enemy skill. Hold a skill to defend";
+    const char *hint = "Click a card, then an enemy card. Hold a card to defend";
     if (planned > 0)
     {
         hint = "Plan the other heroes, or press End Turn";
@@ -379,7 +379,7 @@ static void DrawHint(const Battle &battle, const Assets &assets)
     }
     if (GetFaceUnderMouse(battle) != -1)
     {
-        hint = "Hold the emblem to choose a special skill";
+        hint = "Hold the emblem to choose a special card";
     }
     else if (GetHeroUnderMouse(battle) != -1 || GetEnemyUnderMouse(battle) != -1)
     {

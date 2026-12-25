@@ -93,7 +93,7 @@
     "skills": ["QuickStab", "Lacerate", "VenomDagger"],
     "guard": "Vanish",
     "passiveName": "First Strike",
-    "passiveText": "When faster than the enemy skill, her first die is 3 stronger",
+    "passiveText": "When faster than the enemy card, her first die is 3 stronger",
     "role": "Fast first hit and Bleed"
   },
   {

@@ -83,7 +83,7 @@ const float revivePriceDown = 72.0f;
 const float reviveNameRoom = 220.0f;
 const float thanksLength = 2.5f;
 const double lineTime = 4.0;
-const char *const shelfTitles[shelfCount]{"Upgrades", "Special skills", "Relics"};
+const char *const shelfTitles[shelfCount]{"Upgrades", "Special cards", "Relics"};
 const char *const shopkeeperLines[]{
     "Welcome, traveler!",
     "Take your time!",
@@ -382,7 +382,7 @@ static void DrawServices(const Assets &assets, const RunState &run)
     DrawServiceButton(assets, GetHealButton(), "Heal", IsAnyoneHurt(run));
     DrawServiceButton(assets, GetReviveButton(), "Revive", IsAnyoneFallen(run));
     DrawServiceButton(assets, GetFuseButton(), TextFormat(Tr("Fuse: %d"), fusePrice), CanFuseNow(run));
-    DrawServiceButton(assets, GetRerollButton(), TextFormat(Tr("New skills: %d"), GetRerollPrice(run)), CanRerollShop(run));
+    DrawServiceButton(assets, GetRerollButton(), TextFormat(Tr("New cards: %d"), GetRerollPrice(run)), CanRerollShop(run));
 }
 
 static const char *GetShopkeeperLine()

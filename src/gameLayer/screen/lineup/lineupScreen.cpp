@@ -118,7 +118,7 @@ static void DrawBossPanel(const RunState &run, const Assets &assets)
     idle.scale = bossScale;
     DrawSprite(idle, GetLoopFrame(idle, static_cast<float>(GetTime())), {middle - bossLeft, rosterPanel.y + bossFeetY}, true, WHITE);
     DrawTextFit(assets.font, TextFormat(Tr("%d HP"), hp), {middle, rosterPanel.y + bossHpY}, smallText, width, textColor);
-    DrawTextFit(assets.font, TextFormat(Tr("Up to %d skills a turn"), boss.skills), {middle, rosterPanel.y + bossSkillsY}, smallText, width, textColor);
+    DrawTextFit(assets.font, TextFormat(Tr("Up to %d cards a turn"), boss.skills), {middle, rosterPanel.y + bossSkillsY}, smallText, width, textColor);
     DrawTextFit(assets.font, TextFormat(Tr("Speed %d-%d"), boss.speedLow, boss.speedHigh), {middle, rosterPanel.y + bossSpeedY}, smallText, width, textColor);
 }
 

@@ -149,7 +149,7 @@ static void DrawSkillHint(const Assets &assets, CardId skill, int index)
     std::string effects = DescribeEffects(GetCard({skill, false}));
     if (index < basicCount - 1)
     {
-        effects += std::string(", ") + TextFormat(Tr("%d in the bag of %d"), GetSkillCopies(index), bagSize);
+        effects += std::string(", ") + TextFormat(Tr("%d in the deck of %d"), GetSkillCopies(index), bagSize);
     }
     DrawCardTooltip(assets, {skill, false}, {area.x + area.width / 2.0f, area.y}, effects);
 }

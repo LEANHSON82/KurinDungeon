@@ -65,7 +65,7 @@ std::string DescribeTwist(const Intent &intent)
     case Twist::ExtraDie:
         return text + ". " + TextFormat(Tr("Each hit adds one more die, up to %d"), intent.extra);
     case Twist::Lock:
-        return text + ". " + Tr("On hit: no special skills for that hero next turn");
+        return text + ". " + Tr("On hit: no special cards for that hero next turn");
     case Twist::Sacrifice:
         return text + ". " + TextFormat(Tr("On hit: kills its followers and heals %d HP for each"), sacrificeHeal);
     case Twist::SpendMomentum:

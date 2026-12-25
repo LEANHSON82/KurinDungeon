@@ -120,7 +120,7 @@ void DrawRewardScreen(const RunState &run, int selected, const Scene &scene, con
     if (count == 0)
     {
         DrawLoot(run, assets);
-        DrawTextLinesLeft(assets.font, "Win normal battles to change your basic skills", {hallTextLeft, hallTitleY}, hallText, hallTextWidth, hallLine, textColor);
+        DrawTextLinesLeft(assets.font, "Win normal battles to change your basic cards", {hallTextLeft, hallTitleY}, hallText, hallTextWidth, hallLine, textColor);
         DrawHallHeroes(assets, run, {}, -1);
         DrawHallButton(assets, "Continue", true);
         return;

@@ -459,7 +459,7 @@ void Game::UpdateScreen(float deltaTime)
 
 void Game::DrawSkillPick() const
 {
-    DrawSkillPickScreen(run.player, pickReturn == GameScreen::Map ? "Forge: upgrade a skill" : "Upgrade a skill", assets);
+    DrawSkillPickScreen(run.player, pickReturn == GameScreen::Map ? "Forge: upgrade a card" : "Upgrade a card", assets);
 }
 
 void Game::DrawScreen() const

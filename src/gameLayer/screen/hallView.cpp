@@ -221,7 +221,7 @@ void DrawHallSkill(const Assets &assets, const RunState &run, const SkillOffer &
     const Card &card = GetCard(GetOfferCard(run, offer));
     std::string types = DescribeTypes(card) + ". " + DescribeCost(card);
     const char *name = GetCharacter(GetRosterHero(run, offer.hero).character).name.c_str();
-    const char *owner = TextFormat(Tr("A new skill for %s."), name);
+    const char *owner = TextFormat(Tr("A new card for %s."), name);
     DrawTextLeftFit(assets.font, GetCardTitle(card).c_str(), {hallTextLeft, hallTitleY - infoTitleText / 2.0f}, infoTitleText, hallTextWidth, goldColor);
     DrawTextLeftFit(assets.font, types.c_str(), {hallTextLeft, hallTextTop}, infoTypeText, hallTextWidth, peachColor);
     float y = DrawTextLinesLeft(assets.font, DescribeEffects(card).c_str(), {hallTextLeft, hallTextTop + infoTypeGap}, hallText, hallTextWidth, hallLine, textColor);

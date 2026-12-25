@@ -206,11 +206,11 @@ static void DrawTurnPage(const Assets &assets)
     DrawButton(assets, {box.x + 170.0f, box.y + 398.0f, 320.0f, buttonHeight}, "End Turn", true);
 
     const char *const steps[] = {
-        "Click 1 of the 2 skills of each hero, then click the enemy skill to meet.",
-        "Or drag it onto an enemy skill. Hold a skill to defend, an emblem for specials.",
-        "The boxes at the top show your skill, the chance to win and the enemy skill.",
+        "Click 1 of the 2 cards of each hero, then click the enemy card to meet.",
+        "Or drag it onto an enemy card. Hold a card to defend, an emblem for specials.",
+        "The boxes at the top show your card, the chance to win and the enemy card.",
         "Press End Turn (E). The faster side acts first and the dice are rolled.",
-        "Auto (A) picks basic skills for the team. Special skills are left to you.",
+        "Auto (A) picks basic cards for the team. Special cards are left to you.",
     };
     DrawSteps(assets, steps, 5);
 }
@@ -233,9 +233,9 @@ static void DrawSkillPage(const Assets &assets)
     DrawTextLeft(assets.font, "Counter: guards and hits back", {box.x + 96.0f, box.y + 454.0f}, stepText, textColor);
 
     const char *const steps[] = {
-        "Each hero has exactly 3 attack skills. Every turn 2 random ones come from the bag.",
-        "The bag holds 3 of the first skill, 2 of the second, 1 of the strong third.",
-        "Hold a skill: it turns into guard, dodge or counter. Hold again to undo.",
+        "Each hero has their own deck. You hold 2 cards and draw a new one for each card used.",
+        "The deck holds 3 of the first card, 2 of the second, 1 of the strong third.",
+        "Hold a card: it turns into guard, dodge or counter. Hold again to undo.",
         "They cost nothing. Each takes 1 upgrade and 1 technique, won in normal battles.",
         "Corner sign: hit type. Colour: heart. Signs by an HP bar: weak, +50% each.",
     };
@@ -254,10 +254,10 @@ static void DrawSpecialPage(const Assets &assets)
     DrawEnergyCells({box.x + 180.0f, box.y + 344.0f}, 8, 5);
 
     const char *const steps[] = {
-        "Your team gets 2 energy every turn, and 1 more for each basic skill that wins a clash.",
-        "Attack, guard, dodge and counter all count, once per skill. A free hit gives none.",
-        "Special skills cost 3, 5 or 8 energy by tier. The team shares it and keeps up to 10.",
-        "Hold an emblem to open them. The chosen one replaces the lower skill.",
+        "Your team gets 2 energy every turn, and 1 more for each basic card that wins a clash.",
+        "Attack, guard, dodge and counter all count, once per card. A free hit gives none.",
+        "Special cards cost 3, 5 or 8 energy by tier. The team shares it and keeps up to 10.",
+        "Hold an emblem to open them. The chosen one replaces the lower card.",
         "Every hero starts with one. It works once, then find more in shops and events.",
     };
     DrawSteps(assets, steps, 5);
@@ -296,9 +296,9 @@ static void DrawHeartPage(const Assets &assets)
     }
 
     const char *const steps[] = {
-        "Every hero, enemy and skill has a heart, shown by its colour.",
+        "Every hero, enemy and card has a heart, shown by its colour.",
         "Arrows show who beats whom: Guile, Fury, Valor, Dream, then Guile again.",
-        "A skill that beats the heart of its target deals 50% more. The other way: 50% less.",
+        "A card that beats the heart of its target deals 50% more. The other way: 50% less.",
         "Hit type counts too, so both together can reach +100%.",
         "In events, a hero with the wanted heart needs 7 less. A hero who knows the place always succeeds.",
     };
@@ -318,10 +318,10 @@ static void DrawEnemyPage(const Assets &assets)
     DrawEnemyTile(assets, 2, IntentType::Attack, {feet.x + 62.0f, box.y + 96.0f}, 3, "2-6");
 
     const char *const steps[] = {
-        "The tiles above an enemy are the skills it will use this turn.",
-        "The small squares are its dice: red attacks, blue guards. Hover over a skill to see the numbers.",
-        "The arrow in the corner is its speed. Elites and bosses use several skills in one turn.",
-        "Elites and bosses announce a special skill one turn early: look for Next above them.",
+        "The tiles above an enemy are the cards it will use this turn.",
+        "The small squares are its dice: red attacks, blue guards. Hover over a card to see the numbers.",
+        "The arrow in the corner is its speed. Elites and bosses use several cards in one turn.",
+        "Elites and bosses announce a special card one turn early: look for Next above them.",
         "Every enemy has its own trait. Hold the mouse on it to read the trait and its weak points.",
     };
     DrawSteps(assets, steps, 5);
@@ -340,9 +340,9 @@ static void DrawClashPage(const Assets &assets)
     DrawIcon(assets.dieBroken, {middle + 130.0f, box.y + 390.0f}, bigDieScale * 2.0f, WHITE);
 
     const char *const steps[] = {
-        "Your dice fight the dice of the enemy skill one by one, from top to bottom.",
+        "Your dice fight the dice of the enemy card one by one, from top to bottom.",
         "The higher roll wins and hits. The losing die breaks. On a tie both break.",
-        "Blue enemy dice guard a special skill. Beat the last one and the skill is cancelled.",
+        "Blue enemy dice guard a special card. Beat the last one and the card is cancelled.",
         "Dice with nothing left to fight hit freely. Guard dice become Block for this turn.",
         "Winning clashes raises Morale: every die rolls higher. Losing lowers it.",
     };
@@ -368,10 +368,10 @@ static void DrawSpeedPage(const Assets &assets)
     }
 
     const char *const steps[] = {
-        "Every hero and every enemy skill rolls a speed each turn (the number in the small arrow).",
+        "Every hero and every enemy card rolls a speed each turn (the number in the small arrow).",
         "A red frame means nobody stops that attack. A tick means a hero fights it, in the colour of the strip.",
         "The hero it aims at can always clash with it. Another hero must be faster: 5 is above 3.",
-        "A slower hero hits freely, but the enemy skill still hits its target.",
+        "A slower hero hits freely, but the enemy card still hits its target.",
     };
     DrawSteps(assets, steps, 4);
 }
@@ -415,9 +415,9 @@ static void DrawMapPage(const Assets &assets)
     DrawLine(assets, 0, assets.combatRoom, "Battle: win to earn gold for the shops.");
     DrawLine(assets, 1, assets.eliteRoom, "Elite: a harder battle that also gives a relic.");
     DrawLine(assets, 2, assets.arenaRoom, "Arena: an elite battle with a special rule. It gives extra gold.");
-    DrawLine(assets, 3, assets.restRoom, "Campfire: heal HP or upgrade a skill.");
-    DrawLine(assets, 4, assets.forgeRoom, "Forge: upgrade one skill for free.");
-    DrawLine(assets, 5, assets.shopRoom, "Shop: buy special skills, upgrades and relics, fuse relics, heal and revive heroes.");
+    DrawLine(assets, 3, assets.restRoom, "Campfire: heal HP or upgrade a card.");
+    DrawLine(assets, 4, assets.forgeRoom, "Forge: upgrade one card for free.");
+    DrawLine(assets, 5, assets.shopRoom, "Shop: buy special cards, upgrades and relics, fuse relics, heal and revive heroes.");
     DrawLine(assets, 6, assets.eventRoom, "Event: send a hero to roll their dice for a reward, or take the safe choice.");
     DrawLine(assets, 7, assets.shrineRoom, "Shrine: pay HP to get a relic.");
     DrawLine(assets, 8, assets.treasureRoom, "Treasure: a free relic.");
@@ -434,13 +434,13 @@ static void DrawRunPage(const Assets &assets)
     DrawLine(assets, 5, assets.shrineRoom, "The run ends when every hero in the battle falls.");
     DrawLine(assets, 6, assets.goldIcon, "Gold comes from battles and events. Spend it in shops.");
     DrawLine(assets, 7, assets.startRoom, "On the map, click a room joined to yours to move there.");
-    DrawLine(assets, 8, assets.deckIcon, "Team (T) shows heroes, reserves and relics. Cards (D) shows every skill.");
+    DrawLine(assets, 8, assets.deckIcon, "Team (T) shows heroes, reserves and relics. Cards (D) shows every card.");
     DrawLine(assets, 9, assets.eventRoom, "Guide (or H) opens this guide. Menu (or Esc) opens the pause menu.");
 }
 
 static const char *GetPageTitle(int page)
 {
-    const char *const titles[] = {"Your turn", "Skills", "Special skills", "The four hearts", "Enemy skills", "Dice clash", "Speed", "Your heroes", "Statuses", "Relics", "The map", "Your run"};
+    const char *const titles[] = {"Your turn", "Skill cards", "Special cards", "The four hearts", "Enemy cards", "Dice clash", "Speed", "Your heroes", "Statuses", "Relics", "The map", "Your run"};
     return titles[page];
 }
 
