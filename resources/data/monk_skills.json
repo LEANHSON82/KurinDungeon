@@ -14,7 +14,7 @@
   },
   {
     "id": "RapidFists",
-    "name": "Rapid Fists",
+    "name": "Rain of Fists",
     "art": "rapid_fists.png",
     "kind": "Attack",
     "hit": "Blunt",
@@ -47,7 +47,7 @@
   },
   {
     "id": "RisingKick",
-    "name": "Rising Kick",
+    "name": "Sky Kick",
     "art": "rising_kick.png",
     "kind": "Attack",
     "hit": "Pierce",

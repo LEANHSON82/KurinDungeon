@@ -33,13 +33,13 @@ static Talk GetRestTalk(CharacterId hero, int selected, bool reacting)
 {
     if (reacting)
     {
-        return {GetHeroLine(hero, HeroMoment::Healed), "Sleep well!", Mood::Happy};
+        return {GetHeroLine(hero, HeroMoment::Healed), "Told you. The fire fixes everything.", Mood::Happy};
     }
     if (selected == 1)
     {
-        return {"Time to train!", "Good luck!", Mood::Happy};
+        return {"I will sleep later. Hold this log.", "Aim for the log. The LOG!", Mood::Happy};
     }
-    return {GetHeroLine(hero, HeroMoment::SitByFire), "Come, sit by the fire!", Mood::Normal};
+    return {GetHeroLine(hero, HeroMoment::SitByFire), "Sit, sit! The potatoes are almost done!", Mood::Normal};
 }
 
 void DrawRestScreen(const RunState &run, int selected, bool reacting, const Assets &assets)

@@ -45,7 +45,7 @@
   },
   {
     "id": "BattleTrance",
-    "name": "Battle Trance",
+    "name": "In the Rhythm",
     "art": "battle_trance.png",
     "kind": "Attack",
     "hit": "Pierce",
@@ -61,7 +61,7 @@
   },
   {
     "id": "HeavyStrike",
-    "name": "Heavy Strike",
+    "name": "Flat of the Blade",
     "art": "heavy_strike.png",
     "kind": "Attack",
     "hit": "Blunt",
@@ -92,7 +92,7 @@
   },
   {
     "id": "Finisher",
-    "name": "Finisher",
+    "name": "One Breath, One Cut",
     "art": "finisher.png",
     "kind": "Attack",
     "hit": "Pierce",

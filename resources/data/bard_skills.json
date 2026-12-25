@@ -14,7 +14,7 @@
   },
   {
     "id": "HighNote",
-    "name": "High Note",
+    "name": "Piercing Note",
     "art": "high_note.png",
     "kind": "Attack",
     "hit": "Pierce",
@@ -29,7 +29,7 @@
   },
   {
     "id": "BattleHymn",
-    "name": "Battle Hymn",
+    "name": "Marching Song",
     "art": "battle_hymn.png",
     "kind": "Attack",
     "hit": "Blunt",
@@ -78,7 +78,7 @@
   },
   {
     "id": "Discord",
-    "name": "Discord",
+    "name": "Out of Tune",
     "art": "discord.png",
     "kind": "Attack",
     "hit": "Slash",

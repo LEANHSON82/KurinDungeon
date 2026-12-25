@@ -394,27 +394,27 @@ static Talk GetShopTalk(const ShopScreenState &state, const RunState &run)
 {
     if (state.page == ShopPage::Heal)
     {
-        return {"My friends are hurt.", "Pay more, heal more!", Mood::Happy};
+        return {"We are held together with string.", "Soup, or the good soup?", Mood::Happy};
     }
     if (state.page == ShopPage::Revive)
     {
-        return {"Please wake my friend.", "One at a time, please!", Mood::Happy};
+        return {"Can you wake our friend?", "I have a bell for that. A loud one.", Mood::Happy};
     }
     if (state.thanksTime > 0.0f)
     {
-        return {"I will take it!", "Thank you so much!", Mood::Happy};
+        return {"This one! It was calling my name!", "Good eye! No refunds!", Mood::Happy};
     }
     if (IsHovered(hallButton))
     {
-        return {"Goodbye!", "Come back soon!", Mood::Happy};
+        return {"We should go. Before I buy more.", "Stay alive! Dead people never buy anything!", Mood::Happy};
     }
     if (IsHovered(GetRerollButton()))
     {
-        return {"Show me something else.", "Fresh stock, coming up!", Mood::Happy};
+        return {"What is under the counter?", "Ooh, you know where to look!", Mood::Happy};
     }
     if (IsHovered(GetFuseButton()) && GetFuseChoices(run).empty())
     {
-        return {"Can you mix my relics?", "Bring me two with the same keyword!", Mood::Normal};
+        return {"What if we just... hit them together?", "That IS how it works! Two of the same style!", Mood::Normal};
     }
     return {GetHeroLine(GetSpeaker(run.player), HeroMoment::EnterShop), GetShopkeeperLine(), Mood::Normal};
 }

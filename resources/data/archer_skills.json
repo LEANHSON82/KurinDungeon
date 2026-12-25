@@ -1,7 +1,7 @@
 [
   {
     "id": "Dodge",
-    "name": "Dodge",
+    "name": "Nimble Roll",
     "art": "dodge.png",
     "kind": "Guard",
     "tier": 0,
@@ -13,7 +13,7 @@
   },
   {
     "id": "Shoot",
-    "name": "Shoot",
+    "name": "Whistling Arrow",
     "art": "shoot.png",
     "kind": "Attack",
     "hit": "Pierce",
@@ -45,7 +45,7 @@
   },
   {
     "id": "DoubleShot",
-    "name": "Double Shot",
+    "name": "Two for One",
     "art": "double_shot.png",
     "kind": "Attack",
     "hit": "Pierce",
@@ -61,7 +61,7 @@
   },
   {
     "id": "TripleShot",
-    "name": "Triple Shot",
+    "name": "Three Birds",
     "art": "triple_shot.png",
     "kind": "Attack",
     "hit": "Pierce",
@@ -93,7 +93,7 @@
   },
   {
     "id": "DeadlyPoison",
-    "name": "Deadly Poison",
+    "name": "Sweet Venom",
     "art": "deadly_poison.png",
     "kind": "Attack",
     "hit": "Pierce",

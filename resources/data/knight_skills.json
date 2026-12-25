@@ -1,7 +1,7 @@
 [
   {
     "id": "Defend",
-    "name": "Defend",
+    "name": "Hold the Line",
     "art": "defend.png",
     "kind": "Guard",
     "tier": 0,
@@ -14,7 +14,7 @@
   },
   {
     "id": "Strike",
-    "name": "Strike",
+    "name": "Clean Cut",
     "art": "strike.png",
     "kind": "Attack",
     "hit": "Slash",
@@ -46,7 +46,7 @@
   },
   {
     "id": "ThornStrike",
-    "name": "Thorn Strike",
+    "name": "Thorny Reply",
     "art": "barbed_shield.png",
     "kind": "Attack",
     "hit": "Pierce",
@@ -96,7 +96,7 @@
   },
   {
     "id": "Execute",
-    "name": "Execute",
+    "name": "Final Oath",
     "art": "execute.png",
     "kind": "Attack",
     "hit": "Slash",

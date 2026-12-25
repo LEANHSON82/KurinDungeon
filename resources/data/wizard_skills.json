@@ -14,7 +14,7 @@
   },
   {
     "id": "Spark",
-    "name": "Spark",
+    "name": "Jumping Spark",
     "art": "spark.png",
     "kind": "Attack",
     "hit": "Pierce",
@@ -30,7 +30,7 @@
   },
   {
     "id": "Ignite",
-    "name": "Ignite",
+    "name": "Play with Fire",
     "art": "ignite.png",
     "kind": "Attack",
     "hit": "Blunt",
@@ -95,7 +95,7 @@
   },
   {
     "id": "Meteor",
-    "name": "Meteor",
+    "name": "Falling Star",
     "art": "meteor.png",
     "kind": "Attack",
     "hit": "Blunt",

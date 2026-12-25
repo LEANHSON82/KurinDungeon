@@ -15,7 +15,7 @@ static Talk GetTreasureTalk(CharacterId hero, bool reacting)
 {
     if (reacting)
     {
-        return {GetHeroLine(hero, HeroMoment::TakeTreasure), "Bring it back some day!", Mood::Happy};
+        return {GetHeroLine(hero, HeroMoment::TakeTreasure), "Bring it back some day! I will wait!", Mood::Happy};
     }
     return {GetHeroLine(hero, HeroMoment::FindTreasure), "Fine, take it... I only guarded it 300 years.", Mood::Sad};
 }

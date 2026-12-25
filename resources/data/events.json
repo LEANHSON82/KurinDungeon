@@ -5,16 +5,16 @@
     "text": "A cracked shrine hums in the dark. It wants something from you.",
     "npc": "Maiden",
     "talk": {
-      "heroLine": "What is that humming?",
-      "npcLine": "The shrine is hungry...",
+      "heroLine": "Is it... humming at us?",
+      "npcLine": "It has not eaten since spring.",
       "npcMood": "Normal"
     },
     "choices": [
       {
         "label": "Offer blood: win a relic or lose 14 HP",
         "talk": {
-          "heroLine": "The humming stopped...",
-          "npcLine": "It accepts your gift!",
+          "heroLine": "It went quiet. Is that good?",
+          "npcLine": "It likes you. It wants you to have this.",
           "npcMood": "Happy"
         },
         "outcomes": [],
@@ -27,16 +27,16 @@
           { "type": "LoseHp", "value": 14 }
         ],
         "loseTalk": {
-          "heroLine": "Ouch! That really hurts!",
-          "npcLine": "It wants more...",
+          "heroLine": "Ow! It took more than I offered!",
+          "npcLine": "Sorry. It has no manners.",
           "npcMood": "Sad"
         }
       },
       {
         "label": "Clean the shrine: everyone heals 4 HP",
         "talk": {
-          "heroLine": "There. All clean.",
-          "npcLine": "It hums a kinder song.",
+          "heroLine": "There. Even the corners.",
+          "npcLine": "Listen! That is its happy song.",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -47,8 +47,8 @@
         "label": "Aria sings to it: gain a relic",
         "friend": "Bard",
         "talk": {
-          "heroLine": "I know this song!",
-          "npcLine": "It has waited so long for that song.",
+          "heroLine": "Oh! I know the second half!",
+          "npcLine": "Nobody has finished that song in ages...",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -63,16 +63,16 @@
     "text": "A cold campfire and a pile of packs. Only one traveler is left.",
     "npc": "Traveler",
     "talk": {
-      "heroLine": "Is anyone here?",
-      "npcLine": "Brr... so cold!",
+      "heroLine": "Hello? We are friendly! Mostly.",
+      "npcLine": "Oh, people! I have been talking to a sock.",
       "npcMood": "Sad"
     },
     "choices": [
       {
         "label": "Search the dark tents: win 70 gold or lose 10 HP",
         "talk": {
-          "heroLine": "Look, some gold!",
-          "npcLine": "Take it, they left it.",
+          "heroLine": "Gold! In a boot. Do not ask.",
+          "npcLine": "Take it. They will not come back for it.",
           "npcMood": "Normal"
         },
         "outcomes": [],
@@ -85,16 +85,16 @@
           { "type": "LoseHp", "value": 10 }
         ],
         "loseTalk": {
-          "heroLine": "Ow! A trap!",
-          "npcLine": "I forgot to warn you!",
+          "heroLine": "Ow! Who puts a trap in a tent?",
+          "npcLine": "Ah. Yes. That was mine.",
           "npcMood": "Panic"
         }
       },
       {
         "label": "Rest by the fire: everyone heals 6 HP",
         "talk": {
-          "heroLine": "So warm...",
-          "npcLine": "Stay as long as you like!",
+          "heroLine": "I am never moving again...",
+          "npcLine": "Stay! I have so many stories!",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -105,8 +105,8 @@
         "label": "Fenna reads the tracks: gain 70 gold",
         "friend": "Archer",
         "talk": {
-          "heroLine": "They hid it under the tree.",
-          "npcLine": "How did you see that?",
+          "heroLine": "Heavy boots, one shovel. Dig there.",
+          "npcLine": "I sat on that spot for a week!",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -121,16 +121,16 @@
     "text": "A scroll lies on a broken table, its ink still fresh.",
     "npc": "Scholar",
     "talk": {
-      "heroLine": "Hmm... let me see.",
-      "npcLine": "Can you read this?",
+      "heroLine": "Is this ink still wet?",
+      "npcLine": "Careful! It took me nine years to find!",
       "npcMood": "Normal"
     },
     "choices": [
       {
         "label": "Burn off the seal: learn a special skill or lose 10 HP",
         "talk": {
-          "heroLine": "I learned something new!",
-          "npcLine": "You are so smart!",
+          "heroLine": "Oh. Oh! So that is how it works!",
+          "npcLine": "Teach me! Please! I will carry your bag!",
           "npcMood": "Happy"
         },
         "outcomes": [],
@@ -143,16 +143,16 @@
           { "type": "LoseHp", "value": 10 }
         ],
         "loseTalk": {
-          "heroLine": "Hot! Hot! Hot!",
-          "npcLine": "But... my research!",
+          "heroLine": "Hot, hot, hot! Put it out!",
+          "npcLine": "Nine years... all my notes...",
           "npcMood": "Sad"
         }
       },
       {
         "label": "Sell it later: gain 25 gold",
         "talk": {
-          "heroLine": "This will sell well.",
-          "npcLine": "But... my research!",
+          "heroLine": "Somebody rich will love this.",
+          "npcLine": "Nine years... all my notes...",
           "npcMood": "Sad"
         },
         "outcomes": [
@@ -163,8 +163,8 @@
         "label": "Stella reads the seal: Stella upgrades 2 skills",
         "friend": "Wizard",
         "talk": {
-          "heroLine": "My old teacher wrote this.",
-          "npcLine": "You can read it? Amazing!",
+          "heroLine": "I know this handwriting. My teacher's!",
+          "npcLine": "You studied under HER? Sit down! Tell me!",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -179,16 +179,16 @@
     "text": "Clear water runs between the roots of a dead tree.",
     "npc": "Spring",
     "talk": {
-      "heroLine": "Is it safe to drink?",
-      "npcLine": "The water is lovely today!",
+      "heroLine": "Can we drink this, or does it drink us?",
+      "npcLine": "Visitors! Quick, everyone, look clear!",
       "npcMood": "Happy"
     },
     "choices": [
       {
         "label": "Dive to the light: everyone +4 max HP or lose 12 HP",
         "talk": {
-          "heroLine": "I feel stronger!",
-          "npcLine": "Splash! Splash!",
+          "heroLine": "I saw the bottom! It was beautiful!",
+          "npcLine": "Look at you, little fish!",
           "npcMood": "Happy"
         },
         "outcomes": [],
@@ -201,16 +201,16 @@
           { "type": "LoseHp", "value": 12 }
         ],
         "loseTalk": {
-          "heroLine": "Too deep! Cough!",
-          "npcLine": "Humans need air? Oh no!",
+          "heroLine": "Cough! There was... no floor...",
+          "npcLine": "You need air? ALL the time?",
           "npcMood": "Panic"
         }
       },
       {
         "label": "Drink the water: everyone heals 6 HP",
         "talk": {
-          "heroLine": "Ahh, so fresh!",
-          "npcLine": "Drink all you want!",
+          "heroLine": "Ahh! It tastes like the first day of rain.",
+          "npcLine": "Have some more! I am full of it!",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -221,8 +221,8 @@
         "label": "Olive brews the water: everyone heals 15 HP",
         "friend": "Alchemist",
         "talk": {
-          "heroLine": "One drop of this, two of that...",
-          "npcLine": "It smells like flowers!",
+          "heroLine": "One drop of this, two of... oops. Three.",
+          "npcLine": "Now I smell like a garden!",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -237,16 +237,16 @@
     "text": "A chest wrapped in black chains. Something inside whispers.",
     "npc": "Chest",
     "talk": {
-      "heroLine": "Did that chest just talk?!",
-      "npcLine": "Let me out... please?",
+      "heroLine": "Did that chest just say please?",
+      "npcLine": "Psst. Over here. Mind the chains.",
       "npcMood": "Sad"
     },
     "choices": [
       {
         "label": "Cut the chains: win a relic or lose 14 HP",
         "talk": {
-          "heroLine": "The chains are gone!",
-          "npcLine": "Free at last! Take this!",
+          "heroLine": "Stand still... there! You are free!",
+          "npcLine": "My hinges! I can move my hinges!",
           "npcMood": "Happy"
         },
         "outcomes": [],
@@ -259,16 +259,16 @@
           { "type": "LoseHp", "value": 14 }
         ],
         "loseTalk": {
-          "heroLine": "Ow! These chains bite!",
-          "npcLine": "Not like that!",
+          "heroLine": "Ow! The chain bit me!",
+          "npcLine": "I said MIND the chains!",
           "npcMood": "Panic"
         }
       },
       {
         "label": "Shake out some coins: gain 15 gold",
         "talk": {
-          "heroLine": "Just a few coins...",
-          "npcLine": "Hey! That tickles!",
+          "heroLine": "Three coins and a button.",
+          "npcLine": "Hee hee! Stop! That was my lunch!",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -279,8 +279,8 @@
         "label": "Nyx picks the lock: gain a relic",
         "friend": "Assassin",
         "talk": {
-          "heroLine": "Click. Too easy.",
-          "npcLine": "That was... gentle. Thank you!",
+          "heroLine": "Click. Did you even feel it?",
+          "npcLine": "Oh! You have done this before.",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -295,16 +295,16 @@
     "text": "A scarred soldier sharpens a blade by the road and nods at you.",
     "npc": "Veteran",
     "talk": {
-      "heroLine": "I am ready!",
-      "npcLine": "Show me what you can do!",
+      "heroLine": "You are blocking the road.",
+      "npcLine": "And you hold that weapon like a spoon.",
       "npcMood": "Normal"
     },
     "choices": [
       {
         "label": "Spar with her: upgrade 2 skills or lose 10 HP",
         "talk": {
-          "heroLine": "I won a round!",
-          "npcLine": "Good! You learn fast!",
+          "heroLine": "Ha! You blinked first!",
+          "npcLine": "Hm! Took me ten years to learn that.",
           "npcMood": "Happy"
         },
         "outcomes": [],
@@ -317,16 +317,16 @@
           { "type": "LoseHp", "value": 10 }
         ],
         "loseTalk": {
-          "heroLine": "Ouch... one more time!",
-          "npcLine": "Too slow! Stand up!",
+          "heroLine": "Ow... was that your bad arm?",
+          "npcLine": "Up! The ground teaches you nothing.",
           "npcMood": "Normal"
         }
       },
       {
         "label": "Share a meal: everyone heals 5 HP",
         "talk": {
-          "heroLine": "This is delicious!",
-          "npcLine": "Eat well, fight well!",
+          "heroLine": "What is in this? No, do not tell me.",
+          "npcLine": "Eat. You all look like broom handles.",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -337,8 +337,8 @@
         "label": "Iris greets her teacher: Iris upgrades 2 skills",
         "friend": "Duelist",
         "talk": {
-          "heroLine": "Teacher, do you remember me?",
-          "npcLine": "Iris! Show me your stance.",
+          "heroLine": "Your left foot is still too far back.",
+          "npcLine": "Iris! Still rude. Good. Draw your sword.",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -353,16 +353,16 @@
     "text": "A smith pulls a cart with an anvil on it. Her hammer is still warm.",
     "npc": "Smith",
     "talk": {
-      "heroLine": "Is that a real anvil?",
-      "npcLine": "Need a sharper blade?",
+      "heroLine": "You pull that thing uphill?",
+      "npcLine": "Every day! Feel this arm! Need a repair?",
       "npcMood": "Happy"
     },
     "choices": [
       {
         "label": "Work the forge: upgrade a skill or lose 8 HP",
         "talk": {
-          "heroLine": "They shine like new!",
-          "npcLine": "Clang, clang, done!",
+          "heroLine": "I can see my face in it!",
+          "npcLine": "Best one this week! Do not drop it.",
           "npcMood": "Happy"
         },
         "outcomes": [],
@@ -375,16 +375,16 @@
           { "type": "LoseHp", "value": 8 }
         ],
         "loseTalk": {
-          "heroLine": "Ow! My fingers!",
-          "npcLine": "Sorry! Still learning.",
+          "heroLine": "Ow! That was my thumb!",
+          "npcLine": "Everyone hits the thumb once. Or nine times.",
           "npcMood": "Panic"
         }
       },
       {
         "label": "Pay 50 gold: upgrade 1 random skill",
         "talk": {
-          "heroLine": "They shine like new!",
-          "npcLine": "Clang, clang, done!",
+          "heroLine": "I can see my face in it!",
+          "npcLine": "Best one this week! Do not drop it.",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -395,8 +395,8 @@
       {
         "label": "Collect scrap iron: gain 15 gold",
         "talk": {
-          "heroLine": "Can I keep this?",
-          "npcLine": "Sure, less to carry!",
+          "heroLine": "You are throwing this away?",
+          "npcLine": "Take it, take it! My back thanks you.",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -407,8 +407,8 @@
         "label": "Kurin helps at the anvil: Kurin upgrades 2 skills",
         "friend": "Knight",
         "talk": {
-          "heroLine": "I grew up next to a forge.",
-          "npcLine": "Good arms! Take these tricks.",
+          "heroLine": "Dad always let me do the hammering.",
+          "npcLine": "A smith's kid! I should have known!",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -423,16 +423,16 @@
     "text": "The water is so still it shows your memories instead of your face.",
     "npc": "PoolSpirit",
     "talk": {
-      "heroLine": "Who are you?",
-      "npcLine": "Look closer... and remember who you were.",
+      "heroLine": "Why is my reflection younger than me?",
+      "npcLine": "That is the you who left home.",
       "npcMood": "Normal"
     },
     "choices": [
       {
         "label": "Look into the pool: learn a special skill or lose 12 HP",
         "talk": {
-          "heroLine": "I remember it all now.",
-          "npcLine": "A small memory. Keep it safe.",
+          "heroLine": "I knew this move... when I was six.",
+          "npcLine": "You dropped it here. I kept it dry.",
           "npcMood": "Happy"
         },
         "outcomes": [],
@@ -445,16 +445,16 @@
           { "type": "LoseHp", "value": 12 }
         ],
         "loseTalk": {
-          "heroLine": "My head... who am I?",
-          "npcLine": "You looked too long.",
+          "heroLine": "What was... my mother's song...",
+          "npcLine": "Look away. Look away now.",
           "npcMood": "Sad"
         }
       },
       {
         "label": "Wash your face: everyone heals 5 HP",
         "talk": {
-          "heroLine": "So cool and fresh!",
-          "npcLine": "Wash, but do not look.",
+          "heroLine": "Brr! That woke me up!",
+          "npcLine": "Eyes closed. Good. Like that.",
           "npcMood": "Normal"
         },
         "outcomes": [
@@ -465,8 +465,8 @@
         "label": "Selene talks to the spirit: everyone +4 max HP",
         "friend": "Hexer",
         "talk": {
-          "heroLine": "You are lonely here, too.",
-          "npcLine": "Nobody ever asked me that...",
+          "heroLine": "How long have you been alone here?",
+          "npcLine": "I... nobody ever asked. Sit a while?",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -481,16 +481,16 @@
     "text": "A fox girl sits at the crossroads, rolling two dice on an old drum.",
     "npc": "Gambler",
     "talk": {
-      "heroLine": "What is the game?",
-      "npcLine": "Double or nothing, traveler!",
+      "heroLine": "Are those dice loaded?",
+      "npcLine": "How dare you! ...Want to play anyway?",
       "npcMood": "Happy"
     },
     "choices": [
       {
         "label": "Bet 30 gold: win 90 gold or nothing",
         "talk": {
-          "heroLine": "I won! Pay up!",
-          "npcLine": "Hmph... lucky roll.",
+          "heroLine": "Ha! Count it out, slowly!",
+          "npcLine": "But those dice never... I mean, well done.",
           "npcMood": "Sad"
         },
         "outcomes": [
@@ -503,16 +503,16 @@
         ],
         "loseOutcomes": [],
         "loseTalk": {
-          "heroLine": "No! My gold!",
-          "npcLine": "Thank you for playing~",
+          "heroLine": "One more! No. No. Walk away.",
+          "npcLine": "Come back when you have more~",
           "npcMood": "Happy"
         }
       },
       {
         "label": "Bet your blood: win a relic or lose 14 HP",
         "talk": {
-          "heroLine": "Ha! The prize is mine!",
-          "npcLine": "You really are lucky.",
+          "heroLine": "Hand it over. The good one.",
+          "npcLine": "Even my tail did not see that coming.",
           "npcMood": "Sad"
         },
         "outcomes": [],
@@ -525,16 +525,16 @@
           { "type": "LoseHp", "value": 14 }
         ],
         "loseTalk": {
-          "heroLine": "That hurt for nothing...",
-          "npcLine": "The dice are cruel today.",
+          "heroLine": "All that blood for a sad face...",
+          "npcLine": "Aww. Want a bandage? Five gold.",
           "npcMood": "Normal"
         }
       },
       {
         "label": "Only watch the game: gain 10 gold",
         "talk": {
-          "heroLine": "I don't gamble.",
-          "npcLine": "Then hold my purse. Here, a tip.",
+          "heroLine": "I promised someone I would not.",
+          "npcLine": "Smart. Hold my drink, then. Here.",
           "npcMood": "Normal"
         },
         "outcomes": [
@@ -545,8 +545,8 @@
         "label": "Brenna slams the table: gain 60 gold",
         "friend": "Berserker",
         "talk": {
-          "heroLine": "I saw that card in your sleeve!",
-          "npcLine": "Fine, fine! Half of it is yours!",
+          "heroLine": "Six sixes in a row? Show me that sleeve!",
+          "npcLine": "Shh! Not so loud! Take half!",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -582,16 +582,16 @@
       ]
     ],
     "talk": {
-      "heroLine": "Let me pass.",
-      "npcLine": "Your gold or your life!",
+      "heroLine": "You look hungrier than we are.",
+      "npcLine": "Your gold! Now! ...Please do not laugh.",
       "npcMood": "Normal"
     },
     "choices": [
       {
         "label": "Stare them down: win 50 gold or fight",
         "talk": {
-          "heroLine": "Drop the sword.",
-          "npcLine": "F-fine! Take the gold!",
+          "heroLine": "Your hands are shaking.",
+          "npcLine": "They are not! ...Here. Just go.",
           "npcMood": "Panic"
         },
         "outcomes": [],
@@ -604,16 +604,16 @@
           { "type": "Fight" }
         ],
         "loseTalk": {
-          "heroLine": "Then draw your sword!",
-          "npcLine": "You asked for it!",
+          "heroLine": "Fine. Let us get this over with.",
+          "npcLine": "Everybody out! They want to fight!",
           "npcMood": "Talking"
         }
       },
       {
         "label": "Fight: win an elite reward",
         "talk": {
-          "heroLine": "Then draw your sword!",
-          "npcLine": "You asked for it!",
+          "heroLine": "Fine. Let us get this over with.",
+          "npcLine": "Everybody out! They want to fight!",
           "npcMood": "Talking"
         },
         "outcomes": [
@@ -623,8 +623,8 @@
       {
         "label": "Take the long road: gain 10 gold",
         "talk": {
-          "heroLine": "I found some coins here!",
-          "npcLine": "Hey! Come back here!",
+          "heroLine": "Nice view. And somebody dropped coins!",
+          "npcLine": "Hey! The ambush is over HERE!",
           "npcMood": "Panic"
         },
         "outcomes": [
@@ -635,8 +635,8 @@
         "label": "Mei drops their leader: gain 50 gold",
         "friend": "Monk",
         "talk": {
-          "heroLine": "One step. One palm.",
-          "npcLine": "Run! She did not even sweat!",
+          "heroLine": "One step. One palm. Bow.",
+          "npcLine": "She BOWED! Run! Run!",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -655,16 +655,16 @@
       3
     ],
     "talk": {
-      "heroLine": "What does it say?",
-      "npcLine": "Just sign here, and here, and here!",
+      "heroLine": "Why is line nine so tiny?",
+      "npcLine": "No reason! Sign here, here, and here!",
       "npcMood": "Happy"
     },
     "choices": [
       {
         "label": "Trick the imp: win a relic or lose 16 HP",
         "talk": {
-          "heroLine": "Read line nine again.",
-          "npcLine": "Wait... I owe you?!",
+          "heroLine": "I changed line nine. Read it.",
+          "npcLine": "That is MY signature! Mother will kill me!",
           "npcMood": "Panic"
         },
         "outcomes": [],
@@ -677,16 +677,16 @@
           { "type": "LoseHp", "value": 16 }
         ],
         "loseTalk": {
-          "heroLine": "It burns! Let go!",
-          "npcLine": "You touched it, you signed it!",
+          "heroLine": "It is stuck to my hand! It is hot!",
+          "npcLine": "Touching counts! It is in line twelve!",
           "npcMood": "Happy"
         }
       },
       {
         "label": "Sign it: everyone -6 max HP, gain a relic",
         "talk": {
-          "heroLine": "What did I just sign?",
-          "npcLine": "Too late to read it now!",
+          "heroLine": "That was a very small line nine...",
+          "npcLine": "My first one! I am framing this!",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -697,8 +697,8 @@
       {
         "label": "Sell the imp a pen: gain 20 gold",
         "talk": {
-          "heroLine": "A pen for you. 20 gold.",
-          "npcLine": "Finally, a good pen!",
+          "heroLine": "That pen leaks. Mine is better. 20 gold.",
+          "npcLine": "Ooh! It clicks! Click, click, click!",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -709,8 +709,8 @@
         "label": "Nyx steals the contract: gain a relic",
         "friend": "Assassin",
         "talk": {
-          "heroLine": "Looking for this?",
-          "npcLine": "My contract! Give it back!",
+          "heroLine": "Lost something, little one?",
+          "npcLine": "It was in my POCKET! How?!",
           "npcMood": "Happy"
         },
         "outcomes": [
@@ -725,16 +725,16 @@
     "text": "Old shelves lean in the dark. A girl with a little owl reads by candlelight.",
     "npc": "Librarian",
     "talk": {
-      "heroLine": "Can I read too?",
-      "npcLine": "Quietly, please.",
+      "heroLine": "Is that owl wearing glasses?",
+      "npcLine": "Shh. He is at the good part.",
       "npcMood": "Normal"
     },
     "choices": [
       {
         "label": "Open the poisoned book: learn a special skill or lose 12 HP",
         "talk": {
-          "heroLine": "This one looks useful!",
-          "npcLine": "Good choice. Return it someday.",
+          "heroLine": "Page three alone is worth it!",
+          "npcLine": "Due back in two weeks. I will find you.",
           "npcMood": "Happy"
         },
         "outcomes": [],
@@ -747,16 +747,16 @@
           { "type": "LoseHp", "value": 12 }
         ],
         "loseTalk": {
-          "heroLine": "Cough! The pages...",
-          "npcLine": "I said do not lick them.",
+          "heroLine": "I only wet my finger to turn the page...",
+          "npcLine": "There is a sign. It has a skull on it.",
           "npcMood": "Sad"
         }
       },
       {
         "label": "Rest in a corner: everyone heals 6 HP",
         "talk": {
-          "heroLine": "Zzz...",
-          "npcLine": "Hoo... sleep well.",
+          "heroLine": "Just one page... zzz...",
+          "npcLine": "He put a blanket on you. He never does that.",
           "npcMood": "Normal"
         },
         "outcomes": [
@@ -767,8 +767,8 @@
         "label": "Stella finds the right shelf: Stella upgrades 2 skills",
         "friend": "Wizard",
         "talk": {
-          "heroLine": "Third shelf, blue cover. Here!",
-          "npcLine": "A real reader, at last.",
+          "heroLine": "It is misfiled! Third shelf, blue cover!",
+          "npcLine": "...Marry me. I mean, borrow anything.",
           "npcMood": "Happy"
         },
         "outcomes": [

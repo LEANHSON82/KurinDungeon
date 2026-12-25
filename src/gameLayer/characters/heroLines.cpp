@@ -5,23 +5,23 @@ static std::vector<std::string> GetKnightLines(HeroMoment moment)
     switch (moment)
     {
     case HeroMoment::Hurt:
-        return {"Ow!", "Just a scratch!", "That hurt!"};
+        return {"Hey, I just polished that!", "Is that your best?", "My shield arm is still fine!"};
     case HeroMoment::BadlyHurt:
-        return {"Argh! So strong!", "My armor!"};
+        return {"Oof... that one counts.", "There goes my armor!"};
     case HeroMoment::LowHp:
-        return {"I can still stand...", "Not yet... not yet!"};
+        return {"Behind me! I can take one more.", "Knights never sit down..."};
     case HeroMoment::EnterShop:
         return {"A real knight never haggles. Maybe once."};
     case HeroMoment::SitByFire:
-        return {"Armor off. Finally!"};
+        return {"Armor off. I can feel my feet again!"};
     case HeroMoment::Healed:
         return {"Good as new! Who is next?"};
     case HeroMoment::FindTreasure:
-        return {"A chest! Stand back, I go first!"};
+        return {"Stand back! If it bites, it bites me."};
     case HeroMoment::TakeTreasure:
-        return {"For honor! And a little for me."};
+        return {"For honor! And for my rent."};
     case HeroMoment::EnterShrine:
-        return {"I bow to no one. Well... just this once."};
+        return {"Do I kneel? The armor will not bend."};
     case HeroMoment::Count:
         break;
     }
@@ -33,23 +33,23 @@ static std::vector<std::string> GetArcherLines(HeroMoment moment)
     switch (moment)
     {
     case HeroMoment::Hurt:
-        return {"Ow!", "Hey! Not the hat!", "That hurt!"};
+        return {"Anything but the hat!", "Rude! I was aiming!", "You will pay for that. In gold."};
     case HeroMoment::BadlyHurt:
-        return {"Ouch! Too close!", "I did not see that!"};
+        return {"Too close, too close!", "Who let that one through?"};
     case HeroMoment::LowHp:
-        return {"This is getting bad...", "I need some distance!"};
+        return {"I want to go home now...", "Can we run now? Please?"};
     case HeroMoment::EnterShop:
-        return {"What if I just... look?"};
+        return {"Just looking! My hands are in my pockets."};
     case HeroMoment::SitByFire:
         return {"Dibs on the warm side!"};
     case HeroMoment::Healed:
-        return {"Ten more minutes... please?"};
+        return {"Five more minutes... or ten..."};
     case HeroMoment::FindTreasure:
         return {"Shiny! Nobody saw this, right?"};
     case HeroMoment::TakeTreasure:
         return {"Finders keepers!"};
     case HeroMoment::EnterShrine:
-        return {"Do gods take arrows?"};
+        return {"If I take one coin, will they notice?"};
     case HeroMoment::Count:
         break;
     }
@@ -61,23 +61,23 @@ static std::vector<std::string> GetWizardLines(HeroMoment moment)
     switch (moment)
     {
     case HeroMoment::Hurt:
-        return {"Ow!", "My robe!", "That hurt!"};
+        return {"This robe is hand wash only!", "Excuse me, I was reading!", "Noted. It hurts."};
     case HeroMoment::BadlyHurt:
-        return {"Eek! That was not in the book!", "My head is spinning!"};
+        return {"The book said you were nice!", "Stars... why are there stars?"};
     case HeroMoment::LowHp:
-        return {"I should have studied more...", "Someone help..."};
+        return {"I skipped this chapter...", "Someone hold my book. Please."};
     case HeroMoment::EnterShop:
-        return {"Do you sell books? No? Pity."};
+        return {"Any books? No? Then what do you sell?"};
     case HeroMoment::SitByFire:
-        return {"Fire without a spell. How quaint."};
+        return {"Fire without a spell. How quaint!"};
     case HeroMoment::Healed:
         return {"Page 42: naps fix everything."};
     case HeroMoment::FindTreasure:
-        return {"Statistically, this one bites."};
+        return {"Six chests in ten bite. Just saying."};
     case HeroMoment::TakeTreasure:
-        return {"I will study this all night!"};
+        return {"I will not sleep until I know what it does!"};
     case HeroMoment::EnterShrine:
-        return {"Fascinating. And a bit creepy."};
+        return {"Older than any book I own. Wow."};
     case HeroMoment::Count:
         break;
     }
@@ -89,23 +89,23 @@ static std::vector<std::string> GetDuelistLines(HeroMoment moment)
     switch (moment)
     {
     case HeroMoment::Hurt:
-        return {"Ow!", "Lucky cut!", "That hurt!"};
+        return {"Luck. Nothing more.", "You hit like a beginner.", "Do that again. I dare you."};
     case HeroMoment::BadlyHurt:
-        return {"Argh! Well struck!", "My sword arm!"};
+        return {"Well struck. I mean it.", "Tch. My sword arm."};
     case HeroMoment::LowHp:
-        return {"One more round... just one.", "I do not lose. Not here."};
+        return {"One more round. Just one.", "If I can stand, I have not lost."};
     case HeroMoment::EnterShop:
-        return {"Is that blade for sale? Asking for me."};
+        return {"That blade on the wall. How much?"};
     case HeroMoment::SitByFire:
-        return {"Even swords need a rest."};
+        return {"Wake me if someone wants a duel."};
     case HeroMoment::Healed:
-        return {"My feet are light again!"};
+        return {"My feet are light again. Good."};
     case HeroMoment::FindTreasure:
-        return {"A chest? I will duel you for it."};
+        return {"No guard? How disappointing."};
     case HeroMoment::TakeTreasure:
-        return {"Winner takes all!"};
+        return {"Won fairly. More or less."};
     case HeroMoment::EnterShrine:
-        return {"I came to fight, not to pray."};
+        return {"I ask gods for nothing. I practise."};
     case HeroMoment::Count:
         break;
     }
@@ -117,23 +117,23 @@ static std::vector<std::string> GetAssassinLines(HeroMoment moment)
     switch (moment)
     {
     case HeroMoment::Hurt:
-        return {"Tch!", "You saw me?", "That hurt!"};
+        return {"Hm. You can see me.", "I will remember your face.", "Not the tail... the cloak."};
     case HeroMoment::BadlyHurt:
-        return {"Too slow... me!", "Not the cloak!"};
+        return {"Too slow. Me, I mean.", "Eight lives left."};
     case HeroMoment::LowHp:
-        return {"Shadows... hide me.", "I will not end here."};
+        return {"Do not look at me. Look at them.", "Shadows... a little closer."};
     case HeroMoment::EnterShop:
-        return {"Good knives. Bad locks."};
+        return {"Good knives. Terrible locks."};
     case HeroMoment::SitByFire:
-        return {"Sit with your back to the wall. Trust me."};
+        return {"Backs to the wall. Then we sleep."};
     case HeroMoment::Healed:
-        return {"Quiet hands, quiet heart."};
+        return {"I was not asleep. I was listening."};
     case HeroMoment::FindTreasure:
-        return {"No traps. I checked twice."};
+        return {"Two traps. Now there are none."};
     case HeroMoment::TakeTreasure:
-        return {"It was never here."};
+        return {"What chest? I saw no chest."};
     case HeroMoment::EnterShrine:
-        return {"Something here is watching. I like it."};
+        return {"Something is watching. I like it."};
     case HeroMoment::Count:
         break;
     }
@@ -145,23 +145,23 @@ static std::vector<std::string> GetAlchemistLines(HeroMoment moment)
     switch (moment)
     {
     case HeroMoment::Hurt:
-        return {"Ow!", "My flasks!", "That hurt!"};
+        return {"That bottle has no label!", "Ooh, what a pretty bruise.", "The flasks! Mind the flasks!"};
     case HeroMoment::BadlyHurt:
-        return {"That one will leave a mark!", "Careful! These explode!"};
+        return {"Oh no. The green one leaks.", "Is that my blood? Fascinating!"};
     case HeroMoment::LowHp:
-        return {"I need... the green bottle...", "Is that my blood? Interesting."};
+        return {"Drink the blue... or the red...", "Somebody take notes..."};
     case HeroMoment::EnterShop:
         return {"Any rare herbs? Any legal ones?"};
     case HeroMoment::SitByFire:
-        return {"Nobody drink from the blue pot."};
+        return {"Do not eat from the blue pot. Trust me."};
     case HeroMoment::Healed:
-        return {"A perfect dose, if I may say so."};
+        return {"See? Only one of my ears is ringing!"};
     case HeroMoment::FindTreasure:
-        return {"Please be reagents. Please be reagents."};
+        return {"Please be mushrooms. Please be mushrooms."};
     case HeroMoment::TakeTreasure:
-        return {"I know just the recipe for this!"};
+        return {"I know exactly what to pour on this!"};
     case HeroMoment::EnterShrine:
-        return {"Do gods react with acid?"};
+        return {"Would it mind if I took a sample?"};
     case HeroMoment::Count:
         break;
     }
@@ -173,23 +173,23 @@ static std::vector<std::string> GetBardLines(HeroMoment moment)
     switch (moment)
     {
     case HeroMoment::Hurt:
-        return {"Ow!", "Off key!", "That hurt!"};
+        return {"Hey, you cut off my chorus!", "Ow! That was an F sharp.", "Everyone is a critic."};
     case HeroMoment::BadlyHurt:
-        return {"My strings!", "That was a terrible solo!"};
+        return {"My strings! They are not cheap!", "Worst audience of my life!"};
     case HeroMoment::LowHp:
-        return {"The song is not over...", "One last verse..."};
+        return {"No encore... one minute...", "This is not my last song..."};
     case HeroMoment::EnterShop:
-        return {"Do you take songs as payment?"};
+        return {"I pay in songs. No? Two songs?"};
     case HeroMoment::SitByFire:
-        return {"Fire, friends and a lute. Perfect."};
+        return {"Fire, friends and a lute. Any requests?"};
     case HeroMoment::Healed:
-        return {"My voice is back! Any requests?"};
+        return {"My voice is back! Sorry, everyone."};
     case HeroMoment::FindTreasure:
-        return {"Oh! This deserves a ballad!"};
+        return {"Wait, this needs a drum roll!"};
     case HeroMoment::TakeTreasure:
-        return {"I will write a verse about this!"};
+        return {"That is a whole new verse!"};
     case HeroMoment::EnterShrine:
-        return {"Even the echo sings along here."};
+        return {"Oh, the echo in here! La la la!"};
     case HeroMoment::Count:
         break;
     }
@@ -201,23 +201,23 @@ static std::vector<std::string> GetBerserkerLines(HeroMoment moment)
     switch (moment)
     {
     case HeroMoment::Hurt:
-        return {"Hah!", "That tickles!", "Harder!"};
+        return {"Ha! That tickles!", "Put your back into it!", "Again! Harder!"};
     case HeroMoment::BadlyHurt:
-        return {"Now I am angry!", "Good hit! My turn!"};
+        return {"Now you have made me angry!", "Good one! My turn!"};
     case HeroMoment::LowHp:
-        return {"Finally, a real fight!", "I am just warming up!"};
+        return {"Finally, a real fight!", "Sit down? I am only warming up!"};
     case HeroMoment::EnterShop:
-        return {"Got anything heavier?"};
+        return {"Got a bigger axe? No, bigger."};
     case HeroMoment::SitByFire:
-        return {"Meat. Fire. Good."};
+        return {"Meat. Fire. Shh."};
     case HeroMoment::Healed:
-        return {"I could eat a whole boar!"};
+        return {"I could eat a whole boar! Is there boar?"};
     case HeroMoment::FindTreasure:
-        return {"Stand back. I will open it with the axe."};
+        return {"Key? I have an axe."};
     case HeroMoment::TakeTreasure:
-        return {"Mine! Fight me for it!"};
+        return {"Mine! Unless you want to wrestle for it!"};
     case HeroMoment::EnterShrine:
-        return {"I will not kneel. I will nod."};
+        return {"I do not kneel. I can nod."};
     case HeroMoment::Count:
         break;
     }
@@ -229,21 +229,21 @@ static std::vector<std::string> GetHexerLines(HeroMoment moment)
     switch (moment)
     {
     case HeroMoment::Hurt:
-        return {"Ouch...", "How rude!", "That hurt!"};
+        return {"How rude. They all saw that.", "Now you will have bad dreams.", "Grandmother did not like that."};
     case HeroMoment::BadlyHurt:
-        return {"You will be haunted for that!", "My lantern!"};
+        return {"Somebody lives in that lantern!", "It is so cold all of a sudden..."};
     case HeroMoment::LowHp:
-        return {"The spirits are calling me...", "Not my turn to be a ghost..."};
+        return {"They are saving me a seat...", "Not yet, Grandmother. Not yet."};
     case HeroMoment::EnterShop:
-        return {"Do you sell candles? Black ones?"};
+        return {"One black candle, please. For a friend."};
     case HeroMoment::SitByFire:
-        return {"The spirits like the warmth too."};
+        return {"Leave a space. They get cold too."};
     case HeroMoment::Healed:
-        return {"They kept watch while I slept."};
+        return {"They sang to me all night. So sweet."};
     case HeroMoment::FindTreasure:
-        return {"Someone died for this. They told me."};
+        return {"Its owner is right behind you."};
     case HeroMoment::TakeTreasure:
-        return {"The old owner says you can keep it."};
+        return {"He says you may keep it. He is crying."};
     case HeroMoment::EnterShrine:
         return {"Oh, hello. You are very old."};
     case HeroMoment::Count:
@@ -257,23 +257,23 @@ static std::vector<std::string> GetMonkLines(HeroMoment moment)
     switch (moment)
     {
     case HeroMoment::Hurt:
-        return {"Hm!", "I felt that!", "That hurt!"};
+        return {"Good. Now I am awake.", "My master hits harder.", "A leaf falls. So what?"};
     case HeroMoment::BadlyHurt:
-        return {"My stance broke!", "A strong fist!"};
+        return {"My stance! That is rare.", "I will feel that at breakfast."};
     case HeroMoment::LowHp:
-        return {"Breathe... just breathe.", "Fall seven times, stand up eight."};
+        return {"Breathe in... ow... breathe out...", "Fall seven times, stand up eight."};
     case HeroMoment::EnterShop:
-        return {"I only need a pair of straps."};
+        return {"Do you have dumplings?"};
     case HeroMoment::SitByFire:
-        return {"A calm fire, a calm mind."};
+        return {"Quiet. The soup is thinking."};
     case HeroMoment::Healed:
-        return {"Body light, fists heavy."};
+        return {"Body light. Stomach empty."};
     case HeroMoment::FindTreasure:
-        return {"Patience. Then we open it."};
+        return {"Patience opens every lock. So does a kick."};
     case HeroMoment::TakeTreasure:
-        return {"I will carry it with care."};
+        return {"I hoped it was food."};
     case HeroMoment::EnterShrine:
-        return {"A quiet place. I like it."};
+        return {"A good place to do nothing."};
     case HeroMoment::Count:
         break;
     }

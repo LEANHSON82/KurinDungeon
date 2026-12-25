@@ -1,7 +1,7 @@
 [
   {
     "id": "Brace",
-    "name": "Brace",
+    "name": "Is That All",
     "art": "brace.png",
     "kind": "Guard",
     "tier": 0,
@@ -13,7 +13,7 @@
   },
   {
     "id": "WildSwing",
-    "name": "Wild Swing",
+    "name": "Swing Away",
     "art": "wild_swing.png",
     "kind": "Attack",
     "hit": "Slash",
@@ -45,7 +45,7 @@
   },
   {
     "id": "Rampage",
-    "name": "Rampage",
+    "name": "Tear It Down",
     "art": "rampage.png",
     "kind": "Attack",
     "hit": "Blunt",
@@ -78,7 +78,7 @@
   },
   {
     "id": "Cleave",
-    "name": "Cleave",
+    "name": "Make Room",
     "art": "cleave.png",
     "kind": "Attack",
     "hit": "Slash",

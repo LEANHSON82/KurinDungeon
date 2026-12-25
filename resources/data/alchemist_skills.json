@@ -14,7 +14,7 @@
   },
   {
     "id": "AcidFlask",
-    "name": "Acid Flask",
+    "name": "Sizzling Flask",
     "art": "acid_flask.png",
     "kind": "Attack",
     "hit": "Blunt",
@@ -30,7 +30,7 @@
   },
   {
     "id": "HealingDraught",
-    "name": "Healing Draught",
+    "name": "Bitter Medicine",
     "art": "healing_draught.png",
     "kind": "Attack",
     "hit": "Blunt",
@@ -46,7 +46,7 @@
   },
   {
     "id": "FireFlask",
-    "name": "Fire Flask",
+    "name": "Do Not Shake",
     "art": "fire_flask.png",
     "kind": "Attack",
     "hit": "Pierce",
@@ -62,7 +62,7 @@
   },
   {
     "id": "Concoction",
-    "name": "Concoction",
+    "name": "Mystery Brew",
     "art": "concoction.png",
     "kind": "Attack",
     "hit": "Pierce",
@@ -93,7 +93,7 @@
   },
   {
     "id": "GrandElixir",
-    "name": "Grand Elixir",
+    "name": "Olive's Masterpiece",
     "art": "grand_elixir.png",
     "kind": "Attack",
     "hit": "Blunt",

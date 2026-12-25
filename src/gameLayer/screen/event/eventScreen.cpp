@@ -416,8 +416,8 @@ void DrawEventScreen(const EventScreenState &state, const RunState &run, const A
     DrawHall(assets, GetSideTitle(state));
     DrawHallScene(assets, GetEventScene(assets, event.id), GetEventProp(assets, event.id), event.name.c_str());
     float y = DrawTextLinesLeft(assets.font, event.text.c_str(), {hallTextLeft, eventTextRow}, hallText, hallTextWidth, hallLine, textColor);
-    y = DrawHallTalk(assets, GetNpcName(event.npc), talk.npcLine.c_str(), y, goldColor);
-    DrawHallTalk(assets, GetCharacter(speaker).name.c_str(), talk.heroLine.c_str(), y, peachColor);
+    y = DrawHallTalk(assets, GetCharacter(speaker).name.c_str(), talk.heroLine.c_str(), y, peachColor);
+    DrawHallTalk(assets, GetNpcName(event.npc), talk.npcLine.c_str(), y, goldColor);
 
     if (state.chosen != -1)
     {

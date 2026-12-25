@@ -1,7 +1,7 @@
 [
   {
     "id": "Vanish",
-    "name": "Vanish",
+    "name": "Into the Dark",
     "art": "vanish.png",
     "kind": "Guard",
     "tier": 0,
@@ -13,7 +13,7 @@
   },
   {
     "id": "QuickStab",
-    "name": "Quick Stab",
+    "name": "Blink Stab",
     "art": "quick_stab.png",
     "kind": "Attack",
     "hit": "Pierce",
@@ -29,7 +29,7 @@
   },
   {
     "id": "Lacerate",
-    "name": "Lacerate",
+    "name": "Cat Scratch",
     "art": "lacerate.png",
     "kind": "Attack",
     "hit": "Slash",
@@ -63,7 +63,7 @@
   },
   {
     "id": "Backstab",
-    "name": "Backstab",
+    "name": "Behind You",
     "art": "backstab.png",
     "kind": "Attack",
     "hit": "Pierce",
