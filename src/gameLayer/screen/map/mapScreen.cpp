@@ -25,12 +25,11 @@ const float mapMargin = 140.0f;
 const float tileSize = 132.0f;
 const Vector2 gateArea{294.0f, 294.0f};
 const float iconLift = 9.0f;
-const float gateIconDrop = 24.0f;
-const float gateIconScale = 4.0f;
+const float tileFaceRise = 3.0f;
+const float gateIconScale = 3.0f;
 const float gateReach = 120.0f;
 const float labelDrop = 96.0f;
 const float gateLabelDrop = 176.0f;
-const float walkerDrop = 45.0f;
 const float pathGap = 12.0f;
 const float pathThick = 9.0f;
 const float openPathThick = 15.0f;
@@ -49,7 +48,7 @@ const float lookHintY = 1050.0f;
 const Vector2 teamCount{24.0f, 58.0f};
 const Vector2 goldCenter{540.0f, 58.0f};
 const float towerLabelY = 72.0f;
-const float roomIconScale = 4.0f;
+const float roomIconScale = 3.0f;
 
 const Color clearedTint{115, 115, 118, 255};
 const Color laterTint{196, 188, 192, 255};
@@ -300,14 +299,13 @@ static void DrawPaths(const MapScreenState &view, const DungeonMap &map, int cur
     }
 }
 
-static void DrawBossRoom(const Room &room, bool open, Vector2 position, float wave, const Assets &assets)
+static void DrawBossRoom(const Room &room, bool open, Vector2 position, const Assets &assets)
 {
-    float bob = open ? wave * uiScale : 0.0f;
     DrawIcon(open ? assets.openBossGate : assets.bossGate, position, uiScale, WHITE);
-    DrawIcon(assets.bossRoom, {position.x, position.y + gateIconDrop + bob}, gateIconScale, room.cleared ? clearedTint : WHITE);
+    DrawIcon(assets.bossRoom, position, gateIconScale, room.cleared ? clearedTint : WHITE);
 }
 
-static void DrawRoom(const MapScreenState &view, const DungeonMap &map, int currentRoom, int id, float wave, const Assets &assets)
+static void DrawRoom(const MapScreenState &view, const DungeonMap &map, int currentRoom, int id, const Assets &assets)
 {
     const Room &room = map.GetRoom(id);
     Vector2 position = GetRoomPosition(view, room);
@@ -320,7 +318,7 @@ static void DrawRoom(const MapScreenState &view, const DungeonMap &map, int curr
     float lift = view.moving ? 0.0f : UpdateHover(assets, GetRoomRect(room, position)) * iconLift;
     if (boss)
     {
-        DrawBossRoom(room, open, position, wave, assets);
+        DrawBossRoom(room, open, position, assets);
     }
     else
     {
@@ -328,8 +326,7 @@ static void DrawRoom(const MapScreenState &view, const DungeonMap &map, int curr
     }
     if (!boss && id != currentRoom)
     {
-        float bob = open ? wave * plateScale : 0.0f;
-        DrawIcon(GetRoomIcon(assets, room.type), {position.x, position.y - lift + bob}, roomIconScale, open ? WHITE : laterTint);
+        DrawIcon(GetRoomIcon(assets, room.type), {position.x, position.y - tileFaceRise - lift}, roomIconScale, open ? WHITE : laterTint);
     }
     if (open)
     {
@@ -395,7 +392,6 @@ void DrawMapScreen(const MapScreenState &view, const RunState &run, const Assets
     const DungeonMap &map = run.map;
     int currentRoom = run.currentRoom;
     int pointed = GetRoomAtMouse(view, map, currentRoom);
-    float wave = std::sin(static_cast<float>(GetTime()) * 5.0f);
     std::vector<bool> ahead = GetRoomsAhead(map, currentRoom);
 
     DrawSceneBackdrop(assets, GetMapScene(assets, run.theme), 130);
@@ -405,11 +401,11 @@ void DrawMapScreen(const MapScreenState &view, const RunState &run, const Assets
     {
         if (ahead[id])
         {
-            DrawRoom(view, map, currentRoom, id, wave, assets);
+            DrawRoom(view, map, currentRoom, id, assets);
         }
     }
     Vector2 here = GetRoomPosition(view, map.GetRoom(currentRoom));
-    DrawTeamGroup(assets, run, {here.x, here.y + walkerDrop});
+    DrawIcon(assets.mapWagon, {here.x, here.y - tileFaceRise}, roomIconScale, WHITE);
     DrawFireflies(assets);
     DrawRibbon(assets, TextFormat(Tr(run.hard ? "Tower %d: %s - Hard" : "Tower %d: %s"), run.tower + 1, Tr(GetTheme(run.theme).name.c_str())), {screenWidth / 2.0f, towerLabelY});
     DrawRunPanel(run, assets);

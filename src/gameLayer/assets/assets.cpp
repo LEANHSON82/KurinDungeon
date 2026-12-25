@@ -274,7 +274,8 @@ void LoadAssets(Assets &assets)
     assets.forgeRoom = LoadGameTexture(assets, "images/ui/kurin/room_forge.png");
     assets.shrineRoom = LoadGameTexture(assets, "images/ui/kurin/room_shrine.png");
     assets.arenaRoom = LoadGameTexture(assets, "images/ui/kurin/room_arena.png");
-    assets.mapHero = LoadGameTexture(assets, "images/ui/kurin/room_team.png");
+    assets.mapHero = LoadGameTexture(assets, "images/ui/kurin/icon_team.png");
+    assets.mapWagon = LoadGameTexture(assets, "images/ui/kurin/room_wagon.png");
 
     assets.stallProp = LoadGameTexture(assets, "images/props/stall.png");
     assets.campfireProp = LoadGameTexture(assets, "images/props/campfire.png");

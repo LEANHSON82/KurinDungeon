@@ -6,6 +6,7 @@
 #include "run/roster.h"
 #include "run/runRules.h"
 #include "save/saveGame.h"
+#include "screen/credits/creditsScreen.h"
 #include "screen/characterSelect/characterSelectScreen.h"
 #include "screen/deck/deckScreen.h"
 #include "screen/end/endScreen.h"
@@ -260,6 +261,14 @@ void Game::UpdateOverlay()
         }
         return;
     }
+    if (overlay == Overlay::Credits)
+    {
+        if (UpdateCreditsScreen() == ScreenAction::BackPressed)
+        {
+            overlay = Overlay::None;
+        }
+        return;
+    }
 
     ScreenAction action = UpdateSettingsScreen(settings);
     if (action == ScreenAction::SettingsChanged)
@@ -324,6 +333,10 @@ void Game::UpdateMenu()
     else if (action == ScreenAction::SettingsPressed)
     {
         overlay = Overlay::Settings;
+    }
+    else if (action == ScreenAction::CreditsPressed)
+    {
+        overlay = Overlay::Credits;
     }
     else if (action == ScreenAction::QuitPressed)
     {
@@ -534,6 +547,10 @@ void Game::DrawOverlay() const
     if (overlay == Overlay::Bestiary)
     {
         DrawBestiaryScreen(bestiary, progress, assets);
+    }
+    if (overlay == Overlay::Credits)
+    {
+        DrawCreditsScreen(assets);
     }
     if (overlay == Overlay::Deck)
     {

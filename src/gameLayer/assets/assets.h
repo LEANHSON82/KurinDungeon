@@ -129,6 +129,7 @@ struct Assets
     Texture2D shrineRoom{};
     Texture2D arenaRoom{};
     Texture2D mapHero{};
+    Texture2D mapWagon{};
     Texture2D heroEmblems[characterCount]{};
     Texture2D stallProp{};
     Texture2D campfireProp{};

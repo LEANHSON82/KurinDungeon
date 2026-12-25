@@ -16,7 +16,7 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const Rectangle deckButton{1822.0f, 8.0f, 92.0f, 100.0f};
+const Rectangle deckButton{1638.0f, 8.0f, 92.0f, 100.0f};
 const float titleY = 72.0f;
 const float buttonsY = 972.0f;
 const float tooltipGap = 8.0f;

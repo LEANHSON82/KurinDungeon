@@ -27,6 +27,7 @@ enum class Overlay
     Deck,
     Team,
     Bestiary,
+    Credits,
 };
 
 class Game

@@ -34,6 +34,7 @@ enum class ScreenAction
     HelpPressed,
     TutorialPressed,
     BestiaryPressed,
+    CreditsPressed,
     SettingsPressed,
     SettingsChanged,
     BackPressed,

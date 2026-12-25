@@ -7,42 +7,19 @@
 #include "ui/style.h"
 #include "ui/text.h"
 
-const float groupScale = 3.0f;
 const float idleShift = 0.17f;
-const Vector2 groupPlaces[maxTeamSize]{{0.0f, 0.0f}, {-42.0f, -6.0f}, {42.0f, -6.0f}, {-21.0f, -30.0f}, {21.0f, -30.0f}};
-const int groupOrder[maxTeamSize]{3, 4, 1, 2, 0};
 const float countIconScale = 3.0f;
-const float countIconSize = 72.0f;
+const float countIconSize = 48.0f;
 const float countGap = 15.0f;
 const float reserveGap = 21.0f;
 
-static void DrawHeroAt(const Assets &assets, const HeroState &hero, int place, float scale, Vector2 feet)
+static void DrawHeroAt(const Assets &assets, const HeroState &hero, int place, Vector2 feet)
 {
     const CharacterSprites &sprites = GetHeroSprites(assets, hero.character);
     bool living = hero.hp > 0;
     SpriteSheet sheet = living ? sprites.idle : sprites.death;
-    sheet.scale = scale;
     int frame = living ? GetLoopFrame(sheet, static_cast<float>(GetTime()) + place * idleShift) : sheet.frameCount - 1;
     DrawSprite(sheet, frame, feet, false, WHITE);
-}
-
-void DrawTeamGroup(const Assets &assets, const RunState &run, Vector2 feet)
-{
-    std::vector<HeroState> living;
-    for (const HeroState &hero : run.player.heroes)
-    {
-        if (hero.hp > 0)
-        {
-            living.push_back(hero);
-        }
-    }
-    for (int place : groupOrder)
-    {
-        if (place < static_cast<int>(living.size()))
-        {
-            DrawHeroAt(assets, living[place], place, groupScale, {feet.x + groupPlaces[place].x, feet.y + groupPlaces[place].y});
-        }
-    }
 }
 
 void DrawTeamLine(const Assets &assets, const std::vector<HeroState> &heroes, Vector2 middleFeet, float gap)
@@ -52,7 +29,7 @@ void DrawTeamLine(const Assets &assets, const std::vector<HeroState> &heroes, Ve
     for (int i = 0; i < count; i++)
     {
         const HeroState &hero = heroes[i];
-        DrawHeroAt(assets, hero, i, GetHeroSprites(assets, hero.character).idle.scale, {left + i * gap, middleFeet.y});
+        DrawHeroAt(assets, hero, i, {left + i * gap, middleFeet.y});
     }
 }
 

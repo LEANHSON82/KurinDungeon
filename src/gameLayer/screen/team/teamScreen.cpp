@@ -20,7 +20,7 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const Rectangle teamButton{1540.0f, 8.0f, 92.0f, 100.0f};
+const Rectangle teamButton{1546.0f, 8.0f, 92.0f, 100.0f};
 const float titleY = 74.0f;
 const float hintY = 878.0f;
 const float closeY = 948.0f;

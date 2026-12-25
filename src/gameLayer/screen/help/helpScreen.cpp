@@ -42,7 +42,7 @@ const float textMargin = 60.0f;
 const float buttonsY = 706.0f;
 const float pageNumberY = 670.0f;
 const unsigned char helpShade = 200;
-const Rectangle helpButton{1638.0f, 8.0f, 92.0f, 100.0f};
+const Rectangle helpButton{1730.0f, 8.0f, 92.0f, 100.0f};
 const float helpButtonScale = 2.0f;
 
 const float pictureLeft = 70.0f;
