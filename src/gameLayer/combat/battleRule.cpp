@@ -10,6 +10,8 @@ const char *GetBattleRuleText(BattleRule rule)
         return "Arena rule: guard skills cannot be used";
     case BattleRule::StrongEnemies:
         return "Arena rule: enemies start with 3 Strength";
+    case BattleRule::Practice:
+        return "Practice: one enemy attack for each hero";
     }
     return "";
 }

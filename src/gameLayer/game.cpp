@@ -313,14 +313,13 @@ void Game::UpdateMenu()
     {
         ContinueRun();
     }
+    else if (action == ScreenAction::TutorialPressed)
+    {
+        ChangeScreen(GameScreen::Tutorial);
+    }
     else if (action == ScreenAction::BestiaryPressed)
     {
         OpenBestiary();
-    }
-    else if (action == ScreenAction::HelpPressed)
-    {
-        helpPage = 0;
-        overlay = Overlay::Help;
     }
     else if (action == ScreenAction::SettingsPressed)
     {
@@ -329,6 +328,20 @@ void Game::UpdateMenu()
     else if (action == ScreenAction::QuitPressed)
     {
         quit = true;
+    }
+}
+
+void Game::UpdateTutorial(float deltaTime)
+{
+    ScreenAction action = UpdateTutorialScreen(tutorial, assets, deltaTime);
+    if (action == ScreenAction::HelpPressed)
+    {
+        helpPage = 0;
+        overlay = Overlay::Help;
+    }
+    else if (action == ScreenAction::BackPressed)
+    {
+        ChangeScreen(GameScreen::Menu);
     }
 }
 
@@ -364,6 +377,9 @@ void Game::UpdateScreen(float deltaTime)
         break;
     case GameScreen::Menu:
         UpdateMenu();
+        break;
+    case GameScreen::Tutorial:
+        UpdateTutorial(deltaTime);
         break;
     case GameScreen::CharacterSelect:
         UpdateCharacterSelect();
@@ -449,6 +465,9 @@ void Game::DrawScreen() const
         {
             DrawMenuBackdrop(assets);
         }
+        break;
+    case GameScreen::Tutorial:
+        DrawTutorialScreen(tutorial, assets);
         break;
     case GameScreen::CharacterSelect:
         DrawCharacterSelectScreen(characterSelect, assets);

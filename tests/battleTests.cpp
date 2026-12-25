@@ -360,6 +360,9 @@ TEST(ArenaRulesChangeTheFight)
     Battle quiet(player, {EnemyId::Slime}, {}, 1, BattleRule::NoSkills);
     CHECK(!quiet.CanUse(0, guardChoice));
     CHECK(quiet.CanUse(0, 0));
+    Battle practice(player, {EnemyId::Slime}, {}, 1, BattleRule::Practice);
+    CHECK_EQUAL(CountSkills(practice.GetEnemies()[0]), 1);
+
     Battle strong(player, {EnemyId::Slime}, {}, 1, BattleRule::StrongEnemies);
     CHECK_EQUAL(strong.GetStatuses(0).strength, Battle::strongEnemyStrength);
 }

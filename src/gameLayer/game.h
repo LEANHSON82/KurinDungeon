@@ -16,6 +16,7 @@
 #include "screen/shop/shopScreen.h"
 #include "screen/map/mapScreen.h"
 #include "screen/team/teamScreen.h"
+#include "screen/tutorial/tutorialScreen.h"
 #include "settings/settings.h"
 
 enum class Overlay
@@ -68,6 +69,7 @@ private:
     void UpdateOverlay();
     void UpdateScreen(float deltaTime);
     void UpdateMenu();
+    void UpdateTutorial(float deltaTime);
     void UpdateCharacterSelect();
     void UpdateReward();
     void UpdateRest();
@@ -97,6 +99,7 @@ private:
     Overlay overlay = Overlay::None;
     TeamScreenState teamView;
     BestiaryScreenState bestiary;
+    TutorialState tutorial;
     MapScreenState mapView;
     int helpPage = 0;
     int deckPage = 0;

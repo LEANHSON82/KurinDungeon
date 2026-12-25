@@ -32,6 +32,7 @@ enum class ScreenAction
     ReturnToMenu,
     ResumePressed,
     HelpPressed,
+    TutorialPressed,
     BestiaryPressed,
     SettingsPressed,
     SettingsChanged,

@@ -4,6 +4,7 @@ enum class GameScreen
 {
     Logo,
     Menu,
+    Tutorial,
     CharacterSelect,
     ThemeChoice,
     Map,

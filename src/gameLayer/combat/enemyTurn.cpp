@@ -63,6 +63,10 @@ int Battle::PickAim(const std::vector<int> &aimed)
 
 int Battle::CountWantedSkills() const
 {
+    if (rule == BattleRule::Practice)
+    {
+        return CountHeroesAlive();
+    }
     int extra = 0;
     for (const Enemy &enemy : enemies)
     {

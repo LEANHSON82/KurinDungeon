@@ -44,7 +44,7 @@ static int GetMarkedRow(int count)
 
 ScreenAction UpdateMenuScreen(bool hasSave)
 {
-    std::vector<ScreenAction> actions{ScreenAction::StartPressed, ScreenAction::BestiaryPressed, ScreenAction::HelpPressed, ScreenAction::SettingsPressed, ScreenAction::QuitPressed};
+    std::vector<ScreenAction> actions{ScreenAction::StartPressed, ScreenAction::TutorialPressed, ScreenAction::BestiaryPressed, ScreenAction::SettingsPressed, ScreenAction::QuitPressed};
     if (hasSave)
     {
         actions.insert(actions.begin(), ScreenAction::ContinuePressed);
@@ -93,10 +93,10 @@ void DrawMenuBackdrop(const Assets &assets)
 
 void DrawMenuScreen(bool hasSave, bool saveBroken, const Assets &assets)
 {
-    std::vector<const char *> labels{"Play", "Bestiary", "How to play", "Settings", "Exit"};
+    std::vector<const char *> labels{"Play", "Tutorial", "Bestiary", "Settings", "Exit"};
     if (hasSave)
     {
-        labels = {"Continue", "New game", "Bestiary", "How to play", "Settings", "Exit"};
+        labels = {"Continue", "New game", "Tutorial", "Bestiary", "Settings", "Exit"};
     }
     int count = static_cast<int>(labels.size());
 

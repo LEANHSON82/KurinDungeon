@@ -13,6 +13,8 @@ MusicTrack Game::GetWantedMusic() const
     {
     case GameScreen::Logo:
         return MusicTrack::None;
+    case GameScreen::Tutorial:
+        return tutorial.battle ? MusicTrack::FirstBattle : MusicTrack::Menu;
     case GameScreen::Battle:
         return GetBattleMusic();
     case GameScreen::Reward:
