@@ -21,7 +21,7 @@ struct DieChip
     int count = 1;
 };
 
-const float tileRim = 3.0f;
+const float tileRim = 4.0f;
 const float tileInk = 3.0f;
 const float smallTile = 54.0f;
 const Vector2 basicPicture{24.0f, 28.0f};
@@ -41,12 +41,12 @@ void DrawTileHit(HitType hit, Vector2 center, Vector2 size, Color tint);
 std::string DescribeTypes(const Card &card);
 void DrawCardPicture(const Assets &assets, DeckCard id, Rectangle rect, Color tint);
 void DrawSkillTile(const Assets &assets, DeckCard id, Vector2 center, Color tint);
+void DrawSquareSkill(const Assets &assets, DeckCard id, Rectangle rect, Color tint);
 void DrawPlainTile(const Assets &assets, DeckCard id, Vector2 center, Color tint);
 void DrawSkillPicture(const Assets &assets, DeckCard id, Vector2 center, float scale, Color tint);
 void DrawSkillDice(const Assets &assets, const std::vector<DieChip> &chips, Vector2 topCenter, Color tint);
 void DrawDiceRow(const Assets &assets, const std::vector<DieChip> &chips, Vector2 firstCenter, Color tint);
 
 void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center);
-void DrawSmallCard(const Assets &assets, DeckCard id, Vector2 center, float scale, bool detailed);
 float GetCardTooltipHeight(const Assets &assets, const std::string &effects, float maxWidth = cardTooltipWidth);
 void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const std::string &effects, float maxWidth = cardTooltipWidth);

@@ -10,8 +10,8 @@ const float barBorder = uiScale;
 const float whiteTime = 0.3f;
 const float barSpeed = 5.0f;
 const float slowestBar = 8.0f;
-const float fighterBarHeight = 36.0f;
-const float fighterBarText = 40.0f;
+const float fighterBarHeight = 30.0f;
+const float fighterBarText = 28.0f;
 
 void ResetHealthBar(HealthBar &bar, int hp)
 {

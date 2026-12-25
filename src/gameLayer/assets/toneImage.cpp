@@ -7,8 +7,6 @@ const int toneSteps = 6;
 const int outlierPart = 50;
 const float brighten = 0.72f;
 const int brightStep = 4;
-const Color frameBase{84, 76, 86, 255};
-const float framePart = 0.42f;
 
 const Color toneColors[skillToneCount][toneSteps] = {
     {{36, 21, 39, 255}, {65, 29, 49, 255}, {117, 36, 56, 255}, {165, 48, 48, 255}, {207, 87, 60, 255}, {231, 213, 179, 255}},
@@ -63,15 +61,4 @@ void PaintInTone(Image &image, SkillTone tone)
 Color GetToneColor(SkillTone tone)
 {
     return toneColors[static_cast<int>(tone)][brightStep];
-}
-
-static unsigned char MixFrame(unsigned char base, unsigned char color)
-{
-    return static_cast<unsigned char>(base + (color - base) * framePart);
-}
-
-Color GetFrameColor(SkillTone tone)
-{
-    Color color = GetToneColor(tone);
-    return {MixFrame(frameBase.r, color.r), MixFrame(frameBase.g, color.g), MixFrame(frameBase.b, color.b), 255};
 }

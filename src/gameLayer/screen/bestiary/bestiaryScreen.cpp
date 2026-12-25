@@ -219,7 +219,7 @@ static void DrawMove(const EnemyDefinition &enemy, const Intent &move, Vector2 p
     }
     if (move.picture < static_cast<int>(pictures.size()))
     {
-        DrawToneTile(pictures[move.picture], tile, size, GetFrameColor(GetIntentTone(move)), WHITE);
+        DrawToneTile(pictures[move.picture], tile, size, GetToneColor(GetIntentTone(move)), WHITE);
     }
     if (DealsDamage(move.type))
     {

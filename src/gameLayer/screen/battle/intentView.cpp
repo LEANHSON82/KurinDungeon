@@ -3,6 +3,7 @@
 #include <cmath>
 #include <string>
 #include "assets/toneImage.h"
+#include "battleCamera.h"
 #include "battleMotion.h"
 #include "clashView.h"
 #include "battlePlayback.h"
@@ -16,19 +17,20 @@
 #include "screen/ui/widget.h"
 
 const float tilesAboveFeet = 114.0f;
-const float highestTile = 306.0f;
+const float highestTile = 270.0f;
+const float nameRoom = 54.0f;
 const float tileSize = 66.0f;
 const float tilePitch = 87.0f;
 const float tabHeight = 9.0f;
 const float tabUp = 15.0f;
 const float tabInk = 3.0f;
-const float nameText = 40.0f;
-const float nameUp = 20.0f;
+const float nameText = 30.0f;
+const float nameUp = 16.0f;
 const float chargeScale = 2.0f;
 const float checkScale = 3.0f;
-const float cornerDieScale = 3.0f;
-const float cornerNumber = 40.0f;
-const float cornerOut = 12.0f;
+const float cornerDieScale = 2.0f;
+const float cornerNumber = 28.0f;
+const float cornerOut = 9.0f;
 const float cornerUp = 2.0f;
 const float pipUp = 6.0f;
 const float hotEdge = 6.0f;
@@ -50,7 +52,7 @@ static bool HasDice(const Intent &intent)
 
 void DrawIntentPicture(Texture2D picture, Vector2 center, float scale, SkillTone tone, Color tint)
 {
-    DrawToneTile(picture, center, {basicPicture.x * scale, basicPicture.y * scale}, GetFrameColor(tone), tint);
+    DrawToneTile(picture, center, {basicPicture.x * scale, basicPicture.y * scale}, GetToneColor(tone), tint);
 }
 
 int CountShownSkills(const BattleScreenState &state, int enemy)
@@ -66,7 +68,8 @@ Rectangle GetSkillTileRect(const BattleScreenState &state, const Battle &battle,
 {
     int count = std::max(1, CountShownSkills(state, enemy));
     Vector2 feet = GetActorSpot(state, battle, enemy);
-    float bottom = std::max(feet.y - tilesAboveFeet - GetActorSprites(state, battle, assets, enemy).headLift, highestTile + tileSize);
+    float highest = IsPlayingBack(state) ? std::max(highestTile, GetCameraTop(state) + nameRoom) : highestTile;
+    float bottom = std::max(feet.y - tilesAboveFeet - GetActorSprites(state, battle, assets, enemy).headLift, highest + tileSize);
     float half = count * tilePitch / 2.0f;
     float middle = std::clamp(feet.x, half, screenWidth - half);
     return {middle - half + slot * tilePitch + (tilePitch - tileSize) / 2.0f, bottom - tileSize, tileSize, tileSize};
@@ -197,7 +200,7 @@ static void DrawSkillRow(const BattleScreenState &state, const Battle &battle, c
     Color tint = broken || (answer != -1 && !chosen) ? brokenTint : WHITE;
     if (skill.picture < static_cast<int>(tiles.size()))
     {
-        DrawToneTile(tiles[skill.picture], center, {smallTile, smallTile}, GetFrameColor(GetIntentTone(skill)), tint);
+        DrawToneTile(tiles[skill.picture], center, {smallTile, smallTile}, GetToneColor(GetIntentTone(skill)), tint);
     }
     if (IsCharging(battle.GetEnemies()[enemy], skill))
     {

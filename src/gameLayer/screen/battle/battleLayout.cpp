@@ -5,16 +5,16 @@
 
 const int fewActors = 3;
 const float fewHeroX[fewActors] = {700.0f, 460.0f, 220.0f};
-const float fewHeroY[fewActors] = {672.0f, 612.0f, 682.0f};
+const float fewHeroY[fewActors] = {632.0f, 572.0f, 642.0f};
 const float heroFront = 716.0f;
 const float enemyFront = 1236.0f;
 const float enemyGap = 144.0f;
 const float crowdGap = 144.0f;
-const float lowRow = 672.0f;
-const float highRow = 552.0f;
+const float lowRow = 632.0f;
+const float highRow = 512.0f;
 const float fewEnemyCenter = 1500.0f;
 const float fewEnemyGap = 260.0f;
-const float fewEnemyY = 672.0f;
+const float fewEnemyY = 632.0f;
 const int fewPlaces[fewActors] = {1, 0, 2};
 const int crowdPlaces[Battle::maxEnemies] = {2, 0, 4, 1, 3};
 const float actorHalf = 68.0f;
@@ -22,12 +22,11 @@ const float actorTop = 145.0f;
 const float actorBottom = 90.0f;
 const float heroTop = 232.0f;
 
-const float panelWidth = 168.0f;
-const float panelTop = 758.0f;
-const float tileSize = 94.0f;
-const float tileTop = 764.0f;
+const float panelWidth = 186.0f;
+const float panelTop = 706.0f;
+const float tileSize = 122.0f;
+const float tileTop = 712.0f;
 const float tileGap = 8.0f;
-const float panelSide = 37.0f;
 const float faceTop = 972.0f;
 const float faceSize = 94.0f;
 const Rectangle energyBox{12.0f, 930.0f, 290.0f, 138.0f};
@@ -86,13 +85,13 @@ static Rectangle GetHeroPanel(int hero, int heroCount)
 Rectangle GetHeroFace(int hero, int heroCount)
 {
     Rectangle panel = GetHeroPanel(hero, heroCount);
-    return {panel.x + panelSide, faceTop, faceSize, faceSize};
+    return {panel.x + (panelWidth - faceSize) / 2.0f, faceTop, faceSize, faceSize};
 }
 
 Rectangle GetChoiceTile(int hero, int tile, int heroCount)
 {
     Rectangle panel = GetHeroPanel(hero, heroCount);
-    return {panel.x + panelSide, tileTop + tile * (tileSize + tileGap), tileSize, tileSize};
+    return {panel.x + (panelWidth - tileSize) / 2.0f, tileTop + tile * (tileSize + tileGap), tileSize, tileSize};
 }
 
 int GetTileChoice(const Battle &battle, int hero, int tile)

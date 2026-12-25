@@ -13,7 +13,7 @@
 #include "screen/ui/text.h"
 #include "screen/ui/widget.h"
 
-const float squareRim = 7.0f;
+const float squareRim = 10.0f;
 const float squareStep = 3.0f;
 const float chosenEdge = 3.0f;
 const float pipUp = 6.0f;
@@ -93,7 +93,7 @@ static void DrawDieShape(Rectangle rect, Color color)
 static void DrawSkillDie(const Assets &assets, DeckCard id, Rectangle rect, Color tint)
 {
     const Card &card = GetCard(id);
-    Color rim = ColorTint(GetFrameColor(GetSkillTone(card)), tint);
+    Color rim = ColorTint(GetToneColor(GetSkillTone(card)), tint);
     DrawDieShape(rect, GetEdgeColor(rim));
     DrawRectangleRec({rect.x + squareStep, rect.y + squareStep, rect.width - squareStep * 2.0f, rect.height - squareStep * 2.0f}, rim);
     DrawCardPicture(assets, id, {rect.x + squareRim, rect.y + squareRim, rect.width - squareRim * 2.0f, rect.height - squareRim * 2.0f}, tint);

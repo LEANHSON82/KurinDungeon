@@ -16,14 +16,14 @@
 
 const float dangerAboveFeet = 144.0f;
 const float dangerIcon = 2.0f;
-const float dangerText = 40.0f;
+const float dangerText = 30.0f;
 const float dangerEdge = 6.0f;
 const float dangerShade = 0.9f;
 const float arcRise = 30.0f;
 const float arcGap = 36.0f;
 const float smallestGap = 6.0f;
 const float arcCeiling = 175.0f;
-const float matchCeiling = 306.0f;
+const float matchCeiling = 270.0f;
 const float arcEdge = 2.0f;
 const float softEdge = 2.0f;
 const float softShade = 0.4f;
@@ -39,20 +39,20 @@ const Color enemyArrow{196, 24, 28, 255};
 const Color teamCalm{214, 190, 138, 255};
 const Color enemyCalm{208, 132, 126, 255};
 const float arcAbove = 21.0f;
-const float nameLift = 60.0f;
-const float aimBottom = 758.0f;
+const float nameLift = 50.0f;
+const float aimBottom = 706.0f;
 const float landSpread = 15.0f;
 const float quietFade = 0.75f;
 const float hiddenFade = 0.16f;
 const float heroTileAboveFeet = 200.0f;
-const float speedScale = 3.0f;
+const float speedScale = 2.0f;
 const float heroTileWidth = 66.0f;
 const float heroTileHeight = 66.0f;
 const float slotEdge = 6.0f;
 const float slotShade = 0.8f;
-const float speedText = 40.0f;
-const float oddsRight = 32.0f;
-const float oddsText = 40.0f;
+const float speedText = 28.0f;
+const float oddsRight = 28.0f;
+const float oddsText = 30.0f;
 
 struct Arc
 {

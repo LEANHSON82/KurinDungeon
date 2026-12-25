@@ -8,6 +8,7 @@
 #include "cards/skillBag.h"
 #include "combat/energy.h"
 #include "screen/cardView.h"
+#include "screen/emblemView.h"
 #include "screen/hallView.h"
 #include "screen/heroColor.h"
 #include "screen/ui/style.h"
@@ -17,15 +18,28 @@
 const Rectangle deckButton{1822.0f, 8.0f, 92.0f, 100.0f};
 const float titleY = 72.0f;
 const float columnPitch = 372.0f;
-const float nameY = 146.0f;
-const float nameRoom = 350.0f;
-const float cardsTop = 178.0f;
-const float cardGap = 12.0f;
-const float basicScale = 6.0f;
-const float specialScale = 4.0f;
-const float specialWidth = 112.0f;
-const float specialHeight = 168.0f;
-const float specialsTop = 718.0f;
+const float panelWidth = 352.0f;
+const float panelTop = 122.0f;
+const float panelHeight = 832.0f;
+const float upgradePanelHeight = 664.0f;
+const float emblemSize = 72.0f;
+const float headIn = 28.0f;
+const float headNameX = 116.0f;
+const float headNameY = 24.0f;
+const float headClassY = 68.0f;
+const float headRoom = 220.0f;
+const float headText = 44.0f;
+const float skillSize = 144.0f;
+const float skillGap = 14.0f;
+const float skillsTop = 246.0f;
+const float skillPitch = 262.0f;
+const float skillNameY = 172.0f;
+const float skillNameText = 32.0f;
+const float skillNameRoom = 160.0f;
+const float skillDiceY = 182.0f;
+const float specialSize = 80.0f;
+const float specialsTop = 786.0f;
+const float costY = 108.0f;
 const float lockedShade = 0.65f;
 const float buttonsY = 972.0f;
 const float tooltipGap = 8.0f;
@@ -64,12 +78,12 @@ static Rectangle GetTile(const HeroState &hero, float center, int skill)
     if (IsSpecial(skill))
     {
         int place = skill - baseSkillCount - 1;
-        float pitch = specialWidth + cardGap;
-        float left = center - (static_cast<int>(hero.specials.size()) * pitch - cardGap) / 2.0f;
-        return {left + place * pitch, specialsTop, specialWidth, specialHeight};
+        float pitch = specialSize + skillGap;
+        float left = center - (static_cast<int>(hero.specials.size()) * pitch - skillGap) / 2.0f;
+        return {left + place * pitch, specialsTop, specialSize, specialSize};
     }
-    float left = center - cardGap / 2.0f - cardWidth;
-    return {left + (skill % 2) * (cardWidth + cardGap), cardsTop + (skill / 2) * (cardHeight + cardGap), cardWidth, cardHeight};
+    float left = center - skillGap / 2.0f - skillSize;
+    return {left + (skill % 2) * (skillSize + skillGap), skillsTop + (skill / 2) * skillPitch, skillSize, skillSize};
 }
 
 static std::vector<DeckCard> GetShownSkills(const HeroState &hero, bool upgrading)
@@ -95,13 +109,34 @@ static bool GetSkillUnderMouse(const PlayerState &player, bool upgrading, int &h
     return false;
 }
 
+static void DrawOwner(const Assets &assets, CharacterId hero, Rectangle panel)
+{
+    const CharacterDefinition &definition = GetCharacter(hero);
+    Color color = GetHeroColor(hero);
+    DrawPanel(assets, panel);
+    DrawEmblemBadge(assets, hero, {panel.x + headIn, panel.y + headIn, emblemSize, emblemSize}, color);
+    DrawTextLeftFit(assets.font, definition.name.c_str(), {panel.x + headNameX, panel.y + headNameY}, headText, headRoom, color);
+    DrawTextLeftFit(assets.font, definition.job.c_str(), {panel.x + headNameX, panel.y + headClassY}, skillNameText, headRoom, peachColor);
+}
+
 static void DrawTile(const Assets &assets, DeckCard id, Rectangle tile, bool special, bool hovered, bool locked)
 {
+    const Card &card = GetCard(id);
+    float middle = tile.x + tile.width / 2.0f;
     if (hovered)
     {
         DrawSelection(assets, tile);
     }
-    DrawSmallCard(assets, id, {tile.x + tile.width / 2.0f, tile.y + tile.height / 2.0f}, special ? specialScale : basicScale, !special);
+    DrawSquareSkill(assets, id, tile, WHITE);
+    if (special)
+    {
+        DrawTextCenter(assets.font, TextFormat("%d", GetEnergyCost(card)), {middle, tile.y + costY}, smallText, goldColor);
+    }
+    else
+    {
+        DrawTextFit(assets.font, GetCardName(card).c_str(), {middle, tile.y + skillNameY}, skillNameText, skillNameRoom, id.upgraded ? goldColor : textColor);
+        DrawSkillDice(assets, GetCardChips(card), {middle, tile.y + skillDiceY}, WHITE);
+    }
     if (locked)
     {
         DrawRectangleRec(tile, Fade(inkColor, lockedShade));
@@ -122,7 +157,7 @@ static void DrawBoardOfSkills(const PlayerState &player, const char *title, cons
         const HeroState &hero = player.heroes[i];
         float center = GetColumnCenter(i, count);
         std::vector<DeckCard> skills = GetShownSkills(hero, upgrading);
-        DrawTextFit(assets.font, GetCharacter(hero.character).name.c_str(), {center, nameY}, smallText, nameRoom, GetHeroColor(hero.character));
+        DrawOwner(assets, hero.character, {center - panelWidth / 2.0f, panelTop, panelWidth, upgrading ? upgradePanelHeight : panelHeight});
         for (int tile = 0; tile < static_cast<int>(skills.size()); tile++)
         {
             DeckCard id = skills[tile];

@@ -19,7 +19,7 @@ const float slashScale = 6.0f;
 const float slashTime = 0.4f;
 const float slashAboveFeet = 70.0f;
 const float diceAboveFeet = 200.0f;
-const float highestDice = 150.0f;
+const float highestDice = 190.0f;
 const float tileUp = 90.0f;
 const float dieFar = 150.0f;
 const float dieNear = 45.0f;
@@ -113,7 +113,7 @@ static void DrawClashTiles(const BattleScreenState &state, const Assets &assets,
     if (view.active < static_cast<int>(view.skills.size()) && view.skills[view.active].picture < static_cast<int>(pictures.size()))
     {
         const Intent &skill = view.skills[view.active];
-        DrawToneTile(pictures[skill.picture], {enemyDie.x, enemyDie.y - tileUp}, {smallTile, smallTile}, GetFrameColor(GetIntentTone(skill)), tint);
+        DrawToneTile(pictures[skill.picture], {enemyDie.x, enemyDie.y - tileUp}, {smallTile, smallTile}, GetToneColor(GetIntentTone(skill)), tint);
         if (DealsDamage(skill.type))
         {
             DrawTileHit(skill.hit, {enemyDie.x, enemyDie.y - tileUp}, {smallTile, smallTile}, tint);

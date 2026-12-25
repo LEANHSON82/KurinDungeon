@@ -27,12 +27,6 @@ const float bigPictureY = 160.0f;
 const float bigNameY = 148.0f;
 const float bigNameWidth = 216.0f;
 const float bigNameSize = 44.0f;
-const float smallMarkIn = 22.0f;
-const float smallNameY = 90.0f;
-const float smallNamePart = 0.6f;
-const float smallNameText = 30.0f;
-const float smallNameRoom = 142.0f;
-const float smallNameLine = 27.0f;
 const float tooltipTopLimit = 118.0f;
 const float chipSide = 12.0f;
 const float chipTop = 146.0f;
@@ -204,13 +198,20 @@ void DrawCardPicture(const Assets &assets, DeckCard id, Rectangle rect, Color ti
 
 static void DrawEdgedPicture(const Assets &assets, DeckCard id, Vector2 center, Vector2 size, Color tint)
 {
-    DrawToneTile(assets.cardPictures[static_cast<int>(id.id)], center, size, GetFrameColor(GetSkillTone(GetCard(id))), tint);
+    DrawToneTile(assets.cardPictures[static_cast<int>(id.id)], center, size, GetToneColor(GetSkillTone(GetCard(id))), tint);
 }
 
 void DrawSkillTile(const Assets &assets, DeckCard id, Vector2 center, Color tint)
 {
     DrawEdgedPicture(assets, id, center, {smallTile, smallTile}, tint);
     DrawCardHit(GetCard(id), center, {smallTile, smallTile}, tint);
+}
+
+void DrawSquareSkill(const Assets &assets, DeckCard id, Rectangle rect, Color tint)
+{
+    Vector2 center{rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f};
+    DrawEdgedPicture(assets, id, center, {rect.width, rect.height}, tint);
+    DrawCardHit(GetCard(id), center, {rect.width, rect.height}, tint);
 }
 
 void DrawPlainTile(const Assets &assets, DeckCard id, Vector2 center, Color tint)
@@ -262,31 +263,6 @@ void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center)
     DrawCardBody(assets, id, center, bigCardScale);
     DrawTextFit(assets.font, GetCardName(GetCard(id)).c_str(), {center.x, center.y + bigNameY}, bigNameSize, bigNameWidth, textColor);
     DrawCardInfo(assets, id, {center.x - bigCardWidth / 2.0f, center.y - bigCardHeight / 2.0f, bigCardWidth, bigCardHeight}, WHITE);
-}
-
-void DrawSmallCard(const Assets &assets, DeckCard id, Vector2 center, float scale, bool detailed)
-{
-    const Card &card = GetCard(id);
-    float part = scale / bigCardScale;
-    Rectangle rect{center.x - bigCardWidth * part / 2.0f, center.y - bigCardHeight * part / 2.0f, bigCardWidth * part, bigCardHeight * part};
-    DrawCardBody(assets, id, center, scale);
-    if (card.kind == CardKind::Attack)
-    {
-        DrawHitMark(card.hit, {rect.x + smallMarkIn, rect.y + smallMarkIn}, edgeColor, WHITE);
-    }
-    if (card.tier > 0)
-    {
-        DrawTextCenter(assets.font, TextFormat("%d", GetEnergyCost(card)), {center.x, center.y + smallNameY * part / smallNamePart}, smallText, goldColor);
-    }
-    if (!detailed)
-    {
-        return;
-    }
-    DrawCardInfo(assets, id, rect, WHITE);
-    std::string name = GetCardName(card);
-    int lines = CountTextLines(assets.font, name.c_str(), smallNameText, smallNameRoom);
-    float top = center.y + smallNameY - (lines - 1) * smallNameLine / 2.0f;
-    DrawTextLines(assets.font, name.c_str(), {center.x, top}, smallNameText, smallNameRoom, smallNameLine, id.upgraded ? goldColor : textColor);
 }
 
 float GetCardTooltipHeight(const Assets &assets, const std::string &effects, float maxWidth)

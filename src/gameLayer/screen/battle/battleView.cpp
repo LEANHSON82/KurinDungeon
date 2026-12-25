@@ -35,20 +35,20 @@ const float heroBarWidth = 114.0f;
 const float blockOut = 9.0f;
 const float markOut = 18.0f;
 const float markStep = 30.0f;
-const float blockScale = 4.0f;
-const float blockText = 40.0f;
+const float blockScale = 3.0f;
+const float blockText = 28.0f;
 const int crowdSize = 4;
 const int statusesPerRow = 3;
 const int frontStatusesPerRow = 4;
-const float frontRowY = 640.0f;
-const float statusBadgeWidth = 66.0f;
-const float statusRowHeight = 36.0f;
+const float frontRowY = 600.0f;
+const float statusBadgeWidth = 56.0f;
+const float statusRowHeight = 32.0f;
 const float statusIconOffset = 17.0f;
-const float statusValueOffset = 47.0f;
+const float statusValueOffset = 42.0f;
 const float statusIconScale = 2.0f;
-const float statusText = 40.0f;
-const float infoBelowFeet = 36.0f;
-const float statusBelowFeet = 76.0f;
+const float statusText = 30.0f;
+const float infoBelowFeet = 32.0f;
+const float statusBelowFeet = 66.0f;
 const float traitBelowFeet = 2.0f;
 
 const float longestText = 280.0f;
@@ -66,8 +66,12 @@ const float heroSpeechAbove = 108.0f;
 
 const float hintY = 126.0f;
 const float turnLabelY = 36.0f;
-const float ruleLabelY = 78.0f;
-const float ruleText = 40.0f;
+const float ruleLabelY = 72.0f;
+const float ruleText = 32.0f;
+const float hintText = 32.0f;
+const float damageText = 64.0f;
+const float areaDamageText = 50.0f;
+const float longDamageText = 32.0f;
 
 const float autoScale = 5.0f;
 const float autoTextUp = 36.0f;
@@ -315,9 +319,9 @@ static float GetTextSize(const BattleScreenState &state, int actor, float width)
 {
     if (IsInArea(state, actor))
     {
-        return bigText;
+        return areaDamageText;
     }
-    return width > longestText ? smallText : titleText;
+    return width > longestText ? longDamageText : damageText;
 }
 
 static float GetTextX(const BattleScreenState &state, const Battle &battle, int actor, float x, float width)
@@ -336,7 +340,7 @@ static void DrawFloatingTexts(const BattleScreenState &state, const Battle &batt
     for (const FloatingText &text : state.texts)
     {
         Vector2 feet = GetActorSpot(state, battle, text.actor);
-        float width = MeasureTextEx(assets.font, text.text.c_str(), titleText, 0.0f).x;
+        float width = MeasureTextEx(assets.font, text.text.c_str(), damageText, 0.0f).x;
         DrawTextOutlined(assets.font, text.text.c_str(), {GetTextX(state, battle, text.actor, feet.x, std::min(width, longestText)), feet.y - text.height}, GetTextSize(state, text.actor, width), text.color);
     }
 }
@@ -381,7 +385,7 @@ static void DrawHint(const Battle &battle, const Assets &assets)
     {
         hint = "Hold the mouse to read about this fighter";
     }
-    DrawTextOutlined(assets.font, hint, {screenWidth / 2.0f, hintY}, smallText, planned > 0 ? goldColor : peachColor);
+    DrawTextOutlined(assets.font, hint, {screenWidth / 2.0f, hintY}, hintText, planned > 0 ? goldColor : peachColor);
 }
 
 static void DrawHeroSpeech(const BattleScreenState &state, const Battle &battle, const Assets &assets)
@@ -411,7 +415,7 @@ static void DrawAutoButton(const BattleScreenState &state, const Assets &assets)
     DrawIcon(assets.autoIcon, {rect.x + rect.width / 2.0f, rect.y + rect.height / 2.0f}, autoScale, locked ? unplayableTint : WHITE);
     if (hovered)
     {
-        DrawPlated(assets, "Auto (A): picks for the whole team", {rect.x + rect.width / 2.0f, rect.y - autoTextUp}, smallText, goldColor);
+        DrawPlated(assets, "Auto (A): picks for the whole team", {rect.x + rect.width / 2.0f, rect.y - autoTextUp}, hintText, goldColor);
     }
 }
 
@@ -442,7 +446,7 @@ void DrawBattleScreen(const BattleScreenState &state, const Battle &battle, cons
     DrawStageBar();
     if (!state.rushing)
     {
-        DrawTextOutlined(assets.font, TextFormat(Tr("Turn %d"), state.turn), {screenWidth / 2.0f, turnLabelY}, smallText, peachColor);
+        DrawTextOutlined(assets.font, TextFormat(Tr("Turn %d"), state.turn), {screenWidth / 2.0f, turnLabelY}, hintText, peachColor);
     }
     if (!state.rushing && battle.GetRule() != BattleRule::None)
     {
