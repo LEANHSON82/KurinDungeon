@@ -226,7 +226,7 @@ void Game::UpdateShop(float deltaTime)
         RerollShop(run);
         PlayGameSound(assets.audio, SoundId::Coin);
     }
-    else if (action == ScreenAction::HeroHealed)
+    else if (action == ScreenAction::TeamHealed)
     {
         BuyHeal(run, chosenItem);
         PlayGameSound(assets.audio, SoundId::Heal);
@@ -234,11 +234,6 @@ void Game::UpdateShop(float deltaTime)
     else if (action == ScreenAction::HeroRevived)
     {
         BuyRevive(run, chosenItem);
-        PlayGameSound(assets.audio, SoundId::Heal);
-    }
-    else if (action == ScreenAction::EveryoneHealed)
-    {
-        BuyHealAll(run);
         PlayGameSound(assets.audio, SoundId::Heal);
     }
     else if (action == ScreenAction::ShopLeft)

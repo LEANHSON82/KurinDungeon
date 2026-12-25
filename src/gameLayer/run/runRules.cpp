@@ -320,9 +320,36 @@ static bool RollRunRelic(RunState &run, RelicId &relic)
     return RollRelic(run.rng, run.relics, relic, RollFavourite(run));
 }
 
+static std::vector<SkillOffer> RollUpgradeOffers(RunState &run, int count)
+{
+    std::vector<SkillOffer> offers;
+    for (int i = 0; i < GetTeamSize(run); i++)
+    {
+        if (run.player.heroes[i].hp <= 0)
+        {
+            continue;
+        }
+        std::vector<SkillOffer> open = GetUpgradeOffers(run, i);
+        if (!open.empty())
+        {
+            offers.push_back(open[RollNumber(run, 0, static_cast<int>(open.size()) - 1)]);
+        }
+    }
+    std::shuffle(offers.begin(), offers.end(), run.rng);
+    if (static_cast<int>(offers.size()) > count)
+    {
+        offers.resize(count);
+    }
+    return offers;
+}
+
 static void StockSkills(RunState &run)
 {
-    run.shop.skills = RollSkillOffers(run, shopSkillCount, anyTier);
+    run.shop.skills = RollUpgradeOffers(run, shopUpgradeCount);
+    for (const SkillOffer &offer : RollSkillOffers(run, shopSpecialCount, anyTier, true))
+    {
+        run.shop.skills.push_back(offer);
+    }
     run.shop.skillSold.assign(run.shop.skills.size(), false);
 }
 
@@ -454,28 +481,6 @@ void RestAtFire(RunState &run)
     HealEveryonePercent(run, GetRestHeal(run));
 }
 
-bool CanHealHero(const RunState &run, int hero)
-{
-    if (hero < 0 || hero >= GetRosterSize(run))
-    {
-        return false;
-    }
-    const HeroState &state = GetRosterHero(run, hero);
-    return state.hp > 0 && state.hp < state.maxHp && run.gold >= healHeroPrice;
-}
-
-bool BuyHeal(RunState &run, int hero)
-{
-    if (!CanHealHero(run, hero))
-    {
-        return false;
-    }
-    run.gold -= healHeroPrice;
-    HeroState &state = GetRosterHero(run, hero);
-    HealHero(state, GetShare(state.maxHp, healHeroPercent));
-    return true;
-}
-
 bool CanReviveHero(const RunState &run, int hero)
 {
     return hero >= 0 && hero < GetRosterSize(run) && GetRosterHero(run, hero).hp <= 0 && run.gold >= revivePrice;
@@ -493,7 +498,7 @@ bool BuyRevive(RunState &run, int hero)
     return true;
 }
 
-static bool IsAnyoneHurt(const RunState &run)
+bool IsAnyoneHurt(const RunState &run)
 {
     for (int i = 0; i < GetRosterSize(run); i++)
     {
@@ -506,19 +511,31 @@ static bool IsAnyoneHurt(const RunState &run)
     return false;
 }
 
-bool CanHealAll(const RunState &run)
+bool IsAnyoneFallen(const RunState &run)
 {
-    return run.gold >= healAllPrice && IsAnyoneHurt(run);
+    for (int i = 0; i < GetRosterSize(run); i++)
+    {
+        if (GetRosterHero(run, i).hp <= 0)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
-bool BuyHealAll(RunState &run)
+bool CanBuyHeal(const RunState &run, int tier)
 {
-    if (!CanHealAll(run))
+    return tier >= 0 && tier < healTierCount && run.gold >= healTiers[tier].price && IsAnyoneHurt(run);
+}
+
+bool BuyHeal(RunState &run, int tier)
+{
+    if (!CanBuyHeal(run, tier))
     {
         return false;
     }
-    run.gold -= healAllPrice;
-    HealEveryonePercent(run, healAllPercent);
+    run.gold -= healTiers[tier].price;
+    HealEveryonePercent(run, healTiers[tier].percent);
     return true;
 }
 

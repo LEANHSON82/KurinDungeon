@@ -10,7 +10,7 @@
 
 const int maxBattleTurns = 60;
 const int lowHpPercent = 50;
-const int healAllBelow = 70;
+const int healBelow = 70;
 const int reservesWanted = 6;
 const int upgradeWorth = 15;
 const int worthReviving = 3;
@@ -138,9 +138,19 @@ static int CountUpgrades(const HeroState &hero)
     return count;
 }
 
-static bool WantsHeal(const HeroState &hero)
+static int PickHealTier(const RunState &run)
 {
-    return hero.hp > 0 && hero.hp * 100 < hero.maxHp * lowHpPercent;
+    int hp = GetHpPercent(run);
+    if (hp >= healBelow)
+    {
+        return -1;
+    }
+    int tier = hp < lowHpPercent ? healTierCount - 1 : 1;
+    while (tier >= 0 && !CanBuyHeal(run, tier))
+    {
+        tier--;
+    }
+    return tier;
 }
 
 static void BuyCare(RunState &run, RunReport &report)
@@ -154,17 +164,7 @@ static void BuyCare(RunState &run, RunReport &report)
         }
         report.revives += BuyRevive(run, i) ? 1 : 0;
     }
-    for (int i = 0; i < static_cast<int>(run.player.heroes.size()); i++)
-    {
-        if (WantsHeal(run.player.heroes[i]))
-        {
-            report.heals += BuyHeal(run, i) ? 1 : 0;
-        }
-    }
-    if (GetHpPercent(run) < healAllBelow)
-    {
-        BuyHealAll(run);
-    }
+    report.heals += BuyHeal(run, PickHealTier(run)) ? 1 : 0;
     report.goldSpentOnCare += gold - run.gold;
 }
 

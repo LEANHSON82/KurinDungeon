@@ -178,20 +178,25 @@ TEST(TheShopHealsAndRevives)
 {
     RunState run;
     StartTeamRun(run, 100);
-    run.gold = healHeroPrice + healAllPrice + revivePrice;
-    CHECK(!BuyHealAll(run));
+    run.gold = healTiers[0].price + healTiers[2].price + revivePrice;
     CHECK(!BuyHeal(run, 0));
     CHECK(!BuyRevive(run, 0));
     int reserve = maxTeamSize;
     run.player.heroes[0].hp = 1;
     GetRosterHero(run, reserve).hp = 0;
-    CHECK(!BuyHeal(run, reserve));
+    CHECK(IsAnyoneHurt(run));
+    CHECK(IsAnyoneFallen(run));
+    CHECK(!BuyHeal(run, healTierCount));
+    int maxHp = run.player.heroes[0].maxHp;
     CHECK(BuyHeal(run, 0));
-    CHECK_EQUAL(run.player.heroes[0].hp, 1 + (run.player.heroes[0].maxHp * healHeroPercent + 99) / 100);
-    CHECK(BuyHealAll(run));
+    CHECK_EQUAL(run.player.heroes[0].hp, 1 + (maxHp * healTiers[0].percent + 99) / 100);
+    int before = run.player.heroes[0].hp;
+    CHECK(BuyHeal(run, 2));
+    CHECK_EQUAL(run.player.heroes[0].hp, before + (maxHp * healTiers[2].percent + 99) / 100);
     CHECK_EQUAL(GetRosterHero(run, reserve).hp, 0);
     CHECK(BuyRevive(run, reserve));
     CHECK_EQUAL(GetRosterHero(run, reserve).hp, (GetRosterHero(run, reserve).maxHp * reviveHpPercent + 99) / 100);
+    CHECK(!IsAnyoneFallen(run));
     CHECK_EQUAL(run.gold, 0);
     CHECK(!BuyHeal(run, 0));
     CHECK(!BuyRevive(run, 99));
@@ -326,7 +331,11 @@ TEST(ShopSellsEachItemOnceAndOnlyForEnoughGold)
     RunState run;
     CHECK(StartRunInRoom(run, RoomType::Shop));
     RollRoomContents(run);
-    CHECK_EQUAL(static_cast<int>(run.shop.skills.size()), shopSkillCount);
+    CHECK_EQUAL(static_cast<int>(run.shop.skills.size()), shopUpgradeCount + shopSpecialCount);
+    for (int i = 0; i < shopUpgradeCount + shopSpecialCount; i++)
+    {
+        CHECK_EQUAL(run.shop.skills[i].upgrade, i < shopUpgradeCount);
+    }
     CHECK_EQUAL(static_cast<int>(run.shop.relics.size()), shopRelicCount);
     CHECK(run.shop.relics[0] != run.shop.relics[1]);
     run.gold = relicPrice - 1;

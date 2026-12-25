@@ -17,8 +17,9 @@ const int maxEliteGold = 60;
 const int relicPrice = 140;
 const int upgradePrice = 40;
 const int fusePrice = 40;
-const int shopSkillCount = 4;
-const int shopRelicCount = 2;
+const int shopUpgradeCount = 3;
+const int shopSpecialCount = 3;
+const int shopRelicCount = 3;
 const int rerollPrice = 25;
 const int rerollPriceStep = 15;
 const int noRelicGold = 50;
@@ -26,12 +27,17 @@ const int arenaBonusGold = 40;
 const int shrineHpCost = 14;
 const int minMaxHpLeft = 20;
 const std::uint32_t towerSeedStep = 7919;
-const int healHeroPrice = 40;
-const int healHeroPercent = 50;
-const int healAllPrice = 60;
-const int healAllPercent = 20;
 const int revivePrice = 75;
 const int reviveHpPercent = 50;
+
+struct HealTier
+{
+    int price = 0;
+    int percent = 0;
+};
+
+const int healTierCount = 3;
+const HealTier healTiers[healTierCount]{{30, 10}, {60, 25}, {100, 50}};
 
 enum class TeamPick
 {
