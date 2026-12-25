@@ -1,6 +1,6 @@
 #include "cardView.h"
 #include "typeMark.h"
-#include "assets/toneImage.h"
+#include "assets/toneColor.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -21,27 +21,10 @@ const float tooltipNameY = 46.0f;
 const float tooltipKindY = 98.0f;
 const float hitIn = 9.0f;
 const float tooltipEffectsY = 142.0f;
-const float bigCardScale = 10.0f;
-const float bigPictureY = 160.0f;
-const float bigNameY = 148.0f;
-const float bigNameWidth = 216.0f;
-const float bigNameSize = 44.0f;
-const float smallMarkIn = 22.0f;
-const float smallNameY = 90.0f;
-const float smallNameText = 30.0f;
-const float smallNameRoom = 142.0f;
-const float smallNameLine = 27.0f;
 const float tooltipTopLimit = 118.0f;
-const float chipSide = 12.0f;
-const float chipTop = 146.0f;
-const float chipHeight = 36.0f;
-const float chipShade = 0.85f;
 const float chipDieScale = 2.0f;
-const float chipText = 28.0f;
 const float chipGap = 3.0f;
 const float smallDieScale = 1.0f;
-const float pairText = 27.0f;
-const float crowdText = 20.0f;
 const float pipSize = 12.0f;
 const float pipInk = 3.0f;
 const float pipStep = 15.0f;
@@ -49,11 +32,6 @@ const float dieLineTop = 20.0f;
 const float dieLineHeight = 29.0f;
 const float dieLineText = 30.0f;
 const float dieRowPitch = 150.0f;
-
-static Texture2D GetCardFrame(const Assets &assets, const Card &card)
-{
-    return assets.cardFrames[static_cast<int>(GetSkillTone(card))];
-}
 
 static void AddChip(std::vector<DieChip> &chips, EffectType kind, DiceRange range)
 {
@@ -103,29 +81,6 @@ static void DrawChip(const Assets &assets, const DieChip &chip, Vector2 center, 
     float left = center.x - (dieWidth + gap + textWidth) / 2.0f;
     DrawIcon(die, {left + dieWidth / 2.0f, center.y}, iconScale, tint);
     DrawTextCenter(assets.font, text, {left + dieWidth + gap + textWidth / 2.0f, center.y}, size, tint);
-}
-
-static void DrawChips(const Assets &assets, const std::vector<DieChip> &chips, Rectangle rect, Color tint)
-{
-    if (chips.empty())
-    {
-        return;
-    }
-    float grow = rect.width / cardWidth;
-    Rectangle strip{rect.x + chipSide * grow, rect.y + chipTop * grow, rect.width - chipSide * grow * 2.0f, chipHeight * grow};
-    DrawRectangleRec(strip, Fade(shadeColor, chipShade));
-    float y = strip.y + strip.height / 2.0f;
-    int count = static_cast<int>(chips.size());
-    if (count == 1)
-    {
-        DrawChip(assets, chips[0], {strip.x + strip.width / 2.0f, y}, std::round(chipDieScale * grow), chipText * grow, tint);
-        return;
-    }
-    for (int i = 0; i < count; i++)
-    {
-        float x = strip.x + strip.width * (i + 0.5f) / count;
-        DrawChip(assets, chips[i], {x, y}, std::round(smallDieScale * grow), (count == 2 ? pairText : crowdText) * grow, tint);
-    }
 }
 
 std::vector<DieChip> GetCardChips(const Card &card)
@@ -256,43 +211,6 @@ void DrawDiceRow(const Assets &assets, const std::vector<DieChip> &chips, Vector
         DrawChip(assets, chip, firstCenter, chipDieScale, dieLineText, tint);
         firstCenter.x += dieRowPitch;
     }
-}
-
-static void DrawCardInfo(const Assets &assets, DeckCard id, Rectangle rect, Color tint)
-{
-    DrawChips(assets, GetCardChips(GetCard(id)), rect, tint);
-}
-
-static void DrawCardBody(const Assets &assets, DeckCard id, Vector2 center, float scale)
-{
-    Vector2 size{basicPicture.x * scale, basicPicture.y * scale};
-    float pictureY = center.y + (bigPictureY - bigCardHeight / 2.0f) * scale / bigCardScale;
-    DrawCardPicture(assets, id, {center.x - size.x / 2.0f, pictureY - size.y / 2.0f, size.x, size.y}, WHITE);
-    DrawIcon(GetCardFrame(assets, GetCard(id)), center, scale, WHITE);
-}
-
-void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center)
-{
-    DrawCardBody(assets, id, center, bigCardScale);
-    DrawTextFit(assets.font, GetCardName(GetCard(id)).c_str(), {center.x, center.y + bigNameY}, bigNameSize, bigNameWidth, textColor);
-    DrawCardInfo(assets, id, {center.x - bigCardWidth / 2.0f, center.y - bigCardHeight / 2.0f, bigCardWidth, bigCardHeight}, WHITE);
-}
-
-void DrawSmallCard(const Assets &assets, DeckCard id, Vector2 center, float scale)
-{
-    const Card &card = GetCard(id);
-    float part = scale / bigCardScale;
-    Rectangle rect{center.x - bigCardWidth * part / 2.0f, center.y - bigCardHeight * part / 2.0f, bigCardWidth * part, bigCardHeight * part};
-    DrawCardBody(assets, id, center, scale);
-    if (card.kind == CardKind::Attack)
-    {
-        DrawHitMark(card.hit, {rect.x + smallMarkIn, rect.y + smallMarkIn}, edgeColor, WHITE);
-    }
-    DrawCardInfo(assets, id, rect, WHITE);
-    std::string name = GetCardName(card);
-    int lines = CountTextLines(assets.font, name.c_str(), smallNameText, smallNameRoom);
-    float top = center.y + smallNameY - (lines - 1) * smallNameLine / 2.0f;
-    DrawTextLines(assets.font, name.c_str(), {center.x, top}, smallNameText, smallNameRoom, smallNameLine, id.upgraded ? goldColor : textColor);
 }
 
 float GetCardTooltipHeight(const Assets &assets, const std::string &effects, float maxWidth)

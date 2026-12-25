@@ -10,6 +10,7 @@
 #include "run/heroCheck.h"
 #include "run/roster.h"
 #include "screen/cardView.h"
+#include "screen/changeView.h"
 #include "screen/hallView.h"
 #include "screen/relicView.h"
 #include "screen/ui/image.h"
@@ -53,8 +54,12 @@ const float giftY = 440.0f;
 const float rollText = 200.0f;
 const float giftGlowSize = 6.0f;
 const float giftRelicSize = 8.0f;
-const float giftSkillSize = 7.0f;
+const float giftSkillSize = 6.0f;
 const float giftSkillPitch = 260.0f;
+const float changeMiddle = 370.0f;
+const float changePitch = 236.0f;
+const float changeTile = 48.0f;
+const float changeTextX = 132.0f;
 const float giftNameY = 580.0f;
 const float giftGoldY = 746.0f;
 const float goldText = 72.0f;
@@ -330,6 +335,21 @@ static void DrawGoldChange(const Assets &assets, int gold, Vector2 center, float
     }
 }
 
+static void DrawUpgrades(const Assets &assets, const std::vector<DeckCard> &skills)
+{
+    int count = static_cast<int>(skills.size());
+    float left = hallSide.x + checkSide;
+    float width = hallSide.width - checkSide * 2.0f - changeTextX;
+    for (int i = 0; i < count; i++)
+    {
+        DeckCard before = skills[i];
+        before.upgraded = false;
+        float y = changeMiddle + (i - (count - 1) / 2.0f) * changePitch;
+        DrawSkillPicture(assets, skills[i], {left + changeTile, y + changeTile}, skillScale, WHITE);
+        DrawSkillChange(assets, before, skills[i], {left + changeTextX, y}, width);
+    }
+}
+
 static void DrawNewSkills(const Assets &assets, const std::vector<DeckCard> &skills, float middle, float width)
 {
     int count = static_cast<int>(skills.size());
@@ -367,8 +387,13 @@ static void DrawResult(const EventScreenState &state, const RunState &run, const
         }
         return;
     }
-    DrawIcon(assets.giftGlow, {middle, giftY}, giftGlowSize, WHITE);
     DrawGoldChange(assets, state.goldChange, {middle, giftGoldY}, resultText);
+    if (!state.gotRelic && state.skills[0].upgraded)
+    {
+        DrawUpgrades(assets, state.skills);
+        return;
+    }
+    DrawIcon(assets.giftGlow, {middle, giftY}, giftGlowSize, WHITE);
     if (!state.gotRelic)
     {
         DrawNewSkills(assets, state.skills, middle, width);

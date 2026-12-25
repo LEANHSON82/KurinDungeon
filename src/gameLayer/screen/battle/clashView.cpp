@@ -1,6 +1,6 @@
 #include "clashView.h"
 #include <algorithm>
-#include "assets/toneImage.h"
+#include "assets/toneColor.h"
 #include "battleCamera.h"
 #include "battleMotion.h"
 #include "battlePlayback.h"

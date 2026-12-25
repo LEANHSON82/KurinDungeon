@@ -45,13 +45,13 @@ void DrawTeamGroup(const Assets &assets, const RunState &run, Vector2 feet)
     }
 }
 
-void DrawTeamLine(const Assets &assets, const RunState &run, Vector2 middleFeet, float gap)
+void DrawTeamLine(const Assets &assets, const std::vector<HeroState> &heroes, Vector2 middleFeet, float gap)
 {
-    int count = static_cast<int>(run.player.heroes.size());
+    int count = static_cast<int>(heroes.size());
     float left = middleFeet.x - (count - 1) * gap / 2.0f;
     for (int i = 0; i < count; i++)
     {
-        const HeroState &hero = run.player.heroes[i];
+        const HeroState &hero = heroes[i];
         DrawHeroAt(assets, hero, i, GetHeroSprites(assets, hero.character).idle.scale, {left + i * gap, middleFeet.y});
     }
 }

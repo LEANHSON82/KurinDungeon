@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <vector>
 #include <raylib.h>
 #include "rewardScreen.h"
 #include "cards/cardDatabase.h"
@@ -91,6 +93,21 @@ static void DrawOffer(const RunState &run, int index, bool lit, const Assets &as
     DrawDiceRow(assets, GetCardChips(GetCard(card)), {left + offerDiceX, tile.y + offerDiceDown}, WHITE);
 }
 
+static std::vector<HeroState> GetOfferHeroes(const RunState &run)
+{
+    std::vector<int> places;
+    std::vector<HeroState> heroes;
+    for (const SkillOffer &offer : run.rewardChoices)
+    {
+        if (std::find(places.begin(), places.end(), offer.hero) == places.end())
+        {
+            places.push_back(offer.hero);
+            heroes.push_back(GetRosterHero(run, offer.hero));
+        }
+    }
+    return heroes;
+}
+
 void DrawRewardScreen(const RunState &run, int selected, const Scene &scene, const Assets &assets)
 {
     int count = static_cast<int>(run.rewardChoices.size());
@@ -99,7 +116,7 @@ void DrawRewardScreen(const RunState &run, int selected, const Scene &scene, con
     DrawHall(assets, taught ? "Technique" : (count > 0 ? "Special" : "You won"));
     std::string gold = std::string(Tr("Reward")) + ": " + TextFormat(Tr("+%d gold"), run.rewardGold);
     DrawHallScene(assets, scene, {}, taught ? gold.c_str() : "Reward");
-    DrawTeamLine(assets, run, hallTeamFeet, teamGap);
+    DrawTeamLine(assets, count > 0 ? GetOfferHeroes(run) : run.player.heroes, hallTeamFeet, teamGap);
     if (count == 0)
     {
         DrawLoot(run, assets);

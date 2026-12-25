@@ -8,6 +8,7 @@
 #include "cards/skillBag.h"
 #include "combat/energy.h"
 #include "screen/cardView.h"
+#include "screen/changeView.h"
 #include "screen/emblemView.h"
 #include "screen/hallView.h"
 #include "screen/heroColor.h"
@@ -17,13 +18,6 @@
 
 const Rectangle deckButton{1822.0f, 8.0f, 92.0f, 100.0f};
 const float titleY = 72.0f;
-const float columnPitch = 372.0f;
-const float nameY = 146.0f;
-const float nameRoom = 350.0f;
-const float cardsTop = 178.0f;
-const float cardGap = 12.0f;
-const float basicScale = 6.0f;
-const float lockedShade = 0.65f;
 const float buttonsY = 972.0f;
 const float tooltipGap = 8.0f;
 const float closeWidth = 270.0f;
@@ -37,6 +31,11 @@ const float rowEmblemLeft = 335.0f;
 const float rowSkillsLeft = 515.0f;
 const float rowSpecialsLeft = 1165.0f;
 const float rowSkillPitch = 150.0f;
+const float pickEmblemLeft = 585.0f;
+const float pickSkillsLeft = 765.0f;
+const Rectangle pickInfo{1360.0f, 136.0f, 540.0f, 300.0f};
+const float pickInfoSide = 36.0f;
+const float pickInfoBottom = 926.0f;
 const float rowLineY = 141.0f;
 const float rowLineWidth = 760.0f;
 const float rowLineHeight = 4.0f;
@@ -62,20 +61,14 @@ static Rectangle GetTeamCloseButton()
     return {closeLeft, buttonsY, closeWidth, buttonHeight};
 }
 
-static float GetColumnCenter(int hero, int heroCount)
-{
-    return screenWidth / 2.0f + (hero - (heroCount - 1) / 2.0f) * columnPitch;
-}
-
 static bool IsSpecial(int skill)
 {
     return skill > baseSkillCount;
 }
 
-static Rectangle GetTile(float center, int skill)
+static Rectangle GetPickTile(int hero, int skill)
 {
-    float left = center - cardGap / 2.0f - cardWidth;
-    return {left + (skill % 2) * (cardWidth + cardGap), cardsTop + (skill / 2) * (cardHeight + cardGap), cardWidth, cardHeight};
+    return {pickSkillsLeft + skill * rowSkillPitch, rowsTop + hero * rowPitch, rowTile, rowTile};
 }
 
 static bool GetSkillUnderMouse(const PlayerState &player, int &hero, int &skill)
@@ -85,7 +78,7 @@ static bool GetSkillUnderMouse(const PlayerState &player, int &hero, int &skill)
     {
         for (int tile = 0; tile < static_cast<int>(GetBasicSkills(player.heroes[i]).size()); tile++)
         {
-            if (IsHovered(GetTile(GetColumnCenter(i, count), tile)))
+            if (IsHovered(GetPickTile(i, tile)))
             {
                 hero = i;
                 skill = tile;
@@ -96,16 +89,13 @@ static bool GetSkillUnderMouse(const PlayerState &player, int &hero, int &skill)
     return false;
 }
 
-static void DrawTile(const Assets &assets, DeckCard id, Rectangle tile, bool hovered, bool locked)
+static void DrawRowHead(const Assets &assets, CharacterId hero, float left, int row, int rowCount)
 {
-    if (hovered)
+    float top = rowsTop + row * rowPitch;
+    DrawEmblemBadge(assets, hero, {left, top, rowTile, rowTile}, GetHeroColor(hero));
+    if (row < rowCount - 1)
     {
-        DrawSelection(assets, tile);
-    }
-    DrawSmallCard(assets, id, {tile.x + tile.width / 2.0f, tile.y + tile.height / 2.0f}, basicScale);
-    if (locked)
-    {
-        DrawRectangleRec(tile, Fade(inkColor, lockedShade));
+        DrawRectangleRec(CenteredRect(top + rowLineY, rowLineWidth, rowLineHeight), rowLineColor);
     }
 }
 
@@ -125,6 +115,16 @@ static void DrawSkillTooltip(const Assets &assets, DeckCard shown, Rectangle til
     DrawCardTooltip(assets, shown, {tile.x + tile.width / 2.0f, bottom}, effects);
 }
 
+static void DrawUpgradeInfo(const Assets &assets, DeckCard before, Rectangle tile)
+{
+    DeckCard after = before;
+    after.upgraded = true;
+    Rectangle box = pickInfo;
+    box.y = std::min(tile.y, pickInfoBottom - box.height);
+    DrawTooltipPanel(assets, box);
+    DrawSkillChange(assets, before, after, {box.x + pickInfoSide, box.y + pickInfoSide}, box.width - pickInfoSide * 2.0f);
+}
+
 void DrawSkillPickScreen(const PlayerState &player, const char *title, const Assets &assets)
 {
     int count = static_cast<int>(player.heroes.size());
@@ -136,25 +136,24 @@ void DrawSkillPickScreen(const PlayerState &player, const char *title, const Ass
     DrawRibbon(assets, title, {screenWidth / 2.0f, titleY});
     for (int i = 0; i < count; i++)
     {
-        const HeroState &hero = player.heroes[i];
-        float center = GetColumnCenter(i, count);
-        std::vector<DeckCard> skills = GetBasicSkills(hero);
-        DrawTextFit(assets.font, GetCharacter(hero.character).name.c_str(), {center, nameY}, smallText, nameRoom, GetHeroColor(hero.character));
-        for (int tile = 0; tile < static_cast<int>(skills.size()); tile++)
+        DrawRowHead(assets, player.heroes[i].character, pickEmblemLeft, i, count);
+        std::vector<DeckCard> skills = GetBasicSkills(player.heroes[i]);
+        for (int skill = 0; skill < static_cast<int>(skills.size()); skill++)
         {
-            DeckCard id = skills[tile];
-            bool locked = id.upgraded;
-            DrawTile(assets, id, GetTile(center, tile), !locked && i == hoveredHero && tile == hoveredSkill, locked);
+            Rectangle tile = GetPickTile(i, skill);
+            bool locked = skills[skill].upgraded;
+            if (!locked && IsHovered(tile))
+            {
+                DrawSelection(assets, tile);
+            }
+            DrawSquareSkill(assets, skills[skill], tile, locked ? unplayableTint : WHITE);
         }
     }
     DrawButton(assets, GetCloseButton(), "Back", true);
 
     if (hoveredHero != -1)
     {
-        Rectangle tile = GetTile(GetColumnCenter(hoveredHero, count), hoveredSkill);
-        DeckCard shown = GetBasicSkills(player.heroes[hoveredHero])[hoveredSkill];
-        shown.upgraded = true;
-        DrawSkillTooltip(assets, shown, tile);
+        DrawUpgradeInfo(assets, GetBasicSkills(player.heroes[hoveredHero])[hoveredSkill], GetPickTile(hoveredHero, hoveredSkill));
     }
 }
 
@@ -190,13 +189,7 @@ static void DrawTeamRows(const PlayerState &player, const DeckScreenState &state
     int count = static_cast<int>(player.heroes.size());
     for (int i = 0; i < count; i++)
     {
-        CharacterId hero = player.heroes[i].character;
-        float top = rowsTop + i * rowPitch;
-        DrawEmblemBadge(assets, hero, {rowEmblemLeft, top, rowTile, rowTile}, GetHeroColor(hero));
-        if (i < count - 1)
-        {
-            DrawRectangleRec(CenteredRect(top + rowLineY, rowLineWidth, rowLineHeight), rowLineColor);
-        }
+        DrawRowHead(assets, player.heroes[i].character, rowEmblemLeft, i, count);
         std::vector<DeckCard> skills = GetAllSkills(player.heroes[i]);
         for (int skill = 0; skill < static_cast<int>(skills.size()); skill++)
         {

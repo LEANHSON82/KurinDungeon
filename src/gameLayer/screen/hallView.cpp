@@ -9,6 +9,7 @@
 #include "run/roster.h"
 #include "run/runRules.h"
 #include "cardView.h"
+#include "changeView.h"
 #include "emblemView.h"
 #include "relicView.h"
 #include "stage.h"
@@ -205,17 +206,22 @@ float DrawHallRelic(const Assets &assets, const RunState &run, RelicId id)
     return y;
 }
 
+void DrawHallChange(const Assets &assets, const RunState &run, const SkillOffer &offer, float y)
+{
+    DrawSkillChange(assets, GetKnownCard(run, offer), GetOfferCard(run, offer), {hallTextLeft, y}, hallTextWidth);
+}
+
 void DrawHallSkill(const Assets &assets, const RunState &run, const SkillOffer &offer)
 {
-    const Card &card = GetCard(GetOfferCard(run, offer));
-    bool taught = offer.technique != TechniqueId::None;
-    std::string types = DescribeTypes(card);
-    if (!offer.upgrade && !taught)
+    if (offer.upgrade || offer.technique != TechniqueId::None)
     {
-        types += ". " + DescribeCost(card);
+        DrawHallChange(assets, run, offer, hallTitleY - infoTitleText / 2.0f);
+        return;
     }
+    const Card &card = GetCard(GetOfferCard(run, offer));
+    std::string types = DescribeTypes(card) + ". " + DescribeCost(card);
     const char *name = GetCharacter(GetRosterHero(run, offer.hero).character).name.c_str();
-    const char *owner = TextFormat(Tr(offer.upgrade || taught ? "Changes this skill for %s until the end of the run." : "A new skill for %s."), name);
+    const char *owner = TextFormat(Tr("A new skill for %s."), name);
     DrawTextLeftFit(assets.font, GetCardTitle(card).c_str(), {hallTextLeft, hallTitleY - infoTitleText / 2.0f}, infoTitleText, hallTextWidth, goldColor);
     DrawTextLeftFit(assets.font, types.c_str(), {hallTextLeft, hallTextTop}, infoTypeText, hallTextWidth, peachColor);
     float y = DrawTextLinesLeft(assets.font, DescribeEffects(card).c_str(), {hallTextLeft, hallTextTop + infoTypeGap}, hallText, hallTextWidth, hallLine, textColor);

@@ -1,6 +1,5 @@
 #include <algorithm>
 #include "assets.h"
-#include "toneImage.h"
 #include "cards/cardDatabase.h"
 #include "characters/characterDatabase.h"
 #include "combat/enemies/enemyDatabase.h"
@@ -20,17 +19,6 @@ const char *ResourcePath(const char *file)
 static Texture2D LoadGameTexture(Assets &assets, const char *file)
 {
     Texture2D texture = LoadTexture(ResourcePath(file));
-    SetTextureFilter(texture, TEXTURE_FILTER_POINT);
-    assets.textures.push_back(texture);
-    return texture;
-}
-
-static Texture2D LoadTonedTexture(Assets &assets, const char *file, SkillTone tone)
-{
-    Image image = LoadImage(ResourcePath(file));
-    PaintInTone(image, tone);
-    Texture2D texture = LoadTextureFromImage(image);
-    UnloadImage(image);
     SetTextureFilter(texture, TEXTURE_FILTER_POINT);
     assets.textures.push_back(texture);
     return texture;
@@ -337,10 +325,6 @@ void LoadAssets(Assets &assets)
     assets.teamIcon = LoadGameTexture(assets, "images/ui/kurin/team.png");
     assets.autoIcon = LoadGameTexture(assets, "images/ui/kurin/auto.png");
     assets.checkIcon = LoadGameTexture(assets, "images/ui/kurin/icon_check.png");
-    for (int i = 0; i < skillToneCount; i++)
-    {
-        assets.cardFrames[i] = LoadTonedTexture(assets, "images/ui/kurin/card_attack.png", static_cast<SkillTone>(i));
-    }
 
     LoadAudio(assets.audio);
 }

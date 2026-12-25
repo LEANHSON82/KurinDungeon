@@ -11,24 +11,25 @@
 #include "screen/ui/widget.h"
 
 const float specialPitch = 440.0f;
-const float specialTop = 220.0f;
+const float specialTop = 230.0f;
+const float specialTile = 280.0f;
+const float specialNameY = 554.0f;
+const float specialNameText = 44.0f;
 const float specialTitleY = 150.0f;
-const float specialCostY = 680.0f;
-const float specialStateY = 726.0f;
-const float specialTextY = 772.0f;
+const float specialCostY = 604.0f;
+const float specialStateY = 650.0f;
+const float specialTextY = 704.0f;
 const float specialTextRoom = 420.0f;
 const float specialTextLine = 34.0f;
 const float specialHintY = 1026.0f;
 const float specialLift = 18.0f;
-const float lockedShade = 0.7f;
-const float poorShade = 0.45f;
 const float cardsFrom = 0.5f;
 const float specialShade = 238.0f;
 
 static Rectangle GetSpecialCard(int index)
 {
-    float left = (screenWidth - (highestTier - 1) * specialPitch - bigCardWidth) / 2.0f;
-    return {left + index * specialPitch, specialTop, bigCardWidth, bigCardHeight};
+    float left = (screenWidth - (highestTier - 1) * specialPitch - specialTile) / 2.0f;
+    return {left + index * specialPitch, specialTop, specialTile, specialTile};
 }
 
 bool IsChoosingSpecial(const BattleScreenState &state)
@@ -64,11 +65,9 @@ static void DrawSpecial(const BattleScreenState &state, const Battle &battle, co
     {
         DrawSelection(assets, rect);
     }
-    DrawBigCard(assets, {id}, {middle, rect.y + rect.height / 2.0f});
-    if (!usable)
-    {
-        DrawRectangleRec(rect, Fade(inkColor, known ? poorShade : lockedShade));
-    }
+    Color tint = usable ? WHITE : unplayableTint;
+    DrawSquareSkill(assets, {id}, rect, tint);
+    DrawTextFit(assets.font, GetCardName(card).c_str(), {middle, specialNameY}, specialNameText, specialTextRoom, usable ? textColor : unplayableTint);
     DrawTextFit(assets.font, DescribeCost(card).c_str(), {middle, specialCostY}, smallText, specialTextRoom, usable ? goldColor : peachColor);
     const char *text = panel.plan.choice == choice ? "Chosen" : "Ready";
     if (known && battle.IsLocked(hero))

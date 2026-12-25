@@ -62,6 +62,7 @@ const float serviceLeft = 78.0f;
 const float serviceTop = 690.0f;
 const float servicePitch = 256.0f;
 const float serviceWidth = 246.0f;
+const float changeY = 494.0f;
 const float summaryText = 44.0f;
 const float careTitleDown = 40.0f;
 const float careText = 38.0f;
@@ -440,6 +441,11 @@ static void DrawItemSummary(const Assets &assets, const RunState &run, const Sho
         return;
     }
     const SkillOffer &offer = run.shop.skills[item.index];
+    if (offer.upgrade)
+    {
+        DrawHallChange(assets, run, offer, changeY);
+        return;
+    }
     const Card &card = GetCard(GetOfferCard(run, offer));
     DrawSummary(assets, GetCardTitle(card), DescribeEffects(card));
 }

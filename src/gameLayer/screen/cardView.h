@@ -6,11 +6,7 @@
 #include "cards/card.h"
 #include "combat/clash.h"
 
-const float cardWidth = 168.0f;
-const float cardHeight = 252.0f;
 const float cardTooltipHeight = 190.0f;
-const float bigCardWidth = 280.0f;
-const float bigCardHeight = 420.0f;
 const float cardTooltipWidth = 900.0f;
 const float cardTooltipLine = 44.0f;
 
@@ -24,7 +20,7 @@ struct DieChip
 const float tileRim = 4.0f;
 const float tileInk = 3.0f;
 const float smallTile = 54.0f;
-const Vector2 basicPicture{24.0f, 28.0f};
+const Vector2 basicPicture{24.0f, 24.0f};
 
 const Color heroPip{235, 237, 233, 255};
 const Color enemyPip{207, 87, 60, 255};
@@ -47,7 +43,5 @@ void DrawSkillPicture(const Assets &assets, DeckCard id, Vector2 center, float s
 void DrawSkillDice(const Assets &assets, const std::vector<DieChip> &chips, Vector2 topCenter, Color tint);
 void DrawDiceRow(const Assets &assets, const std::vector<DieChip> &chips, Vector2 firstCenter, Color tint);
 
-void DrawBigCard(const Assets &assets, DeckCard id, Vector2 center);
-void DrawSmallCard(const Assets &assets, DeckCard id, Vector2 center, float scale);
 float GetCardTooltipHeight(const Assets &assets, const std::string &effects, float maxWidth = cardTooltipWidth);
 void DrawCardTooltip(const Assets &assets, DeckCard id, Vector2 bottomCenter, const std::string &effects, float maxWidth = cardTooltipWidth);

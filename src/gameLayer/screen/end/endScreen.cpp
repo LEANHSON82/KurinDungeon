@@ -36,7 +36,7 @@ void DrawEndScreen(const RunState &run, bool won, const Assets &assets)
     float centerX = screenWidth / 2.0f;
     DrawSceneBackdrop(assets, won ? assets.duskField : assets.cave, 150);
     DrawIcon(won ? assets.bigMoon : assets.lockedMoon, moonCenter, uiScale, WHITE);
-    DrawTeamLine(assets, run, teamFeet, teamGap);
+    DrawTeamLine(assets, run.player.heroes, teamFeet, teamGap);
     DrawFloorShade();
     if (won)
     {

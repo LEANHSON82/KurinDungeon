@@ -3,7 +3,7 @@
 #include <raylib.h>
 #include "bestiaryScreen.h"
 #include "gameConfig.h"
-#include "assets/toneImage.h"
+#include "assets/toneColor.h"
 #include "combat/enemies/enemyDatabase.h"
 #include "combat/skillTone.h"
 #include "language/language.h"

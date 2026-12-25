@@ -4,7 +4,7 @@
 #include "combat/enemies/enemy.h"
 #include "combat/energy.h"
 #include "combat/skillTone.h"
-#include "assets/toneImage.h"
+#include "assets/toneColor.h"
 #include "gameConfig.h"
 #include "language/language.h"
 #include "screen/battle/dashboardView.h"

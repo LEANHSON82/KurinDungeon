@@ -21,6 +21,7 @@ void EnterNextTower(RunState &run);
 DungeonMap GenerateTowerMap(std::uint32_t seed, int tower, ThemeId theme);
 
 std::vector<SkillOffer> RollSkillOffers(RunState &run, int count, int topTier, bool learnOnly = false);
+DeckCard GetKnownCard(const RunState &run, const SkillOffer &offer);
 DeckCard GetOfferCard(const RunState &run, const SkillOffer &offer);
 bool CanTakeOffer(const RunState &run, const SkillOffer &offer);
 bool TakeOffer(RunState &run, const SkillOffer &offer);

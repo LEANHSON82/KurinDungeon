@@ -44,6 +44,7 @@ void DrawHallButton(const Assets &assets, const char *label, bool open);
 bool UpdateHallChoices(const std::vector<HallChoice> &choices, int &selected);
 void DrawHallChoices(const Assets &assets, const std::vector<HallChoice> &choices, int selected);
 Rectangle GetHallChoice(int index);
+void DrawHallChange(const Assets &assets, const RunState &run, const SkillOffer &offer, float y);
 void DrawHallSkill(const Assets &assets, const RunState &run, const SkillOffer &offer);
 float DrawHallRelic(const Assets &assets, const RunState &run, RelicId id);
 void DrawHallGift(const Assets &assets, const RunState &run, bool hasRelic, RelicId id, int gold, Rectangle rect);

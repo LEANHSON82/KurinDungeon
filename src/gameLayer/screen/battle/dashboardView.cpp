@@ -1,6 +1,6 @@
 #include "dashboardView.h"
 #include <algorithm>
-#include "assets/toneImage.h"
+#include "assets/toneColor.h"
 #include "battleLayout.h"
 #include "battlePlayback.h"
 #include "cards/cardDatabase.h"

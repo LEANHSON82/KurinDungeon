@@ -1,6 +1,6 @@
 #include "typeMark.h"
 #include <cmath>
-#include "assets/toneImage.h"
+#include "assets/toneColor.h"
 #include "combat/skillTone.h"
 #include "screen/ui/style.h"
 

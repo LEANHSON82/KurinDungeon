@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
-#include "assets/toneImage.h"
+#include "assets/toneColor.h"
 #include "battleCamera.h"
 #include "battleMotion.h"
 #include "clashView.h"

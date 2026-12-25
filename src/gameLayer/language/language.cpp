@@ -1239,7 +1239,6 @@ static const Translation translations[]{
     {"Weakens the enemy it guards against", "Làm yếu kẻ địch đang đỡ"},
     {"Technique", "Bí quyết"},
     {"Win normal battles to change your basic skills", "Thắng trận thường để đổi cách đánh của chiêu cơ bản"},
-    {"Changes this skill for %s until the end of the run.", "Đổi chiêu này của %s đến hết hành trình."},
     {"The old save cannot be opened. It was kept as run-old.txt.", "Không mở được bản lưu cũ. Bản đó được giữ lại với tên run-old.txt."},
     {"Fuse: %d", "Ghép: %d"},
     {"New skills: %d", "Đổi chiêu: %d"},

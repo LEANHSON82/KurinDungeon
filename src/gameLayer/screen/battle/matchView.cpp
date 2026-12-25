@@ -1,7 +1,7 @@
 #include "matchView.h"
 #include <cmath>
 #include <string>
-#include "assets/toneImage.h"
+#include "assets/toneColor.h"
 #include "battleLayout.h"
 #include "battlePlayback.h"
 #include "dashboardView.h"

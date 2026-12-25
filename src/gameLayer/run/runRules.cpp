@@ -239,11 +239,16 @@ static std::vector<SkillOffer> RollTechniqueOffers(RunState &run, int count)
     return offers;
 }
 
-DeckCard GetOfferCard(const RunState &run, const SkillOffer &offer)
+DeckCard GetKnownCard(const RunState &run, const SkillOffer &offer)
 {
     HeroState hero = GetRosterHero(run, offer.hero);
     DeckCard *known = FindSkill(hero, offer.card);
-    DeckCard card = known != nullptr ? *known : DeckCard{offer.card, false};
+    return known != nullptr ? *known : DeckCard{offer.card, false};
+}
+
+DeckCard GetOfferCard(const RunState &run, const SkillOffer &offer)
+{
+    DeckCard card = GetKnownCard(run, offer);
     card.upgraded = card.upgraded || offer.upgrade;
     card.technique = offer.technique != TechniqueId::None ? offer.technique : card.technique;
     return card;

@@ -108,7 +108,7 @@ int CountTextLines(const Font &font, const char *text, float size, float maxWidt
     return static_cast<int>(SplitLines(font, text, size, maxWidth).size());
 }
 
-static std::vector<std::string> SplitEffects(const std::string &effects)
+std::vector<std::string> SplitEffects(const std::string &effects)
 {
     std::vector<std::string> parts;
     std::size_t start = 0;
