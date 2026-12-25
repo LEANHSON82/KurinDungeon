@@ -1,4 +1,5 @@
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <string>
 #include "testing.h"
@@ -166,6 +167,42 @@ TEST(OldSaveVersionIsRejected)
     old << "version 11" << text.substr(text.find("\n"));
     old.close();
     CHECK(!ReadRun(run, testRunPath));
+    std::remove(testRunPath);
+}
+
+TEST(ASaveCutShortIsRejected)
+{
+    RunState run;
+    StartTeamRun(run, 5);
+    CHECK(WriteRun(run, testRunPath));
+    std::ifstream file(testRunPath);
+    std::string text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+    file.close();
+    std::ofstream cut(testRunPath);
+    cut << text.substr(0, text.find("hard "));
+    cut.close();
+    CHECK(!ReadRun(run, testRunPath));
+    std::remove(testRunPath);
+}
+
+TEST(AFailedSaveKeepsTheOldOne)
+{
+    RunState run;
+    StartTeamRun(run, 5);
+    run.gold = 11;
+    CHECK(ReplaceSave(run, testRunPath));
+    std::string draft = std::string(testRunPath) + ".new";
+    std::filesystem::create_directory(draft);
+    run.gold = 22;
+    CHECK(!ReplaceSave(run, testRunPath));
+    std::filesystem::remove(draft);
+    RunState loaded;
+    CHECK(ReadRun(loaded, testRunPath));
+    CHECK_EQUAL(loaded.gold, 11);
+    CHECK(ReplaceSave(run, testRunPath));
+    CHECK(ReadRun(loaded, testRunPath));
+    CHECK_EQUAL(loaded.gold, 22);
+    CHECK(!std::filesystem::exists(draft));
     std::remove(testRunPath);
 }
 

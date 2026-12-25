@@ -148,7 +148,8 @@ void DrawClash(const BattleScreenState &state, const Battle &battle, const Asset
     Vector2 heroDie{middle - out, std::max(GetCameraTop(state) + highestDice / GetBattleCamera(state).zoom, top)};
     Vector2 enemyDie{middle + out, heroDie.y};
     bool tied = state.clashMine == state.clashTheirs;
-    bool heroWon = state.clashMode == ClashMode::EnemyAttacks ? state.clashMine >= state.clashTheirs : state.clashMine > state.clashTheirs;
+    bool heroHolds = tied && state.clashMode == ClashMode::EnemyAttacks && !state.clashTieLost;
+    bool heroWon = state.clashMine > state.clashTheirs || heroHolds;
     bool enemyWon = state.clashMode == ClashMode::Both && tied ? state.clashTieLost : !heroWon;
     DrawClashTiles(state, assets, heroDie, enemyDie);
     Texture2D mine = state.clashMode == ClashMode::EnemyAttacks ? GetGuardDie(state, assets) : assets.dieHero;

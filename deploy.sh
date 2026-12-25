@@ -9,8 +9,9 @@ pack() {
     rsync -a --delete --exclude='*.zip' --exclude='*.rar' --exclude='_examples' resources "out/$1/"
 }
 
-cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DKURIN_TESTS=ON
 cmake --build build-release -j
+(cd build-release/tests && ./kurin_tests)
 pack linux build-release/kurin
 
 cmake -S . -B build-windows -DCMAKE_BUILD_TYPE=Release \

@@ -731,6 +731,8 @@ bool Battle::FaceEnemyDie(const Effect &effect, DiceRange dice)
     events.back().slot = slot;
     events.back().evade = effect.type == EffectType::Evade;
     events.back().counter = effect.type == EffectType::Counter;
+    bool tieLost = theirs == mine && effect.type == EffectType::Evade && HasTrait(enemies[enemy], EnemyTrait::HeavyBlade);
+    events.back().tieLost = tieLost;
     EarnEnergy(mine, theirs);
     NoteClash(enemy, hero, mine, theirs);
     Bleed(enemy);
@@ -741,7 +743,6 @@ bool Battle::FaceEnemyDie(const Effect &effect, DiceRange dice)
     }
     if (effect.type == EffectType::Evade)
     {
-        bool tieLost = theirs == mine && HasTrait(enemies[enemy], EnemyTrait::HeavyBlade);
         if (theirs > mine || tieLost)
         {
             LandEnemyDie(enemy, slot, hero, theirs);

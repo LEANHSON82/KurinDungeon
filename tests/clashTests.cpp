@@ -114,6 +114,28 @@ TEST(EvadeDieThatWinsFacesTheNextHitToo)
     CHECK_EQUAL(player.heroes[0].hp, 198);
 }
 
+TEST(ATiedEvadeAgainstAHeavyBladeIsMarkedAsLost)
+{
+    int ties = 0;
+    for (std::uint32_t seed = 1; seed <= 60; seed++)
+    {
+        PlayerState player = MakeSolo(500, CharacterId::Archer, CardId::Shoot);
+        Battle battle(player, {EnemyId::GreatswordSkeleton}, {}, seed);
+        UseSkill(battle, 0, CardId::Dodge, 0);
+        battle.EndPlayerTurn();
+        for (const BattleEvent &event : battle.TakeEvents())
+        {
+            if (event.type == BattleEventType::Guard && event.evade)
+            {
+                bool tied = event.value == event.otherRoll;
+                CHECK(event.tieLost == tied);
+                ties += tied ? 1 : 0;
+            }
+        }
+    }
+    CHECK(ties > 0);
+}
+
 TEST(CounterDieThatWinsHitsBack)
 {
     UseEvenDice(true);

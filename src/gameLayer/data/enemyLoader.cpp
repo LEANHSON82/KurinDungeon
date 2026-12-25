@@ -154,6 +154,10 @@ static EnemyDefinition ReadEnemy(const Json &data)
         enemy.speedLow = ReadPositiveNumber(data, "speedLow");
         enemy.speedHigh = ReadPositiveNumber(data, "speedHigh");
     }
+    if (enemy.speedLow > enemy.speedHigh)
+    {
+        throw std::runtime_error("speedLow cannot be above speedHigh");
+    }
     enemy.moves = ReadMoves(data.at("moves"), enemy.heart);
     if (data.contains("rageMoves"))
     {

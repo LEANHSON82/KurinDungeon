@@ -108,6 +108,9 @@ TEST(WrongCharacterTextIsRejected)
     CHECK(Contains(GetLoadError(start + "\"maxHp\": 0, \"skills\": [\"Strike\"]}]", LoadCharacterFile), "maxHp must be more than 0"));
     CHECK(Contains(GetLoadError(start + "\"maxHp\": 9, \"skills\": [\"Strike\"]}]", LoadCharacterFile), "skills must list 3 skills"));
     CHECK(Contains(GetLoadError(start + "\"maxHp\": 9, \"skills\": [\"Punch\"]}]", LoadCharacterFile), "unknown skill \"Punch\""));
+    std::string swapped = start;
+    swapped.replace(swapped.find("\"speedLow\": 1"), 13, "\"speedLow\": 5");
+    CHECK(Contains(GetLoadError(swapped + "\"maxHp\": 9, \"skills\": [\"Strike\"]}]", LoadCharacterFile), "speedLow cannot be above speedHigh"));
 }
 
 TEST(WrongEnemyTextIsRejected)
@@ -121,6 +124,7 @@ TEST(WrongEnemyTextIsRejected)
     CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"folder\": \"slime\", \"maxHp\": 5, \"weakHit\": \"Slash\", \"resistHit\": \"Blunt\", \"heart\": \"Valor\", \"moves\": [{\"name\": \"Slam\", \"type\": \"Attack\", \"hit\": \"Blunt\", \"value\": 1, \"shot\": \"Rocket\"}]}]", LoadEnemyFile), "unknown shot \"Rocket\""));
     CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 5, \"weakHit\": \"Slash\", \"resistHit\": \"Blunt\", \"heart\": \"Love\"}]", LoadEnemyFile), "unknown heart \"Love\""));
     CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 5, \"weakHit\": \"Slash\", \"resistHit\": \"Slash\"}]", LoadEnemyFile), "cannot resist"));
+    CHECK(Contains(GetLoadError("[{\"id\": \"Slime\", \"name\": \"Slime\", \"maxHp\": 5, \"weakHit\": \"Slash\", \"resistHit\": \"Blunt\", \"heart\": \"Valor\", \"speedLow\": 6, \"speedHigh\": 2}]", LoadEnemyFile), "speedLow cannot be above speedHigh"));
 }
 
 TEST(WrongShotTextIsRejected)

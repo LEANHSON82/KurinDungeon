@@ -14,6 +14,7 @@ const float menuLogoWidth = 680.0f;
 const float menuLogoHeight = 192.0f;
 const float menuLogoY = 190.0f;
 const float menuTextY = 330.0f;
+const float menuNoticeY = 480.0f;
 const float firstButtonY = 630.0f;
 const float buttonGap = 84.0f;
 const float menuButtonWidth = 480.0f;
@@ -90,7 +91,7 @@ void DrawMenuBackdrop(const Assets &assets)
     DrawMenuLayer(assets.menuGround, 0.0f, 0.0f);
 }
 
-void DrawMenuScreen(bool hasSave, const Assets &assets)
+void DrawMenuScreen(bool hasSave, bool saveBroken, const Assets &assets)
 {
     std::vector<const char *> labels{"Play", "How to play", "Settings", "Exit"};
     if (hasSave)
@@ -104,6 +105,10 @@ void DrawMenuScreen(bool hasSave, const Assets &assets)
     DrawMenuBackdrop(assets);
     DrawLogo(assets, {menuLeft + menuLogoWidth / 2.0f, menuLogoY}, menuLogoWidth, menuLogoHeight, 1.0f);
     DrawMenuText(assets, "A dice battle climb", menuLeft, menuTextY, textColor);
+    if (saveBroken)
+    {
+        DrawTextLeftFit(assets.font, "The old save cannot be opened. It was kept as run-old.txt.", {menuLeft, menuNoticeY}, smallText, screenWidth - menuLeft * 2.0f, warnColor);
+    }
     for (int row = 0; row < count; row++)
     {
         DrawMenuButton(assets, row, labels[row], row == selected);

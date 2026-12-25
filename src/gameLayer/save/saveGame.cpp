@@ -17,6 +17,11 @@ static std::string GetSavePath()
     return GetSaveFolder() + "run.txt";
 }
 
+static std::string GetOldSavePath()
+{
+    return GetSaveFolder() + "run-old.txt";
+}
+
 bool HasSave()
 {
     return std::filesystem::exists(GetSavePath());
@@ -108,14 +113,27 @@ bool WriteRun(const RunState &run, const std::string &path)
         file << " " << static_cast<int>(id);
     }
     file << "\n";
-    return static_cast<bool>(file);
+    file.close();
+    return !file.fail();
+}
+
+bool ReplaceSave(const RunState &run, const std::string &path)
+{
+    std::string draft = path + ".new";
+    if (!WriteRun(run, draft))
+    {
+        return false;
+    }
+    std::error_code error;
+    std::filesystem::rename(draft, path, error);
+    return !error;
 }
 
 void SaveRun(const RunState &run)
 {
     std::error_code error;
     std::filesystem::create_directories(GetSaveFolder(), error);
-    if (!WriteRun(run, GetSavePath()))
+    if (!ReplaceSave(run, GetSavePath()))
     {
         TraceLog(LOG_WARNING, "Cannot write save file %s", GetSavePath().c_str());
     }
@@ -324,24 +342,21 @@ static bool ReadRunFields(std::ifstream &file, RunState &run)
     }
 
     int hard = 0;
-    run.hard = ReadValue(file, "hard", hard) && hard == 1;
     std::vector<int> events;
-    if (ReadList(file, "events", eventCount, events))
-    {
-        for (int event : events)
-        {
-            run.seenEvents.push_back(static_cast<EventId>(event));
-        }
-    }
     std::vector<int> themes;
-    if (ReadList(file, "themes", themeCount, themes))
+    if (!ReadValue(file, "hard", hard) || !ReadList(file, "events", eventCount, events) || !ReadList(file, "themes", themeCount, themes))
     {
-        for (int id : themes)
-        {
-            run.themeChoices.push_back(static_cast<ThemeId>(id));
-        }
+        return false;
     }
-
+    run.hard = hard == 1;
+    for (int event : events)
+    {
+        run.seenEvents.push_back(static_cast<EventId>(event));
+    }
+    for (int id : themes)
+    {
+        run.themeChoices.push_back(static_cast<ThemeId>(id));
+    }
     for (int relic : relics)
     {
         run.relics.push_back(static_cast<RelicId>(relic));
@@ -385,4 +400,14 @@ void DeleteSave()
 {
     std::error_code error;
     std::filesystem::remove(GetSavePath(), error);
+}
+
+void SetSaveAside()
+{
+    std::error_code error;
+    std::filesystem::rename(GetSavePath(), GetOldSavePath(), error);
+    if (error)
+    {
+        TraceLog(LOG_WARNING, "Cannot rename save file %s", GetSavePath().c_str());
+    }
 }

@@ -113,8 +113,9 @@ void Game::ContinueRun()
         OpenNextTower();
         return;
     }
-    DeleteSave();
+    SetSaveAside();
     hasSave = false;
+    saveBroken = true;
 }
 
 void Game::DrawCursor() const
@@ -419,7 +420,7 @@ void Game::DrawScreen() const
     case GameScreen::Menu:
         if (overlay == Overlay::None)
         {
-            DrawMenuScreen(hasSave, assets);
+            DrawMenuScreen(hasSave, saveBroken, assets);
         }
         else
         {

@@ -104,6 +104,7 @@ private:
     MusicPlayer music;
     MusicPlayer ambience;
     bool hasSave = false;
+    bool saveBroken = false;
     bool hasFixedSeed = false;
     std::uint32_t fixedSeed = 0;
     LogoScreenState logo;

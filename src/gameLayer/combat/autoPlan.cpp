@@ -14,6 +14,9 @@ const float challengeWorth = 7.0f;
 const float lockWorth = 6.0f;
 const float stopPart = 0.6f;
 const float leastStop = 14.0f;
+const float likelyChance = 0.5f;
+const float spareGuardWeight = 0.7f;
+const float energyChance = 1.5f;
 const float lowestScore = -1000.0f;
 
 struct Odds
@@ -225,116 +228,175 @@ static float GetTargetPower(const Battle &battle, const Card &card, int target, 
     return static_cast<float>(percent) / 100.0f;
 }
 
+struct SkillTrial
+{
+    const Battle &battle;
+    const Card &card;
+    int hero = 0;
+    int target = 0;
+    int slot = 0;
+    bool guarded = false;
+    bool first = true;
+    int left = 0;
+    int boost = 0;
+    int clashes = 0;
+    float landed = 1.0f;
+    float power = 1.0f;
+    float laterPower = 1.0f;
+    float winTotal = 0.0f;
+    SkillGuess guess = {};
+};
+
+static void GuessFreeDie(SkillTrial &trial, const Effect &effect, float average)
+{
+    if (IsHit(effect.type))
+    {
+        trial.landed = 1.0f;
+        trial.guess.damage += average * trial.power;
+        trial.power = trial.laterPower;
+        return;
+    }
+    trial.landed = 0.0f;
+    if (effect.type != EffectType::Evade && IsAimed(trial.battle, trial.hero))
+    {
+        trial.guess.saved += average * spareGuardWeight;
+    }
+}
+
+static void GuessHitClash(SkillTrial &trial, Odds odds, float average, float worth)
+{
+    bool likely = odds.win >= likelyChance;
+    trial.guess.damage += odds.win * average * trial.power;
+    trial.power = likely ? trial.laterPower : trial.power;
+    if (likely && trial.battle.GetPlayer().heroes[trial.hero].character == CharacterId::Monk)
+    {
+        trial.boost += Battle::flowDie;
+    }
+    if (!trial.guarded)
+    {
+        trial.guess.saved += (1.0f - odds.lose) * worth;
+    }
+    else if (trial.left == 0)
+    {
+        const Intent &skill = GetSkill(trial.battle.GetEnemies()[trial.target], trial.slot);
+        trial.guess.extra += odds.win * GetBreakWorth(trial.battle, skill, trial.target, trial.hero);
+    }
+}
+
+static void GuessEvadeClash(SkillTrial &trial, Odds odds, float worth)
+{
+    float again = 1.0f;
+    for (int die = 0; die <= trial.left; die++)
+    {
+        trial.guess.saved += again * (1.0f - odds.lose) * worth;
+        again *= odds.win;
+    }
+    trial.left = 0;
+}
+
+static void GuessClash(SkillTrial &trial, const Effect &effect, DiceRange mine)
+{
+    float average = GetAverage(mine);
+    Odds odds = GetOdds(mine, trial.battle.GetEnemyDice(trial.target, trial.slot, trial.hero));
+    float worth = GetEnemyDieWorth(trial.battle, trial.target, trial.slot, trial.hero);
+    trial.left--;
+    trial.clashes++;
+    trial.landed = odds.win;
+    trial.winTotal += odds.win;
+    trial.guess.extra += (odds.win - odds.lose) * energyChance;
+    if (IsHit(effect.type))
+    {
+        GuessHitClash(trial, odds, average, worth);
+    }
+    else if (effect.type == EffectType::Evade)
+    {
+        GuessEvadeClash(trial, odds, worth);
+    }
+    else
+    {
+        trial.guess.saved += odds.overlap;
+        trial.guess.damage += effect.type == EffectType::Counter ? odds.win * average : 0.0f;
+    }
+}
+
+static void GuessDie(SkillTrial &trial, const Effect &effect)
+{
+    bool hits = IsHit(effect.type);
+    int opening = trial.first && hits ? trial.battle.GetDieBonus(trial.hero, trial.target, trial.slot, trial.guess.clashing) : 0;
+    DiceRange mine = trial.battle.GetHeroDice(trial.hero, effect, trial.target, trial.boost + opening);
+    trial.boost = 0;
+    if (mine.high <= 0)
+    {
+        trial.landed = 0.0f;
+        return;
+    }
+    trial.first = trial.first && !hits;
+    if (trial.left > 0 && (hits || !trial.guarded))
+    {
+        GuessClash(trial, effect, mine);
+        return;
+    }
+    GuessFreeDie(trial, effect, GetAverage(mine));
+}
+
+static void GuessRider(SkillTrial &trial, const Effect &effect)
+{
+    int victims = trial.card.target == Target::AllEnemies ? CountEnemiesAlive(trial.battle) : 1;
+    switch (effect.type)
+    {
+    case EffectType::BoostNextDie:
+        trial.boost += trial.landed >= likelyChance ? effect.value : 0;
+        break;
+    case EffectType::FastBoost:
+        trial.boost += trial.battle.IsEndHero(trial.hero, true) ? effect.value : 0;
+        break;
+    case EffectType::SlowBoost:
+        trial.boost += trial.battle.IsEndHero(trial.hero, false) ? effect.value : 0;
+        break;
+    case EffectType::ApplyStatus:
+    case EffectType::DoublePoison:
+    case EffectType::TriggerPoison:
+    case EffectType::SpreadBurn:
+        trial.guess.extra += trial.landed * GetRiderWorth(trial.battle, effect, trial.target) * static_cast<float>(victims);
+        break;
+    default:
+        trial.guess.extra += GetTeamWorth(trial.battle, effect);
+        break;
+    }
+}
+
 SkillGuess GuessSkill(const Battle &battle, int hero, int choice, int target, int slot)
 {
-    SkillGuess guess;
     const Card &card = GetCard(battle.GetChoice(hero, choice));
-    const Intent &skill = GetSkill(battle.GetEnemies()[target], slot);
-    guess.clashing = battle.CanTakeClash(hero, target, slot);
-    bool guards = HasGuardDie(skill.type);
-    int left = guess.clashing ? skill.hits : 0;
-    int boost = 0;
-    int others = card.target == Target::AllEnemies ? CountEnemiesAlive(battle) - 1 : 0;
-    float freshPower = GetTargetPower(battle, card, target, false);
-    float laterPower = GetTargetPower(battle, card, target, true);
-    float power = freshPower;
-    float landed = 1.0f;
-    float winTotal = 0.0f;
-    int clashes = 0;
-    bool first = true;
+    const Enemy &rival = battle.GetEnemies()[target];
+    const Intent &skill = GetSkill(rival, slot);
+    SkillTrial trial{battle, card, hero, target, slot};
+    trial.guess.clashing = battle.CanTakeClash(hero, target, slot);
+    trial.guarded = HasGuardDie(skill.type);
+    trial.left = trial.guess.clashing ? skill.hits : 0;
+    trial.power = GetTargetPower(battle, card, target, false);
+    trial.laterPower = GetTargetPower(battle, card, target, true);
 
     for (const Effect &effect : card.effects)
     {
-        bool hits = IsHit(effect.type);
-        if (hits || IsGuard(effect.type))
+        if (IsHit(effect.type) || IsGuard(effect.type))
         {
-            int bonus = boost + (first && hits ? battle.GetDieBonus(hero, target, slot, guess.clashing) : 0);
-            DiceRange mine = battle.GetHeroDice(hero, effect, target, bonus);
-            boost = 0;
-            if (mine.high <= 0)
-            {
-                landed = 0.0f;
-                continue;
-            }
-            first = first && !hits;
-            float average = GetAverage(mine);
-            bool clash = left > 0 && (hits || !guards);
-            if (!clash)
-            {
-                landed = hits ? 1.0f : 0.0f;
-                guess.damage += hits ? average * power : 0.0f;
-                power = hits ? laterPower : power;
-                bool useful = !hits && effect.type != EffectType::Evade && IsAimed(battle, hero);
-                guess.saved += useful ? average * 0.7f : 0.0f;
-                continue;
-            }
-            left--;
-            clashes++;
-            Odds odds = GetOdds(mine, battle.GetEnemyDice(target, slot, hero));
-            float worth = GetEnemyDieWorth(battle, target, slot, hero);
-            landed = odds.win;
-            bool flows = hits && odds.win >= 0.5f && battle.GetPlayer().heroes[hero].character == CharacterId::Monk;
-            boost += flows ? Battle::flowDie : 0;
-            winTotal += odds.win;
-            guess.extra += (odds.win - odds.lose) * 1.5f;
-            if (guards)
-            {
-                guess.damage += odds.win * average * power;
-                power = odds.win >= 0.5f ? laterPower : power;
-                guess.extra += left == 0 ? odds.win * GetBreakWorth(battle, skill, target, hero) : 0.0f;
-            }
-            else if (hits)
-            {
-                guess.damage += odds.win * average * power;
-                power = odds.win >= 0.5f ? laterPower : power;
-                guess.saved += (1.0f - odds.lose) * worth;
-            }
-            else if (effect.type == EffectType::Evade)
-            {
-                float again = 1.0f;
-                for (int die = 0; die <= left; die++)
-                {
-                    guess.saved += again * (1.0f - odds.lose) * worth;
-                    again *= odds.win;
-                }
-                left = 0;
-            }
-            else
-            {
-                guess.saved += odds.overlap;
-                guess.damage += effect.type == EffectType::Counter ? odds.win * average : 0.0f;
-            }
-            continue;
+            GuessDie(trial, effect);
         }
-        switch (effect.type)
+        else
         {
-        case EffectType::BoostNextDie:
-            boost += landed >= 0.5f ? effect.value : 0;
-            break;
-        case EffectType::FastBoost:
-            boost += battle.IsEndHero(hero, true) ? effect.value : 0;
-            break;
-        case EffectType::SlowBoost:
-            boost += battle.IsEndHero(hero, false) ? effect.value : 0;
-            break;
-        case EffectType::ApplyStatus:
-        case EffectType::DoublePoison:
-        case EffectType::TriggerPoison:
-        case EffectType::SpreadBurn:
-            guess.extra += landed * GetRiderWorth(battle, effect, target) * static_cast<float>(1 + others);
-            break;
-        default:
-            guess.extra += GetTeamWorth(battle, effect);
-            break;
+            GuessRider(trial, effect);
         }
     }
-    const Enemy &rival = battle.GetEnemies()[target];
-    if (clashes > 0 && HasTrait(rival, EnemyTrait::Challenge) && rival.mark == hero)
+    if (trial.clashes == 0)
     {
-        guess.extra += challengeWorth * winTotal / static_cast<float>(clashes);
+        return trial.guess;
     }
-    guess.winPercent = clashes > 0 ? static_cast<int>(winTotal * 100.0f / static_cast<float>(clashes) + 0.5f) : 0;
-    return guess;
+    float winChance = trial.winTotal / static_cast<float>(trial.clashes);
+    bool challenged = HasTrait(rival, EnemyTrait::Challenge) && rival.mark == hero;
+    trial.guess.extra += challenged ? challengeWorth * winChance : 0.0f;
+    trial.guess.winPercent = static_cast<int>(winChance * 100.0f + 0.5f);
+    return trial.guess;
 }
 
 static bool IsStolen(const Battle &battle, int hero, int target, int slot)

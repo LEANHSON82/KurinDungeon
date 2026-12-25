@@ -1093,6 +1093,7 @@ static const Translation translations[]{
     {"Heal", "Hồi máu"},
     {"Revive", "Hồi sinh"},
     {"Upgrades", "Nâng cấp"},
+    {"The old save cannot be opened. It was kept as run-old.txt.", "Không mở được bản lưu cũ. Bản đó được giữ lại với tên run-old.txt."},
     {"Fuse: %d", "Ghép: %d"},
     {"New skills: %d", "Đổi chiêu: %d"},
     {"Pay more, heal more!", "Trả nhiều thì hồi nhiều!"},

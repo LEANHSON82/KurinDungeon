@@ -18,6 +18,10 @@ static CharacterDefinition ReadCharacter(const Json &data)
     character.maxHp = ReadPositiveNumber(data, "maxHp");
     character.speedLow = ReadPositiveNumber(data, "speedLow");
     character.speedHigh = ReadPositiveNumber(data, "speedHigh");
+    if (character.speedLow > character.speedHigh)
+    {
+        throw std::runtime_error("speedLow cannot be above speedHigh");
+    }
     character.skills = ReadNameList(data.at("skills"), "skill", cardIdNames);
     character.guard = ReadName(data, "guard", cardIdNames);
     character.passiveName = data.at("passiveName").get<std::string>();
