@@ -69,9 +69,9 @@ Texture2D GetKeywordIcon(const Assets &assets, Keyword keyword)
     switch (keyword)
     {
     case Keyword::Guard:
-        return assets.relicArt[static_cast<int>(RelicId::OakShield)];
+        return assets.guardStyle;
     case Keyword::Clash:
-        return assets.swordIcon;
+        return assets.clashStyle;
     case Keyword::Burn:
         return assets.burnIcon;
     case Keyword::Poison:
@@ -79,14 +79,14 @@ Texture2D GetKeywordIcon(const Assets &assets, Keyword keyword)
     case Keyword::Bleed:
         return assets.bleedIcon;
     case Keyword::Healing:
-        return assets.heartIcon;
+        return assets.healingStyle;
     case Keyword::Curse:
-        return assets.relicArt[static_cast<int>(RelicId::StrawDoll)];
+        return assets.curseStyle;
     case Keyword::None:
     case Keyword::Count:
         break;
     }
-    return assets.swordIcon;
+    return assets.clashStyle;
 }
 
 Texture2D GetRoomIcon(const Assets &assets, RoomType type)
@@ -237,15 +237,15 @@ Texture2D GetEventProp(const Assets &assets, EventId id)
     switch (id)
     {
     case EventId::OldShrine:
-        return assets.shrineProp;
+        return assets.oldShrineProp;
     case EventId::AbandonedCamp:
-        return assets.campfireProp;
+        return assets.campProp;
     case EventId::LostScroll:
         return assets.scrollProp;
     case EventId::HiddenSpring:
         return assets.waterProp;
     case EventId::CursedChest:
-        return assets.chestProp;
+        return assets.cursedChestProp;
     case EventId::OldVeteran:
         return assets.swordProp;
     case EventId::WanderingSmith:

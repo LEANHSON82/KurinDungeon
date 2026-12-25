@@ -298,6 +298,9 @@ void LoadAssets(Assets &assets)
     assets.bridgeProp = LoadGameTexture(assets, "images/props/bridge.png");
     assets.mirrorProp = LoadGameTexture(assets, "images/props/mirror.png");
     assets.cauldronProp = LoadGameTexture(assets, "images/props/cauldron.png");
+    assets.oldShrineProp = LoadGameTexture(assets, "images/props/stone_shrine.png");
+    assets.campProp = LoadGameTexture(assets, "images/props/cold_camp.png");
+    assets.cursedChestProp = LoadGameTexture(assets, "images/props/chained_chest.png");
 
     assets.lockedMoon = LoadGameTexture(assets, "images/ui/kurin/moon_locked.png");
     assets.bigMoon = LoadGameTexture(assets, "images/ui/kurin/moon_big.png");
@@ -334,6 +337,20 @@ void LoadAssets(Assets &assets)
     assets.teamIcon = LoadGameTexture(assets, "images/ui/kurin/team.png");
     assets.autoIcon = LoadGameTexture(assets, "images/ui/kurin/auto.png");
     assets.checkIcon = LoadGameTexture(assets, "images/ui/kurin/icon_check.png");
+    assets.defenceCard = LoadGameTexture(assets, "images/ui/kurin/card_defence.png");
+    assets.guardStyle = LoadGameTexture(assets, "images/ui/kurin/style_guard.png");
+    assets.clashStyle = LoadGameTexture(assets, "images/ui/kurin/style_clash.png");
+    assets.healingStyle = LoadGameTexture(assets, "images/ui/kurin/style_healing.png");
+    assets.curseStyle = LoadGameTexture(assets, "images/ui/kurin/style_curse.png");
+    assets.relicGuide = LoadGameTexture(assets, "images/ui/kurin/guide_relic.png");
+    assets.stylesGuide = LoadGameTexture(assets, "images/ui/kurin/guide_styles.png");
+    assets.setGuide = LoadGameTexture(assets, "images/ui/kurin/guide_set.png");
+    assets.fuseGuide = LoadGameTexture(assets, "images/ui/kurin/guide_fuse.png");
+    assets.placeGuide = LoadGameTexture(assets, "images/ui/kurin/guide_place.png");
+    assets.fallenGuide = LoadGameTexture(assets, "images/ui/kurin/guide_fallen.png");
+    assets.lineupGuide = LoadGameTexture(assets, "images/ui/kurin/guide_lineup.png");
+    assets.lostGuide = LoadGameTexture(assets, "images/ui/kurin/guide_lost.png");
+    assets.bookGuide = LoadGameTexture(assets, "images/ui/kurin/guide_book.png");
 
     LoadAudio(assets.audio);
 }

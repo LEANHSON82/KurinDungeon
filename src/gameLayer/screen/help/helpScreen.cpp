@@ -393,11 +393,11 @@ static void DrawHeroesPage(const Assets &assets)
 
 static void DrawRelicPage(const Assets &assets)
 {
-    DrawLine(assets, 0, assets.treasureRoom, "Relics help the whole team for the whole run. Hover over a relic to read it.");
-    DrawLine(assets, 1, assets.burnIcon, "Relics and heroes share 7 styles. The more heroes of its style, the stronger the relic.");
-    DrawLine(assets, 2, assets.arenaRoom, "3 relics of one keyword make a set with an extra bonus each turn.");
-    DrawLine(assets, 3, assets.forgeRoom, "In the shop, 2 relics of one keyword can be fused into a stronger one. It counts as 2.");
-    DrawLine(assets, 4, assets.startRoom, "Each tower lets you choose 1 of 2 places. The place decides the enemies and the relics you find.");
+    DrawLine(assets, 0, assets.relicGuide, "Relics help the whole team for the whole run. Hover over a relic to read it.");
+    DrawLine(assets, 1, assets.stylesGuide, "Relics and heroes share 7 styles. The more heroes of its style, the stronger the relic.");
+    DrawLine(assets, 2, assets.setGuide, "3 relics of one keyword make a set with an extra bonus each turn.");
+    DrawLine(assets, 3, assets.fuseGuide, "In the shop, 2 relics of one keyword can be fused into a stronger one. It counts as 2.");
+    DrawLine(assets, 4, assets.placeGuide, "Each tower lets you choose 1 of 2 places. The place decides the enemies and the relics you find.");
 }
 
 static void DrawStatusPage(const Assets &assets)
@@ -428,14 +428,14 @@ static void DrawRunPage(const Assets &assets)
 {
     DrawLine(assets, 0, assets.mapHero, "Choose 5 of the 10 heroes for each tower. The other 5 wait as reserves.");
     DrawLine(assets, 1, assets.heartIcon, "HP carries over between battles. Campfires, events and shops heal.");
-    DrawLine(assets, 2, assets.shrineRoom, "A fallen hero stays down until the next tower. After the battle a reserve takes the place.");
-    DrawLine(assets, 3, assets.bossRoom, "A shop always waits before the boss. Then you can choose the 5 heroes again.");
+    DrawLine(assets, 2, assets.fallenGuide, "A fallen hero stays down until the next tower. After the battle a reserve takes the place.");
+    DrawLine(assets, 3, assets.lineupGuide, "A shop always waits before the boss. Then you can choose the 5 heroes again.");
     DrawLine(assets, 4, assets.startRoom, "A new tower revives and heals everyone. Heroes who did not fight get 1 free upgrade.");
-    DrawLine(assets, 5, assets.shrineRoom, "The run ends when every hero in the battle falls.");
+    DrawLine(assets, 5, assets.lostGuide, "The run ends when every hero in the battle falls.");
     DrawLine(assets, 6, assets.goldIcon, "Gold comes from battles and events. Spend it in shops.");
-    DrawLine(assets, 7, assets.startRoom, "On the map, click a room joined to yours to move there.");
+    DrawLine(assets, 7, assets.mapWagon, "On the map, click a room joined to yours to move there.");
     DrawLine(assets, 8, assets.deckIcon, "Team (T) shows heroes, reserves and relics. Cards (D) shows every card.");
-    DrawLine(assets, 9, assets.eventRoom, "Guide (or H) opens this guide. Menu (or Esc) opens the pause menu.");
+    DrawLine(assets, 9, assets.bookGuide, "Guide (or H) opens this guide. Menu (or Esc) opens the pause menu.");
 }
 
 static const char *GetPageTitle(int page)

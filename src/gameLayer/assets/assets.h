@@ -152,6 +152,9 @@ struct Assets
     Texture2D bridgeProp{};
     Texture2D mirrorProp{};
     Texture2D cauldronProp{};
+    Texture2D oldShrineProp{};
+    Texture2D campProp{};
+    Texture2D cursedChestProp{};
     Texture2D targetArrow{};
     Texture2D cursor{};
 
@@ -188,6 +191,20 @@ struct Assets
     Texture2D teamIcon{};
     Texture2D autoIcon{};
     Texture2D checkIcon{};
+    Texture2D defenceCard{};
+    Texture2D guardStyle{};
+    Texture2D clashStyle{};
+    Texture2D healingStyle{};
+    Texture2D curseStyle{};
+    Texture2D relicGuide{};
+    Texture2D stylesGuide{};
+    Texture2D setGuide{};
+    Texture2D fuseGuide{};
+    Texture2D placeGuide{};
+    Texture2D fallenGuide{};
+    Texture2D lineupGuide{};
+    Texture2D lostGuide{};
+    Texture2D bookGuide{};
 
     GameAudio audio;
 

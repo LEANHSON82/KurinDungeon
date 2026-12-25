@@ -137,7 +137,7 @@ static void DrawBasicSkill(const Assets &assets, CardId skill, int index)
     DrawSkillPicture(assets, {skill, false}, {middle, area.y + skillPictureDown}, skillScale, WHITE);
     if (index == basicCount - 1)
     {
-        DrawIcon(GetKeywordIcon(assets, Keyword::Guard), {middle, area.y + skillCountDown}, guardScale, WHITE);
+        DrawIcon(assets.defenceCard, {middle, area.y + skillCountDown}, guardScale, WHITE);
         return;
     }
     DrawTextCenter(assets.font, TextFormat("x%d", GetSkillCopies(index)), {middle, area.y + skillCountDown}, skillCountText, peachColor);
